@@ -25,7 +25,8 @@
 - Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
   default state.
 - No unused code or dependencies (`pnpm knip`). Add a dependency only in the commit that first uses it. Pin exact versions.
-- Run `pnpm verify` before proposing a commit. **Never commit without showing the user the diff and getting approval.**
+- Run `pnpm verify` before proposing a commit, and check its build output has zero warnings (verify passes even
+  when the build warns). **Never commit without showing the user the diff and getting approval.**
 - Small, easy-to-review commits: one concern each, aiming for under ~10 files and ~300 hand-written lines. Split
   milestones into several commits. Generated files (lockfile) are called out so they can be skimmed.
 - Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
