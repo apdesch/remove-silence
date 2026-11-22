@@ -1,0 +1,203 @@
+# Remove Silence — Implementation Plan
+
+Status: **DRAFT, awaiting approval.** No code is written until this plan and `DESIGN_SPEC.md` are approved.
+App name: **Remove Silence** (personal tool, generic name).
+
+## 1. Goal
+
+A local, offline, single-user browser app. You open an audio or video file with spoken dialogue, and it marks every
+silent region on a one-track timeline. You adjust the regions, ripple-delete them, then export either media or an
+NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone tool.
+
+## 2. Decisions (confirmed)
+
+| Topic | Decision |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript `strict` |
+| Runtime | `next start` bound to **127.0.0.1 only**; no auth, no DB |
+| Media engine | **Native ffmpeg/ffprobe** spawned by Next route handlers (must be on `PATH`, checked at startup) |
+| Silence detection | RMS/dBFS analysis in a **Web Worker** on 16 kHz mono PCM, so slider changes update live |
+| AI detection (opt-in) | **Silero VAD** (ONNX, ~2 MB) via `onnxruntime-web`, local only, never loaded unless checked |
+| NLE export | Premiere: FCP7 XML (xmeml) · Resolve: FCPXML · Avid: **CMX3600 EDL** · AAF in phase 2 (pyaaf2) |
+| UI | Tailwind CSS v4 + shadcn/ui (Radix primitives) + **lucide-react** icons. Default theme green on grey (no purple) |
+| Themes | Settings menu: Appearance (System/Light/Dark) plus 10 themes (Default, Everforest, Gruvbox, Catppuccin, Nord, One Half, Rosé Pine, Windows-like, macOS-like, Ubuntu-like) |
+| Responsive | **Mobile-first**, every feature works from 320 px up, with touch editing on the timeline (see `DESIGN_SPEC.md` §7) |
+| State | `useReducer` with pure reducers, immutable state, undo/redo as a snapshot stack. No extra state library |
+| Tests | Vitest (unit), Playwright (e2e) using generated fixture media |
+| Package manager | pnpm |
+
+## 3. Code rules (enforced by ESLint where possible)
+
+- **Arrow functions only.** No `function`, no classes.
+- **Declare first, then export.** `const makeFile = () => {}; export default makeFile;` One main thing per file means a
+  default export (`import/prefer-default-export`). A module of related helpers uses `export { a, b };`.
+- **One-line `if` when the body is one simple statement:** `if (!file) return null;`. Braces only for multi-line bodies
+  (`curly: multi-or-nest`).
+- **Clear names.** Write names out: `makeFile`, `appendEmoji(text)`, `regions`, `index`. No single letters (`id-length`;
+  only `_`, `x`, `y` are allowed). Widely known short forms like `ctx` are acceptable but spelled-out names are preferred.
+- **Functional.** Pure functions, `map`/`filter`/`reduce`/`flatMap` over loops. No mutation, no `let`
+  (`functional/immutable-data`, `no-let`, `no-loop-statements`). A loop is allowed only where it measurably matters (DSP over
+  PCM, canvas drawing), with a one-line `eslint-disable-next-line` giving the reason.
+- **Comments: short and rare.** No JSDoc, no comment blocks. A comment only explains a non-obvious *why*, in one line.
+- **Performance.** Think about cost: memoise derived data, keep hot paths allocation-light, and draw the waveform on canvas.
+  React Compiler (`reactCompiler: true`) is enabled with the first components (milestone 4) to remove needless re-renders.
+  Any component found re-rendering for no reason is a bug to fix (checked with React DevTools Profiler).
+- **Graceful failure.** The user never sees `NaN`, `undefined`, `Infinity`, a stack trace or a long raw error string. Every
+  view has a default/empty state (for example "Please add a media file"). See `DESIGN_SPEC.md` §13.
+- **No dead code.** `knip` catches unused files, exports and deps.
+
+## 4. Architecture
+
+```
+Browser (React)                                Local Next.js server (127.0.0.1)
+────────────────                               ─────────────────────────────────
+Upload file ──── POST /api/media (stream) ───▶ save to OS tmp/<uuid>/, ffprobe → metadata
+                ◀── { id, duration, fps, startTC, hasVideo, sampleRate }
+<video>/<audio> ◀── GET /api/media/:id (Range) ─ stream original file
+PCM for analysis ◀─ GET /api/media/:id/pcm ──── ffmpeg → 16 kHz mono f32le
+Worker: RMS → regions (live on slider change)
+[opt] Worker: Silero VAD → speech mask
+Edit timeline (pure reducer, undo/redo)
+Export ───────────── POST /api/export ────────▶ ffmpeg trim/concat (re-encode)  → file download
+                                               or pure TS writer → XML / FCPXML / EDL
+DELETE /api/media/:id on close ──────────────▶ rm tmp dir (also swept on startup)
+```
+
+### Detection algorithm (pure, unit-tested)
+1. Frame the PCM into windows (10 ms) and compute RMS, then convert to dBFS.
+2. A window is silent if its dBFS is below **Threshold**. With AI on, it is also silent where the VAD says non-speech (logical OR, configurable).
+3. Merge contiguous silent windows into runs, and drop runs shorter than **Minimum to strip**.
+4. Shrink each run by **Pre head** (at its end, before speech starts) and **Post tail** (at its start, after speech ends).
+5. Snap edges to frame boundaries (video fps, or 1/100 s for audio-only).
+6. Output `readonly Region[]` (`{ id, start, end, state: 'remove' | 'keep' }`), with times in **integer frames** to avoid float drift.
+
+### Undo / redo (pure, unit-tested)
+- A generic, immutable `History<T> = { past: readonly T[]; present: T; future: readonly T[] }` with three pure
+  functions: `commit(h, next)` pushes `present` onto `past` and clears `future`; `undo(h)` and `redo(h)` move one step.
+  `past` is capped at 200 entries (the oldest are dropped).
+- `T` is the **edit document**: `{ settings, regions, cuts }`. `settings` holds the slider values and AI flag, `regions`
+  the marked silences, and `cuts` the list of kept source ranges after a ripple delete.
+  It is snapshotted, not diffed. Because state is immutable, unchanged arrays and objects are shared between snapshots
+  (structural sharing), so each entry costs only what changed. Even thousands of regions are a few KB.
+- **View state is not in history**: playhead, selection, zoom, scroll and play state live outside it, so undo never jumps the view around.
+- **One gesture is one entry.** While you drag a trim handle or slider, a transient `draft` renders live and nothing
+  is committed. On pointer-up, Enter or blur, the result is committed once. Typed slider values commit on Enter or blur.
+- **Slider changes are undoable.** Re-running detection replaces the regions, so manual edits would otherwise be lost.
+  One undo brings back the previous settings and your edited regions.
+- **Ripple delete is a single entry.** Source media is never modified. It writes `cuts`, and the timeline renders the
+  condensed sequence. Undo restores the marked, un-cut timeline.
+- Undo/redo buttons are disabled when `past` or `future` is empty. History lives in memory for the session
+  (cleared when a new file is opened).
+- Why snapshots instead of command objects with inverse operations: there's no inverse logic to get wrong, it's
+  trivial to test, and immutability makes it cheap.
+
+### Folder layout
+```
+app/                    layout.tsx, page.tsx, api/media/…, api/export/route.ts
+components/             editor/ (Timeline, Waveform, Ruler, Region, Transport, Timecode),
+                        panels/ (DetectionPanel, ExportMenu), ui/ (shadcn)
+lib/
+  detect/               rms.ts, regions.ts, vad.ts           (pure)
+  timeline/             reducer.ts, selectors.ts, history.ts (pure)
+  shortcuts/            keymap.ts (defaults + actions), combo.ts (normalise/parse/label), bindings.ts
+                        (merge overrides, find conflicts, validate reserved)  (pure)
+  theme/                themes.ts (token data), contrast.ts (WCAG ratio)  (pure)
+  timecode/             smpte.ts (NDF + DF 29.97/59.94)      (pure)
+  export/               fcp7xml.ts, fcpxml.ts, edl.ts, ffmpegArgs.ts (pure)
+  server/               ffmpeg.ts, probe.ts, storage.ts       (side effects)
+workers/                analyze.worker.ts
+tests/unit, tests/e2e, tests/fixtures (generated by script, not committed binaries)
+```
+
+## 5. Features
+
+**Core (v1)**
+- Drag-and-drop or file picker. Formats: anything ffprobe accepts that has an audio stream.
+- Video preview above the timeline (audio-only files show waveform only).
+- One-track timeline: waveform, silent regions highlighted, SMPTE ruler, playhead, zoom and scroll.
+- Large SMPTE timecode display. Honors the source start TC from metadata and drop-frame.
+- Sliders, each with a numeric input: Threshold (dB), Pre head, Post tail, Minimum to strip (frames). Results update live.
+- Opt-in "AI speech detection" checkbox (Silero VAD).
+- Timeline editing: select a region, trim either edge by dragging, toggle **Keep** (T) so it won't be cut,
+  delete a region marker (⌫), **Ripple delete all** marked regions (⇧⌫), undo/redo (Ctrl+Z / Ctrl+Shift+Z).
+- Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422 / PCM) · WAV · Ogg (Vorbis) ·
+  Premiere XML · Resolve FCPXML · Avid EDL.
+
+**Recommended additions (found in Recut / TimeBolt / AutoCut, kept small)**
+- **Preview with silences skipped** toggle. Playback jumps over marked regions so you can hear the result before cutting.
+- **Prev/next silence** buttons and shortcuts.
+- **Stats line**: silences marked, time removed, new length.
+- **Presets**: save and recall slider settings (localStorage).
+- **Settings menu** (gear): Appearance and Theme. Themes are token sets only (see `DESIGN_SPEC.md` §3).
+- **Keyboard shortcuts**: full list in `DESIGN_SPEC.md` §11.
+- **Shortcut editor** (Settings → Keyboard shortcuts…, or `?`): searchable table, click to record new keys, conflict
+  warning with Replace/Cancel, up to 2 bindings per action, per-row and global reset (`DESIGN_SPEC.md` §12).
+
+**Phase 2 (not in v1)**: Avid AAF (pyaaf2), multi-file batch, Whisper filler-word detection.
+
+## 6. Edge cases to handle
+
+- No audio stream: show a clear error. Multiple audio streams: pick the first and offer a selector.
+- Entire file silent, or no silence found: show an empty state with a hint to raise or lower the threshold.
+- Region at the very start or end of the file, regions overlapping after trims (merge or clamp), zero-length regions (drop).
+- Variable-frame-rate video (phones): detect via ffprobe, warn, and use the average rate for TC and XML.
+- Drop-frame (29.97/59.94) vs non-drop TC, 23.976 vs 24, and a non-zero source start TC.
+- Long files (2h+): stream the PCM (16 kHz mono f32 is about 230 MB/hour, so render a downsampled peak cache) and virtualize waveform drawing on canvas.
+- Huge uploads: stream to disk, enforce a configurable size limit, report progress.
+- Exports are **frame-accurate**, so cuts re-encode. Stream copy only cuts on keyframes, so it is not offered as "accurate".
+- Filenames with spaces, unicode, `&` or `<` are escaped in XML/EDL. EDL reel names are truncated per spec.
+- Phone use: the server runs on your computer, so a phone reaches it only over the LAN. That requires binding beyond
+  127.0.0.1, which is **opt-in** (`--lan` flag) with a printed one-time token, because the default stays local-only.
+  The responsive layout also covers narrow desktop windows and tablets.
+- Browser tab closed mid-export: kill the ffmpeg child process. Temp files are swept on startup.
+
+## 7. Security
+
+- Server binds to `127.0.0.1` only. Route handlers reject non-local `Host`/`Origin` headers (DNS-rebinding guard).
+- ffmpeg is launched with `spawn(cmd, argsArray)`, **never** a shell string. No user string ever becomes a flag.
+- Media IDs are UUIDv4, validated by regex before any path join (path traversal guard). Files live in `os.tmpdir()/remove-silence/`.
+- File type is decided by ffprobe, not by extension. Upload size limit. Export parameters validated with a schema (zod).
+- Strict CSP, `X-Content-Type-Options`, and `COOP/COEP` (needed for onnxruntime-web threads).
+- `pnpm audit` plus pinned versions. The VAD model is shipped in `/public` with a checksum, with no runtime CDN fetch, so the app is fully offline.
+
+## 8. Testing
+
+- **Unit (Vitest)**: safe formatters (NaN/Infinity/negative/undefined inputs never leak into text), shortcut combos (normalise, layout cases, reserved, conflicts, merge and validate overrides), theme contrast (every theme × light/dark meets WCAG), rms, region building (threshold, min strip, head/tail, merge, clamp), SMPTE conversions (DF/NDF
+  round-trip), reducer actions and undo/redo, each exporter (snapshot plus structural assertions), ffmpeg arg builder.
+- **E2E (Playwright)**: fixtures generated by `scripts/make-fixtures.ts` (tone–silence–tone with known timings, video + audio).
+  Projects: desktop Chromium and **mobile emulation (Pixel 7)** with touch events. WebKit + iPhone 15 are added once
+  WebKit's system libraries are installed (`sudo pnpm exec playwright install-deps webkit`).
+  Every e2e test also asserts the page text never contains `NaN`, `undefined` or `Infinity`.
+  Flows: reassign a shortcut (free, conflict → Replace, reserved → rejected) and confirm it works and survives reload; open file, regions match expected frames, adjust slider and see counts change, keep/trim/delete,
+  ripple delete, then export each format (assert file is produced, ffprobe duration matches, and XML/EDL parse).
+- CI script: `pnpm verify` runs typecheck, lint, knip, unit tests and e2e.
+
+## 9. Milestones
+
+Scheduled as four one-week sprints with daily commits in `ROADMAP.md`.
+
+1. Scaffold: Next + TS strict + Tailwind + lint rules + Vitest + Playwright + knip + `git init`.
+   (shadcn is initialised in milestone 4 with the first component, so no unused deps land early.)
+2. Pure core: timecode, detection, timeline reducer, plus unit tests.
+3. Server: upload, probe, range stream, PCM endpoint, temp cleanup, security guards.
+4. UI shell per design A (Classic NLE, mobile bottom sheet): layout, settings menu with Appearance + 10 themes, detection panel, transport, timecode.
+5. Timeline: waveform canvas, ruler, regions, playhead, zoom, selection, trim, keep, delete, undo.
+6. Ripple delete, skip-silence preview, stats, keyboard shortcuts and the shortcut editor.
+7. Exports: media (ffmpeg), then FCP7 XML, FCPXML and EDL, each verified by importing into the real NLEs (you).
+8. Silero VAD opt-in.
+9. Hardening: edge cases, e2e suite, `/security-review`, `/code-review`, accessibility pass.
+
+## 10. Workflow
+
+- Git from step 1. **I never commit without showing you the diff first.** Conventional commit messages.
+- **Small commits**: each milestone lands as several focused commits (one concern each, roughly ≤ 10 files and
+  ≤ 300 hand-written lines), each reviewed separately. Lockfile changes are flagged as generated.
+- Before each commit: `pnpm verify`, `/code-review`, and `/security-review` on milestones 3 and 7.
+
+## 11. Recommended skills and agents
+
+- `vercel:nextjs`, `vercel:shadcn`, `vercel:react-best-practices`: load during milestones 1, 4 and 5.
+- `/code-review` (per milestone), `/security-review` (server and export milestones), `/simplify` (keeps code light).
+- `run` skill, to launch and drive the app when verifying UI changes.
+- A **pre-commit hook** (via `update-config`, or `lefthook`) that runs `pnpm verify` so nothing unverified gets committed.
+- Later, a small **project skill** ("nle-formats") capturing FCPXML/xmeml/EDL rules we verify against real NLEs, so future edits don't regress (made with `skill-creator`).

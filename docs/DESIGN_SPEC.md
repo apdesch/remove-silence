@@ -1,0 +1,223 @@
+# Remove Silence — Design Spec
+
+Status: **DRAFT.** Direction **A · Classic NLE** is chosen. Reference boards: "A · Classic NLE" (desktop) and
+"A · Mobile (bottom sheet)" in the design canvas.
+Every UI change must follow this spec. To change the spec, edit this file first, get it approved, then build.
+
+## 1. Principles
+
+1. **Clarity over decoration.** It should look like a stock Tailwind/shadcn app, with no gradients, glows, or motion beyond 150 ms state fades.
+2. **The timeline is the product.** Silence must be identifiable in under a second, in either theme.
+3. **Live feedback.** Moving a slider updates the regions immediately, with no "Analyze" button for waveform mode.
+4. **Nothing destructive without undo.** Every edit, including ripple delete, can be undone.
+5. **Mobile-first, responsive.** One codebase. Layouts adapt; features do not disappear on phones.
+
+## 2. Color
+
+- **No purple or indigo accents.** The Default theme uses green on grey. Ported themes (§3) use their own palettes, but their
+  accent is always taken from the palette's green, blue, teal or orange, never its purple.
+- Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure grey, no blue tint) in dark mode.
+- All colors are CSS variables (shadcn tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
+  `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
+  `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--kept-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
+- Silence must differ from speech in **lightness and pattern**, not hue alone (colour-blind safe):
+  speech bars are saturated or dark, silent bars are pale, and the silence region has a tinted fill plus solid edges.
+  A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
+- Contrast: body text ≥ 4.5:1, large text and UI glyphs ≥ 3:1, checked in both themes. White text only on accents that pass
+  (for example emerald-700, teal-700, blue-600).
+
+| Token | Light | Dark |
+|---|---|---|
+| `--background` / `--card` | slate-50 `#f8fafc` / white | neutral-950 `#0a0a0a` / neutral-900 `#171717` |
+| `--border` / `--muted` | slate-200 / slate-100 | neutral-800 `#262626` / neutral-800 |
+| `--foreground` / `--muted-foreground` | slate-900 / slate-600 | neutral-100 `#f5f5f5` / neutral-400 `#a3a3a3` |
+| `--primary` (white text) | emerald-700 `#047857` | emerald-700 `#047857` |
+| `--accent-text` (links, icons) | emerald-800 `#065f46` | emerald-300 `#6ee7b7` |
+| `--ring` | emerald-700 | emerald-400 `#34d399` |
+| `--wave` / `--wave-silent` | slate-500 / slate-300 | neutral-400 / neutral-700 `#404040` |
+| `--silence-bg` / `--silence-border` | rose-500 @ 14% / rose-600 @ 60% | rose-500 @ 18% / rose-400 @ 75% |
+| `--playhead` | slate-900 | neutral-50 |
+| `--tc-bg` / `--tc-fg` | slate-900 / slate-50 | neutral-950 / neutral-100 |
+
+## 3. Theme
+
+Two independent settings, both in the **Settings menu** (gear button in the header) and persisted to localStorage:
+
+1. **Appearance**: System (follows `prefers-color-scheme`) / Light / Dark. The moon/sun button in the header is a quick
+   toggle between Light and Dark.
+2. **Theme**: one of 10 palette families, each with a light and a dark variant:
+   Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
+   Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
+
+Rules:
+- A theme is **only a token set**. It is applied as `data-theme="<id>"` plus a `.dark` class on `<html>`, and each theme is one CSS
+  file defining the §2 tokens for `[data-theme=id]` and `[data-theme=id].dark`. Components never know which theme is active.
+- Theme definitions live as typed, readonly data in `lib/theme/themes.ts` (id, label, light tokens, dark tokens). The CSS
+  is written from that data, so the menu swatches and the CSS can't drift apart.
+- No flash on load: a tiny inline script (CSP-hashed) in `<head>` sets `data-theme` and `.dark` before first paint.
+- Every token set must pass the §2 contrast rules. A unit test computes WCAG ratios for each theme × variant
+  (text/background, muted/background, accentOn/accent, silence edge/track), and the build fails if one doesn't pass. Where
+  a theme's native colour fails, we use the nearest darker or lighter shade from the same palette.
+- Video stage stays black in every theme.
+- Exact values: see the "Settings menu + theme gallery" board on the design canvas (source of truth until `themes.ts` exists).
+
+## 4. Typography
+
+- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 px. Weights 400, 500 and 600 only.
+- Timecode and numeric inputs: **JetBrains Mono**, tabular. Main TC is 20–24 px semibold (18 px on mobile).
+- Section headings: 14 px semibold. Helper text under each slider: 12 px muted.
+
+## 5. Spacing and shape
+
+- 4 px grid. Panel padding 16–20 px (12 px on mobile). Gaps between controls 8 / 12 / 16 px.
+- Radius: 6 px for inputs and small buttons, 8–10 px for buttons and cards, 12 px for app frames, 16 px for top corners of mobile sheets.
+- Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
+
+## 6. Icons
+
+- **lucide-react** (the default with shadcn), 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
+- Icon-only buttons always have `aria-label` and a tooltip on desktop.
+- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, SkipBack/SkipForward (prev/next silence), Undo2/Redo2,
+  Check (keep), Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
+
+## 7. Responsive behaviour (mandatory)
+
+| Breakpoint | Layout |
+|---|---|
+| `< 640px` (phone) | Single column: header → video (16:9, full bleed) → transport + TC → timeline → stats. Detection settings and Cut live in a **bottom sheet** (peek with the Cut button visible, drag up for the sliders). |
+| `640–1023px` (tablet) | Video and timeline full width. The Detection sidebar becomes a right side sheet (shadcn `Sheet`) opened from a header button. |
+| `≥ 1024px` (desktop) | Header · video + transport (left) · Detection sidebar 320 px (right) · timeline full width at the bottom. |
+
+- No horizontal page scroll at 320 px. Only the timeline scrolls horizontally inside its own box.
+- **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
+- Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom.
+  Two-finger pan scrolls. Long-press opens a region context menu (Keep / Delete).
+- Mobile shows the same features. Export opens as a full-height sheet instead of a dropdown.
+- On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
+  overflow menu, and the Settings menu opens as a bottom sheet.
+
+## 8. Components (shadcn primitives)
+
+`Button` (default / outline / ghost), `Slider` + number `Input` pairs, `Checkbox`, `DropdownMenu` (export and settings on desktop,
+settings uses `DropdownMenuRadioGroup` for Theme and a segmented control for Appearance),
+`Sheet` (settings and export on tablet/mobile), `Tooltip`, `Sonner` toasts (export done or failed),
+`Progress` (upload, analysis, export). Only the components we use are added.
+
+### Slider + numeric input
+Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
+Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240 frames.
+
+### Timecode
+Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turns it into an input so you can jump to a typed TC.
+
+### Timeline
+- Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
+- One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
+- Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub.
+- Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
+- Keyboard: see §11.
+
+### Empty, loading and error states
+- Empty: centered drop zone ("Drop an audio or video file", button "Choose file", accepted formats line).
+- Loading: progress bar with a step label (Uploading → Reading audio → Detecting silence).
+- Errors: inline alert with plain cause and fix ("No audio stream found in this file").
+
+## 9. Accessibility
+
+Real buttons and labels, visible focus rings (`--ring`), `aria-live` for stats changes, reduced-motion respected,
+every control reachable by keyboard, and region overlays announced as "Silence 5, 01:05:30:12 to 01:05:44:20, will be removed".
+
+## 10. Copy
+
+Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", "Minimum to strip"). No exclamation marks.
+
+## 11. Keyboard shortcuts
+
+On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
+(Esc leaves the input). The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
+reassigned. Bindings live in one pure table (`lib/shortcuts/keymap.ts`) so the editor and the key handler never drift apart.
+
+| Area | Key | Action |
+|---|---|---|
+| File | Ctrl+O | Open file |
+| | Ctrl+E | Open the export menu |
+| Playback | Space | Play / pause |
+| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×) |
+| | ← / → | Step 1 frame back / forward |
+| | Shift+← / Shift+→ | Step 1 second back / forward |
+| | Home / End | Go to start / end |
+| | ↑ / ↓ | Jump to previous / next silence |
+| | S | Toggle "Preview with silences skipped" |
+| Regions | Tab / Shift+Tab | Select next / previous region |
+| | Esc | Clear selection |
+| | T | Toggle selected region: remove ↔ keep |
+| | Delete / Backspace | Delete the selected region's marker (that audio stays) |
+| | [ / ] | Nudge selected region's start edge −1 / +1 frame |
+| | Shift+[ / Shift+] | Nudge selected region's end edge −1 / +1 frame |
+| | Alt + any nudge | Nudge by 10 frames instead of 1 |
+| Edit | Shift+Delete | Ripple delete all regions marked "remove" |
+| | Ctrl+Z | Undo |
+| | Ctrl+Shift+Z / Ctrl+Y | Redo |
+| View | = / − | Zoom timeline in / out (also Ctrl+scroll, pinch on touch) |
+| | Shift+Z | Zoom to fit the whole clip |
+| Help | ? | Open the shortcut editor |
+
+## 12. Shortcut editor
+
+Opened from **Settings → Keyboard shortcuts…** or with `?`. A shadcn `Dialog` (full-screen sheet below 640 px).
+Reference: "Keyboard shortcuts editor" board on the design canvas (its "Toggle keep / remove → E" row only demonstrates
+the *changed* state; the default stays T).
+
+**Layout**: title + close · search field (matches action names and key names) + "Reset all" · a table with columns
+Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-line hint and "Done".
+
+**Reassigning**
+1. Click (or Enter on) a shortcut cell. The row enters **recording**: dashed `--ring` border, light accent row tint,
+   "Press keys…". The keys show live as you press them.
+2. On key-up of a complete combo (at least one non-modifier key):
+   - **Free**: saved immediately. The row shows "· changed" and a reset button.
+   - **Already used**: an inline alert under the row, "S is already used by “Preview with silences skipped”", with
+     **Replace** (assigns it here and leaves the other action unassigned) or **Cancel**. Nothing changes until you choose.
+   - **Reserved**: rejected inline with the reason (see below).
+3. **Esc** cancels recording. **Backspace** (with no modifiers) clears the binding, which shows "Not set".
+   Clicking elsewhere cancels.
+- An action may have **up to 2 bindings** (for example Redo: Ctrl+Shift+Z and Ctrl+Y). Recording replaces the one you clicked;
+  a small "+" adds a second one.
+- While the editor is open, all global shortcuts are suspended, so pressing a key never triggers an action behind the dialog.
+
+**Rules**
+- **Reserved, never assignable**: modifier-only presses, Tab / Shift+Tab (focus navigation), Esc, and combos the browser
+  doesn't let pages override (Ctrl+W, Ctrl+T, Ctrl+N, Ctrl+Shift+T/N/W, Ctrl+Tab, F11). Ctrl+R, Ctrl+L, Ctrl+P and F5 are allowed but warn first.
+- **Normalised format**: `Ctrl+Alt+Shift+Meta+Key`, in that fixed order. Letters and digits use the typed character (layout aware).
+  Punctuation and named keys use the physical `KeyboardEvent.code` (for example `BracketLeft`), so Shift+[ works on every
+  layout. Labels are shown with OS-appropriate names and arrow glyphs.
+- **Storage**: only the differences from the defaults are saved (localStorage, versioned key). On load they're validated
+  with zod: unknown actions, malformed combos or new conflicts are dropped, falling back to that action's default. A corrupt
+  store resets to defaults with a toast.
+- **Reset**: per row (reset icon, only when changed) and "Reset all" (asks to confirm; one undo-able toast "Shortcuts reset").
+- Touch-only devices: the editor is still reachable (read-only list) with a note that a hardware keyboard is needed to record.
+
+**Accessibility**: the recording cell announces "Recording shortcut for Zoom to fit. Press keys, Escape to cancel" via
+`aria-live`. Conflicts use `role="alert"`. The whole dialog works by keyboard.
+
+## 13. Resilience and default states
+
+- **Never show broken values.** All numbers and times go through safe formatters (`formatTimecode`, `formatDuration`,
+  `formatDecibels`, `formatCount`). Invalid input (NaN, Infinity, negative, missing) renders a placeholder: `--:--:--:--`
+  for timecode and `—` for other values.
+- **Default states, never blank or broken panels:**
+
+| Situation | What the user sees |
+|---|---|
+| No media loaded | Drop zone: "Please add a media file", a "Choose file" button, accepted formats |
+| Audio-only file | Video stage shows "Audio only" with a music icon; the waveform works as usual |
+| Media still loading / analysing | Progress bar with the current step; controls disabled, not hidden |
+| No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
+| Whole file is silent | "No speech found. Try lowering the threshold." |
+| ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command |
+| Export fails | Toast with a short cause ("Export failed: disk is full"). Details go to the server log, not the screen |
+| Unknown error | Section-level error boundary: "Something went wrong in the timeline." with "Try again" |
+
+- **Messages are short and human.** One sentence with cause and next step. Raw errors are mapped to known messages
+  (`lib/errors.ts`). Anything unmapped shows the generic message, never the raw string.
+- **Error boundaries per region** (video, timeline, detection panel, export) so one failure doesn't blank the whole app.
