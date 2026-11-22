@@ -18,6 +18,8 @@
 - Run `pnpm verify` before proposing a commit. **Never commit without showing the user the diff and getting approval.**
 - Small, easy-to-review commits: one concern each, aiming for under ~10 files and ~300 hand-written lines. Split
   milestones into several commits. Generated files (lockfile) are called out so they can be skimmed.
+- Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
+  ("add theme menu + toggle that applies it + its unit tests" is one commit; "add theme menu, fix typo" is two).
 - A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
   per day (`sprint<N>/<day>-<topic>`), the user reviews each commit, then it's merged into `main` with `--no-ff`.
 - Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.

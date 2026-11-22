@@ -7,6 +7,8 @@ passes `pnpm verify` on its own**. A commit ships its tests with it.
 **What a commit is:** one completed feature, one real bug fix, or one optimisation of a section of code. Not a whole
 milestone, and not half a feature. The day/week schedule is a planning lens only: commits keep real timestamps, and
 `fix:` / `perf:` / `refactor:` commits are added as they come up.
+Related work goes together (a feature, the control that applies it and its tests). Unrelated work never does: a typo
+fix or a small colour tweak found along the way is its own commit, however small.
 
 **Flow:** each day's work goes on a branch named `sprint<N>/<day>-<topic>` (for example `sprint1/tue-timecode`). The
 user reviews each commit's diff, and the branch is merged into `main` with `--no-ff` only after approval, so `main`
