@@ -32,7 +32,11 @@ const uploadSample = async (request: APIRequestContext, name: string) => {
     headers: { "x-file-name": name }
   });
   const media = await response.json();
-  return media as { id: string; sizeBytes: number };
+  return media as {
+    id: string;
+    sizeBytes: number;
+    info: { durationSeconds: number };
+  };
 };
 
 export { createSample, uploadSample };
