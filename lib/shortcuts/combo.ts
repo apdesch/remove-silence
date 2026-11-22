@@ -48,9 +48,12 @@ const MODIFIER_LABELS: Readonly<Record<Platform, readonly string[]>> = {
   other: ["Ctrl", "Alt", "Shift", "Super"]
 };
 
-const isModifier = (part: string) => {
-  return (MODIFIERS as readonly string[]).includes(part);
+const toModifier = (part: string) => {
+  const lowered = part.toLowerCase();
+  return MODIFIERS.find((modifier) => modifier.toLowerCase() === lowered);
 };
+
+const isModifier = (part: string) => toModifier(part) !== undefined;
 
 const mainKeyFromPress = ({ key, code }: KeyPress) => {
   if (/^[a-z]$/i.test(key)) return key.toUpperCase();
@@ -71,13 +74,14 @@ const comboFromPress = (press: KeyPress) => {
 
 const normalizeCombo = (text: string) => {
   const parts = text.split("+").map((part) => part.trim());
-  const mainKey = parts.at(-1);
-  const modifiers = parts.slice(0, -1);
+  const lastPart = parts.at(-1);
+  const mainKey = lastPart?.length === 1 ? lastPart.toUpperCase() : lastPart;
+  const modifiers = parts.slice(0, -1).map(toModifier);
   const hasDuplicates = new Set(modifiers).size !== modifiers.length;
   const isValid =
     Boolean(mainKey) &&
     !isModifier(mainKey ?? "") &&
-    modifiers.every(isModifier) &&
+    !modifiers.includes(undefined) &&
     !hasDuplicates;
   if (!isValid) return null;
   const ordered = MODIFIERS.filter((modifier) => modifiers.includes(modifier));
@@ -96,5 +100,5 @@ const getComboLabelParts = (combo: string, platform: Platform) => {
   return [...modifierLabels, KEY_LABELS[mainKey] ?? mainKey];
 };
 
-export type { KeyPress };
+export type { KeyPress, Platform };
 export { comboFromPress, getComboLabelParts, normalizeCombo };

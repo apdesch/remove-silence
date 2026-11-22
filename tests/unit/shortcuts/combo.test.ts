@@ -65,6 +65,11 @@ describe("normalizeCombo", () => {
     expect(normalizeCombo(" Alt + BracketLeft ")).toBe("Alt+BracketLeft");
   });
 
+  it("accepts any letter case", () => {
+    expect(normalizeCombo("shift+e")).toBe("Shift+E");
+    expect(normalizeCombo("CTRL+meta+k")).toBe("Ctrl+Meta+K");
+  });
+
   it("rejects malformed combos", () => {
     expect(normalizeCombo("")).toBeNull();
     expect(normalizeCombo("Ctrl+")).toBeNull();
