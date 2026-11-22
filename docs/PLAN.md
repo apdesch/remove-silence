@@ -43,9 +43,15 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`
 - **Clear names.** Write names out: `makeFile`, `appendEmoji(text)`, `regions`, `index`. No single letters (`id-length`;
   only `_`, `x`, `y` are allowed). Widely known short forms like `ctx` are acceptable but spelled-out names are preferred.
-- **Functional.** Pure functions, `map`/`filter`/`reduce`/`flatMap` over loops. No mutation, no `let`
-  (`functional/immutable-data`, `no-let`, `no-loop-statements`). A loop is allowed only where it measurably matters (DSP over
-  PCM, canvas drawing), with a one-line `eslint-disable-next-line` giving the reason.
+- **Functional, pragmatically.** Pure functions with no side effects outside their own scope.
+  - Prefer `map`/`filter` for simple, single-step transforms; leave those as they are.
+  - Use `for...of` when a loop reads clearer than `reduce` or index tricks (pairing, cursors, building a result
+    with early decisions), and on hot paths (DSP over PCM, canvas drawing). Don't force a `while` loop.
+  - Mutating **local** variables inside a function is fine: `let` counters, `push` onto a local result array, a
+    local `Set`.
+  - **Never mutate arguments or shared data.** Parameters are typed `readonly`, so mutating one is a compile error,
+    and `no-param-reassign` (with `props`) blocks reassigning them or their properties.
+  - **Module-level `let` stays banned** (`functional/no-let` with `allowInFunctions`).
 - **Functions do one job.** If describing it needs an "and", split it. A coordinating function's one job is calling
   named steps in order (`storeUpload`, `parseProbeOutput`). Extract only when the piece earns a meaningful name, not
   one-line wrappers. Enforced in app code by `max-lines-per-function` (20), `max-statements` (8) and `complexity` (8).

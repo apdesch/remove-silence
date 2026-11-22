@@ -59,9 +59,7 @@ const findFirstMismatch = (walk: Walk) => {
   const isDropFrame = walk.droppedPerMinute > 0;
   const separator = isDropFrame ? ";" : ":";
   const options = { dropFrame: isDropFrame };
-  // eslint-disable-next-line functional/no-let -- a mutable clock avoids millions of allocations
   let clock = midnight;
-  // eslint-disable-next-line functional/no-loop-statements, functional/no-let -- every frame
   for (let frameIndex = 0; frameIndex < framesPerDay; frameIndex += 1) {
     const expected = formatClock(clock, separator);
     const actual = framesToTimecode(frameIndex, rate, options);

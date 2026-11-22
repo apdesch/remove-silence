@@ -18,7 +18,6 @@ const created: string[] = [];
 
 const newMediaId = async () => {
   const id = await createMediaId();
-  // eslint-disable-next-line functional/immutable-data -- test cleanup list
   created.push(id);
   return id;
 };

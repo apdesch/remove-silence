@@ -7,9 +7,7 @@ const toDecibels = (rms: number) => {
 };
 
 const rmsOfRange = (samples: Float32Array, start: number, end: number) => {
-  // eslint-disable-next-line functional/no-let -- hot path over every sample
   let sum = 0;
-  // eslint-disable-next-line functional/no-loop-statements -- ~57M samples/hour
   for (const sample of samples.subarray(start, end)) sum += sample * sample;
   return Math.sqrt(sum / (end - start));
 };
