@@ -1,0 +1,23 @@
+@AGENTS.md
+
+# Remove Silence: working rules
+
+- `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the code.
+- Code style (PLAN.md §3, mostly enforced by ESLint):
+  - Arrow functions only. No classes.
+  - Declare first, then export: `const makeFile = () => {}; export default makeFile;`. Helper modules use `export { a, b }`.
+  - Simple `if` on one line: `if (!file) return null;`.
+  - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.
+  - Functional: `map`/`filter`/`reduce` over loops, no `let`, no mutation. Loops only for real performance gains, with a
+    one-line reason.
+  - Short, rare comments. No JSDoc.
+- Performance: no needless re-renders; memoise derived data; keep hot paths lean.
+- Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
+  default state.
+- No unused code or dependencies (`pnpm knip`). Add a dependency only in the commit that first uses it. Pin exact versions.
+- Run `pnpm verify` before proposing a commit. **Never commit without showing the user the diff and getting approval.**
+- Small, easy-to-review commits: one concern each, aiming for under ~10 files and ~300 hand-written lines. Split
+  milestones into several commits. Generated files (lockfile) are called out so they can be skimmed.
+- A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
+  per day (`sprint<N>/<day>-<topic>`), the user reviews each commit, then it's merged into `main` with `--no-ff`.
+- Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.

@@ -1,0 +1,150 @@
+# Remove Silence — Roadmap
+
+Four one-week sprints, five working days each. Each day ends with `pnpm verify` green and the day's commits reviewed.
+Commits are small and focused (one concern, ≤ ~10 files, ≤ ~300 hand-written lines), and from Day 2 on **every commit
+passes `pnpm verify` on its own**. A commit ships its tests with it.
+
+**What a commit is:** one completed feature, one real bug fix, or one optimisation of a section of code. Not a whole
+milestone, and not half a feature. The day/week schedule is a planning lens only: commits keep real timestamps, and
+`fix:` / `perf:` / `refactor:` commits are added as they come up.
+
+**Flow:** each day's work goes on a branch named `sprint<N>/<day>-<topic>` (for example `sprint1/tue-timecode`). The
+user reviews each commit's diff, and the branch is merged into `main` with `--no-ff` only after approval, so `main`
+reads like merged PRs and never contains unreviewed code.
+
+Legend: each bullet is one planned commit (Conventional Commits). Scope in parentheses.
+
+---
+
+## Sprint 1 — Foundations and pure core
+
+**Goal:** a repo anyone on the team could pick up, and all core logic done as pure, tested functions with no UI yet.
+
+### Mon — Project setup
+- `docs: add implementation plan and design spec`
+- `chore: scaffold Next.js app with strict TypeScript`
+- `chore: add ESLint rules for project code style`
+- `test: add Vitest and Playwright with smoke tests`
+- `docs: add README, roadmap and project working rules`
+
+### Tue — Timecode and safe formatting
+- `feat(timecode): convert frames to and from non-drop-frame SMPTE`
+- `feat(timecode): support drop-frame timecode for 29.97 and 59.94`
+- `feat(format): add safe formatters for timecode, duration and decibels`
+
+### Wed — Silence detection
+- `feat(detect): compute RMS levels in dBFS over fixed windows`
+- `feat(detect): build silent runs from threshold and minimum length`
+- `feat(detect): apply pre head and post tail, snap regions to frames`
+
+### Thu — Timeline model
+- `feat(timeline): add region model and select/keep/delete actions`
+- `feat(timeline): trim region edges with clamping and merging`
+- `feat(timeline): ripple delete marked regions into a cut list`
+
+### Fri — Undo and shortcuts core
+- `feat(history): add immutable undo/redo history`
+- `feat(shortcuts): normalise, parse and label key combos`
+- `feat(shortcuts): add default keymap, overrides and conflict detection`
+
+**Sprint review:** demo the core through unit tests (detection on synthetic signals, ripple delete, undo).
+
+---
+
+## Sprint 2 — Local server and media pipeline
+
+**Goal:** drop a file in, get metadata, playback and PCM back, safely.
+
+### Mon — ffmpeg integration
+- `feat(server): check ffmpeg and ffprobe availability at startup`
+- `feat(server): probe media metadata (streams, fps, start timecode, VFR)`
+
+### Tue — Upload and security
+- `feat(security): guard API routes to localhost host and origin`
+- `feat(api): stream uploads to temp storage with a size limit`
+- `feat(errors): map server errors to short user-facing messages`
+
+### Wed — Streaming
+- `feat(api): stream source media with HTTP range support`
+- `feat(api): serve 16 kHz mono PCM for analysis`
+- `feat(server): clean up temp media on delete and at startup`
+
+### Thu — Fixtures and end-to-end coverage
+- `test: add script to generate tone/silence fixture media`
+- `test(e2e): cover upload, probe and playback endpoints`
+
+### Fri — Analysis in the browser
+- `feat(waveform): downsample PCM into a peak cache`
+- `feat(worker): run silence detection in a Web Worker`
+
+**Sprint review:** `/security-review` of the server routes.
+
+---
+
+## Sprint 3 — Editor UI
+
+**Goal:** design A on desktop, tablet and phone, with themes, a working timeline and every default state.
+
+### Mon — Design system
+- `chore(ui): initialise shadcn and enable React Compiler`
+- `feat(theme): add theme token data with a contrast test`
+- `feat(theme): add settings menu with appearance and theme`
+
+### Tue — App shell
+- `feat(ui): add responsive app shell for design A`
+- `feat(ui): add empty state drop zone and section error boundaries`
+- `feat(ui): add video stage, transport and timecode display`
+
+### Wed — Detection controls
+- `feat(ui): add detection sliders with numeric inputs`
+- `feat(ui): add mobile bottom sheet and tablet side sheet`
+
+### Thu — Timeline rendering
+- `feat(timeline): draw waveform and ruler on canvas`
+- `feat(timeline): render regions, selection and playhead scrubbing`
+- `feat(timeline): add zoom and scroll with pinch support`
+
+### Fri — Timeline editing
+- `feat(timeline): add trim handles for mouse and touch`
+- `feat(timeline): wire keep, delete and undo/redo to the UI`
+
+**Sprint review:** React DevTools Profiler pass (no needless re-renders); review on a real phone over `--lan`.
+
+---
+
+## Sprint 4 — Editing workflow, exports and release
+
+**Goal:** the full daily-use loop: detect, adjust, cut, export to an NLE.
+
+### Mon — Editing workflow
+- `feat(edit): add ripple delete action and stats line`
+- `feat(playback): add skip-silence preview and silence navigation`
+- `feat(shortcuts): add global keyboard handler`
+
+### Tue — Shortcut editor and presets
+- `feat(shortcuts): add shortcut editor dialog`
+- `feat(presets): save and recall detection presets`
+
+### Wed — Media export
+- `feat(export): build ffmpeg arguments for media formats`
+- `feat(api): run export jobs with progress and cancel`
+- `feat(ui): add export menu and progress`
+
+### Thu — NLE export
+- `feat(export): write CMX3600 EDL`
+- `feat(export): write Premiere FCP7 XML`
+- `feat(export): write DaVinci Resolve FCPXML`
+
+### Fri — AI detection and release
+- `feat(detect): add opt-in Silero VAD speech detection`
+- `test(e2e): cover edge cases and mobile flows`
+- `fix: accessibility and polish from review`
+- `chore: release v1.0.0`
+
+**Sprint review:** import each NLE export into Premiere, Resolve and Avid (manual), then `/security-review` and `/code-review`.
+
+---
+
+## Phase 2 backlog
+
+Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries).
