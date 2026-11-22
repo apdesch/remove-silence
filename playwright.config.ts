@@ -9,17 +9,26 @@ const config = defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  use: { baseURL: BASE_URL, trace: "on-first-retry" },
+  use: {
+    baseURL: BASE_URL,
+    trace: "on-first-retry"
+  },
   projects: [
-    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile-pixel", use: { ...devices["Pixel 7"] } },
+    {
+      name: "desktop-chromium",
+      use: { ...devices["Desktop Chrome"] }
+    },
+    {
+      name: "mobile-pixel",
+      use: { ...devices["Pixel 7"] }
+    }
   ],
   webServer: {
     command: `pnpm build && pnpm exec next start -H 127.0.0.1 -p ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !isCI,
-    timeout: 180_000,
-  },
+    timeout: 180_000
+  }
 });
 
 export default config;

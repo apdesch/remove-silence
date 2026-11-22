@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { framesToSeconds, secondsToFrames, type FrameRate } from "@/lib/timecode/frameRate";
+import {
+  framesToSeconds,
+  secondsToFrames,
+  type FrameRate
+} from "@/lib/timecode/frameRate";
 import { framesToTimecode, timecodeToFrames } from "@/lib/timecode/smpte";
 
-const fps24: FrameRate = { numerator: 24, denominator: 1 };
-const fps23976: FrameRate = { numerator: 24000, denominator: 1001 };
-const fps25: FrameRate = { numerator: 25, denominator: 1 };
+const fps24: FrameRate = {
+  numerator: 24,
+  denominator: 1
+};
+const fps23976: FrameRate = {
+  numerator: 24000,
+  denominator: 1001
+};
+const fps25: FrameRate = {
+  numerator: 25,
+  denominator: 1
+};
 
 describe("framesToTimecode (non-drop-frame)", () => {
   it("formats frame counts", () => {
@@ -28,7 +41,10 @@ describe("framesToTimecode (non-drop-frame)", () => {
     expect(framesToTimecode(-1, fps24)).toBeNull();
     expect(framesToTimecode(1.5, fps24)).toBeNull();
     expect(framesToTimecode(Number.NaN, fps24)).toBeNull();
-    expect(framesToTimecode(10, { numerator: 0, denominator: 1 })).toBeNull();
+    expect(framesToTimecode(10, {
+      numerator: 0,
+      denominator: 1
+    })).toBeNull();
   });
 });
 

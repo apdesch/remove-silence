@@ -3,41 +3,54 @@ import { SILENCE_FLOOR_DB, computeWindowLevels } from "@/lib/detect/levels";
 
 const SAMPLE_RATE = 16_000;
 const WINDOW_SIZE = 160;
+const FLOOR = SILENCE_FLOOR_DB;
 
-const squareWave = (length: number, amplitude: number) =>
-  Float32Array.from({ length }, (_, index) => (index % 2 === 0 ? amplitude : -amplitude));
+const squareWave = (length: number, amplitude: number) => {
+  return Float32Array.from({ length }, (_, index) => {
+    return index % 2 === 0 ? amplitude : -amplitude;
+  });
+};
+
+const levelsOf = (samples: Float32Array) => {
+  return Array.from(computeWindowLevels(samples, SAMPLE_RATE));
+};
+
+const join = (...parts: Float32Array[]) => {
+  return Float32Array.from(parts.flatMap((part) => Array.from(part)));
+};
 
 describe("computeWindowLevels", () => {
   it("measures full scale as 0 dBFS", () => {
-    const levels = computeWindowLevels(squareWave(WINDOW_SIZE * 3, 1), SAMPLE_RATE);
-    expect(Array.from(levels)).toEqual([0, 0, 0]);
+    expect(levelsOf(squareWave(WINDOW_SIZE * 3, 1))).toEqual([0, 0, 0]);
   });
 
   it("measures half scale as about -6 dBFS", () => {
-    const [level] = computeWindowLevels(squareWave(WINDOW_SIZE, 0.5), SAMPLE_RATE);
+    const [level] = levelsOf(squareWave(WINDOW_SIZE, 0.5));
     expect(level).toBeCloseTo(-6.02, 2);
   });
 
   it("clamps digital silence to the floor", () => {
-    const levels = computeWindowLevels(new Float32Array(WINDOW_SIZE * 2), SAMPLE_RATE);
-    expect(Array.from(levels)).toEqual([SILENCE_FLOOR_DB, SILENCE_FLOOR_DB]);
+    const silence = new Float32Array(WINDOW_SIZE * 2);
+    expect(levelsOf(silence)).toEqual([FLOOR, FLOOR]);
   });
 
   it("keeps a separate level per window", () => {
-    const samples = Float32Array.from([...squareWave(WINDOW_SIZE, 1), ...new Float32Array(WINDOW_SIZE)]);
-    expect(Array.from(computeWindowLevels(samples, SAMPLE_RATE))).toEqual([0, SILENCE_FLOOR_DB]);
+    const silence = new Float32Array(WINDOW_SIZE);
+    const samples = join(squareWave(WINDOW_SIZE, 1), silence);
+    expect(levelsOf(samples)).toEqual([0, FLOOR]);
   });
 
   it("measures a trailing partial window on its own samples", () => {
-    const samples = Float32Array.from([...squareWave(WINDOW_SIZE, 0.1), ...squareWave(10, 1)]);
-    const levels = computeWindowLevels(samples, SAMPLE_RATE);
+    const samples = join(squareWave(WINDOW_SIZE, 0.1), squareWave(10, 1));
+    const levels = levelsOf(samples);
     expect(levels).toHaveLength(2);
     expect(levels[1]).toBe(0);
   });
 
   it("returns no levels for empty audio or an invalid sample rate", () => {
-    expect(computeWindowLevels(new Float32Array(0), SAMPLE_RATE)).toHaveLength(0);
-    expect(computeWindowLevels(squareWave(100, 1), 0)).toHaveLength(0);
-    expect(computeWindowLevels(squareWave(100, 1), Number.NaN)).toHaveLength(0);
+    const wave = squareWave(100, 1);
+    expect(levelsOf(new Float32Array(0))).toHaveLength(0);
+    expect(computeWindowLevels(wave, 0)).toHaveLength(0);
+    expect(computeWindowLevels(wave, Number.NaN)).toHaveLength(0);
   });
 });
