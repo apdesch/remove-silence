@@ -1,0 +1,100 @@
+type KeyPress = Readonly<{
+  key: string;
+  code: string;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  metaKey: boolean;
+}>;
+type Platform = "mac" | "other";
+
+const MODIFIERS = ["Ctrl", "Alt", "Shift", "Meta"] as const;
+const MODIFIER_KEYS = new Set(["Control", "Alt", "Shift", "Meta", "OS"]);
+const NAMED_CODES = new Set([
+  "Space",
+  "Enter",
+  "Escape",
+  "Tab",
+  "Backspace",
+  "Delete",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown"
+]);
+const KEY_LABELS: Readonly<Record<string, string>> = {
+  ArrowLeft: "←",
+  ArrowRight: "→",
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Slash: "/",
+  Backslash: "\\",
+  Equal: "=",
+  Minus: "−",
+  Comma: ",",
+  Period: ".",
+  Semicolon: ";",
+  Quote: "'",
+  Backquote: "`"
+};
+const MODIFIER_LABELS: Readonly<Record<Platform, readonly string[]>> = {
+  mac: ["⌃", "⌥", "⇧", "⌘"],
+  other: ["Ctrl", "Alt", "Shift", "Super"]
+};
+
+const isModifier = (part: string) => {
+  return (MODIFIERS as readonly string[]).includes(part);
+};
+
+const mainKeyFromPress = ({ key, code }: KeyPress) => {
+  if (/^[a-z]$/i.test(key)) return key.toUpperCase();
+  const digit = /^Digit(\d)$/.exec(code)?.[1];
+  if (digit) return digit;
+  if (NAMED_CODES.has(code) || /^F\d{1,2}$/.test(code)) return code;
+  return code.length > 0 ? code : null;
+};
+
+const comboFromPress = (press: KeyPress) => {
+  if (MODIFIER_KEYS.has(press.key)) return null;
+  const mainKey = mainKeyFromPress(press);
+  if (!mainKey) return null;
+  const held = [press.ctrlKey, press.altKey, press.shiftKey, press.metaKey];
+  const modifiers = MODIFIERS.filter((_, index) => held[index]);
+  return [...modifiers, mainKey].join("+");
+};
+
+const normalizeCombo = (text: string) => {
+  const parts = text.split("+").map((part) => part.trim());
+  const mainKey = parts.at(-1);
+  const modifiers = parts.slice(0, -1);
+  const hasDuplicates = new Set(modifiers).size !== modifiers.length;
+  const isValid =
+    Boolean(mainKey) &&
+    !isModifier(mainKey ?? "") &&
+    modifiers.every(isModifier) &&
+    !hasDuplicates;
+  if (!isValid) return null;
+  const ordered = MODIFIERS.filter((modifier) => modifiers.includes(modifier));
+  return [...ordered, mainKey].join("+");
+};
+
+const getComboLabelParts = (combo: string, platform: Platform) => {
+  const normalized = normalizeCombo(combo);
+  if (!normalized) return [];
+  const parts = normalized.split("+");
+  const mainKey = parts.at(-1) ?? "";
+  const modifierLabels = parts.slice(0, -1).map((modifier) => {
+    const index = MODIFIERS.indexOf(modifier as (typeof MODIFIERS)[number]);
+    return MODIFIER_LABELS[platform][index] ?? modifier;
+  });
+  return [...modifierLabels, KEY_LABELS[mainKey] ?? mainKey];
+};
+
+export type { KeyPress };
+export { comboFromPress, getComboLabelParts, normalizeCombo };
