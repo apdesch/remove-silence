@@ -10,23 +10,22 @@ type WindowRun = Readonly<{ startWindow: number; endWindow: number }>;
 
 const FLOAT_TOLERANCE = 1e-6;
 
-const findSilenceEdges = (levels: Float32Array, thresholdDb: number) => {
-  const isSilent = Array.from(levels, (level) => level < thresholdDb);
-  const isEdge = (index: number) => {
-    return (isSilent[index] ?? false) !== (isSilent[index - 1] ?? false);
+const openRun = (windowIndex: number) => {
+  return {
+    startWindow: windowIndex,
+    endWindow: windowIndex + 1
   };
-  return Array.from({ length: isSilent.length + 1 }, (_, index) => index)
-    .filter(isEdge);
 };
 
-const pairEdges = (edges: readonly number[]): readonly WindowRun[] => {
-  return edges.flatMap((edge, index) => {
-    if (index % 2 !== 0) return [];
-    return [{
-      startWindow: edge,
-      endWindow: edges[index + 1] ?? edge
-    }];
-  });
+const findWindowRuns = (levels: Float32Array, thresholdDb: number) => {
+  const runs: ReturnType<typeof openRun>[] = [];
+  for (const [index, level] of levels.entries()) {
+    if (level >= thresholdDb) continue;
+    const currentRun = runs.at(-1);
+    if (currentRun?.endWindow === index) currentRun.endWindow = index + 1;
+    else runs.push(openRun(index));
+  }
+  return runs as readonly WindowRun[];
 };
 
 const areSettingsValid = (settings: SilentRunSettings) => {
@@ -51,7 +50,7 @@ const findSilentRuns = (levels: Float32Array, settings: SilentRunSettings) => {
   const isLongEnough = ({ startWindow, endWindow }: WindowRun) => {
     return endWindow - startWindow >= minimumWindows;
   };
-  return pairEdges(findSilenceEdges(levels, thresholdDb))
+  return findWindowRuns(levels, thresholdDb)
     .filter(isLongEnough)
     .map(toSeconds);
 };
