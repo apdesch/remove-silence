@@ -24,6 +24,7 @@ describe("getErrorMessage", () => {
       "unreadable",
       "no-audio",
       "invalid-duration",
+      "not-found",
       "unexpected"
     ];
     codes.forEach((code) => {

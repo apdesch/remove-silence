@@ -1,35 +1,10 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-
-const FIXTURE_DIRECTORY = join("test-results", "fixtures");
-const SAMPLE_PATH = join(FIXTURE_DIRECTORY, "upload-sample.mp4");
-
-const createSample = () => {
-  mkdirSync(FIXTURE_DIRECTORY, { recursive: true });
-  execFileSync("ffmpeg", [
-    "-y",
-    "-v",
-    "error",
-    "-f",
-    "lavfi",
-    "-i",
-    "testsrc=size=160x90:rate=25:duration=1",
-    "-f",
-    "lavfi",
-    "-i",
-    "sine=frequency=440:duration=1",
-    "-shortest",
-    SAMPLE_PATH
-  ]);
-  return readFileSync(SAMPLE_PATH);
-};
+import { createSample } from "./fixtures";
 
 test.describe("POST /api/media", () => {
   test("stores a media file and returns its details", async ({ request }) => {
     const response = await request.post("/api/media", {
-      data: createSample(),
+      data: createSample("upload-sample.mp4"),
       headers: { "x-file-name": encodeURIComponent("take 1.mp4") }
     });
     expect(response.status()).toBe(201);

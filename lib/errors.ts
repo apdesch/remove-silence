@@ -6,6 +6,7 @@ const ERROR_MESSAGES = {
   "unreadable": "That file isn't an audio or video file this app can read.",
   "no-audio": "That file has no audio track.",
   "invalid-duration": "That file's length couldn't be read.",
+  "not-found": "That media file is no longer available.",
   "unexpected": "Something went wrong. Please try again."
 } as const;
 
