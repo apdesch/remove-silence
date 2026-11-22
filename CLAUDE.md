@@ -19,6 +19,8 @@
   - Short, rare comments. No JSDoc.
   - Functions do one job. A coordinator's job is running named steps in order (see `storeUpload`). Lint caps app
     functions at 20 lines, 8 statements and complexity 8; tests are exempt.
+  - Write coordinators like `storeUpload`: each step is a named function, followed by its one-line early return,
+    with a blank line between steps. Detail (validation, cleanup, building objects) lives inside the steps.
 - Performance: no needless re-renders; memoise derived data; keep hot paths lean.
 - Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
   default state.
