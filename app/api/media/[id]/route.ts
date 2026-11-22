@@ -1,0 +1,32 @@
+import { errorResponse } from "@/lib/errors";
+import parseByteRange from "@/lib/media/byteRange";
+import readMedia from "@/lib/server/readMedia";
+import { isMediaId, removeMedia } from "@/lib/server/storage";
+import { rangeNotSatisfiable, streamSource } from "@/lib/server/streamSource";
+import withLocalGuard from "@/lib/server/withLocalGuard";
+
+type Context = RouteContext<"/api/media/[id]">;
+
+const GET = withLocalGuard<Context>(async (request, context) => {
+  const { id } = await context.params;
+
+  const media = await readMedia(id);
+  if (!media) return errorResponse("not-found", 404);
+
+  const { record, paths } = media;
+  const range = parseByteRange(request.headers.get("range"), record.sizeBytes);
+  if (range.kind === "invalid") return rangeNotSatisfiable(record.sizeBytes);
+
+  return streamSource(record, paths.source, range);
+});
+
+const DELETE = withLocalGuard<Context>(async (_request, context) => {
+  const { id } = await context.params;
+  if (!isMediaId(id)) return errorResponse("not-found", 404);
+
+  await removeMedia(id);
+
+  return new Response(null, { status: 204 });
+});
+
+export { DELETE, GET };

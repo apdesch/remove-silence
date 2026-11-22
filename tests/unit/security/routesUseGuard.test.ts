@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const API_DIRECTORY = join(process.cwd(), "app", "api");
+const guardCall = /withLocalGuard(<[^>]+>)?\(/;
 
 const findRouteFiles = async () => {
   const entries = await readdir(API_DIRECTORY, {
@@ -21,7 +22,7 @@ describe("API routes", () => {
       return readFile(file, "utf8");
     }));
     const unguarded = files.filter((_, index) => {
-      return !sources[index]?.includes("withLocalGuard(");
+      return !guardCall.test(sources[index] ?? "");
     });
     expect(files.length).toBeGreaterThan(0);
     expect(unguarded).toEqual([]);
