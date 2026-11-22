@@ -106,4 +106,10 @@ const makeFixtures = () => {
 
 if (import.meta.main) makeFixtures();
 
-export { fixturePath, makeFixtures };
+export {
+  SEGMENTS,
+  fixturePath,
+  makeFixtures,
+  silenceRanges,
+  totalSeconds
+};

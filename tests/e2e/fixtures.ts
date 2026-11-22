@@ -18,4 +18,14 @@ const uploadFixture = async (request: APIRequestContext, name: string) => {
   return (await response.json()) as UploadedMedia;
 };
 
-export { readFixture, uploadFixture };
+const fetchPcm = async (request: APIRequestContext, id: string) => {
+  const response = await request.get(`/api/media/${id}/pcm`);
+  const body = await response.body();
+  const bytes = body.buffer.slice(
+    body.byteOffset,
+    body.byteOffset + body.byteLength
+  );
+  return new Float32Array(bytes);
+};
+
+export { fetchPcm, readFixture, uploadFixture };
