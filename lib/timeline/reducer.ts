@@ -1,4 +1,5 @@
 import type { FrameRange } from "@/lib/detect/frameRegions";
+import trimRegion, { type RegionEdge } from "./trim";
 
 type RegionState = "remove" | "keep";
 type Region = Readonly<{ id: string; start: number; end: number; state: RegionState }>;
@@ -10,7 +11,8 @@ type TimelineDocument = Readonly<{
 type TimelineAction =
   | Readonly<{ type: "replaceRegions"; ranges: readonly FrameRange[] }>
   | Readonly<{ type: "toggleKeep"; id: string }>
-  | Readonly<{ type: "deleteRegion"; id: string }>;
+  | Readonly<{ type: "deleteRegion"; id: string }>
+  | Readonly<{ type: "trimRegion"; id: string; edge: RegionEdge; frame: number }>;
 
 const createTimelineDocument = (totalFrames: number): TimelineDocument => ({ totalFrames, regions: [], cuts: null });
 
@@ -24,17 +26,24 @@ const toggleRegionState = (region: Region): Region => ({
   state: region.state === "remove" ? "keep" : "remove",
 });
 
-const timelineReducer = (document: TimelineDocument, action: TimelineAction): TimelineDocument => {
+const toggleKeep = (document: TimelineDocument, id: string): TimelineDocument => ({
+  ...document,
+  regions: document.regions.map((region) => (region.id === id ? toggleRegionState(region) : region)),
+});
+
+const deleteRegion = (document: TimelineDocument, id: string): TimelineDocument => ({
+  ...document,
+  regions: document.regions.filter((region) => region.id !== id),
+});
+
+const timelineReducer =(document: TimelineDocument, action: TimelineAction): TimelineDocument => {
   if (action.type === "replaceRegions") return { ...document, regions: createRegions(action.ranges), cuts: null };
   if (document.cuts !== null || !hasRegion(document, action.id)) return document;
-  if (action.type === "toggleKeep") {
-    return {
-      ...document,
-      regions: document.regions.map((region) => (region.id === action.id ? toggleRegionState(region) : region)),
-    };
-  }
-  return { ...document, regions: document.regions.filter((region) => region.id !== action.id) };
+  if (action.type === "toggleKeep") return toggleKeep(document, action.id);
+  if (action.type === "deleteRegion") return deleteRegion(document, action.id);
+  const regions = trimRegion(document.regions, action.id, action.edge, action.frame, document.totalFrames);
+  return regions === document.regions ? document : { ...document, regions };
 };
 
-export type { TimelineDocument };
+export type { Region, TimelineDocument };
 export { createTimelineDocument, timelineReducer };
