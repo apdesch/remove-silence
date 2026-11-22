@@ -5,9 +5,15 @@ import { framesToTimecode } from "@/lib/timecode/smpte";
 const TIMECODE_PLACEHOLDER = "--:--:--:--";
 const EMPTY_VALUE = "—";
 
-const isFiniteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+const isFiniteNumber = (value: unknown): value is number => {
+  return typeof value === "number" && Number.isFinite(value);
+};
 
-const formatTimecode = (frameCount?: number | null, rate?: FrameRate | null, options: { dropFrame?: boolean } = {}) => {
+const formatTimecode = (
+  frameCount?: number | null,
+  rate?: FrameRate | null,
+  options: { dropFrame?: boolean } = {},
+) => {
   if (frameCount == null || rate == null) return TIMECODE_PLACEHOLDER;
   return framesToTimecode(frameCount, rate, options) ?? TIMECODE_PLACEHOLDER;
 };
@@ -18,7 +24,8 @@ const formatDuration = (seconds?: number | null) => {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor(totalSeconds / 60) % 60;
   const remainingSeconds = padTwo(totalSeconds % 60);
-  return hours > 0 ? `${hours}:${padTwo(minutes)}:${remainingSeconds}` : `${minutes}:${remainingSeconds}`;
+  if (hours > 0) return `${hours}:${padTwo(minutes)}:${remainingSeconds}`;
+  return `${minutes}:${remainingSeconds}`;
 };
 
 const formatDecibels = (decibels?: number | null) => {
@@ -27,4 +34,10 @@ const formatDecibels = (decibels?: number | null) => {
   return `${rounded.toFixed(1)} dB`;
 };
 
-export { EMPTY_VALUE, TIMECODE_PLACEHOLDER, formatDecibels, formatDuration, formatTimecode };
+export {
+  EMPTY_VALUE,
+  TIMECODE_PLACEHOLDER,
+  formatDecibels,
+  formatDuration,
+  formatTimecode,
+};

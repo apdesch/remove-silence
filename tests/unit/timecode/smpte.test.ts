@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { framesToSeconds, secondsToFrames, type FrameRate } from "@/lib/timecode/frameRate";
+import {
+  framesToSeconds,
+  secondsToFrames,
+  type FrameRate,
+} from "@/lib/timecode/frameRate";
 import { framesToTimecode, timecodeToFrames } from "@/lib/timecode/smpte";
 
 const fps24: FrameRate = { numerator: 24, denominator: 1 };

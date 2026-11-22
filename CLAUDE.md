@@ -6,7 +6,11 @@
 - Code style (PLAN.md §3, mostly enforced by ESLint):
   - Arrow functions only. No classes.
   - Declare first, then export: `const makeFile = () => {}; export default makeFile;`. Helper modules use `export { a, b }`.
-  - Simple `if` on one line: `if (!file) return null;`.
+  - Simple `if` on one line: `if (!file) return null;`. If it won't fit, name the condition first
+    (`const isLocked = …; if (isLocked) return document;`) instead of breaking the line.
+  - Lines are at most 80 columns (URLs, regexes and `eslint-disable` comments excepted).
+  - An arrow function whose body doesn't fit beside the `=>` gets braces and `return`, never a
+    bare expression on the next line.
   - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.
   - Functional: `map`/`filter`/`reduce` over loops, no `let`, no mutation. Loops only for real performance gains, with a
     one-line reason.

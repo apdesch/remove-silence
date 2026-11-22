@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createTimelineDocument, timelineReducer, type TimelineDocument } from "@/lib/timeline/reducer";
+import {
+  createTimelineDocument,
+  timelineReducer,
+  type TimelineDocument,
+} from "@/lib/timeline/reducer";
 
 const detected = timelineReducer(createTimelineDocument(1000), {
   type: "replaceRegions",
@@ -8,6 +12,18 @@ const detected = timelineReducer(createTimelineDocument(1000), {
     { start: 400, end: 450 },
   ],
 });
+const cutDocument: TimelineDocument = {
+  ...detected,
+  cuts: [{ start: 0, end: 100 }],
+};
+
+const toggleKeep = (document: TimelineDocument, id: string) => {
+  return timelineReducer(document, { type: "toggleKeep", id });
+};
+
+const deleteRegion = (document: TimelineDocument, id: string) => {
+  return timelineReducer(document, { type: "deleteRegion", id });
+};
 
 describe("replaceRegions", () => {
   it("creates regions marked for removal with stable ids", () => {
@@ -18,39 +34,39 @@ describe("replaceRegions", () => {
   });
 
   it("clears any previous cut", () => {
-    const cutDocument: TimelineDocument = { ...detected, cuts: [{ start: 0, end: 100 }] };
-    expect(timelineReducer(cutDocument, { type: "replaceRegions", ranges: [] }).cuts).toBeNull();
+    const action = { type: "replaceRegions", ranges: [] } as const;
+    expect(timelineReducer(cutDocument, action).cuts).toBeNull();
   });
 });
 
 describe("toggleKeep", () => {
   it("switches a region between remove and keep", () => {
-    const kept = timelineReducer(detected, { type: "toggleKeep", id: "region-100" });
+    const kept = toggleKeep(detected, "region-100");
     expect(kept.regions[0]?.state).toBe("keep");
-    expect(timelineReducer(kept, { type: "toggleKeep", id: "region-100" }).regions[0]?.state).toBe("remove");
+    expect(toggleKeep(kept, "region-100").regions[0]?.state).toBe("remove");
   });
 
   it("leaves other regions untouched", () => {
-    const kept = timelineReducer(detected, { type: "toggleKeep", id: "region-100" });
+    const kept = toggleKeep(detected, "region-100");
     expect(kept.regions[1]).toBe(detected.regions[1]);
   });
 });
 
 describe("deleteRegion", () => {
   it("removes the region marker", () => {
-    const remaining = timelineReducer(detected, { type: "deleteRegion", id: "region-100" });
-    expect(remaining.regions.map((region) => region.id)).toEqual(["region-400"]);
+    const remaining = deleteRegion(detected, "region-100");
+    const ids = remaining.regions.map((region) => region.id);
+    expect(ids).toEqual(["region-400"]);
   });
 });
 
 describe("no-op actions keep the same document", () => {
   it("ignores unknown ids", () => {
-    expect(timelineReducer(detected, { type: "toggleKeep", id: "missing" })).toBe(detected);
-    expect(timelineReducer(detected, { type: "deleteRegion", id: "missing" })).toBe(detected);
+    expect(toggleKeep(detected, "missing")).toBe(detected);
+    expect(deleteRegion(detected, "missing")).toBe(detected);
   });
 
   it("ignores region edits after a ripple delete", () => {
-    const cutDocument: TimelineDocument = { ...detected, cuts: [{ start: 0, end: 100 }] };
-    expect(timelineReducer(cutDocument, { type: "toggleKeep", id: "region-100" })).toBe(cutDocument);
+    expect(toggleKeep(cutDocument, "region-100")).toBe(cutDocument);
   });
 });

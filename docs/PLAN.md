@@ -32,7 +32,12 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 - **Declare first, then export.** `const makeFile = () => {}; export default makeFile;` One main thing per file means a
   default export (`import/prefer-default-export`). A module of related helpers uses `export { a, b };`.
 - **One-line `if` when the body is one simple statement:** `if (!file) return null;`. Braces only for multi-line bodies
-  (`curly: multi-or-nest`).
+  (`curly: multi-or-nest`). If it won't fit in 80 columns, name the condition in a variable first.
+- **80-column lines** (`max-len`; URLs, regexes and `eslint-disable` comments excepted). Wrap at natural points:
+  parameters one per line, long conditions into named variables, long calls split into steps.
+- **Arrow bodies stay beside the arrow** (`implicit-arrow-linebreak`). If the body doesn't fit on the `=>` line, use
+  braces and `return`:
+  `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`
 - **Clear names.** Write names out: `makeFile`, `appendEmoji(text)`, `regions`, `index`. No single letters (`id-length`;
   only `_`, `x`, `y` are allowed). Widely known short forms like `ctx` are acceptable but spelled-out names are preferred.
 - **Functional.** Pure functions, `map`/`filter`/`reduce`/`flatMap` over loops. No mutation, no `let`
