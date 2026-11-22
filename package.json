@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "fixtures": "node scripts/makeFixtures.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test && pnpm test:e2e"
   },
   "dependencies": {

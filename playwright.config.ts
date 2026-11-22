@@ -6,6 +6,7 @@ const isCI = Boolean(process.env.CI);
 
 const config = defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/globalSetup.ts",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

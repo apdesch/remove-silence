@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { createSample } from "./fixtures";
+import { readFixture } from "./fixtures";
 
 test.describe("POST /api/media", () => {
   test("stores a media file and returns its details", async ({ request }) => {
     const response = await request.post("/api/media", {
-      data: createSample("upload-sample.mp4"),
+      data: readFixture("tone-silence.mp4"),
       headers: { "x-file-name": encodeURIComponent("take 1.mp4") }
     });
     expect(response.status()).toBe(201);

@@ -1,42 +1,21 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import type { APIRequestContext } from "@playwright/test";
+import { fixturePath } from "../../scripts/makeFixtures";
 
-const FIXTURE_DIRECTORY = join("test-results", "fixtures");
-
-const createSample = (name: string) => {
-  const path = join(FIXTURE_DIRECTORY, name);
-  mkdirSync(FIXTURE_DIRECTORY, { recursive: true });
-  execFileSync("ffmpeg", [
-    "-y",
-    "-v",
-    "error",
-    "-f",
-    "lavfi",
-    "-i",
-    "testsrc=size=160x90:rate=25:duration=1",
-    "-f",
-    "lavfi",
-    "-i",
-    "sine=frequency=440:duration=1",
-    "-shortest",
-    path
-  ]);
-  return readFileSync(path);
+type UploadedMedia = {
+  id: string;
+  sizeBytes: number;
+  info: { durationSeconds: number };
 };
 
-const uploadSample = async (request: APIRequestContext, name: string) => {
+const readFixture = (name: string) => readFileSync(fixturePath(name));
+
+const uploadFixture = async (request: APIRequestContext, name: string) => {
   const response = await request.post("/api/media", {
-    data: createSample(name),
+    data: readFixture(name),
     headers: { "x-file-name": name }
   });
-  const media = await response.json();
-  return media as {
-    id: string;
-    sizeBytes: number;
-    info: { durationSeconds: number };
-  };
+  return (await response.json()) as UploadedMedia;
 };
 
-export { createSample, uploadSample };
+export { readFixture, uploadFixture };

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { uploadSample } from "./fixtures";
+import { uploadFixture } from "./fixtures";
 
 test.describe("DELETE /api/media/:id", () => {
   test("removes the media so it can no longer be streamed", async ({
     request
   }) => {
-    const media = await uploadSample(request, "delete-me.mp4");
+    const media = await uploadFixture(request, "tone-silence.mp4");
     const deleted = await request.delete(`/api/media/${media.id}`);
     expect(deleted.status()).toBe(204);
     expect((await request.get(`/api/media/${media.id}`)).status()).toBe(404);
