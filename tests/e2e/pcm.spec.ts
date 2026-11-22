@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { uploadSample } from "./fixtures";
+import { uploadFixture } from "./fixtures";
 
 const rootMeanSquare = (samples: Float32Array) => {
   const sum = samples.reduce((total, sample) => total + sample * sample, 0);
@@ -10,7 +10,7 @@ test.describe("GET /api/media/:id/pcm", () => {
   test("returns the whole file as 16 kHz mono float audio", async ({
     request
   }) => {
-    const media = await uploadSample(request, "pcm.mp4");
+    const media = await uploadFixture(request, "tone-silence.mp4");
     const response = await request.get(`/api/media/${media.id}/pcm`);
     expect(response.status()).toBe(200);
     expect(response.headers()["x-sample-rate"]).toBe("16000");

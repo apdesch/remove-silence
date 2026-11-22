@@ -147,9 +147,40 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
-- `chore: release v1.0.0`
 
 **Sprint review:** import each NLE export into Premiere, Resolve and Avid (manual), then `/security-review` and `/code-review`.
+
+---
+
+## Sprint 5 — Hover docs, final audit and release
+
+**Goal:** the code explains itself in VS Code hovers, carries no bloat, and ships as v1.0.0.
+
+### Mon — Hover documentation
+- `docs: add hover documentation for timecode and detection`
+- `docs: add hover documentation for media, ffmpeg and timeline`
+  - Every **public** function of a module gets a short description and an `@example` that shows real input and
+    output (e.g. frame 1800 at 29.97 DF → `00:01:00;02`). Math-heavy code (drop-frame, RMS/dBFS, snapping, ranges,
+    ffmpeg arguments) also gets a line on *why* it works that way.
+  - Small internal helpers stay undocumented; their names already say what they do.
+  - **Where:** one documented entry file per area (`lib/timecode/index.ts`, `lib/detect/index.ts`,
+    `lib/media/index.ts`, `lib/timeline/index.ts`, `lib/server/index.ts`). Each re-exports the area's public
+    functions as `const` aliases with the docs attached, so VS Code shows them on hover wherever they're used.
+    Implementation files stay comment-free.
+  - A `no-restricted-imports` rule makes code outside an area import through its entry file, so hovers always come
+    from the documented version. Unit tests may still import internals directly.
+
+### Tue — Final audit
+- `chore: audit report` (posted for review, not committed)
+  - Unused code: knip plus the compiler's unused checks (already enforced) and a manual pass for code that is
+    used but no longer needed.
+  - Duplication: shared helpers that drifted into near-copies (e.g. `isWholeNonNegative` lives in two modules).
+  - Performance: profile detection on a 2-hour file, check for needless re-renders, check client bundle size.
+  - Dependencies: anything replaceable by a few lines of our own code, or by the platform.
+- One focused `refactor:` / `perf:` commit per finding, each reviewed separately.
+
+### Wed — Release
+- `chore: release v1.0.0`
 
 ---
 

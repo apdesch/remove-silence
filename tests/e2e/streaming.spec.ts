@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { uploadSample } from "./fixtures";
+import { uploadFixture } from "./fixtures";
 
 test.describe("GET /api/media/:id", () => {
   test("streams the whole file", async ({ request }) => {
-    const media = await uploadSample(request, "stream-full.mp4");
+    const media = await uploadFixture(request, "tone-silence.mp4");
     const response = await request.get(`/api/media/${media.id}`);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toBe("video/mp4");
@@ -12,7 +12,7 @@ test.describe("GET /api/media/:id", () => {
   });
 
   test("streams a byte range for seeking", async ({ request }) => {
-    const media = await uploadSample(request, "stream-range.mp4");
+    const media = await uploadFixture(request, "tone-silence.mp4");
     const headers = { range: "bytes=0-99" };
     const response = await request.get(`/api/media/${media.id}`, { headers });
     expect(response.status()).toBe(206);
@@ -23,7 +23,7 @@ test.describe("GET /api/media/:id", () => {
   });
 
   test("rejects ranges past the end", async ({ request }) => {
-    const media = await uploadSample(request, "stream-bad-range.mp4");
+    const media = await uploadFixture(request, "tone-silence.mp4");
     const headers = { range: `bytes=${media.sizeBytes}-` };
     const response = await request.get(`/api/media/${media.id}`, { headers });
     expect(response.status()).toBe(416);
