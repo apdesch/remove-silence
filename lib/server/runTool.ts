@@ -30,29 +30,38 @@ const classifyError = (error: unknown): ToolError => {
   return "failed";
 };
 
+const toExecOptions = (options: ToolOptions) => {
+  return {
+    timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    maxBuffer: options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES,
+    windowsHide: true,
+    encoding: "utf8"
+  } as const;
+};
+
+const toFailure = (error: unknown): ToolResult => {
+  const stderr = readField(error, "stderr");
+  return {
+    ok: false,
+    error: classifyError(error),
+    stderr: typeof stderr === "string" ? stderr : ""
+  };
+};
+
 const runTool = async (
   command: string,
   args: readonly string[],
   options: ToolOptions = {}
 ): Promise<ToolResult> => {
   try {
-    const { stdout } = await execFileAsync(command, [...args], {
-      timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-      maxBuffer: options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES,
-      windowsHide: true,
-      encoding: "utf8"
-    });
+    const execOptions = toExecOptions(options);
+    const { stdout } = await execFileAsync(command, [...args], execOptions);
     return {
       ok: true,
       stdout
     };
   } catch (error) {
-    const stderr = readField(error, "stderr");
-    return {
-      ok: false,
-      error: classifyError(error),
-      stderr: typeof stderr === "string" ? stderr : ""
-    };
+    return toFailure(error);
   }
 };
 

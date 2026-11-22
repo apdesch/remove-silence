@@ -102,6 +102,21 @@ const eslintConfig = defineConfig([
     }
   },
   {
+    files: ["app/**/*.{ts,tsx}", "lib/**/*.ts", "instrumentation.ts"],
+    rules: {
+      "max-lines-per-function": [
+        "error",
+        {
+          max: 20,
+          skipBlankLines: true,
+          skipComments: true
+        }
+      ],
+      "max-statements": ["error", 8],
+      complexity: ["error", 8]
+    }
+  },
+  {
     files: ["app/**/route.ts", "instrumentation.ts"],
     rules: { "import/prefer-default-export": "off" }
   },

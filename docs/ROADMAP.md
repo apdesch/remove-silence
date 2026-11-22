@@ -153,6 +153,17 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 ---
 
+## When the repo moves to GitHub
+
+- `ci: run pnpm verify on GitHub Actions`
+  - Runs on every push to `main` and every pull request, on an Ubuntu runner.
+  - Steps: checkout, pnpm (version from `packageManager`), Node 24 with the pnpm cache, `apt-get install ffmpeg`
+    (flite included), `pnpm install --frozen-lockfile`, `playwright install --with-deps chromium`, `pnpm verify`.
+  - Uploads the Playwright report when the e2e run fails.
+  - Built and checked on a real runner once the remote exists; branch protection then requires it to pass before merge.
+
+---
+
 ## Phase 2 backlog
 
 Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries).

@@ -14,6 +14,7 @@ type TimecodeParts = Readonly<{
 }>;
 type TimecodeOptions = Readonly<{ dropFrame?: boolean }>;
 type ParsedTimecode = Readonly<{ parts: TimecodeParts; dropFrame: boolean }>;
+type DropFrameBlocks = ReturnType<typeof getDropFrameBlockSizes>;
 
 const SECONDS_PER_HOUR = 3600;
 const HOURS_PER_DAY = 24;
@@ -34,17 +35,23 @@ const getDropFrameBlockSizes = (timebase: number) => {
   };
 };
 
-const addDroppedLabels = (frameCount: number, timebase: number) => {
-  const blocks = getDropFrameBlockSizes(timebase);
+const countDroppedBefore = (
+  frameCount: number,
+  blocks: DropFrameBlocks
+) => {
   const { dropped, framesPerMinute, framesPerTenMinutes } = blocks;
-  const framesPerDay = framesPerTenMinutes * 6 * HOURS_PER_DAY;
-  const wrappedFrames = frameCount % framesPerDay;
-  const tenMinuteBlocks = Math.floor(wrappedFrames / framesPerTenMinutes);
-  const remainder = wrappedFrames % framesPerTenMinutes;
+  const tenMinuteBlocks = Math.floor(frameCount / framesPerTenMinutes);
+  const remainder = frameCount % framesPerTenMinutes;
   const minutesPastBlock = Math.floor((remainder - dropped) / framesPerMinute);
   const extraMinutes = remainder > dropped ? minutesPastBlock : 0;
-  const droppedSoFar = dropped * (9 * tenMinuteBlocks + extraMinutes);
-  return wrappedFrames + droppedSoFar;
+  return dropped * (9 * tenMinuteBlocks + extraMinutes);
+};
+
+const addDroppedLabels = (frameCount: number, timebase: number) => {
+  const blocks = getDropFrameBlockSizes(timebase);
+  const framesPerDay = blocks.framesPerTenMinutes * 6 * HOURS_PER_DAY;
+  const wrappedFrames = frameCount % framesPerDay;
+  return wrappedFrames + countDroppedBefore(wrappedFrames, blocks);
 };
 
 const countDroppedLabels = (parts: TimecodeParts, timebase: number) => {
@@ -120,17 +127,24 @@ const framesToTimecode = (
   return joinParts(splitFrames(labelCount, timebase), dropFrame);
 };
 
+const dropFrameToFrames = (
+  parts: TimecodeParts,
+  rate: FrameRate,
+  timebase: number
+) => {
+  const isValidDrop =
+    isDropFrameRate(rate) && !isDroppedLabel(parts, timebase);
+  if (!isValidDrop) return null;
+  return countLabels(parts, timebase) - countDroppedLabels(parts, timebase);
+};
+
 const timecodeToFrames = (text: string, rate: FrameRate): number | null => {
   if (!isValidFrameRate(rate)) return null;
   const parsed = parseTimecode(text);
   const timebase = getTimebase(rate);
   if (!parsed || !arePartsInRange(parsed.parts, timebase)) return null;
-  const { parts, dropFrame } = parsed;
-  if (!dropFrame) return countLabels(parts, timebase);
-  const isValidDrop =
-    isDropFrameRate(rate) && !isDroppedLabel(parts, timebase);
-  if (!isValidDrop) return null;
-  return countLabels(parts, timebase) - countDroppedLabels(parts, timebase);
+  if (!parsed.dropFrame) return countLabels(parsed.parts, timebase);
+  return dropFrameToFrames(parsed.parts, rate, timebase);
 };
 
 export { framesToTimecode, timecodeToFrames };
