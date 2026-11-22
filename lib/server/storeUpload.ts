@@ -1,5 +1,6 @@
 import { stat } from "node:fs/promises";
 import type { ReadableStream } from "node:stream/web";
+import type { ProbeResult } from "@/lib/media/probe";
 import sanitizeFileName from "@/lib/media/sanitizeFileName";
 import probeMedia from "./probeMedia";
 import {
@@ -18,6 +19,8 @@ type UploadError =
   | "unreadable"
   | "no-audio"
   | "invalid-duration";
+type SavedSource = Readonly<{ id: string; source: string }>;
+type MediaInfo = Extract<ProbeResult, { ok: true }>["info"];
 
 const fail = (error: UploadError) => {
   return {
@@ -26,38 +29,67 @@ const fail = (error: UploadError) => {
   } as const;
 };
 
-const storeUpload = async (request: Request) => {
-  const maxBytes = readUploadLimit();
+const checkRequest = (request: Request, maxBytes: number) => {
   const declaredBytes = Number(request.headers.get("content-length"));
   if (declaredBytes > maxBytes) return fail("too-large");
   if (!request.body) return fail("empty");
-  const body = request.body as unknown as ReadableStream<Uint8Array>;
-  const fileName = sanitizeFileName(request.headers.get("x-file-name"));
+  return null;
+};
+
+const saveSource = async (request: Request, maxBytes: number) => {
   const id = await createMediaId();
-  const paths = getMediaPaths(id);
-  if (!paths) return fail("write-failed");
-  const saved = await saveStream(body, paths.source, maxBytes);
-  if (saved !== "saved") {
-    await removeMedia(id);
-    return fail(saved);
+  const source = getMediaPaths(id)?.source ?? "";
+  const body = request.body as unknown as ReadableStream<Uint8Array>;
+  const saved = await saveStream(body, source, maxBytes);
+  if (saved === "saved") {
+    return {
+      ok: true,
+      id,
+      source
+    } as const;
   }
-  const probe = await probeMedia(paths.source);
-  if (!probe.ok) {
-    await removeMedia(id);
-    return fail(probe.error);
-  }
-  const { size } = await stat(paths.source);
+  await removeMedia(id);
+  return fail(saved);
+};
+
+const inspectSource = async (id: string, source: string) => {
+  const probe = await probeMedia(source);
+  if (!probe.ok) await removeMedia(id);
+  return probe;
+};
+
+const recordMedia = async (
+  request: Request,
+  saved: SavedSource,
+  info: MediaInfo
+) => {
+  const { size } = await stat(saved.source);
   const media = {
-    id,
-    fileName,
+    id: saved.id,
+    fileName: sanitizeFileName(request.headers.get("x-file-name")),
     sizeBytes: size,
-    info: probe.info
+    info
   };
-  await writeMetadata(id, media);
+  await writeMetadata(saved.id, media);
   return {
     ok: true,
     media
   } as const;
+};
+
+const storeUpload = async (request: Request) => {
+  const maxBytes = readUploadLimit();
+
+  const rejected = checkRequest(request, maxBytes);
+  if (rejected) return rejected;
+
+  const saved = await saveSource(request, maxBytes);
+  if (!saved.ok) return saved;
+
+  const inspected = await inspectSource(saved.id, saved.source);
+  if (!inspected.ok) return fail(inspected.error);
+
+  return recordMedia(request, saved, inspected.info);
 };
 
 export type { UploadError };
