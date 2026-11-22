@@ -32,4 +32,5 @@ const toFrameRegions = (runs: readonly SilentRun[], settings: FrameRegionSetting
     .filter(({ start, end }) => end > start);
 };
 
+export type { FrameRange };
 export default toFrameRegions;
