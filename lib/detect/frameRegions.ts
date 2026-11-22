@@ -23,30 +23,37 @@ const areSettingsValid = (settings: FrameRegionSettings) => {
   );
 };
 
+const toFrames = (seconds: number, rate: FrameRate) => {
+  return (seconds * rate.numerator) / rate.denominator;
+};
+
+const snapStartUp = (seconds: number, rate: FrameRate) => {
+  return Math.max(Math.ceil(toFrames(seconds, rate) - FLOAT_TOLERANCE), 0);
+};
+
+const snapEndDown = (seconds: number, settings: FrameRegionSettings) => {
+  const frame = Math.floor(toFrames(seconds, settings.rate) + FLOAT_TOLERANCE);
+  return Math.min(frame, settings.totalFrames);
+};
+
+const toFrameRange = (run: SilentRun, settings: FrameRegionSettings) => {
+  const { preHeadFrames, postTailFrames, totalFrames } = settings;
+  const startFrame = snapStartUp(run.start, settings.rate);
+  const endFrame = snapEndDown(run.end, settings);
+  return {
+    start: startFrame > 0 ? startFrame + postTailFrames : 0,
+    end: endFrame < totalFrames ? endFrame - preHeadFrames : totalFrames
+  };
+};
+
+const hasLength = (range: FrameRange) => range.end > range.start;
+
 const toFrameRegions = (
   runs: readonly SilentRun[],
   settings: FrameRegionSettings
 ): readonly FrameRange[] => {
   if (!areSettingsValid(settings)) return [];
-  const { preHeadFrames, postTailFrames, rate, totalFrames } = settings;
-  const framesPerSecond = rate.numerator / rate.denominator;
-  const snapStartUp = (seconds: number) => {
-    return Math.max(Math.ceil(seconds * framesPerSecond - FLOAT_TOLERANCE), 0);
-  };
-  const snapEndDown = (seconds: number) => {
-    const frame = Math.floor(seconds * framesPerSecond + FLOAT_TOLERANCE);
-    return Math.min(frame, totalFrames);
-  };
-  return runs
-    .map(({ start, end }) => {
-      const startFrame = snapStartUp(start);
-      const endFrame = snapEndDown(end);
-      return {
-        start: startFrame > 0 ? startFrame + postTailFrames : 0,
-        end: endFrame < totalFrames ? endFrame - preHeadFrames : totalFrames
-      };
-    })
-    .filter(({ start, end }) => end > start);
+  return runs.map((run) => toFrameRange(run, settings)).filter(hasLength);
 };
 
 export type { FrameRange };

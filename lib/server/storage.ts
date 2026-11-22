@@ -59,26 +59,31 @@ const limitSize = (maxBytes: number) => {
   });
 };
 
+const openNewFile = (destination: string) => {
+  return createWriteStream(destination, {
+    flags: "wx",
+    mode: 0o600
+  });
+};
+
+const toSaveFailure = (error: unknown): SaveResult => {
+  const message = error instanceof Error ? error.message : "";
+  if (message === TOO_LARGE) return "too-large";
+  if (message === "empty") return "empty";
+  return "write-failed";
+};
+
 const saveStream = async (
   stream: ReadableStream<Uint8Array>,
   destination: string,
   maxBytes: number
 ): Promise<SaveResult> => {
   try {
-    await pipeline(
-      Readable.fromWeb(stream),
-      limitSize(maxBytes),
-      createWriteStream(destination, {
-        flags: "wx",
-        mode: 0o600
-      })
-    );
+    const source = Readable.fromWeb(stream);
+    await pipeline(source, limitSize(maxBytes), openNewFile(destination));
     return "saved";
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    if (message === TOO_LARGE) return "too-large";
-    if (message === "empty") return "empty";
-    return "write-failed";
+    return toSaveFailure(error);
   }
 };
 

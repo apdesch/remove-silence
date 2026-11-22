@@ -46,6 +46,9 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 - **Functional.** Pure functions, `map`/`filter`/`reduce`/`flatMap` over loops. No mutation, no `let`
   (`functional/immutable-data`, `no-let`, `no-loop-statements`). A loop is allowed only where it measurably matters (DSP over
   PCM, canvas drawing), with a one-line `eslint-disable-next-line` giving the reason.
+- **Functions do one job.** If describing it needs an "and", split it. A coordinating function's one job is calling
+  named steps in order (`storeUpload`, `parseProbeOutput`). Extract only when the piece earns a meaningful name, not
+  one-line wrappers. Enforced in app code by `max-lines-per-function` (20), `max-statements` (8) and `complexity` (8).
 - **Comments: short and rare.** No JSDoc, no comment blocks. A comment only explains a non-obvious *why*, in one line.
 - **Performance.** Think about cost: memoise derived data, keep hot paths allocation-light, and draw the waveform on canvas.
   React Compiler (`reactCompiler: true`) is enabled with the first components (milestone 4) to remove needless re-renders.

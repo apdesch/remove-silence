@@ -7,6 +7,10 @@ type KeyPress = Readonly<{
   metaKey: boolean;
 }>;
 type Platform = "mac" | "other";
+type SplitCombo = Readonly<{
+  mainKey: string;
+  modifiers: readonly (string | undefined)[];
+}>;
 
 const MODIFIERS = ["Ctrl", "Alt", "Shift", "Meta"] as const;
 const MODIFIER_KEYS = new Set(["Control", "Alt", "Shift", "Meta", "OS"]);
@@ -72,20 +76,29 @@ const comboFromPress = (press: KeyPress) => {
   return [...modifiers, mainKey].join("+");
 };
 
-const normalizeCombo = (text: string) => {
+const splitCombo = (text: string) => {
   const parts = text.split("+").map((part) => part.trim());
-  const lastPart = parts.at(-1);
-  const mainKey = lastPart?.length === 1 ? lastPart.toUpperCase() : lastPart;
-  const modifiers = parts.slice(0, -1).map(toModifier);
+  const lastPart = parts.at(-1) ?? "";
+  return {
+    mainKey: lastPart.length === 1 ? lastPart.toUpperCase() : lastPart,
+    modifiers: parts.slice(0, -1).map(toModifier)
+  };
+};
+
+const isValidCombo = ({ mainKey, modifiers }: SplitCombo) => {
   const hasDuplicates = new Set(modifiers).size !== modifiers.length;
-  const isValid =
-    Boolean(mainKey) &&
-    !isModifier(mainKey ?? "") &&
-    !modifiers.includes(undefined) &&
-    !hasDuplicates;
-  if (!isValid) return null;
-  const ordered = MODIFIERS.filter((modifier) => modifiers.includes(modifier));
-  return [...ordered, mainKey].join("+");
+  const hasUnknownModifier = modifiers.includes(undefined);
+  const hasMainKey = mainKey.length > 0 && !isModifier(mainKey);
+  return hasMainKey && !hasUnknownModifier && !hasDuplicates;
+};
+
+const normalizeCombo = (text: string) => {
+  const combo = splitCombo(text);
+  if (!isValidCombo(combo)) return null;
+  const ordered = MODIFIERS.filter((modifier) => {
+    return combo.modifiers.includes(modifier);
+  });
+  return [...ordered, combo.mainKey].join("+");
 };
 
 const getComboLabelParts = (combo: string, platform: Platform) => {

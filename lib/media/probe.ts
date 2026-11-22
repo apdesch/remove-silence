@@ -50,6 +50,8 @@ const probeSchema = z.object({
 });
 
 type ProbeStream = z.infer<typeof streamSchema>;
+type ProbeData = z.infer<typeof probeSchema>;
+type AudioInfo = MediaInfo["audio"];
 
 const VFR_TOLERANCE = 0.01;
 const timecodePattern = /^\d{2}:\d{2}:\d{2}[:;.]\d{2,3}$/;
@@ -87,15 +89,22 @@ const ratesDiffer = (first: FrameRate, second: FrameRate) => {
   return Math.abs(difference) > VFR_TOLERANCE;
 };
 
-const readVideo = (stream?: ProbeStream) => {
-  if (!stream) return null;
+const readFrameRates = (stream: ProbeStream) => {
   const realRate = parseFrameRate(stream.r_frame_rate);
   const averageRate = parseFrameRate(stream.avg_frame_rate);
   const hasBothRates = realRate !== null && averageRate !== null;
   const isVariableFrameRate =
     hasBothRates && ratesDiffer(realRate, averageRate);
   const steadyRate = realRate ?? averageRate;
-  const frameRate = isVariableFrameRate ? averageRate : steadyRate;
+  return {
+    frameRate: isVariableFrameRate ? averageRate : steadyRate,
+    isVariableFrameRate
+  };
+};
+
+const readVideo = (stream?: ProbeStream) => {
+  if (!stream) return null;
+  const { frameRate, isVariableFrameRate } = readFrameRates(stream);
   if (!frameRate) return null;
   return {
     codec: stream.codec_name ?? "unknown",
@@ -104,6 +113,31 @@ const readVideo = (stream?: ProbeStream) => {
     frameRate,
     isVariableFrameRate
   };
+};
+
+const readAudio = (streams: readonly ProbeStream[]) => {
+  const audioStreams = streams.filter((stream) => {
+    return stream.codec_type === "audio";
+  });
+  const [first] = audioStreams;
+  if (!first) return null;
+  return {
+    codec: first.codec_name ?? "unknown",
+    sampleRate: Number(first.sample_rate) || 0,
+    channels: first.channels ?? 0,
+    streamCount: audioStreams.length
+  };
+};
+
+const readDuration = (duration?: string) => {
+  const seconds = Number(duration);
+  return seconds > 0 && Number.isFinite(seconds) ? seconds : null;
+};
+
+const findVideoStream = (streams: readonly ProbeStream[]) => {
+  return streams.find((stream) => {
+    return stream.codec_type === "video" && !isPicture(stream);
+  });
 };
 
 const findTimecodeTag = (
@@ -122,50 +156,42 @@ const parseJson = (text: string): unknown => {
   }
 };
 
-const parseProbeOutput = (output: string): ProbeResult => {
-  const parsed = probeSchema.safeParse(parseJson(output));
-  if (!parsed.success) {
-    return {
-      ok: false,
-      error: "unreadable"
-    };
-  }
-  const { streams, format } = parsed.data;
-  const audioStreams = streams.filter((stream) => {
-    return stream.codec_type === "audio";
-  });
-  const [audio] = audioStreams;
-  if (!audio) {
-    return {
-      ok: false,
-      error: "no-audio"
-    };
-  }
-  const durationSeconds = Number(format?.duration);
-  if (!(durationSeconds > 0) || !Number.isFinite(durationSeconds)) {
-    return {
-      ok: false,
-      error: "invalid-duration"
-    };
-  }
-  const videoStream = streams.find((stream) => {
-    return stream.codec_type === "video" && !isPicture(stream);
-  });
+const fail = (error: ProbeError) => {
+  return {
+    ok: false,
+    error
+  } as const;
+};
+
+const buildInfo = (
+  data: ProbeData,
+  audio: AudioInfo,
+  durationSeconds: number
+) => {
+  const { streams, format } = data;
   const timecodeTag = findTimecodeTag(streams, format?.tags?.timecode);
   return {
+    durationSeconds,
+    formatName: format?.format_name ?? "unknown",
+    audio,
+    video: readVideo(findVideoStream(streams)),
+    startTimecode: parseStartTimecode(timecodeTag)
+  };
+};
+
+const parseProbeOutput = (output: string): ProbeResult => {
+  const parsed = probeSchema.safeParse(parseJson(output));
+  if (!parsed.success) return fail("unreadable");
+
+  const audio = readAudio(parsed.data.streams);
+  if (!audio) return fail("no-audio");
+
+  const durationSeconds = readDuration(parsed.data.format?.duration);
+  if (durationSeconds === null) return fail("invalid-duration");
+
+  return {
     ok: true,
-    info: {
-      durationSeconds,
-      formatName: format?.format_name ?? "unknown",
-      audio: {
-        codec: audio.codec_name ?? "unknown",
-        sampleRate: Number(audio.sample_rate) || 0,
-        channels: audio.channels ?? 0,
-        streamCount: audioStreams.length
-      },
-      video: readVideo(videoStream),
-      startTimecode: parseStartTimecode(timecodeTag)
-    }
+    info: buildInfo(parsed.data, audio, durationSeconds)
   };
 };
 
