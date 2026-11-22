@@ -21,4 +21,4 @@ const computeWindowLevels = (samples: Float32Array, sampleRate: number, windowSe
   });
 };
 
-export { SILENCE_FLOOR_DB, computeWindowLevels };
+export { DEFAULT_WINDOW_SECONDS, SILENCE_FLOOR_DB, computeWindowLevels };
