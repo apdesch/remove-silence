@@ -35,6 +35,9 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   (`curly: multi-or-nest`). If it won't fit in 80 columns, name the condition in a variable first.
 - **80-column lines** (`max-len`; URLs, regexes and `eslint-disable` comments excepted). Wrap at natural points:
   parameters one per line, long conditions into named variables, long calls split into steps.
+- **Objects with 2+ properties go one property per line** (`object-curly-newline`, `object-property-newline`).
+  A single object in an array may hug the brackets: `return [{` … `}];`. Destructuring and imports may stay on one line.
+- **No trailing commas** (`comma-dangle: never`), plus `object-curly-spacing: always` and `no-trailing-spaces`.
 - **Arrow bodies stay beside the arrow** (`implicit-arrow-linebreak`). If the body doesn't fit on the `=>` line, use
   braces and `return`:
   `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`

@@ -6,7 +6,7 @@ const QUIET = -60;
 const settings = {
   thresholdDb: -40,
   minimumSeconds: 0.02,
-  windowSeconds: 0.01,
+  windowSeconds: 0.01
 };
 
 const levelsOf = (pattern: string) => {
@@ -18,16 +18,22 @@ const levelsOf = (pattern: string) => {
 const roundSeconds = (seconds: number) => Number(seconds.toFixed(6));
 
 const runsFor = (pattern: string, overrides = {}) => {
-  const runs = findSilentRuns(levelsOf(pattern), { ...settings, ...overrides });
+  const runs = findSilentRuns(levelsOf(pattern), {
+    ...settings,
+    ...overrides
+  });
   return runs.map(({ start, end }) => ({
     start: roundSeconds(start),
-    end: roundSeconds(end),
+    end: roundSeconds(end)
   }));
 };
 
 describe("findSilentRuns", () => {
   it("finds a silent run between speech", () => {
-    expect(runsFor("##___#")).toEqual([{ start: 0.02, end: 0.05 }]);
+    expect(runsFor("##___#")).toEqual([{
+      start: 0.02,
+      end: 0.05
+    }]);
   });
 
   it("drops runs shorter than the minimum", () => {
@@ -41,8 +47,14 @@ describe("findSilentRuns", () => {
 
   it("finds runs at the very start and end", () => {
     expect(runsFor("__##__")).toEqual([
-      { start: 0, end: 0.02 },
-      { start: 0.04, end: 0.06 },
+      {
+        start: 0,
+        end: 0.02
+      },
+      {
+        start: 0.04,
+        end: 0.06
+      }
     ]);
   });
 
@@ -52,7 +64,10 @@ describe("findSilentRuns", () => {
   });
 
   it("handles all-silent and all-loud audio", () => {
-    expect(runsFor("____")).toEqual([{ start: 0, end: 0.04 }]);
+    expect(runsFor("____")).toEqual([{
+      start: 0,
+      end: 0.04
+    }]);
     expect(runsFor("####")).toEqual([]);
     expect(runsFor("")).toEqual([]);
   });

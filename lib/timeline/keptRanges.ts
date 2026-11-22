@@ -5,7 +5,7 @@ const byStart = (first: Region, second: Region) => first.start - second.start;
 
 const computeKeptRanges = (
   regions: readonly Region[],
-  totalFrames: number,
+  totalFrames: number
 ): readonly FrameRange[] => {
   const removed = regions
     .filter((region) => region.state === "remove")
@@ -15,7 +15,10 @@ const computeKeptRanges = (
   return boundaries
     .flatMap((boundary, index) => {
       if (index % 2 !== 0) return [];
-      return [{ start: boundary, end: boundaries[index + 1] ?? boundary }];
+      return [{
+        start: boundary,
+        end: boundaries[index + 1] ?? boundary
+      }];
     })
     .filter(({ start, end }) => end > start);
 };

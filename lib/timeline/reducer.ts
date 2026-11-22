@@ -32,14 +32,14 @@ type TimelineAction =
 const createTimelineDocument = (totalFrames: number): TimelineDocument => ({
   totalFrames,
   regions: [],
-  cuts: null,
+  cuts: null
 });
 
 const createRegion = ({ start, end }: FrameRange): Region => ({
   id: `region-${start}`,
   start,
   end,
-  state: "remove",
+  state: "remove"
 });
 
 const hasRegion = (document: TimelineDocument, id: string) => {
@@ -48,34 +48,34 @@ const hasRegion = (document: TimelineDocument, id: string) => {
 
 const toggleRegionState = (region: Region): Region => ({
   ...region,
-  state: region.state === "remove" ? "keep" : "remove",
+  state: region.state === "remove" ? "keep" : "remove"
 });
 
 const toggleKeep = (
   document: TimelineDocument,
-  id: string,
+  id: string
 ): TimelineDocument => ({
   ...document,
   regions: document.regions.map((region) => {
     return region.id === id ? toggleRegionState(region) : region;
-  }),
+  })
 });
 
 const deleteRegion = (
   document: TimelineDocument,
-  id: string,
+  id: string
 ): TimelineDocument => ({
   ...document,
-  regions: document.regions.filter((region) => region.id !== id),
+  regions: document.regions.filter((region) => region.id !== id)
 });
 
 const replaceRegions = (
   document: TimelineDocument,
-  ranges: readonly FrameRange[],
+  ranges: readonly FrameRange[]
 ): TimelineDocument => ({
   ...document,
   regions: ranges.map(createRegion),
-  cuts: null,
+  cuts: null
 });
 
 const isWholeFile = (cuts: readonly FrameRange[], totalFrames: number) => {
@@ -89,14 +89,21 @@ const rippleDelete = (document: TimelineDocument): TimelineDocument => {
   const removesNothing = isWholeFile(cuts, document.totalFrames);
   const isCut = document.cuts !== null;
   if (isCut || cuts.length === 0 || removesNothing) return document;
-  return { ...document, cuts };
+  return {
+    ...document,
+    cuts
+  };
 };
 
 const trim = (document: TimelineDocument, action: TrimAction) => {
   const { id, edge, frame } = action;
   const { regions, totalFrames } = document;
   const trimmed = trimRegion(regions, id, edge, frame, totalFrames);
-  return trimmed === regions ? document : { ...document, regions: trimmed };
+  if (trimmed === regions) return document;
+  return {
+    ...document,
+    regions: trimmed
+  };
 };
 
 const editRegion = (document: TimelineDocument, action: RegionAction) => {
@@ -109,7 +116,7 @@ const editRegion = (document: TimelineDocument, action: RegionAction) => {
 
 const timelineReducer = (
   document: TimelineDocument,
-  action: TimelineAction,
+  action: TimelineAction
 ): TimelineDocument => {
   switch (action.type) {
     case "replaceRegions":

@@ -25,7 +25,7 @@ const areSettingsValid = (settings: FrameRegionSettings) => {
 
 const toFrameRegions = (
   runs: readonly SilentRun[],
-  settings: FrameRegionSettings,
+  settings: FrameRegionSettings
 ): readonly FrameRange[] => {
   if (!areSettingsValid(settings)) return [];
   const { preHeadFrames, postTailFrames, rate, totalFrames } = settings;
@@ -43,7 +43,7 @@ const toFrameRegions = (
       const endFrame = snapEndDown(end);
       return {
         start: startFrame > 0 ? startFrame + postTailFrames : 0,
-        end: endFrame < totalFrames ? endFrame - preHeadFrames : totalFrames,
+        end: endFrame < totalFrames ? endFrame - preHeadFrames : totalFrames
       };
     })
     .filter(({ start, end }) => end > start);

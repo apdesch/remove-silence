@@ -33,5 +33,5 @@ export {
   getTimebase,
   isDropFrameRate,
   isValidFrameRate,
-  secondsToFrames,
+  secondsToFrames
 };

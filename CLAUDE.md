@@ -9,6 +9,8 @@
   - Simple `if` on one line: `if (!file) return null;`. If it won't fit, name the condition first
     (`const isLocked = …; if (isLocked) return document;`) instead of breaking the line.
   - Lines are at most 80 columns (URLs, regexes and `eslint-disable` comments excepted).
+  - Object literals with 2+ properties put one property per line. `[{` and `}]` may hug.
+  - No trailing commas, ever.
   - An arrow function whose body doesn't fit beside the `=>` gets braces and `return`, never a
     bare expression on the next line.
   - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.

@@ -12,12 +12,19 @@ const moveEdge = (
   region: Region,
   edge: RegionEdge,
   frame: number,
-  totalFrames: number,
+  totalFrames: number
 ): Region => {
   const wholeFrame = Math.round(frame);
-  const start = clamp(wholeFrame, 0, region.end - 1);
-  const end = clamp(wholeFrame, region.start + 1, totalFrames);
-  return edge === "start" ? { ...region, start } : { ...region, end };
+  if (edge === "start") {
+    return {
+      ...region,
+      start: clamp(wholeFrame, 0, region.end - 1)
+    };
+  }
+  return {
+    ...region,
+    end: clamp(wholeFrame, region.start + 1, totalFrames)
+  };
 };
 
 const overlapsOrTouches = (first: Region, second: Region) => {
@@ -27,12 +34,12 @@ const overlapsOrTouches = (first: Region, second: Region) => {
 const combine = (combined: Region, region: Region): Region => ({
   ...combined,
   start: Math.min(combined.start, region.start),
-  end: Math.max(combined.end, region.end),
+  end: Math.max(combined.end, region.end)
 });
 
 const absorbOverlaps = (
   regions: readonly Region[],
-  trimmed: Region,
+  trimmed: Region
 ): readonly Region[] => {
   const others = regions.filter((region) => region.id !== trimmed.id);
   const absorbed = others.filter((region) => {
@@ -47,7 +54,7 @@ const trimRegion = (
   id: string,
   edge: RegionEdge,
   frame: number,
-  totalFrames: number,
+  totalFrames: number
 ) => {
   const region = regions.find((candidate) => candidate.id === id);
   if (!region || !Number.isFinite(frame)) return regions;

@@ -22,7 +22,10 @@ const findSilenceEdges = (levels: Float32Array, thresholdDb: number) => {
 const pairEdges = (edges: readonly number[]): readonly WindowRun[] => {
   return edges.flatMap((edge, index) => {
     if (index % 2 !== 0) return [];
-    return [{ startWindow: edge, endWindow: edges[index + 1] ?? edge }];
+    return [{
+      startWindow: edge,
+      endWindow: edges[index + 1] ?? edge
+    }];
   });
 };
 
@@ -43,7 +46,7 @@ const findSilentRuns = (levels: Float32Array, settings: SilentRunSettings) => {
   const minimumWindows = Math.max(1, Math.ceil(windowsNeeded));
   const toSeconds = ({ startWindow, endWindow }: WindowRun): SilentRun => ({
     start: startWindow * windowSeconds,
-    end: endWindow * windowSeconds,
+    end: endWindow * windowSeconds
   });
   const isLongEnough = ({ startWindow, endWindow }: WindowRun) => {
     return endWindow - startWindow >= minimumWindows;

@@ -4,19 +4,25 @@ import {
   TIMECODE_PLACEHOLDER,
   formatDecibels,
   formatDuration,
-  formatTimecode,
+  formatTimecode
 } from "@/lib/format";
 import type { FrameRate } from "@/lib/timecode/frameRate";
 
-const fps24: FrameRate = { numerator: 24, denominator: 1 };
-const fps2997: FrameRate = { numerator: 30000, denominator: 1001 };
+const fps24: FrameRate = {
+  numerator: 24,
+  denominator: 1
+};
+const fps2997: FrameRate = {
+  numerator: 30000,
+  denominator: 1001
+};
 const dropFrame = { dropFrame: true };
 const brokenNumbers = [
   Number.NaN,
   Number.POSITIVE_INFINITY,
   Number.NEGATIVE_INFINITY,
   undefined,
-  null,
+  null
 ];
 
 describe("formatTimecode", () => {

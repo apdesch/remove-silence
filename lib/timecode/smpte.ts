@@ -3,7 +3,7 @@ import {
   getTimebase,
   isDropFrameRate,
   isValidFrameRate,
-  type FrameRate,
+  type FrameRate
 } from "./frameRate";
 
 type TimecodeParts = Readonly<{
@@ -30,7 +30,7 @@ const getDropFrameBlockSizes = (timebase: number) => {
   return {
     dropped,
     framesPerMinute: timebase * 60 - dropped,
-    framesPerTenMinutes: timebase * 600 - dropped * 9,
+    framesPerTenMinutes: timebase * 600 - dropped * 9
   };
 };
 
@@ -67,7 +67,7 @@ const splitFrames = (frameCount: number, timebase: number) => {
     hours: Math.floor(totalSeconds / SECONDS_PER_HOUR),
     minutes: Math.floor(totalSeconds / 60) % 60,
     seconds: totalSeconds % 60,
-    frames: wrappedFrames % timebase,
+    frames: wrappedFrames % timebase
   };
 };
 
@@ -87,9 +87,9 @@ const parseTimecode = (text: string): ParsedTimecode | null => {
       hours: Number(hours),
       minutes: Number(minutes),
       seconds: Number(seconds),
-      frames: Number(frames),
+      frames: Number(frames)
     },
-    dropFrame: separator === ";",
+    dropFrame: separator === ";"
   };
 };
 
@@ -108,7 +108,7 @@ const countLabels = (parts: TimecodeParts, timebase: number) => {
 const framesToTimecode = (
   frameCount: number,
   rate: FrameRate,
-  options: TimecodeOptions = {},
+  options: TimecodeOptions = {}
 ): string | null => {
   const dropFrame = options.dropFrame ?? false;
   if (!isWholeNonNegative(frameCount) || !isValidFrameRate(rate)) return null;

@@ -6,26 +6,26 @@ import functional from "eslint-plugin-functional";
 const restrictedSyntax = [
   {
     selector: "FunctionDeclaration",
-    message: "Use an arrow function: const name = () => {}.",
+    message: "Use an arrow function: const name = () => {}."
   },
   {
     selector: "FunctionExpression",
-    message: "Use an arrow function.",
+    message: "Use an arrow function."
   },
   {
     selector: "ClassDeclaration",
-    message: "Use functions and plain data, not classes.",
+    message: "Use functions and plain data, not classes."
   },
   {
     selector:
       "ExportNamedDeclaration" +
       "[declaration.type=/^(VariableDeclaration|FunctionDeclaration)$/]",
-    message: "Declare first, then export: const name = …; export { name };",
+    message: "Declare first, then export: const name = …; export { name };"
   },
   {
     selector: "ExportDefaultDeclaration[declaration.type!='Identifier']",
-    message: "Declare first, then export: const name = …; export default name;",
-  },
+    message: "Declare first, then export: const name = …; export default name;"
+  }
 ];
 
 const eslintConfig = defineConfig([
@@ -37,8 +37,8 @@ const eslintConfig = defineConfig([
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-      },
+        tsconfigRootDir: import.meta.dirname
+      }
     },
     rules: {
       "func-style": ["error", "expression"],
@@ -51,23 +51,55 @@ const eslintConfig = defineConfig([
           code: 80,
           ignoreUrls: true,
           ignoreRegExpLiterals: true,
-          ignorePattern: "^\\s*// eslint-disable",
-        },
+          ignorePattern: "^\\s*// eslint-disable"
+        }
       ],
       curly: ["error", "multi-or-nest", "consistent"],
       "nonblock-statement-body-position": ["error", "beside"],
       "implicit-arrow-linebreak": ["error", "beside"],
+      "object-curly-newline": [
+        "error",
+        {
+          ObjectExpression: {
+            minProperties: 2,
+            multiline: true
+          },
+          ObjectPattern: {
+            multiline: true,
+            consistent: true
+          },
+          ImportDeclaration: {
+            multiline: true,
+            consistent: true
+          },
+          ExportDeclaration: {
+            multiline: true,
+            consistent: true
+          }
+        }
+      ],
+      "object-property-newline": [
+        "error",
+        { allowAllPropertiesOnSameLine: false }
+      ],
+      "comma-dangle": ["error", "never"],
+      "object-curly-spacing": ["error", "always"],
+      "no-trailing-spaces": "error",
       "id-length": [
         "error",
-        { min: 2, exceptions: ["_", "x", "y"], properties: "never" },
+        {
+          min: 2,
+          exceptions: ["_", "x", "y"],
+          properties: "never"
+        }
       ],
       "prefer-const": "error",
       "functional/no-let": "error",
       "functional/immutable-data": "error",
       "functional/no-loop-statements": "error",
       "@typescript-eslint/consistent-type-imports": "error",
-      "@typescript-eslint/no-floating-promises": "error",
-    },
+      "@typescript-eslint/no-floating-promises": "error"
+    }
   },
   globalIgnores([
     ".next/**",
@@ -75,8 +107,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "test-results/**",
-    "playwright-report/**",
-  ]),
+    "playwright-report/**"
+  ])
 ]);
 
 export default eslintConfig;

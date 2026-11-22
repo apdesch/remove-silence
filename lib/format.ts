@@ -12,7 +12,7 @@ const isFiniteNumber = (value: unknown): value is number => {
 const formatTimecode = (
   frameCount?: number | null,
   rate?: FrameRate | null,
-  options: { dropFrame?: boolean } = {},
+  options: { dropFrame?: boolean } = {}
 ) => {
   if (frameCount == null || rate == null) return TIMECODE_PLACEHOLDER;
   return framesToTimecode(frameCount, rate, options) ?? TIMECODE_PLACEHOLDER;
@@ -39,5 +39,5 @@ export {
   TIMECODE_PLACEHOLDER,
   formatDecibels,
   formatDuration,
-  formatTimecode,
+  formatTimecode
 };

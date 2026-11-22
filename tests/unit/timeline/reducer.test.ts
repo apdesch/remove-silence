@@ -2,39 +2,67 @@ import { describe, expect, it } from "vitest";
 import {
   createTimelineDocument,
   timelineReducer,
-  type TimelineDocument,
+  type TimelineDocument
 } from "@/lib/timeline/reducer";
 
 const detected = timelineReducer(createTimelineDocument(1000), {
   type: "replaceRegions",
   ranges: [
-    { start: 100, end: 200 },
-    { start: 400, end: 450 },
-  ],
+    {
+      start: 100,
+      end: 200
+    },
+    {
+      start: 400,
+      end: 450
+    }
+  ]
 });
 const cutDocument: TimelineDocument = {
   ...detected,
-  cuts: [{ start: 0, end: 100 }],
+  cuts: [{
+    start: 0,
+    end: 100
+  }]
 };
 
 const toggleKeep = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, { type: "toggleKeep", id });
+  return timelineReducer(document, {
+    type: "toggleKeep",
+    id
+  });
 };
 
 const deleteRegion = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, { type: "deleteRegion", id });
+  return timelineReducer(document, {
+    type: "deleteRegion",
+    id
+  });
 };
 
 describe("replaceRegions", () => {
   it("creates regions marked for removal with stable ids", () => {
     expect(detected.regions).toEqual([
-      { id: "region-100", start: 100, end: 200, state: "remove" },
-      { id: "region-400", start: 400, end: 450, state: "remove" },
+      {
+        id: "region-100",
+        start: 100,
+        end: 200,
+        state: "remove"
+      },
+      {
+        id: "region-400",
+        start: 400,
+        end: 450,
+        state: "remove"
+      }
     ]);
   });
 
   it("clears any previous cut", () => {
-    const action = { type: "replaceRegions", ranges: [] } as const;
+    const action = {
+      type: "replaceRegions",
+      ranges: []
+    } as const;
     expect(timelineReducer(cutDocument, action).cuts).toBeNull();
   });
 });
