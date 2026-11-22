@@ -24,4 +24,5 @@ const findSilentRuns = (levels: Float32Array, settings: SilentRunSettings): read
     .map(({ startWindow, endWindow }) => ({ start: startWindow * windowSeconds, end: endWindow * windowSeconds }));
 };
 
+export type { SilentRun };
 export default findSilentRuns;
