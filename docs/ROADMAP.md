@@ -87,7 +87,13 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 **Goal:** design A on desktop, tablet and phone, with themes, a working timeline and every default state.
 
-### Mon — Design system
+### Mon — Dev environment and design system
+- `chore(dev): add preview config and spoken sample media for trying the app`
+  - `pnpm samples` generates sample files into `samples/` (git-ignored) with ffmpeg: a clean interview
+    (synthetic speech via flite, with pauses), the same with background noise, an audio-only WAV and a
+    29.97 drop-frame MOV. Falls back to tone bursts when ffmpeg lacks flite.
+  - `.claude/launch.json` so the app opens in the preview pane, and a "Try it" section in the README.
+  - From here on, every UI commit can be tried in the browser before it's approved.
 - `chore(ui): initialise shadcn and enable React Compiler`
 - `feat(theme): add theme token data with a contrast test`
 - `feat(theme): add settings menu with appearance and theme`

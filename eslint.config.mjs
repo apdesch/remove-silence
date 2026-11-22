@@ -101,6 +101,10 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-floating-promises": "error"
     }
   },
+  {
+    files: ["app/**/route.ts", "instrumentation.ts"],
+    rules: { "import/prefer-default-export": "off" }
+  },
   globalIgnores([
     ".next/**",
     "out/**",
