@@ -1,3 +1,4 @@
+import { errorResponse } from "@/lib/errors";
 import isLocalRequest from "@/lib/security/isLocalRequest";
 
 type RouteHandler<Context> = (
@@ -13,9 +14,14 @@ const withLocalGuard = <Context>(handler: RouteHandler<Context>) => {
       origin: headers.get("origin"),
       fetchSite: headers.get("sec-fetch-site")
     });
-    const forbidden = { status: 403 };
-    if (!isAllowed) return Response.json({ error: "forbidden" }, forbidden);
-    return handler(request, context);
+    if (!isAllowed) return errorResponse("forbidden", 403);
+    try {
+      return await handler(request, context);
+    } catch (error) {
+      const { pathname } = new URL(request.url);
+      console.error(`${request.method} ${pathname} failed`, error);
+      return errorResponse("unexpected", 500);
+    }
   };
 };
 

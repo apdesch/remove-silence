@@ -51,7 +51,10 @@ test.describe("POST /api/media", () => {
     const data = Buffer.from("just some text");
     const response = await request.post("/api/media", { data });
     expect(response.status()).toBe(415);
-    expect(await response.json()).toEqual({ error: "unreadable" });
+    expect(await response.json()).toEqual({
+      error: "unreadable",
+      message: "That file isn't an audio or video file this app can read."
+    });
   });
 
   test("rejects uploads over the size limit", async ({ request }) => {
