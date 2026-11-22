@@ -1,4 +1,5 @@
 import { checkFfmpeg } from "./checkFfmpeg";
+import sweepStaleMedia from "./sweepStaleMedia";
 
 const warnIfFfmpegMissing = async () => {
   const status = await checkFfmpeg();
@@ -10,6 +11,8 @@ const warnIfFfmpegMissing = async () => {
 };
 
 const runStartupTasks = async () => {
+  await sweepStaleMedia();
+
   await warnIfFfmpegMissing();
 };
 

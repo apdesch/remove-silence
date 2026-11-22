@@ -94,6 +94,7 @@ const writeMetadata = async (id: string, metadata: unknown) => {
 };
 
 export {
+  MEDIA_ROOT,
   createMediaId,
   getMediaPaths,
   isMediaId,

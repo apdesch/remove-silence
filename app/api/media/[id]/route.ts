@@ -1,6 +1,7 @@
 import { errorResponse } from "@/lib/errors";
 import parseByteRange from "@/lib/media/byteRange";
 import readMedia from "@/lib/server/readMedia";
+import { isMediaId, removeMedia } from "@/lib/server/storage";
 import { rangeNotSatisfiable, streamSource } from "@/lib/server/streamSource";
 import withLocalGuard from "@/lib/server/withLocalGuard";
 
@@ -19,4 +20,13 @@ const GET = withLocalGuard<Context>(async (request, context) => {
   return streamSource(record, paths.source, range);
 });
 
-export { GET };
+const DELETE = withLocalGuard<Context>(async (_request, context) => {
+  const { id } = await context.params;
+  if (!isMediaId(id)) return errorResponse("not-found", 404);
+
+  await removeMedia(id);
+
+  return new Response(null, { status: 204 });
+});
+
+export { DELETE, GET };
