@@ -14,7 +14,7 @@ const isDropFrameRate = (rate: FrameRate) => {
   return (timebase === 30 || timebase === 60) && Math.abs(rate.numerator / rate.denominator - ntscRate) < 0.001;
 };
 
-const secondsToFrames =(seconds: number, rate: FrameRate) =>
+const secondsToFrames = (seconds: number, rate: FrameRate) =>
   Math.round((seconds * rate.numerator) / rate.denominator);
 
 const framesToSeconds = (frameCount: number, rate: FrameRate) =>
