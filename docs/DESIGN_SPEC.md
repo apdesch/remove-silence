@@ -148,13 +148,13 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/keymap.ts`) so the e
 | | Home / End | Go to start / end |
 | | ↑ / ↓ | Jump to previous / next silence |
 | | S | Toggle "Preview with silences skipped" |
-| Regions | Tab / Shift+Tab | Select next / previous region |
-| | Esc | Clear selection |
+| Regions | Tab / Shift+Tab | Select next / previous region (built in, not reassignable) |
+| | Esc | Clear selection (built in, not reassignable) |
 | | T | Toggle selected region: remove ↔ keep |
 | | Delete / Backspace | Delete the selected region's marker (that audio stays) |
 | | [ / ] | Nudge selected region's start edge −1 / +1 frame |
 | | Shift+[ / Shift+] | Nudge selected region's end edge −1 / +1 frame |
-| | Alt + any nudge | Nudge by 10 frames instead of 1 |
+| | Alt + any nudge | Nudge by 10 frames instead of 1 (follows the nudge bindings) |
 | Edit | Shift+Delete | Ripple delete all regions marked "remove" |
 | | Ctrl+Z | Undo |
 | | Ctrl+Shift+Z / Ctrl+Y | Redo |
