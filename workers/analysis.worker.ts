@@ -1,7 +1,8 @@
-import handleAnalysisRequest, {
-  INITIAL_ANALYSIS_STATE,
-  type AnalysisReply,
-  type AnalysisRequest
+import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
+import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
+import type {
+  AnalysisReply,
+  AnalysisRequest,
 } from "@/lib/analysis/handleAnalysisRequest";
 
 type WorkerScope = Readonly<{
@@ -15,7 +16,7 @@ type WorkerScope = Readonly<{
 const scope = globalThis as unknown as WorkerScope;
 
 const startAnalysisWorker = () => {
-  let state = INITIAL_ANALYSIS_STATE;
+  let state = initialAnalysisState;
   scope.addEventListener("message", (event) => {
     const result = handleAnalysisRequest(state, event.data);
     state = result.state;

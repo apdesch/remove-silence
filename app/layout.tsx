@@ -1,31 +1,33 @@
 import type { Metadata } from "next";
+import type { FC } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import buildThemeCss from "@/lib/theme/themeCss";
-import { DEFAULT_THEME_ID, THEMES } from "@/lib/theme/themes";
-import { buildThemeScript } from "@/lib/theme/themeSettings";
+import buildThemeCss from "@/lib/theme/buildThemeCss";
+import buildThemeScript from "@/lib/theme/buildThemeScript";
+import defaultThemeId from "@/lib/theme/defaultThemeId";
+import themes from "@/lib/theme/themes";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"]
+  subsets: ["latin"],
 });
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"]
+  subsets: ["latin"],
 });
 const fontClasses = `${inter.variable} ${jetBrainsMono.variable}`;
-const themeCss = { __html: buildThemeCss(THEMES) };
+const themeCss = { __html: buildThemeCss(themes) };
 const themeScript = { __html: buildThemeScript() };
 
 const metadata: Metadata = {
   title: "Remove Silence",
-  description: "Mark and remove silent parts of spoken audio and video."
+  description: "Mark and remove silent parts of spoken audio and video.",
 };
 
-const RootLayout = ({ children }: LayoutProps<"/">) => (
+const RootLayout: FC<LayoutProps<"/">> = ({ children }) => (
   <html
     lang="en"
-    data-theme={DEFAULT_THEME_ID}
+    data-theme={defaultThemeId}
     data-appearance="system"
     className={`${fontClasses} h-full antialiased`}
     suppressHydrationWarning
@@ -34,7 +36,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
       <style dangerouslySetInnerHTML={themeCss} />
       <script dangerouslySetInnerHTML={themeScript} />
     </head>
-    <body className="flex min-h-full flex-col">{children}</body>
+    <body>{children}</body>
   </html>
 );
 

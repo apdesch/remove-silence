@@ -184,3 +184,43 @@ all-in-one `radix-ui` package (about 1,100 more lockfile lines for primitives we
 **Why:** one small dependency for the hard part (focus, keyboard, dismissal), nothing unused. Keeping the DOM as the
 single source means the inline script, the menu and the upcoming header toggle can't disagree, and there's no
 hydration mismatch.
+
+## 28. Section error boundaries with Next's `catchError`
+**Chose:** `catchError` from `next/error` (stable since Next 16.3) wraps each editor section, so a crash in one shows
+"Something went wrong in the timeline." with Try again, and the rest of the app keeps working.
+**Considered:** a hand-written React error boundary (needs a class component, which our rules ban), and
+`react-error-boundary` (a dependency that wraps the same class).
+**Why:** it's a plain function, ships with Next, and its `retry()` keeps state outside the failed section.
+
+## 29. Code conventions follow the user's own React style
+**Chose:** `FC`-typed components; one default export per file, with the file named exactly after it (`AppShell.tsx`); camelCase constants;
+short objects on one line; trailing commas on multi-line lists; few ternaries; size caps on logic only, with components split by meaning; plain types
+for props and state; long class lists as named single-string constants.
+**Considered:** keeping the stricter rules from Sprints 1–3 (multi-line objects from 2 properties, size caps on
+components, `export { a, b }` helper modules, `Readonly<>` everywhere), and kebab-case file names as in
+`next-portfolio`. The user chose file names that match the export, as in `react-portfolio`.
+**Why:** the user reviews every file and wants it to read like code they wrote. These match their own projects
+(`react-portfolio`, `next-portfolio`). The stricter rules forced splits and line breaks that made code longer
+without making it clearer.
+
+## 30. Playback timecode follows the file
+**Chose:** the timecode uses the video's own frame rate and starts at the file's embedded timecode (drop-frame when the
+file says so). Audio-only files count hundredths of a second (`00:00:12:34`), the same step their edges snap to. The
+current frame is read every animation frame while playing, and a file the browser can't decode shows a short notice
+while detection and export keep working. Audio-only files show their waveform on the theme's muted surface, in
+the theme's wave and accent colours, with a playhead. Clicking, tapping or dragging the waveform seeks (as in Premiere's source monitor); the peaks come
+from the same worker detection will use.
+**Considered:** always starting at `00:00:00:00`; a fixed 30 fps clock for audio; using only the `timeupdate` event.
+**Why:** editors match the timecode they see against their NLE, so it has to agree with the source. `timeupdate` fires
+only about four times a second, which skips frames on screen.
+
+## 31. Real reverse playback through Web Audio
+**Chose:** reverse shuttle and drag-scrubbing play genuinely reversed, continuous audio from an `AudioWorklet` reading
+decoded samples at any speed and direction, with frame-stepped reverse video and a click-free handover to and from
+`<video>` for normal playback (PLAN.md §4).
+**Considered:** a negative `playbackRate` (only Safari supports it); jumping back a frame and playing a short forward
+snippet at each stop, which is how most web editors fake it; full WebCodecs reverse video from the start.
+**Why:** the user wants reverse to sound like a record spun backwards, the way a desktop NLE behaves, and it should
+work in every browser. Audio carries the meaning in speech edits, so it gets the real treatment first. Smooth
+reverse video is worth doing, but costs far more memory and code, so it waits. A standalone spec
+(`docs/REVERSE_PLAYBACK.md`) comes first, because the user wants to understand the technique and share it.

@@ -1,12 +1,9 @@
 import { rm } from "node:fs/promises";
-import { makeFixtures } from "../../scripts/makeFixtures";
-import E2E_MEDIA_ROOT from "./mediaRoot";
+import makeFixtures from "../../scripts/makeFixtures";
+import e2eMediaRoot from "./e2eMediaRoot";
 
 const globalSetup = async () => {
-  await rm(E2E_MEDIA_ROOT, {
-    recursive: true,
-    force: true
-  });
+  await rm(e2eMediaRoot, { recursive: true, force: true });
   makeFixtures();
 };
 

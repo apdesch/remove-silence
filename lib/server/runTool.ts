@@ -13,8 +13,8 @@ type ToolResult =
 type ToolOptions = Readonly<{ timeoutMs?: number; maxOutputBytes?: number }>;
 
 const execFileAsync = promisify(execFile);
-const DEFAULT_TIMEOUT_MS = 10_000;
-const DEFAULT_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
+const defaultTimeoutMilliseconds = 10_000;
+const defaultMaxOutputBytes = 4 * 1024 * 1024;
 
 const readField = (error: unknown, field: string) => {
   if (typeof error !== "object" || error === null) return undefined;
@@ -32,10 +32,10 @@ const classifyError = (error: unknown): ToolError => {
 
 const toExecOptions = (options: ToolOptions) => {
   return {
-    timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-    maxBuffer: options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES,
+    timeout: options.timeoutMs ?? defaultTimeoutMilliseconds,
+    maxBuffer: options.maxOutputBytes ?? defaultMaxOutputBytes,
     windowsHide: true,
-    encoding: "utf8"
+    encoding: "utf8",
   } as const;
 };
 
@@ -44,22 +44,19 @@ const toFailure = (error: unknown): ToolResult => {
   return {
     ok: false,
     error: classifyError(error),
-    stderr: typeof stderr === "string" ? stderr : ""
+    stderr: typeof stderr === "string" ? stderr : "",
   };
 };
 
 const runTool = async (
   command: string,
   args: readonly string[],
-  options: ToolOptions = {}
+  options: ToolOptions = {},
 ): Promise<ToolResult> => {
   try {
     const execOptions = toExecOptions(options);
     const { stdout } = await execFileAsync(command, [...args], execOptions);
-    return {
-      ok: true,
-      stdout
-    };
+    return { ok: true, stdout };
   } catch (error) {
     return toFailure(error);
   }

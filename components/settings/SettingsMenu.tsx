@@ -1,27 +1,21 @@
 "use client";
 
+import type { FC } from "react";
 import { Settings } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdownMenu";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
+import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
+import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
 import AppearanceSegments from "./AppearanceSegments";
 import ThemeOptions from "./ThemeOptions";
 
-const TRIGGER_CLASSES = [
-  "inline-flex size-8 items-center justify-center rounded-md",
-  "text-muted-foreground hover:bg-muted hover:text-foreground",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-].join(" ");
+const triggerClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-const SettingsMenu = () => (
-  <DropdownMenu>
-    <DropdownMenuTrigger aria-label="Settings" className={TRIGGER_CLASSES}>
+const SettingsMenu: FC = () => (
+  <DropdownMenu.Root>
+    <DropdownMenu.Trigger aria-label="Settings" className={triggerClassName}>
       <Settings className="size-4" aria-hidden />
-    </DropdownMenuTrigger>
+    </DropdownMenu.Trigger>
     <DropdownMenuContent align="end">
       <DropdownMenuLabel>Appearance</DropdownMenuLabel>
       <AppearanceSegments />
@@ -29,7 +23,7 @@ const SettingsMenu = () => (
       <DropdownMenuLabel>Theme</DropdownMenuLabel>
       <ThemeOptions />
     </DropdownMenuContent>
-  </DropdownMenu>
+  </DropdownMenu.Root>
 );
 
 export default SettingsMenu;

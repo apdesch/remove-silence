@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
-import E2E_MEDIA_ROOT from "./tests/e2e/mediaRoot";
+import e2eMediaRoot from "./tests/e2e/e2eMediaRoot";
 
-const PORT = 3100;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
+const port = 3100;
+const baseUrl = `http://127.0.0.1:${port}`;
 const isCI = Boolean(process.env.CI);
 
 const config = defineConfig({
@@ -12,29 +12,29 @@ const config = defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   use: {
-    baseURL: BASE_URL,
-    trace: "on-first-retry"
+    baseURL: baseUrl,
+    trace: "on-first-retry",
   },
   projects: [
     {
       name: "desktop-chromium",
-      use: { ...devices["Desktop Chrome"] }
+      use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile-pixel",
-      use: { ...devices["Pixel 7"] }
-    }
+      use: { ...devices["Pixel 7"] },
+    },
   ],
   webServer: {
-    command: `pnpm build && pnpm exec next start -H 127.0.0.1 -p ${PORT}`,
-    url: BASE_URL,
+    command: `pnpm build && pnpm exec next start -H 127.0.0.1 -p ${port}`,
+    url: baseUrl,
     reuseExistingServer: !isCI,
     env: {
       MAX_UPLOAD_BYTES: String(5 * 1024 * 1024),
-      MEDIA_ROOT: E2E_MEDIA_ROOT
+      mediaRoot: e2eMediaRoot,
     },
-    timeout: 180_000
-  }
+    timeout: 180_000,
+  },
 });
 
 export default config;

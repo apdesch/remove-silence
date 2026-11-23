@@ -1,17 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  createTimelineDocument,
-  timelineReducer,
-  type TimelineDocument
-} from "@/lib/timeline/reducer";
+import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
+import timelineReducer from "@/lib/timeline/timelineReducer";
+import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
 
 type Range = { start: number; end: number };
 
 const detectRegions = (ranges: readonly Range[]) => {
-  const action = {
-    type: "replaceRegions",
-    ranges
-  } as const;
+  const action = { type: "replaceRegions", ranges } as const;
   return timelineReducer(createTimelineDocument(1000), action);
 };
 
@@ -20,29 +15,26 @@ const rippleDelete = (document: TimelineDocument) => {
 };
 
 const toggleKeep = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, {
-    type: "toggleKeep",
-    id
-  });
+  return timelineReducer(document, { type: "toggleKeep", id });
 };
 
 const detected = detectRegions([
   {
     start: 0,
-    end: 50
+    end: 50,
   },
   {
     start: 400,
-    end: 450
+    end: 450,
   },
   {
     start: 600,
-    end: 700
+    end: 700,
   },
   {
     start: 950,
-    end: 1000
-  }
+    end: 1000,
+  },
 ]);
 
 describe("rippleDelete", () => {
@@ -50,16 +42,16 @@ describe("rippleDelete", () => {
     expect(rippleDelete(detected).cuts).toEqual([
       {
         start: 50,
-        end: 400
+        end: 400,
       },
       {
         start: 450,
-        end: 600
+        end: 600,
       },
       {
         start: 700,
-        end: 950
-      }
+        end: 950,
+      },
     ]);
   });
 
@@ -68,12 +60,12 @@ describe("rippleDelete", () => {
     expect(rippleDelete(kept).cuts).toEqual([
       {
         start: 50,
-        end: 600
+        end: 600,
       },
       {
         start: 700,
-        end: 950
-      }
+        end: 950,
+      },
     ]);
   });
 
@@ -84,19 +76,13 @@ describe("rippleDelete", () => {
   it("does nothing when nothing is marked for removal", () => {
     const empty = detectRegions([]);
     expect(rippleDelete(empty)).toBe(empty);
-    const single = detectRegions([{
-      start: 10,
-      end: 20
-    }]);
+    const single = detectRegions([{ start: 10, end: 20 }]);
     const allKept = toggleKeep(single, "region-10");
     expect(rippleDelete(allKept)).toBe(allKept);
   });
 
   it("refuses to remove the whole file", () => {
-    const allSilent = detectRegions([{
-      start: 0,
-      end: 1000
-    }]);
+    const allSilent = detectRegions([{ start: 0, end: 1000 }]);
     expect(rippleDelete(allSilent)).toBe(allSilent);
   });
 

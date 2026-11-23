@@ -1,13 +1,14 @@
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { MEDIA_ROOT } from "./mediaRoot";
-import { isMediaId, removeMedia } from "./storage";
+import mediaRoot from "./mediaRoot";
+import isMediaId from "./isMediaId";
+import removeMedia from "./removeMedia";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const dayInMilliseconds = 24 * 60 * 60 * 1000;
 
 const listMediaIds = async () => {
   try {
-    const names = await readdir(MEDIA_ROOT);
+    const names = await readdir(mediaRoot);
     return names.filter(isMediaId);
   } catch {
     return [];
@@ -16,14 +17,17 @@ const listMediaIds = async () => {
 
 const isStale = async (id: string, cutoffMs: number) => {
   try {
-    const { mtimeMs } = await stat(join(MEDIA_ROOT, id));
+    const { mtimeMs } = await stat(join(mediaRoot, id));
     return mtimeMs < cutoffMs;
   } catch {
     return false;
   }
 };
 
-const sweepStaleMedia = async (maxAgeMs = DAY_MS, nowMs = Date.now()) => {
+const sweepStaleMedia = async (
+  maxAgeMs = dayInMilliseconds,
+  nowMs = Date.now(),
+) => {
   const ids = await listMediaIds();
   const staleness = await Promise.all(ids.map((id) => {
     return isStale(id, nowMs - maxAgeMs);

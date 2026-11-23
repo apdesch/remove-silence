@@ -277,7 +277,7 @@ The math behind the parts that are easy to read past in code. Each one names the
 
 ### Loudness of a window (RMS and dBFS)
 
-`lib/detect/levels.ts` · `computeWindowLevels`
+`lib/detect/computeWindowLevels.ts` · `computeWindowLevels`
 
 $$
 \mathrm{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^{2}}
@@ -292,7 +292,7 @@ per 10 ms. Digital silence (RMS 0) would be $-\infty$, so it's floored at −120
 
 ### Silent windows and minimum to strip
 
-`lib/detect/silentRuns.ts` · `findSilentRuns`
+`lib/detect/findSilentRuns.ts` · `findSilentRuns`
 
 $$
 \text{window } k \text{ is silent} \iff L_k < T
@@ -309,7 +309,7 @@ $\varepsilon = 10^{-6}$ stops float error ($0.24 / 0.01 = 23.9999\ldots$) from r
 
 ### Seconds to frames, snapped inward
 
-`lib/detect/frameRegions.ts` · `toFrameRange`
+`lib/detect/toFrameRegions.ts` · `toFrameRange`
 
 $$
 \mathit{fps} = \frac{\mathit{numerator}}{\mathit{denominator}}
@@ -327,7 +327,7 @@ Rates stay exact fractions (23.976 is 24000/1001), so long files never drift.
 
 ### Non-drop-frame timecode
 
-`lib/timecode/smpte.ts` · `countLabels`, `splitFrames`
+`lib/timecode/timecodeToFrames.ts` · `countLabels`; `lib/timecode/framesToTimecode.ts` · `splitFrames`
 
 $$
 \mathit{tb} = \mathrm{round}(\mathit{fps})
@@ -354,7 +354,7 @@ matches wall-clock time. No video frames are dropped, only label numbers.
 
 ### Drop-frame: frame number to label
 
-`lib/timecode/smpte.ts` · `addDroppedLabels`, `countDroppedBefore`
+`lib/timecode/framesToTimecode.ts` · `addDroppedLabels`, `countDroppedBefore`
 
 $$
 d = \frac{\mathit{tb}}{15}
@@ -379,7 +379,7 @@ minutes. The second term only applies when $r > d$. The label is then split like
 
 ### Drop-frame: label back to frame number
 
-`lib/timecode/smpte.ts` · `countDroppedLabels`, `dropFrameToFrames`
+`lib/timecode/timecodeToFrames.ts` · `countDroppedLabels`, `dropFrameToFrames`
 
 $$
 M = 60h + m
@@ -394,7 +394,7 @@ minute not divisible by 10) are rejected as invalid.
 
 ### Variable frame rate
 
-`lib/media/probe.ts` · `readFrameRates`
+`lib/media/parseProbeOutput.ts` · `readFrameRates`
 
 $$
 \text{variable} \iff \left|\mathit{fps}_{\text{stream}} - \mathit{fps}_{\text{average}}\right| > 0.01
@@ -405,7 +405,7 @@ they disagree, the average is used for timecode and exports.
 
 ### Kept ranges after ripple delete
 
-`lib/timeline/keptRanges.ts` · `computeKeptRanges`
+`lib/timeline/computeKeptRanges.ts` · `computeKeptRanges`
 
 $$
 \mathit{Kept} = [0, F) \setminus \bigcup_{r \,\in\, \text{remove}} [r_{\text{start}}, r_{\text{end}})
@@ -418,7 +418,7 @@ region, then whatever is left after the last one. New length $= \sum (\mathit{en
 
 ### Trimming an edge
 
-`lib/timeline/trim.ts` · `moveEdge`, `absorbOverlaps`
+`lib/timeline/trimRegion.ts` · `moveEdge`, `absorbOverlaps`
 
 $$
 \mathit{start}' = \mathrm{clamp}\left(\mathrm{round}(x),\ 0,\ \mathit{end} - 1\right)
@@ -432,7 +432,7 @@ keeps its id and keep/remove state.
 
 ### Seeking with byte ranges
 
-`lib/media/byteRange.ts` · `parseByteRange`
+`lib/media/parseByteRange.ts` · `parseByteRange`
 
 $$
 \texttt{bytes=a-b} \to [a,\ \min(b, S - 1)]

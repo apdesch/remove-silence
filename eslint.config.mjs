@@ -20,13 +20,30 @@ const restrictedSyntax = [
     selector:
       "ExportNamedDeclaration" +
       "[declaration.type=/^(VariableDeclaration|FunctionDeclaration)$/]",
-    message: "Declare first, then export: const name = …; export { name };"
+    message: "Declare first, then export: const name = …; export default name;"
   },
   {
     selector: "ExportDefaultDeclaration[declaration.type!='Identifier']",
     message: "Declare first, then export: const name = …; export default name;"
+  },
+  {
+    selector: "Program > ExportDefaultDeclaration:not(:last-child)",
+    message: "export default name; is the last statement in the module."
+  },
+  {
+    selector:
+      "ExportNamedDeclaration[exportKind='value'] > ExportSpecifier" +
+      ":not([local.name=/^(metadata|viewport|GET|POST|PUT|PATCH|DELETE|register)$/])",
+    message: "One default export per module. Named exports are for types only."
   }
 ];
+
+const componentTyping = {
+  selector:
+    "VariableDeclarator[id.name=/^[A-Z][a-z]/]" +
+    "[init.type='ArrowFunctionExpression']:not([id.typeAnnotation])",
+  message: "Type components with FC: const Name: FC<NameProps> = () => …"
+};
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -52,7 +69,7 @@ const eslintConfig = defineConfig([
           code: 80,
           ignoreUrls: true,
           ignoreRegExpLiterals: true,
-          ignorePattern: "^\\s*// eslint-disable"
+          ignorePattern: '^\\s*// eslint-disable|className="|ClassName = "'
         }
       ],
       curly: ["error", "multi-or-nest", "consistent"],
@@ -62,8 +79,9 @@ const eslintConfig = defineConfig([
         "error",
         {
           ObjectExpression: {
-            minProperties: 2,
-            multiline: true
+            minProperties: 4,
+            multiline: true,
+            consistent: true
           },
           ObjectPattern: {
             multiline: true,
@@ -81,9 +99,10 @@ const eslintConfig = defineConfig([
       ],
       "object-property-newline": [
         "error",
-        { allowAllPropertiesOnSameLine: false }
+        { allowAllPropertiesOnSameLine: true }
       ],
-      "comma-dangle": ["error", "never"],
+      "comma-dangle": ["error", "always-multiline"],
+      "no-nested-ternary": "error",
       "object-curly-spacing": ["error", "always"],
       "no-trailing-spaces": "error",
       "id-length": [
@@ -103,8 +122,8 @@ const eslintConfig = defineConfig([
   },
   {
     files: [
-      "app/**/*.{ts,tsx}",
-      "components/**/*.{ts,tsx}",
+      "app/**/*.ts",
+      "components/**/*.ts",
       "lib/**/*.ts",
       "instrumentation.ts"
     ],
@@ -119,6 +138,12 @@ const eslintConfig = defineConfig([
       ],
       "max-statements": ["error", 8],
       complexity: ["error", 8]
+    }
+  },
+  {
+    files: ["app/**/*.tsx", "components/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", ...restrictedSyntax, componentTyping]
     }
   },
   {

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { getMediaPaths } from "./storage";
+import getMediaPaths from "./getMediaPaths";
 
 const mediaRecordSchema = z.object({
   id: z.string(),
@@ -8,8 +8,8 @@ const mediaRecordSchema = z.object({
   sizeBytes: z.number().int().nonnegative(),
   info: z.looseObject({
     formatName: z.string(),
-    video: z.looseObject({}).nullable()
-  })
+    video: z.looseObject({}).nullable(),
+  }),
 });
 
 type MediaRecord = z.infer<typeof mediaRecordSchema>;
@@ -28,10 +28,7 @@ const readMedia = async (id: string) => {
   const json = await readJsonFile(paths.metadata);
   const parsed = mediaRecordSchema.safeParse(json);
   if (!parsed.success) return null;
-  return {
-    record: parsed.data,
-    paths
-  };
+  return { record: parsed.data, paths };
 };
 
 export type { MediaRecord };

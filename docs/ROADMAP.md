@@ -131,6 +131,15 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(edit): add ripple delete action and stats line`
 - `feat(playback): add skip-silence preview and silence navigation`
 - `feat(shortcuts): add global keyboard handler`
+- `docs: write the reverse playback spec`
+  - `docs/REVERSE_PLAYBACK.md`, written before any code and approved by the user before the build starts. It stands
+    on its own so it can be shared outside this project: why `playbackRate` can't reverse, the Web Audio graph, the
+    worklet's sample-reading loop with interpolation, chunked streaming around the playhead, turning drag speed into
+    playback rate, the click-free handover, reverse video by frame stepping and the WebCodecs upgrade, and how to
+    test it. Code samples in plain TypeScript and Web Audio, then a short section on how it maps onto this repo.
+- `feat(playback): add real reverse playback and tape-style scrub audio`
+  - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing), with a
+    chunked 48 kHz stream and frame-stepped reverse video. See PLAN.md §4.
 
 ### Tue — Shortcut editor and presets
 - `feat(shortcuts): add shortcut editor dialog`

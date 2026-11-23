@@ -1,9 +1,11 @@
 import detectSilence, {
-  type DetectionSettings
+  type DetectionSettings,
 } from "@/lib/detect/detectSilence";
-import type { FrameRange } from "@/lib/detect/frameRegions";
-import { computeWindowLevels } from "@/lib/detect/levels";
-import { buildPeakPyramid, type PeakLevel } from "@/lib/waveform/peaks";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import computeWindowLevels from "@/lib/detect/computeWindowLevels";
+import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
+import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+import type { AnalysisState } from "./initialAnalysisState";
 
 type AnalysisRequest =
   | Readonly<{ type: "load"; samples: Float32Array; sampleRate: number }>
@@ -12,6 +14,7 @@ type AnalysisRequest =
       requestId: number;
       settings: DetectionSettings;
     }>;
+
 type AnalysisReply =
   | Readonly<{
       type: "loaded";
@@ -24,16 +27,16 @@ type AnalysisReply =
       ranges: readonly FrameRange[];
     }>
   | Readonly<{ type: "error"; requestId: number; error: "not-loaded" }>;
-type AnalysisState = Readonly<{ levels: Float32Array | null }>;
+
 type AnalysisResult = Readonly<{
   state: AnalysisState;
   reply: AnalysisReply;
   transfer: readonly ArrayBuffer[];
 }>;
-type LoadRequest = Extract<AnalysisRequest, { type: "load" }>;
-type DetectRequest = Extract<AnalysisRequest, { type: "detect" }>;
 
-const INITIAL_ANALYSIS_STATE: AnalysisState = { levels: null };
+type LoadRequest = Extract<AnalysisRequest, { type: "load" }>;
+
+type DetectRequest = Extract<AnalysisRequest, { type: "detect" }>;
 
 const peakBuffers = (peaks: readonly PeakLevel[]) => {
   return peaks.flatMap((level) => {
@@ -46,21 +49,17 @@ const loadAudio = ({ samples, sampleRate }: LoadRequest): AnalysisResult => {
   const reply = {
     type: "loaded",
     durationSeconds: sampleRate > 0 ? samples.length / sampleRate : 0,
-    peaks
+    peaks,
   } as const;
   return {
     state: { levels: computeWindowLevels(samples, sampleRate) },
     reply,
-    transfer: peakBuffers(peaks)
+    transfer: peakBuffers(peaks),
   };
 };
 
 const replyOnly = (state: AnalysisState, reply: AnalysisReply) => {
-  return {
-    state,
-    reply,
-    transfer: []
-  };
+  return { state, reply, transfer: [] };
 };
 
 const detect = (state: AnalysisState, request: DetectRequest) => {
@@ -70,26 +69,21 @@ const detect = (state: AnalysisState, request: DetectRequest) => {
     return replyOnly(state, {
       type: "error",
       requestId,
-      error: "not-loaded"
+      error: "not-loaded",
     });
   }
 
   const ranges = detectSilence(state.levels, settings);
-  return replyOnly(state, {
-    type: "detected",
-    requestId,
-    ranges
-  });
+  return replyOnly(state, { type: "detected", requestId, ranges });
 };
 
 const handleAnalysisRequest = (
   state: AnalysisState,
-  request: AnalysisRequest
+  request: AnalysisRequest,
 ): AnalysisResult => {
   if (request.type === "load") return loadAudio(request);
   return detect(state, request);
 };
 
 export type { AnalysisReply, AnalysisRequest };
-export { INITIAL_ANALYSIS_STATE };
 export default handleAnalysisRequest;

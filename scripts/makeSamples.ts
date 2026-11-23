@@ -4,33 +4,33 @@ import { join } from "node:path";
 
 type Line = Readonly<{ text: string; pauseAfter: number }>;
 
-const SAMPLE_DIRECTORY = "samples";
-const LEADING_SILENCE = 1.2;
-const LINES: readonly Line[] = [
+const sampleDirectory = "samples";
+const leadingSilence = 1.2;
+const lines: readonly Line[] = [
   {
     text: "Thanks for joining me today.",
-    pauseAfter: 0.8
+    pauseAfter: 0.8,
   },
   {
     text: "So tell me how the project started.",
-    pauseAfter: 1.5
+    pauseAfter: 1.5,
   },
   {
     text: "It started as a small tool I built for myself.",
-    pauseAfter: 0.3
+    pauseAfter: 0.3,
   },
   {
     text: "I was cutting interviews every day and the silences took forever.",
-    pauseAfter: 2.5
+    pauseAfter: 2.5,
   },
   {
     text: "Now it marks every pause and I just review the cuts.",
-    pauseAfter: 1
+    pauseAfter: 1,
   },
   {
     text: "That saves me about an hour on every edit.",
-    pauseAfter: 2
-  }
+    pauseAfter: 2,
+  },
 ];
 
 const runFfmpeg = (args: readonly string[]) => {
@@ -55,11 +55,11 @@ const silenceSource = (seconds: number) => {
 
 const speechInputs = (useFlite: boolean) => {
   const sources = [
-    silenceSource(LEADING_SILENCE),
-    ...LINES.flatMap(({ text, pauseAfter }) => [
+    silenceSource(leadingSilence),
+    ...lines.flatMap(({ text, pauseAfter }) => [
       speechSource(text, useFlite),
-      silenceSource(pauseAfter)
-    ])
+      silenceSource(pauseAfter),
+    ]),
   ];
   return sources.flatMap((source) => ["-f", "lavfi", "-i", source]);
 };
@@ -94,7 +94,7 @@ const makeNoisyTrack = (cleanPath: string, path: string) => {
     "[0:a][1:a]amix=inputs=2:duration=first:normalize=0[mixed]",
     "-map",
     "[mixed]",
-    path
+    path,
   ]);
 };
 
@@ -102,7 +102,7 @@ const makeVideo = (
   audioPath: string,
   path: string,
   rate: string,
-  extra: readonly string[]
+  extra: readonly string[],
 ) => {
   runFfmpeg([
     "-f",
@@ -123,18 +123,18 @@ const makeVideo = (
     "aac",
     ...extra,
     "-shortest",
-    path
+    path,
   ]);
 };
 
-const samplePath = (name: string) => join(SAMPLE_DIRECTORY, name);
+const samplePath = (name: string) => join(sampleDirectory, name);
 
 const makeSamples = () => {
   const useFlite = hasFlite();
   const clean = samplePath("podcast.wav");
   const noisy = samplePath("podcast-noisy.wav");
   const dropFrame = ["-timecode", "01:00:00;00"];
-  mkdirSync(SAMPLE_DIRECTORY, { recursive: true });
+  mkdirSync(sampleDirectory, { recursive: true });
 
   makeSpeechTrack(clean, useFlite);
   makeNoisyTrack(clean, noisy);
@@ -143,7 +143,7 @@ const makeSamples = () => {
   makeVideo(clean, samplePath("interview-2997df.mov"), "30000/1001", dropFrame);
 
   const voice = useFlite ? "synthetic speech (flite)" : "tone bursts";
-  console.log(`Samples written to ${SAMPLE_DIRECTORY}/ using ${voice}.`);
+  console.log(`Samples written to ${sampleDirectory}/ using ${voice}.`);
 };
 
 if (import.meta.main) makeSamples();

@@ -1,64 +1,43 @@
-import * as Primitive from "@radix-ui/react-dropdown-menu";
+import type { FC } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Monitor, Moon, Sun } from "lucide-react";
-import {
-  DropdownMenuRadioGroup,
-  keepMenuOpen
-} from "@/components/ui/dropdownMenu";
-import { parseAppearance } from "@/lib/theme/themeSettings";
-import { setAppearance } from "@/lib/theme/themeStore";
-import { useAppearance } from "./useThemeSettings";
+import keepMenuOpen from "@/components/ui/keepMenuOpen";
+import useTheme from "@/components/theme/useTheme";
+import parseAppearance from "@/lib/theme/parseAppearance";
 
-const OPTIONS = [
-  {
-    value: "system",
-    label: "System",
-    Icon: Monitor
-  },
-  {
-    value: "light",
-    label: "Light",
-    Icon: Sun
-  },
-  {
-    value: "dark",
-    label: "Dark",
-    Icon: Moon
-  }
+const appearanceOptions = [
+  { value: "system", label: "System", Icon: Monitor },
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
 ] as const;
-const SEGMENT_CLASSES = [
-  "flex cursor-default items-center justify-center gap-1.5 rounded-md",
-  "px-2 py-1 text-sm outline-none select-none data-highlighted:ring-2",
-  "data-highlighted:ring-ring data-[state=checked]:bg-card",
-  "data-[state=checked]:shadow-sm"
-].join(" ");
 
-const chooseAppearance = (value: string) => {
-  setAppearance(parseAppearance(value));
-};
+type SegmentProps = { option: (typeof appearanceOptions)[number] };
 
-const Segment = ({ option }: { option: (typeof OPTIONS)[number] }) => (
-  <Primitive.RadioItem
+const segmentClassName = "flex cursor-default items-center justify-center gap-1.5 rounded-md px-2 py-1 text-sm outline-none select-none data-highlighted:ring-2 data-highlighted:ring-ring data-[state=checked]:bg-card data-[state=checked]:shadow-sm";
+
+const Segment: FC<SegmentProps> = ({ option }) => (
+  <DropdownMenu.RadioItem
     value={option.value}
     onSelect={keepMenuOpen}
-    className={SEGMENT_CLASSES}
+    className={segmentClassName}
   >
     <option.Icon className="size-4" aria-hidden />
     {option.label}
-  </Primitive.RadioItem>
+  </DropdownMenu.RadioItem>
 );
 
-const AppearanceSegments = () => {
-  const appearance = useAppearance();
+const AppearanceSegments: FC = () => {
+  const { appearance, setAppearance } = useTheme();
   return (
-    <DropdownMenuRadioGroup
+    <DropdownMenu.RadioGroup
       value={appearance}
-      onValueChange={chooseAppearance}
+      onValueChange={(value) => setAppearance(parseAppearance(value))}
       className="mx-1 grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
     >
-      {OPTIONS.map((option) => (
+      {appearanceOptions.map((option) => (
         <Segment key={option.value} option={option} />
       ))}
-    </DropdownMenuRadioGroup>
+    </DropdownMenu.RadioGroup>
   );
 };
 

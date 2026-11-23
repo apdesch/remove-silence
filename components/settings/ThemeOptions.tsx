@@ -1,23 +1,22 @@
-import {
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  keepMenuOpen
-} from "@/components/ui/dropdownMenu";
-import { THEMES, type Theme } from "@/lib/theme/themes";
-import { parseThemeId } from "@/lib/theme/themeSettings";
-import { setThemeId } from "@/lib/theme/themeStore";
-import { useThemeId } from "./useThemeSettings";
+import type { FC } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
+import keepMenuOpen from "@/components/ui/keepMenuOpen";
+import useTheme from "@/components/theme/useTheme";
+import parseThemeId from "@/lib/theme/parseThemeId";
+import themes, { type Theme } from "@/lib/theme/themes";
 
-const chooseTheme = (value: string) => setThemeId(parseThemeId(value));
+type SwatchProps = { color: string };
+type ThemeSwatchesProps = { theme: Theme };
 
-const Swatch = ({ color }: { color: string }) => (
+const Swatch: FC<SwatchProps> = ({ color }) => (
   <span
     className="size-3 rounded-full border border-border"
     style={{ backgroundColor: color }}
   />
 );
 
-const ThemeSwatches = ({ theme }: { theme: Theme }) => (
+const ThemeSwatches: FC<ThemeSwatchesProps> = ({ theme }) => (
   <span className="flex gap-1" aria-hidden>
     <Swatch color={theme.light.background} />
     <Swatch color={theme.dark.background} />
@@ -25,11 +24,14 @@ const ThemeSwatches = ({ theme }: { theme: Theme }) => (
   </span>
 );
 
-const ThemeOptions = () => {
-  const themeId = useThemeId();
+const ThemeOptions: FC = () => {
+  const { themeId, setThemeId } = useTheme();
   return (
-    <DropdownMenuRadioGroup value={themeId} onValueChange={chooseTheme}>
-      {THEMES.map((theme) => (
+    <DropdownMenu.RadioGroup
+      value={themeId}
+      onValueChange={(value) => setThemeId(parseThemeId(value))}
+    >
+      {themes.map((theme) => (
         <DropdownMenuRadioItem
           key={theme.id}
           value={theme.id}
@@ -39,7 +41,7 @@ const ThemeOptions = () => {
           <ThemeSwatches theme={theme} />
         </DropdownMenuRadioItem>
       ))}
-    </DropdownMenuRadioGroup>
+    </DropdownMenu.RadioGroup>
   );
 };
 

@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  canRedo,
-  canUndo,
-  commit,
-  createHistory,
-  redo,
-  undo
-} from "@/lib/history";
+import canRedo from "@/lib/history/canRedo";
+import canUndo from "@/lib/history/canUndo";
+import commit from "@/lib/history/commit";
+import createHistory from "@/lib/history/createHistory";
+import redo from "@/lib/history/redo";
+import undo from "@/lib/history/undo";
 
 const commitAll = (values: readonly number[]) => {
   return values.reduce((history, value) => {

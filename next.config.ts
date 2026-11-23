@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import buildSecurityHeaders from "./lib/security/securityHeaders";
+import buildSecurityHeaders from "./lib/security/buildSecurityHeaders";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 
@@ -11,16 +11,16 @@ const nextConfig: NextConfig = {
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css"
-      }
-    }
+        as: "*.css",
+      },
+    },
   },
   headers: async () => {
     return [{
       source: "/:path*",
-      headers: [...buildSecurityHeaders(isDevelopment)]
+      headers: [...buildSecurityHeaders(isDevelopment)],
     }];
-  }
+  },
 };
 
 export default nextConfig;

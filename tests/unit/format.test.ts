@@ -1,28 +1,20 @@
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_VALUE,
-  TIMECODE_PLACEHOLDER,
-  formatDecibels,
-  formatDuration,
-  formatTimecode
-} from "@/lib/format";
-import type { FrameRate } from "@/lib/timecode/frameRate";
+import emptyValue from "@/lib/format/emptyValue";
+import timecodePlaceholder from "@/lib/format/timecodePlaceholder";
+import formatDecibels from "@/lib/format/formatDecibels";
+import formatDuration from "@/lib/format/formatDuration";
+import formatTimecode from "@/lib/format/formatTimecode";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
-const fps24: FrameRate = {
-  numerator: 24,
-  denominator: 1
-};
-const fps2997: FrameRate = {
-  numerator: 30000,
-  denominator: 1001
-};
+const fps24: FrameRate = { numerator: 24, denominator: 1 };
+const fps2997: FrameRate = { numerator: 30000, denominator: 1001 };
 const dropFrame = { dropFrame: true };
 const brokenNumbers = [
   Number.NaN,
   Number.POSITIVE_INFINITY,
   Number.NEGATIVE_INFINITY,
   undefined,
-  null
+  null,
 ];
 
 describe("formatTimecode", () => {
@@ -33,11 +25,11 @@ describe("formatTimecode", () => {
 
   it("shows the placeholder for anything invalid", () => {
     brokenNumbers.forEach((value) => {
-      expect(formatTimecode(value, fps24)).toBe(TIMECODE_PLACEHOLDER);
+      expect(formatTimecode(value, fps24)).toBe(timecodePlaceholder);
     });
-    expect(formatTimecode(-5, fps24)).toBe(TIMECODE_PLACEHOLDER);
-    expect(formatTimecode(10, null)).toBe(TIMECODE_PLACEHOLDER);
-    expect(formatTimecode(10, fps24, dropFrame)).toBe(TIMECODE_PLACEHOLDER);
+    expect(formatTimecode(-5, fps24)).toBe(timecodePlaceholder);
+    expect(formatTimecode(10, null)).toBe(timecodePlaceholder);
+    expect(formatTimecode(10, fps24, dropFrame)).toBe(timecodePlaceholder);
   });
 });
 
@@ -51,9 +43,9 @@ describe("formatDuration", () => {
 
   it("shows the empty value for anything invalid", () => {
     brokenNumbers.forEach((value) => {
-      expect(formatDuration(value)).toBe(EMPTY_VALUE);
+      expect(formatDuration(value)).toBe(emptyValue);
     });
-    expect(formatDuration(-1)).toBe(EMPTY_VALUE);
+    expect(formatDuration(-1)).toBe(emptyValue);
   });
 });
 
@@ -69,7 +61,7 @@ describe("formatDecibels", () => {
 
   it("shows the empty value for anything invalid", () => {
     brokenNumbers.forEach((value) => {
-      expect(formatDecibels(value)).toBe(EMPTY_VALUE);
+      expect(formatDecibels(value)).toBe(emptyValue);
     });
   });
 });

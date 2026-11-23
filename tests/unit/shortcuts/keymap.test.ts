@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  findConflict,
-  isReservedCombo,
-  needsWarning,
-  resolveKeymap
-} from "@/lib/shortcuts/keymap";
+import findConflict from "@/lib/shortcuts/findConflict";
+import isReservedCombo from "@/lib/shortcuts/isReservedCombo";
+import needsWarning from "@/lib/shortcuts/needsWarning";
+import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 
 const defaults = resolveKeymap({}, "other");
 
@@ -47,7 +45,7 @@ describe("resolveKeymap overrides", () => {
       undo: ["A", "B", "C"],
       redo: ["Ctrl+W"],
       zoomIn: ["Ctrl+"],
-      notAnAction: ["Q"]
+      notAnAction: ["Q"],
     };
     const keymap = resolveKeymap(overrides, "other");
     expect(keymap.toggleKeep).toEqual(["T"]);
@@ -69,10 +67,7 @@ describe("resolveKeymap overrides", () => {
   });
 
   it("drops a later override that conflicts with an earlier one", () => {
-    const overrides = {
-      playPause: ["Q"],
-      toggleKeep: ["Q"]
-    };
+    const overrides = { playPause: ["Q"], toggleKeep: ["Q"] };
     const keymap = resolveKeymap(overrides, "other");
     expect(keymap.playPause).toEqual(["Q"]);
     expect(keymap.toggleKeep).toEqual(["T"]);
@@ -82,7 +77,7 @@ describe("resolveKeymap overrides", () => {
 describe("findConflict", () => {
   it("names the action already using a combo", () => {
     expect(findConflict(defaults, "S", "zoomToFit")).toBe(
-      "toggleSkipPreview"
+      "toggleSkipPreview",
     );
     expect(findConflict(defaults, "shift+ctrl+z", "undo")).toBe("redo");
   });

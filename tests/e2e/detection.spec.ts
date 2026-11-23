@@ -1,44 +1,43 @@
 import { expect, test } from "@playwright/test";
 import detectSilence from "@/lib/detect/detectSilence";
-import toFrameRegions from "@/lib/detect/frameRegions";
-import { computeWindowLevels } from "@/lib/detect/levels";
-import { SEGMENTS, silenceRanges } from "../../scripts/makeFixtures";
-import { fetchPcm, uploadFixture } from "./fixtures";
+import toFrameRegions from "@/lib/detect/toFrameRegions";
+import computeWindowLevels from "@/lib/detect/computeWindowLevels";
+import fixtureSegments from "../../scripts/fixtureSegments";
+import silenceRanges from "../../scripts/silenceRanges";
+import fetchPcm from "./fetchPcm";
+import uploadFixture from "./uploadFixture";
 
 type Range = { start: number; end: number };
 
-const SAMPLE_RATE = 16_000;
-const MINIMUM_SECONDS = 0.48;
-const fps25 = {
-  numerator: 25,
-  denominator: 1
-};
+const sampleRate = 16_000;
+const minimumSeconds = 0.48;
+const fps25 = { numerator: 25, denominator: 1 };
 
 const detectRegions = (
   samples: Float32Array,
   durationSeconds: number,
-  thresholdDb: number
+  thresholdDb: number,
 ) => {
-  const levels = computeWindowLevels(samples, SAMPLE_RATE);
+  const levels = computeWindowLevels(samples, sampleRate);
   return detectSilence(levels, {
     thresholdDb,
-    minimumSeconds: MINIMUM_SECONDS,
+    minimumSeconds: minimumSeconds,
     preHeadFrames: 0,
     postTailFrames: 0,
     rate: fps25,
-    totalFrames: Math.floor(durationSeconds * 25)
+    totalFrames: Math.floor(durationSeconds * 25),
   });
 };
 
 const expectedRegions = (durationSeconds: number) => {
-  const silences = silenceRanges(SEGMENTS).filter(({ start, end }) => {
-    return end - start >= MINIMUM_SECONDS;
+  const silences = silenceRanges(fixtureSegments).filter(({ start, end }) => {
+    return end - start >= minimumSeconds;
   });
   return toFrameRegions(silences, {
     preHeadFrames: 0,
     postTailFrames: 0,
     rate: fps25,
-    totalFrames: Math.floor(durationSeconds * 25)
+    totalFrames: Math.floor(durationSeconds * 25),
   });
 };
 
@@ -49,7 +48,7 @@ const expectNear = (actual = -1, expected: number, tolerance: number) => {
 const expectClose = (
   actual: readonly Range[],
   expected: readonly Range[],
-  toleranceFrames: number
+  toleranceFrames: number,
 ) => {
   expect(actual).toHaveLength(expected.length);
   expected.forEach((range, index) => {
@@ -61,14 +60,14 @@ const expectClose = (
 const analyse = async (
   request: Parameters<typeof fetchPcm>[0],
   fixture: string,
-  thresholdDb: number
+  thresholdDb: number,
 ) => {
   const media = await uploadFixture(request, fixture);
   const samples = await fetchPcm(request, media.id);
   const duration = media.info.durationSeconds;
   return {
     actual: detectRegions(samples, duration, thresholdDb),
-    expected: expectedRegions(duration)
+    expected: expectedRegions(duration),
   };
 };
 
@@ -79,12 +78,12 @@ test.describe("silence detection on fixtures with known silences", () => {
     expect(expected).toEqual([
       {
         start: 50,
-        end: 87
+        end: 87,
       },
       {
         start: 223,
-        end: 272
-      }
+        end: 272,
+      },
     ]);
     expectClose(actual, expected, 1);
   });

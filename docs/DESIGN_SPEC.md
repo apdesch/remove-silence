@@ -58,7 +58,7 @@ Rules:
 - Every token set must pass the §2 contrast rules. A unit test computes WCAG ratios for each theme × variant
   (text/background, muted/background, accentOn/accent, silence edge/track), and the build fails if one doesn't pass. Where
   a theme's native colour fails, we use the nearest darker or lighter shade from the same palette.
-- Video stage stays black in every theme.
+- Video stage stays black in every theme. An audio-only file uses the theme's muted surface instead, with its waveform in theme colours.
 - Exact values: see the "Settings menu + theme gallery" board on the design canvas (source of truth until `themes.ts` exists).
 
 ## 4. Typography
@@ -113,7 +113,8 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 ### Timeline
 - Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
 - One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
-- Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub.
+- Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub. While dragging,
+  the audio plays at the drag's speed and direction, backwards included, like moving a record by hand.
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
 - Keyboard: see §11.
 
@@ -135,14 +136,14 @@ Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", 
 
 On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
 (Esc leaves the input). The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
-reassigned. Bindings live in one pure table (`lib/shortcuts/keymap.ts`) so the editor and the key handler never drift apart.
+reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
 
 | Area | Key | Action |
 |---|---|---|
 | File | Ctrl+O | Open file |
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
-| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×) |
+| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×). Reverse plays the audio genuinely backwards |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
@@ -210,7 +211,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Situation | What the user sees |
 |---|---|
 | No media loaded | Drop zone: "Please add a media file", a "Choose file" button, accepted formats |
-| Audio-only file | Video stage shows "Audio only" with a music icon; the waveform works as usual |
+| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colours, the played part in the accent, with a playhead that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
 | Media still loading / analysing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |
@@ -219,5 +220,5 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Unknown error | Section-level error boundary: "Something went wrong in the timeline." with "Try again" |
 
 - **Messages are short and human.** One sentence with cause and next step. Raw errors are mapped to known messages
-  (`lib/errors.ts`). Anything unmapped shows the generic message, never the raw string.
+  (`lib/errors/errorMessages.ts`). Anything unmapped shows the generic message, never the raw string.
 - **Error boundaries per region** (video, timeline, detection panel, export) so one failure doesn't blank the whole app.

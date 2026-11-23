@@ -29,18 +29,29 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 ## 3. Code rules (enforced by ESLint where possible)
 
 - **Arrow functions only.** No `function`, no classes.
-- **Declare first, then export.** `const makeFile = () => {}; export default makeFile;` One main thing per file means a
-  default export (`import/prefer-default-export`). A module of related helpers uses `export { a, b };`.
+- **One default export per module, declared first.** `const findSilentRuns = () => {}; export default findSilentRuns;`
+  at the end of the file. No `export const`, no `export { a, b }`. Named exports are only for types and for what
+  Next.js requires (`metadata`, `GET`, `POST`, `register`…). Constants get their own module too
+  (`defaultThemeId.ts`).
+- **A file has exactly the name of its default export:** `AppShell.tsx` exports `AppShell`, `useTheme.ts` exports
+  `useTheme`, `findSilentRuns.ts` exports `findSilentRuns`. Folders are lowercase. Tests mirror the file they cover
+  (`findSilentRuns.test.ts`).
+- **Constants are camelCase** like everything else: `defaultThemeId`, `uploadFormats`.
+- **Components are typed with `FC`:** `const AppHeader: FC<AppHeaderProps> = ({ fileName }) => …`.
 - **One-line `if` when the body is one simple statement:** `if (!file) return null;`. Braces only for multi-line bodies
   (`curly: multi-or-nest`). If it won't fit in 80 columns, name the condition in a variable first.
 - **80-column lines** (`max-len`; URLs, regexes and `eslint-disable` comments excepted). Wrap at natural points:
   parameters one per line, long conditions into named variables, long calls split into steps.
-- **Objects with 2+ properties go one property per line** (`object-curly-newline`, `object-property-newline`).
-  A single object in an array may hug the brackets: `return [{` … `}];`. Destructuring and imports may stay on one line.
-- **No trailing commas** (`comma-dangle: never`), plus `object-curly-spacing: always` and `no-trailing-spaces`.
+- **Short objects stay on one line:** up to 3 simple properties when it fits, `{ path: "/", label: "Home" }`.
+  Four or more properties, or any long one, go one property per line. A single object in an array may hug the
+  brackets: `return [{` … `}];`.
+- **Trailing commas on everything that spans lines** (`comma-dangle: always-multiline`, the same as Prettier's
+  default), plus `object-curly-spacing: always` and `no-trailing-spaces`.
 - **Arrow bodies stay beside the arrow** (`implicit-arrow-linebreak`). If the body doesn't fit on the `=>` line, use
   braces and `return`:
   `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`
+- **Few ternaries.** Prefer an early return, or `&&` in JSX. A ternary is fine for a simple choice between two values
+  (`isDark ? "light" : "dark"`), never nested, never to pick between blocks of JSX.
 - **Clear names.** Write names out: `makeFile`, `appendEmoji(text)`, `regions`, `index`. No single letters (`id-length`;
   only `_`, `x`, `y` are allowed). Widely known short forms like `ctx` are acceptable but spelled-out names are preferred.
 - **Functional, pragmatically.** Pure functions with no side effects outside their own scope.
@@ -49,12 +60,15 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
     with early decisions), and on hot paths (DSP over PCM, canvas drawing). Don't force a `while` loop.
   - Mutating **local** variables inside a function is fine: `let` counters, `push` onto a local result array, a
     local `Set`.
-  - **Never mutate arguments or shared data.** Parameters are typed `readonly`, so mutating one is a compile error,
-    and `no-param-reassign` (with `props`) blocks reassigning them or their properties.
+  - **Never mutate arguments or shared data.** Domain data in `lib/` (regions, timelines, history, PCM) is typed
+    `readonly`, so mutating it is a compile error, and `no-param-reassign` (with `props`) blocks reassigning
+    parameters or their properties. Component props and state use plain types; React already treats them as
+    read-only.
   - **Module-level `let` stays banned** (`functional/no-let` with `allowInFunctions`).
 - **Functions do one job.** If describing it needs an "and", split it. A coordinating function's one job is calling
   named steps in order (`storeUpload`, `parseProbeOutput`). Extract only when the piece earns a meaningful name, not
-  one-line wrappers. Enforced in app code by `max-lines-per-function` (20), `max-statements` (8) and `complexity` (8).
+  one-line wrappers. Logic (`.ts`) is held to `max-lines-per-function` (20), `max-statements` (8) and `complexity` (8).
+  Components (`.tsx`) are exempt: split a component when a piece has its own meaning, never to satisfy a counter.
 - **Coordinator style** (the model is `lib/server/storeUpload.ts`):
   ```ts
   const storeUpload = async (request: Request) => {
@@ -74,6 +88,8 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   ```
   Each step is named for what it does, returns `{ ok, … }` or a failure, and cleans up after itself. A blank line
   separates steps. The coordinator holds no validation, cleanup or object building of its own.
+- **Long Tailwind class lists** go in a named single-string constant next to the component
+  (`const triggerClassName = "inline-flex size-8 …";`). `max-len` skips class strings.
 - **Comments: short and rare.** No JSDoc, no comment blocks. A comment only explains a non-obvious *why*, in one line.
 - **Performance.** Think about cost: memoise derived data, keep hot paths allocation-light, and draw the waveform on canvas.
   React Compiler (`reactCompiler: true`) is enabled with the first components (milestone 4) to remove needless re-renders.
@@ -107,6 +123,24 @@ DELETE /api/media/:id on close ──────────────▶ rm 
 5. Snap edges to frame boundaries (video fps, or 1/100 s for audio-only).
 6. Output `readonly Region[]` (`{ id, start, end, state: 'remove' | 'keep' }`), with times in **integer frames** to avoid float drift.
 
+### Reverse playback and scrub audio
+Browsers only play media forwards (`playbackRate < 0` works in Safari alone), so reverse and scrub audio don't go
+through `<video>`:
+1. **Audio:** an `AudioWorklet` reads decoded samples at any speed and direction, interpolating between samples, so
+   reverse, 2×/4× shuttle and drag-scrubbing all come out as continuous, genuinely reversed sound. It listens to a
+   48 kHz stream fetched in chunks around the playhead (the 16 kHz detection PCM is too dull to listen to, and a
+   two-hour file shouldn't sit in memory whole).
+2. **Video:** while the worklet plays in reverse, the picture steps backwards frame by frame on a timer, kept in step
+   with the worklet's position. Smooth reverse video through WebCodecs (decode a run of frames forwards, show them
+   backwards) is a later upgrade.
+3. **Handover:** forward playback at 1× stays on `<video>`. Pressing `J`, shuttling past 1× or grabbing the playhead
+   hands control to the worklet at the same sample; letting go hands it back. Short fades on each side keep the
+   switch click-free.
+4. The playback position is one shared value, so the timecode, playhead and waveform never disagree about where
+   playback is.
+5. **Spec first.** Before any of this is built, `docs/REVERSE_PLAYBACK.md` explains how it works in enough depth to
+   learn from and to share outside this project. The user approves it before the build starts.
+
 ### Undo / redo (pure, unit-tested)
 - A generic, immutable `History<T> = { past: readonly T[]; present: T; future: readonly T[] }` with three pure
   functions: `commit(h, next)` pushes `present` onto `past` and clears `future`; `undo(h)` and `redo(h)` move one step.
@@ -128,20 +162,21 @@ DELETE /api/media/:id on close ──────────────▶ rm 
   trivial to test, and immutability makes it cheap.
 
 ### Folder layout
+One default export per file, with the file named exactly after it (`findSilentRuns.ts`, `AppShell.tsx`). Folders group by area:
 ```
-app/                    layout.tsx, page.tsx, api/media/…, api/export/route.ts
-components/             editor/ (Timeline, Waveform, Ruler, Region, Transport, Timecode),
-                        panels/ (DetectionPanel, ExportMenu), ui/ (shadcn)
+app/                    layout.tsx, page.tsx, api/…/route.ts
+components/             shell/, media/, settings/, theme/, ui/ (Radix wrappers), editor/ and panels/ to come
 lib/
-  detect/               rms.ts, regions.ts, vad.ts           (pure)
-  timeline/             reducer.ts, selectors.ts, history.ts (pure)
-  shortcuts/            keymap.ts (defaults + actions), combo.ts (normalise/parse/label), bindings.ts
-                        (merge overrides, find conflicts, validate reserved)  (pure)
-  theme/                themes.ts (token data), contrast.ts (WCAG ratio)  (pure)
-  timecode/             smpte.ts (NDF + DF 29.97/59.94)      (pure)
-  export/               fcp7xml.ts, fcpxml.ts, edl.ts, ffmpegArgs.ts (pure)
-  server/               ffmpeg.ts, probe.ts, storage.ts       (side effects)
-workers/                analyze.worker.ts
+  detect/               findSilentRuns.ts, computeWindowLevels.ts, detectSilence.ts …        (pure)
+  timeline/             timelineReducer.ts, trimRegion.ts, computeKeptRanges.ts …            (pure)
+  history/              createHistory.ts, commit.ts, undo.ts, redo.ts …                      (pure)
+  shortcuts/            defaultKeymap.ts, normalizeCombo.ts, findConflict.ts …               (pure)
+  theme/                themes.ts, contrastRatio.ts, buildThemeCss.ts …                      (pure)
+  timecode/             framesToTimecode.ts, timecodeToFrames.ts, frame-rate helpers         (pure)
+  format/, errors/      safe formatters and user-facing messages                            (pure)
+  export/               fcp7-xml, fcpxml, edl, ffmpeg arguments (to come)                     (pure)
+  server/               runTool.ts, storeUpload.ts, streamSource.ts …                        (side effects)
+workers/                analysis.worker.ts
 tests/unit, tests/e2e, tests/fixtures (generated by script, not committed binaries)
 ```
 
@@ -149,7 +184,7 @@ tests/unit, tests/e2e, tests/fixtures (generated by script, not committed binari
 
 **Core (v1)**
 - Drag-and-drop or file picker. Formats: anything ffprobe accepts that has an audio stream.
-- Video preview above the timeline (audio-only files show waveform only).
+- Video preview above the timeline (audio-only files show their waveform, which doubles as the seek bar).
 - One-track timeline: waveform, silent regions highlighted, SMPTE ruler, playhead, zoom and scroll.
 - Large SMPTE timecode display. Honors the source start TC from metadata and drop-frame.
 - Sliders, each with a numeric input: Threshold (dB), Pre head, Post tail, Minimum to strip (frames). Results update live.
@@ -162,6 +197,9 @@ tests/unit, tests/e2e, tests/fixtures (generated by script, not committed binari
 **Recommended additions (found in Recut / TimeBolt / AutoCut, kept small)**
 - **Preview with silences skipped** toggle. Playback jumps over marked regions so you can hear the result before cutting.
 - **Prev/next silence** buttons and shortcuts.
+- **Real reverse playback and tape-style scrubbing.** `J` plays the audio genuinely backwards (2×, 4× on repeat),
+  and dragging the playhead plays the audio at the drag's speed and direction, backwards included, like spinning a
+  record by hand. No stuttering forward snippets. See "Reverse playback and scrub audio" in §4.
 - **Stats line**: silences marked, time removed, new length.
 - **Presets**: save and recall slider settings (localStorage).
 - **Settings menu** (gear): Appearance and Theme. Themes are token sets only (see `DESIGN_SPEC.md` §3).
@@ -200,7 +238,7 @@ tests/unit, tests/e2e, tests/fixtures (generated by script, not committed binari
 
 - **Unit (Vitest)**: safe formatters (NaN/Infinity/negative/undefined inputs never leak into text), shortcut combos (normalise, layout cases, reserved, conflicts, merge and validate overrides), theme contrast (every theme × light/dark meets WCAG), rms, region building (threshold, min strip, head/tail, merge, clamp), SMPTE conversions (DF/NDF
   round-trip), reducer actions and undo/redo, each exporter (snapshot plus structural assertions), ffmpeg arg builder.
-- **E2E (Playwright)**: fixtures generated by `scripts/make-fixtures.ts` (tone–silence–tone with known timings, video + audio).
+- **E2E (Playwright)**: fixtures generated by `scripts/makeFixtures.ts` (tone–silence–tone with known timings, video + audio).
   Projects: desktop Chromium and **mobile emulation (Pixel 7)** with touch events. WebKit + iPhone 15 are added once
   WebKit's system libraries are installed (`sudo pnpm exec playwright install-deps webkit`).
   Every e2e test also asserts the page text never contains `NaN`, `undefined` or `Infinity`.

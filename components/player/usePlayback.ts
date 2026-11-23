@@ -1,0 +1,72 @@
+import { useEffect, useState, type RefObject } from "react";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+type MediaRef = RefObject<HTMLMediaElement | null>;
+
+const useIsPlaying = (mediaRef: MediaRef) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (!media) return;
+    const showPlaying = () => setIsPlaying(true);
+    const showPaused = () => setIsPlaying(false);
+    media.addEventListener("play", showPlaying);
+    media.addEventListener("pause", showPaused);
+    return () => {
+      media.removeEventListener("play", showPlaying);
+      media.removeEventListener("pause", showPaused);
+    };
+  }, [mediaRef]);
+
+  return isPlaying;
+};
+
+const togglePlayback = (media: HTMLMediaElement) => {
+  if (!media.paused) return media.pause();
+  media.play().catch(() => undefined);
+};
+
+const clampToMedia = (media: HTMLMediaElement, seconds: number) => {
+  return Math.min(Math.max(seconds, 0), media.duration || 0);
+};
+
+// Aims at the middle of the target frame, so rounding can't land on its
+// neighbour.
+const getFrameStepTarget = (
+  media: HTMLMediaElement,
+  rate: FrameRate,
+  count: number,
+) => {
+  const frameSeconds = rate.denominator / rate.numerator;
+  const frame = Math.floor(media.currentTime / frameSeconds + 1e-6);
+  const target = (frame + count + 0.5) * frameSeconds;
+  return clampToMedia(media, target);
+};
+
+const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {
+  const togglePlay = () => {
+    if (mediaRef.current) togglePlayback(mediaRef.current);
+  };
+
+  const stepFrames = (count: number) => {
+    const media = mediaRef.current;
+    if (!media) return;
+    media.pause();
+    media.currentTime = getFrameStepTarget(media, rate, count);
+  };
+
+  const seekTo = (seconds: number) => {
+    const media = mediaRef.current;
+    if (media) media.currentTime = clampToMedia(media, seconds);
+  };
+
+  return { togglePlay, stepFrames, seekTo };
+};
+
+const usePlayback = (mediaRef: MediaRef, rate: FrameRate) => {
+  const isPlaying = useIsPlaying(mediaRef);
+  return { isPlaying, ...createPlaybackCommands(mediaRef, rate) };
+};
+
+export default usePlayback;

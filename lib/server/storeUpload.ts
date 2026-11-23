@@ -1,16 +1,14 @@
 import { stat } from "node:fs/promises";
 import type { ReadableStream } from "node:stream/web";
-import type { ProbeResult } from "@/lib/media/probe";
+import type { ProbeResult } from "@/lib/media/parseProbeOutput";
 import sanitizeFileName from "@/lib/media/sanitizeFileName";
 import probeMedia from "./probeMedia";
-import {
-  createMediaId,
-  getMediaPaths,
-  removeMedia,
-  saveStream,
-  writeMetadata
-} from "./storage";
-import readUploadLimit from "./uploadLimit";
+import createMediaId from "./createMediaId";
+import getMediaPaths from "./getMediaPaths";
+import removeMedia from "./removeMedia";
+import saveStream from "./saveStream";
+import writeMetadata from "./writeMetadata";
+import readUploadLimit from "./readUploadLimit";
 
 type UploadError =
   | "too-large"
@@ -24,10 +22,7 @@ type SavedSource = Readonly<{ id: string; source: string }>;
 type MediaInfo = Extract<ProbeResult, { ok: true }>["info"];
 
 const fail = (error: UploadError) => {
-  return {
-    ok: false,
-    error
-  } as const;
+  return { ok: false, error } as const;
 };
 
 const checkRequest = (request: Request, maxBytes: number) => {
@@ -40,10 +35,7 @@ const checkRequest = (request: Request, maxBytes: number) => {
 const reserveMediaFolder = async () => {
   const id = await createMediaId();
   if (!id) return null;
-  return {
-    id,
-    source: getMediaPaths(id)?.source ?? ""
-  };
+  return { id, source: getMediaPaths(id)?.source ?? "" };
 };
 
 const saveSource = async (request: Request, maxBytes: number) => {
@@ -52,12 +44,7 @@ const saveSource = async (request: Request, maxBytes: number) => {
 
   const body = request.body as unknown as ReadableStream<Uint8Array>;
   const saved = await saveStream(body, folder.source, maxBytes);
-  if (saved === "saved") {
-    return {
-      ok: true,
-      ...folder
-    } as const;
-  }
+  if (saved === "saved") return { ok: true, ...folder } as const;
 
   await removeMedia(folder.id);
   return fail(saved);
@@ -72,20 +59,17 @@ const inspectSource = async (id: string, source: string) => {
 const recordMedia = async (
   request: Request,
   saved: SavedSource,
-  info: MediaInfo
+  info: MediaInfo,
 ) => {
   const { size } = await stat(saved.source);
   const media = {
     id: saved.id,
     fileName: sanitizeFileName(request.headers.get("x-file-name")),
     sizeBytes: size,
-    info
+    info,
   };
   await writeMetadata(saved.id, media);
-  return {
-    ok: true,
-    media
-  } as const;
+  return { ok: true, media } as const;
 };
 
 const storeUpload = async (request: Request) => {

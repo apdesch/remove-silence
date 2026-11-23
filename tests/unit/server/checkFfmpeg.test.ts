@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkFfmpeg, parseVersion } from "@/lib/server/checkFfmpeg";
+import checkFfmpeg from "@/lib/server/checkFfmpeg";
+import parseVersion from "@/lib/server/parseVersion";
 
 describe("parseVersion", () => {
   it("reads the version from the first line", () => {

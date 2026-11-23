@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { errorResponse, getErrorMessage } from "@/lib/errors";
+import errorResponse from "@/lib/errors/errorResponse";
+import getErrorMessage from "@/lib/errors/getErrorMessage";
 
-const GENERIC = "Something went wrong. Please try again.";
+const generic = "Something went wrong. Please try again.";
 
 describe("getErrorMessage", () => {
   it("returns the short message for a known code", () => {
@@ -9,10 +10,10 @@ describe("getErrorMessage", () => {
   });
 
   it("never shows raw or unknown errors", () => {
-    expect(getErrorMessage("ENOSPC: no space left on device")).toBe(GENERIC);
-    expect(getErrorMessage("toString")).toBe(GENERIC);
-    expect(getErrorMessage(undefined)).toBe(GENERIC);
-    expect(getErrorMessage({ error: "x" })).toBe(GENERIC);
+    expect(getErrorMessage("ENOSPC: no space left on device")).toBe(generic);
+    expect(getErrorMessage("toString")).toBe(generic);
+    expect(getErrorMessage(undefined)).toBe(generic);
+    expect(getErrorMessage({ error: "x" })).toBe(generic);
   });
 
   it("keeps every message to one short sentence", () => {
@@ -26,7 +27,7 @@ describe("getErrorMessage", () => {
       "invalid-duration",
       "not-found",
       "storage-unsafe",
-      "unexpected"
+      "unexpected",
     ];
     codes.forEach((code) => {
       const message = getErrorMessage(code);
@@ -42,7 +43,7 @@ describe("errorResponse", () => {
     expect(response.status).toBe(413);
     expect(await response.json()).toEqual({
       error: "too-large",
-      message: "That file is larger than the upload limit."
+      message: "That file is larger than the upload limit.",
     });
   });
 });
