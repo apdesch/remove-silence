@@ -1,6 +1,7 @@
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { isMediaId, MEDIA_ROOT, removeMedia } from "./storage";
+import { MEDIA_ROOT } from "./mediaRoot";
+import { isMediaId, removeMedia } from "./storage";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

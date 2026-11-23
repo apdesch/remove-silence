@@ -18,6 +18,7 @@ const created: string[] = [];
 
 const newMediaId = async () => {
   const id = await createMediaId();
+  if (!id) throw new Error("the media folder is unsafe");
   created.push(id);
   return id;
 };
@@ -39,7 +40,7 @@ describe("media ids", () => {
   it("builds paths only for valid ids", () => {
     expect(getMediaPaths("../outside")).toBeNull();
     const paths = getMediaPaths("3f2b8c1e-9d4a-4b7e-8c2f-1a2b3c4d5e6f");
-    expect(paths?.source).toMatch(/remove-silence\/3f2b8c1e-.+\/source$/);
+    expect(paths?.source).toMatch(/remove-silence-\d+\/3f2b8c1e-.+\/source$/);
   });
 });
 

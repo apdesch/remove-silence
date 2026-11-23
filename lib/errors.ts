@@ -7,6 +7,7 @@ const ERROR_MESSAGES = {
   "no-audio": "That file has no audio track.",
   "invalid-duration": "That file's length couldn't be read.",
   "not-found": "That media file is no longer available.",
+  "storage-unsafe": "The media folder isn't safe to use. See the server log.",
   "unexpected": "Something went wrong. Please try again."
 } as const;
 

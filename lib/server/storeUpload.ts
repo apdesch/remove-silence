@@ -18,7 +18,8 @@ type UploadError =
   | "write-failed"
   | "unreadable"
   | "no-audio"
-  | "invalid-duration";
+  | "invalid-duration"
+  | "storage-unsafe";
 type SavedSource = Readonly<{ id: string; source: string }>;
 type MediaInfo = Extract<ProbeResult, { ok: true }>["info"];
 
@@ -36,19 +37,29 @@ const checkRequest = (request: Request, maxBytes: number) => {
   return null;
 };
 
-const saveSource = async (request: Request, maxBytes: number) => {
+const reserveMediaFolder = async () => {
   const id = await createMediaId();
-  const source = getMediaPaths(id)?.source ?? "";
+  if (!id) return null;
+  return {
+    id,
+    source: getMediaPaths(id)?.source ?? ""
+  };
+};
+
+const saveSource = async (request: Request, maxBytes: number) => {
+  const folder = await reserveMediaFolder();
+  if (!folder) return fail("storage-unsafe");
+
   const body = request.body as unknown as ReadableStream<Uint8Array>;
-  const saved = await saveStream(body, source, maxBytes);
+  const saved = await saveStream(body, folder.source, maxBytes);
   if (saved === "saved") {
     return {
       ok: true,
-      id,
-      source
+      ...folder
     } as const;
   }
-  await removeMedia(id);
+
+  await removeMedia(folder.id);
   return fail(saved);
 };
 
