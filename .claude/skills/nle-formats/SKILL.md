@@ -1,0 +1,94 @@
+---
+name: nle-formats
+description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, DaVinci Resolve FCPXML, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
+---
+
+# NLE export formats
+
+Remove Silence exports the **kept ranges** (frames to keep after ripple delete) as a timeline that references the
+original source file, so the editor can keep working in their NLE. This skill holds the format rules.
+
+Each rule is tagged:
+- **[spec]** comes from the format's documentation or common practice and has **not yet** been checked by importing
+  one of our exports.
+- **[verified]** has been confirmed by importing a real export into that NLE. Record the NLE version and date.
+
+When a manual import confirms or contradicts a rule, update its tag here in the same commit as any code fix.
+
+## Shared model (applies to all three formats)
+
+Inputs to every writer:
+- the source: absolute path, file name, exact frame rate as a fraction (`24000/1001`), start timecode and its
+  drop-frame flag, total frames, and whether it has video
+- the kept ranges, in source frames, sorted and non-overlapping (`computeKeptRanges`)
+
+Rules:
+- Kept ranges are placed back to back on the record timeline. Record in = the sum of the lengths of every earlier
+  range; record out = record in + this range's length. **[spec]**
+- Source timecode = source start timecode + source frame. Use `lib/timecode` for every conversion; never hand-roll
+  timecode math in a writer. **[spec]**
+- The timeline starts at `01:00:00:00` (`01:00:00;00` for drop-frame), the usual NLE default. **[spec]**
+- Drop-frame applies only at 29.97 and 59.94 (`isDropFrameRate`). Every format must state drop-frame vs non-drop
+  explicitly. **[spec]**
+- Audio-only sources still need a timeline rate. Use the project's chosen rate (decided in Sprint 4) and say so in the
+  export. **[spec, decision pending]**
+- Writers are pure functions that return a string. File writing and downloads live elsewhere. **[project rule]**
+
+## Premiere Pro: FCP7 XML (`xmeml`)
+
+- Root: `<?xml version="1.0" encoding="UTF-8"?>`, `<!DOCTYPE xmeml>`, `<xmeml version="5">`. **[spec]**
+- Rates use `<rate><timebase>24</timebase><ntsc>TRUE</ntsc></rate>`. The timebase is the rounded rate;
+  `ntsc` is `TRUE` for x/1001 rates and `FALSE` otherwise. **[spec]**
+- Structure: `xmeml > sequence > (name, duration, rate, timecode, media > (video > track > clipitem…),
+  (audio > track > clipitem…))`. **[spec]**
+- Each `clipitem` has `name`, `duration` (source length), `rate`, `in`/`out` (source frames), `start`/`end` (record
+  frames), and a `file`. **[spec]**
+- Write the full `<file id="file-1">` (with `pathurl`, `rate`, `duration`, `timecode`, `media`) on the first clipitem
+  only; later clipitems use `<file id="file-1"/>`. **[spec]**
+- `pathurl` is a `file://` URL of the absolute path, percent-encoded (spaces, `#`, unicode). **[spec]**
+- Link each video clipitem to its audio clipitems with `<link>` entries so they move together. **[spec]**
+- Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
+  <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
+
+## DaVinci Resolve: FCPXML
+
+- Root: `<?xml version="1.0" encoding="UTF-8"?>` then `<fcpxml version="1.10">`. Resolve imports FCPXML through
+  File > Import > Timeline. **[spec: confirm which versions Resolve accepts]**
+- Time is rational seconds, not frames: a value of `n` frames at `num/den` fps is written `"${n * den}/${num}s"`,
+  reduced, and whole seconds may be written `"${s}s"`. Example: 24 frames at 24000/1001 is `"24024/24000s"`, which
+  reduces to `"1001/1000s"`. **[spec]**
+- `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
+  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="file:///…"`). **[spec]**
+- Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
+  Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
+  **[spec]**
+- `start` on an asset-clip is in the asset's timeline, so include the source start timecode. **[spec: verify]**
+
+## Avid Media Composer: CMX3600 EDL
+
+- Header: `TITLE: <name>` (max 70 characters) then `FCM: NON-DROP FRAME` or `FCM: DROP FRAME`. **[spec]**
+- One event per kept range per track, in fixed columns:
+  ```
+  001  AX       V     C        01:00:00:00 01:00:02:00 01:00:00:00 01:00:02:00
+  * FROM CLIP NAME: interview_take3.mp4
+  ```
+  Columns: event number (3 digits), reel (8 characters max), track (`V`, `A`, `A2`, `AA` for stereo pair,
+  `B` for video plus audio), transition (`C` for cut), source in, source out, record in, record out. **[spec]**
+- Use reel `AX` (auxiliary source) with a `* FROM CLIP NAME:` comment, because file names rarely fit 8 characters.
+  **[spec: confirm Avid relinks by clip name]**
+- Out points are exclusive: an event covering frames 0–47 at 24 fps has source out `00:00:02:00`. **[spec]**
+- Lines end with CRLF for the widest compatibility. **[spec: verify]**
+- Event numbers run 001–999; more than 999 events needs a decision (split files or EDL variants). **[spec]**
+
+## Testing checklist
+
+For every writer:
+1. **Structure:** XML parses (FCP7 and FCPXML); EDL lines match the column layout exactly.
+2. **Totals:** the sum of event or clip durations equals the total of the kept ranges.
+3. **Continuity:** record timecodes are contiguous, with no gaps or overlaps.
+4. **Drop-frame:** the DF/NDF flag matches the source rate, at 23.976, 25, 29.97 DF and 59.94 DF.
+5. **Escaping:** names and paths with spaces, `&`, `<`, quotes and unicode survive (XML-escaped and URL-encoded).
+6. **Start timecode:** a source starting at `01:00:00;00` exports source timecodes offset by it.
+7. **Edge cases:** a single kept range, a range at frame 0, a range ending at the last frame, audio-only sources.
+8. **Manual import** (before marking a rule [verified]): Premiere File > Import; Resolve File > Import > Timeline;
+   Avid import the EDL through its EDL tools. Note the NLE version and date next to each rule you confirm.
