@@ -94,6 +94,9 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
     29.97 drop-frame MOV. Falls back to tone bursts when ffmpeg lacks flite.
   - `.claude/launch.json` so the app opens in the preview pane, and a "Try it" section in the README.
   - From here on, every UI commit can be tried in the browser before it's approved.
+- `feat(security): send security headers with every page`
+  - `frame-ancestors 'none'` (blocks clickjacking), a CSP following Next 16's guide, `X-Content-Type-Options`,
+    `Referrer-Policy`. From the Sprint 2 security review; lands with the first page.
 - `chore(ui): initialise shadcn and enable React Compiler`
 - `feat(theme): add theme token data with a contrast test`
 - `feat(theme): add settings menu with appearance and theme`
@@ -120,7 +123,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 ---
 
-## Sprint 4 — Editing workflow, exports and release
+## Sprint 4 — Editing workflow and exports
 
 **Goal:** the full daily-use loop: detect, adjust, cut, export to an NLE.
 
@@ -143,7 +146,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(export): write Premiere FCP7 XML`
 - `feat(export): write DaVinci Resolve FCPXML`
 
-### Fri — AI detection and release
+### Fri — AI detection and polish
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
@@ -152,7 +155,37 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 ---
 
-## Sprint 5 — Hover docs, final audit and release
+## Sprint 5 — GitHub, issues and pull requests
+
+**Goal:** once the app works end to end, run the project like a real team: code on GitHub, work tracked as issues,
+every change merged through a reviewed pull request.
+
+### Mon — Repository and CI
+- Create the GitHub repository and push `main` with its full history. Name and visibility (public or private) are
+  confirmed with the user before anything is published.
+- `ci: run pnpm verify on GitHub Actions`
+  - Runs on every push to `main` and every pull request, on an Ubuntu runner.
+  - Steps: checkout, pnpm (version from `packageManager`), Node 24 with the pnpm cache, `apt-get install ffmpeg`
+    (flite included), `pnpm install --frozen-lockfile`, `playwright install --with-deps chromium`, `pnpm verify`,
+    then fail on any build warning (as the pre-push hook does).
+  - Uploads the Playwright report when the e2e run fails.
+- Protect `main`: changes only through pull requests, CI must pass, no force-pushes.
+
+### Tue — Issue tracker
+- Labels: `bug`, `feature`, `chore`, `docs`, `security`, `performance`.
+- Issue and pull request templates (what changed, how it was tested, screenshots for UI).
+- File the open work as issues: the Phase 2 backlog, open security review items, and anything left from Sprint 4.
+
+### Wed — Pull request workflow
+- Day branches become pull requests: each links its issue (`Closes #N`), carries the usual small commits, and is
+  reviewed and merged on GitHub instead of locally.
+- `chore(claude): open pull requests from /day` — `/day` pushes the branch and opens or updates its pull request with
+  `gh` instead of merging into `main` locally.
+- Update `CLAUDE.md`, the decision log and `TOOLING.md` for the new flow.
+
+---
+
+## Sprint 6 — Hover docs, final audit and release
 
 **Goal:** the code explains itself in VS Code hovers, carries no bloat, and ships as v1.0.0.
 
@@ -184,17 +217,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 ---
 
-## When the repo moves to GitHub
-
-- `ci: run pnpm verify on GitHub Actions`
-  - Runs on every push to `main` and every pull request, on an Ubuntu runner.
-  - Steps: checkout, pnpm (version from `packageManager`), Node 24 with the pnpm cache, `apt-get install ffmpeg`
-    (flite included), `pnpm install --frozen-lockfile`, `playwright install --with-deps chromium`, `pnpm verify`.
-  - Uploads the Playwright report when the e2e run fails.
-  - Built and checked on a real runner once the remote exists; branch protection then requires it to pass before merge.
-
----
-
 ## Phase 2 backlog
 
-Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries).
+Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
+cap simultaneous ffmpeg processes (Sprint 2 security review, low).

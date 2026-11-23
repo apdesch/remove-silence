@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
+import detectSilence from "@/lib/detect/detectSilence";
 import toFrameRegions from "@/lib/detect/frameRegions";
 import { computeWindowLevels } from "@/lib/detect/levels";
-import findSilentRuns from "@/lib/detect/silentRuns";
 import { SEGMENTS, silenceRanges } from "../../scripts/makeFixtures";
 import { fetchPcm, uploadFixture } from "./fixtures";
 
@@ -20,11 +20,9 @@ const detectRegions = (
   thresholdDb: number
 ) => {
   const levels = computeWindowLevels(samples, SAMPLE_RATE);
-  const runs = findSilentRuns(levels, {
+  return detectSilence(levels, {
     thresholdDb,
-    minimumSeconds: MINIMUM_SECONDS
-  });
-  return toFrameRegions(runs, {
+    minimumSeconds: MINIMUM_SECONDS,
     preHeadFrames: 0,
     postTailFrames: 0,
     rate: fps25,

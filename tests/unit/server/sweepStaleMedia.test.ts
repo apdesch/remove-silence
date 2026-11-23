@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, rm, stat, utimes } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { MEDIA_ROOT } from "@/lib/server/storage";
+import { MEDIA_ROOT } from "@/lib/server/mediaRoot";
 import sweepStaleMedia from "@/lib/server/sweepStaleMedia";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

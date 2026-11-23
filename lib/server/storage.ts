@@ -1,15 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
+import { MEDIA_ROOT, ensureMediaRoot } from "./mediaRoot";
 
 type SaveResult = "saved" | "too-large" | "empty" | "write-failed";
 
-const MEDIA_ROOT = join(tmpdir(), "remove-silence");
 const mediaIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const TOO_LARGE = "too-large";
@@ -27,11 +26,9 @@ const getMediaPaths = (id: string) => {
 };
 
 const createMediaId = async () => {
+  if (await ensureMediaRoot() === "unsafe") return null;
   const id = randomUUID();
-  await mkdir(join(MEDIA_ROOT, id), {
-    recursive: true,
-    mode: 0o700
-  });
+  await mkdir(join(MEDIA_ROOT, id), { mode: 0o700 });
   return id;
 };
 
@@ -93,7 +90,6 @@ const writeMetadata = async (id: string, metadata: unknown) => {
 };
 
 export {
-  MEDIA_ROOT,
   createMediaId,
   getMediaPaths,
   isMediaId,
