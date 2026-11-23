@@ -2,12 +2,11 @@
 
 import type { FC } from "react";
 import { Moon, Sun } from "lucide-react";
-import { useIsDark } from "@/components/settings/useThemeSettings";
-import { IconButton } from "@/components/ui/iconButton";
-import { setAppearance } from "@/lib/theme/themeStore";
+import useTheme from "@/components/theme/useTheme";
+import IconButton from "@/components/ui/IconButton";
 
 const AppearanceToggle: FC = () => {
-  const isDark = useIsDark();
+  const { isDark, setAppearance } = useTheme();
   const toggleAppearance = () => setAppearance(isDark ? "light" : "dark");
 
   if (isDark) {

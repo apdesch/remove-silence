@@ -1,14 +1,12 @@
 import { readFile, stat } from "node:fs/promises";
 import { ReadableStream } from "node:stream/web";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  createMediaId,
-  getMediaPaths,
-  isMediaId,
-  removeMedia,
-  saveStream
-} from "@/lib/server/storage";
-import readUploadLimit from "@/lib/server/uploadLimit";
+import createMediaId from "@/lib/server/createMediaId";
+import getMediaPaths from "@/lib/server/getMediaPaths";
+import isMediaId from "@/lib/server/isMediaId";
+import removeMedia from "@/lib/server/removeMedia";
+import saveStream from "@/lib/server/saveStream";
+import readUploadLimit from "@/lib/server/readUploadLimit";
 
 const streamOf = (...chunks: readonly string[]) => {
   return ReadableStream.from(chunks.map((chunk) => Buffer.from(chunk)));

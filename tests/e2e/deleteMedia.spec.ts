@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { uploadFixture } from "./fixtures";
+import uploadFixture from "./uploadFixture";
 
 test.describe("DELETE /api/media/:id", () => {
   test("removes the media so it can no longer be streamed", async ({

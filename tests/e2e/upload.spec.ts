@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readFixture } from "./fixtures";
+import readFixture from "./readFixture";
 
 test.describe("POST /api/media", () => {
   test("stores a media file and returns its details", async ({ request }) => {

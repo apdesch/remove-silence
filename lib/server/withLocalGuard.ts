@@ -1,4 +1,4 @@
-import { errorResponse } from "@/lib/errors";
+import errorResponse from "@/lib/errors/errorResponse";
 import isLocalRequest from "@/lib/security/isLocalRequest";
 
 type RouteHandler<Context> = (

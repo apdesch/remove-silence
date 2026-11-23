@@ -1,9 +1,11 @@
 import detectSilence, {
   type DetectionSettings
 } from "@/lib/detect/detectSilence";
-import type { FrameRange } from "@/lib/detect/frameRegions";
-import { computeWindowLevels } from "@/lib/detect/levels";
-import { buildPeakPyramid, type PeakLevel } from "@/lib/waveform/peaks";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import computeWindowLevels from "@/lib/detect/computeWindowLevels";
+import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
+import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+import type { AnalysisState } from "./initialAnalysisState";
 
 type AnalysisRequest =
   | Readonly<{ type: "load"; samples: Float32Array; sampleRate: number }>
@@ -12,6 +14,7 @@ type AnalysisRequest =
       requestId: number;
       settings: DetectionSettings;
     }>;
+
 type AnalysisReply =
   | Readonly<{
       type: "loaded";
@@ -24,16 +27,16 @@ type AnalysisReply =
       ranges: readonly FrameRange[];
     }>
   | Readonly<{ type: "error"; requestId: number; error: "not-loaded" }>;
-type AnalysisState = Readonly<{ levels: Float32Array | null }>;
+
 type AnalysisResult = Readonly<{
   state: AnalysisState;
   reply: AnalysisReply;
   transfer: readonly ArrayBuffer[];
 }>;
-type LoadRequest = Extract<AnalysisRequest, { type: "load" }>;
-type DetectRequest = Extract<AnalysisRequest, { type: "detect" }>;
 
-const INITIAL_ANALYSIS_STATE: AnalysisState = { levels: null };
+type LoadRequest = Extract<AnalysisRequest, { type: "load" }>;
+
+type DetectRequest = Extract<AnalysisRequest, { type: "detect" }>;
 
 const peakBuffers = (peaks: readonly PeakLevel[]) => {
   return peaks.flatMap((level) => {
@@ -83,5 +86,4 @@ const handleAnalysisRequest = (
 };
 
 export type { AnalysisReply, AnalysisRequest };
-export { INITIAL_ANALYSIS_STATE };
 export default handleAnalysisRequest;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getErrorMessage } from "@/lib/errors";
+import getErrorMessage from "@/lib/errors/getErrorMessage";
 
 const uploadedMediaSchema = z.object({ id: z.string(), fileName: z.string() });
 const errorBodySchema = z.object({ error: z.string() });

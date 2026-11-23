@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  findConflict,
-  isReservedCombo,
-  needsWarning,
-  resolveKeymap
-} from "@/lib/shortcuts/keymap";
+import findConflict from "@/lib/shortcuts/findConflict";
+import isReservedCombo from "@/lib/shortcuts/isReservedCombo";
+import needsWarning from "@/lib/shortcuts/needsWarning";
+import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 
 const defaults = resolveKeymap({}, "other");
 

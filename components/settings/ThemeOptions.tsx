@@ -1,18 +1,13 @@
 import type { FC } from "react";
-import {
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  keepMenuOpen
-} from "@/components/ui/dropdownMenu";
-import { THEMES, type Theme } from "@/lib/theme/themes";
-import { parseThemeId } from "@/lib/theme/themeSettings";
-import { setThemeId } from "@/lib/theme/themeStore";
-import { useThemeId } from "./useThemeSettings";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
+import keepMenuOpen from "@/components/ui/keepMenuOpen";
+import useTheme from "@/components/theme/useTheme";
+import parseThemeId from "@/lib/theme/parseThemeId";
+import themes, { type Theme } from "@/lib/theme/themes";
 
 type SwatchProps = { color: string };
 type ThemeSwatchesProps = { theme: Theme };
-
-const chooseTheme = (value: string) => setThemeId(parseThemeId(value));
 
 const Swatch: FC<SwatchProps> = ({ color }) => (
   <span
@@ -30,10 +25,13 @@ const ThemeSwatches: FC<ThemeSwatchesProps> = ({ theme }) => (
 );
 
 const ThemeOptions: FC = () => {
-  const themeId = useThemeId();
+  const { themeId, setThemeId } = useTheme();
   return (
-    <DropdownMenuRadioGroup value={themeId} onValueChange={chooseTheme}>
-      {THEMES.map((theme) => (
+    <DropdownMenu.RadioGroup
+      value={themeId}
+      onValueChange={(value) => setThemeId(parseThemeId(value))}
+    >
+      {themes.map((theme) => (
         <DropdownMenuRadioItem
           key={theme.id}
           value={theme.id}
@@ -43,7 +41,7 @@ const ThemeOptions: FC = () => {
           <ThemeSwatches theme={theme} />
         </DropdownMenuRadioItem>
       ))}
-    </DropdownMenuRadioGroup>
+    </DropdownMenu.RadioGroup>
   );
 };
 

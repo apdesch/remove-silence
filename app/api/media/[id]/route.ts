@@ -1,8 +1,10 @@
-import { errorResponse } from "@/lib/errors";
-import parseByteRange from "@/lib/media/byteRange";
+import errorResponse from "@/lib/errors/errorResponse";
+import parseByteRange from "@/lib/media/parseByteRange";
 import readMedia from "@/lib/server/readMedia";
-import { isMediaId, removeMedia } from "@/lib/server/storage";
-import { rangeNotSatisfiable, streamSource } from "@/lib/server/streamSource";
+import isMediaId from "@/lib/server/isMediaId";
+import removeMedia from "@/lib/server/removeMedia";
+import rangeNotSatisfiable from "@/lib/server/rangeNotSatisfiable";
+import streamSource from "@/lib/server/streamSource";
 import withLocalGuard from "@/lib/server/withLocalGuard";
 
 type Context = RouteContext<"/api/media/[id]">;

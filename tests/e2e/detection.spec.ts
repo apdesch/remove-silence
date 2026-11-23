@@ -1,14 +1,16 @@
 import { expect, test } from "@playwright/test";
 import detectSilence from "@/lib/detect/detectSilence";
-import toFrameRegions from "@/lib/detect/frameRegions";
-import { computeWindowLevels } from "@/lib/detect/levels";
-import { SEGMENTS, silenceRanges } from "../../scripts/makeFixtures";
-import { fetchPcm, uploadFixture } from "./fixtures";
+import toFrameRegions from "@/lib/detect/toFrameRegions";
+import computeWindowLevels from "@/lib/detect/computeWindowLevels";
+import fixtureSegments from "../../scripts/fixtureSegments";
+import silenceRanges from "../../scripts/silenceRanges";
+import fetchPcm from "./fetchPcm";
+import uploadFixture from "./uploadFixture";
 
 type Range = { start: number; end: number };
 
-const SAMPLE_RATE = 16_000;
-const MINIMUM_SECONDS = 0.48;
+const sampleRate = 16_000;
+const minimumSeconds = 0.48;
 const fps25 = { numerator: 25, denominator: 1 };
 
 const detectRegions = (
@@ -16,10 +18,10 @@ const detectRegions = (
   durationSeconds: number,
   thresholdDb: number
 ) => {
-  const levels = computeWindowLevels(samples, SAMPLE_RATE);
+  const levels = computeWindowLevels(samples, sampleRate);
   return detectSilence(levels, {
     thresholdDb,
-    minimumSeconds: MINIMUM_SECONDS,
+    minimumSeconds: minimumSeconds,
     preHeadFrames: 0,
     postTailFrames: 0,
     rate: fps25,
@@ -28,8 +30,8 @@ const detectRegions = (
 };
 
 const expectedRegions = (durationSeconds: number) => {
-  const silences = silenceRanges(SEGMENTS).filter(({ start, end }) => {
-    return end - start >= MINIMUM_SECONDS;
+  const silences = silenceRanges(fixtureSegments).filter(({ start, end }) => {
+    return end - start >= minimumSeconds;
   });
   return toFrameRegions(silences, {
     preHeadFrames: 0,

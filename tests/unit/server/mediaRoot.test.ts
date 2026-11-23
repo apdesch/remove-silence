@@ -2,7 +2,8 @@ import { mkdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ensureMediaRoot, resolveMediaRoot } from "@/lib/server/mediaRoot";
+import ensureMediaRoot from "@/lib/server/ensureMediaRoot";
+import resolveMediaRoot from "@/lib/server/resolveMediaRoot";
 
 const sandbox = join(tmpdir(), `remove-silence-root-test-${process.pid}`);
 const pathTo = (name: string) => join(sandbox, name);
@@ -18,7 +19,7 @@ afterAll(async () => {
 });
 
 describe("resolveMediaRoot", () => {
-  it("uses MEDIA_ROOT when it is set", () => {
+  it("uses mediaRoot when it is set", () => {
     expect(resolveMediaRoot("/custom/media", 1000)).toBe("/custom/media");
   });
 

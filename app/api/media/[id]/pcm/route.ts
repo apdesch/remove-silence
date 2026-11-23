@@ -1,4 +1,4 @@
-import { errorResponse } from "@/lib/errors";
+import errorResponse from "@/lib/errors/errorResponse";
 import readMedia from "@/lib/server/readMedia";
 import streamPcm from "@/lib/server/streamPcm";
 import withLocalGuard from "@/lib/server/withLocalGuard";

@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent, type DragEvent, type FC } from "react";
 import { Upload } from "lucide-react";
-import ProgressBar from "@/components/ui/progressBar";
+import ProgressBar from "@/components/ui/ProgressBar";
 import type { UploadState } from "./useMediaUpload";
 
 type DropZoneProps = { state: UploadState; onFile: (file: File) => void };

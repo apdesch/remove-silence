@@ -1,51 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import fixtureSegments from "./fixtureSegments";
+import fixturePath from "./fixturePath";
+import silenceRanges from "./silenceRanges";
+import totalSeconds from "./totalSeconds";
+import fixtureDirectory from "./fixtureDirectory";
 
-type Segment = Readonly<{ kind: "tone" | "silence"; seconds: number }>;
 type TimeRange = Readonly<{ start: number; end: number }>;
 
-const FIXTURE_DIRECTORY = join("tests", "fixtures", "generated");
-const SAMPLE_RATE = 48_000;
-const NOISE_AMPLITUDE = 0.003;
-const SEGMENTS: readonly Segment[] = [
-  {
-    kind: "tone",
-    seconds: 2
-  },
-  {
-    kind: "silence",
-    seconds: 1.5
-  },
-  {
-    kind: "tone",
-    seconds: 3
-  },
-  {
-    kind: "silence",
-    seconds: 0.4
-  },
-  {
-    kind: "tone",
-    seconds: 2
-  },
-  {
-    kind: "silence",
-    seconds: 2
-  }
-];
+const sampleRate = 48_000;
 
-const totalSeconds = (segments: readonly Segment[]) => {
-  return segments.reduce((total, segment) => total + segment.seconds, 0);
-};
-
-const silenceRanges = (segments: readonly Segment[]) => {
-  return segments.flatMap((segment, index) => {
-    if (segment.kind === "tone") return [];
-    const start = totalSeconds(segments.slice(0, index));
-    return [{ start, end: start + segment.seconds }];
-  });
-};
+const noiseAmplitude = 0.003;
 
 const toneExpression = (silences: readonly TimeRange[], floor: string) => {
   const isSilent = silences
@@ -55,18 +20,16 @@ const toneExpression = (silences: readonly TimeRange[], floor: string) => {
 };
 
 const audioSource = (noisy: boolean) => {
-  const floor = noisy ? `${NOISE_AMPLITUDE}*(2*random(0)-1)` : "0";
-  const expression = toneExpression(silenceRanges(SEGMENTS), floor);
-  const duration = totalSeconds(SEGMENTS);
-  return `aevalsrc='${expression}':s=${SAMPLE_RATE}:d=${duration}`;
+  const floor = noisy ? `${noiseAmplitude}*(2*random(0)-1)` : "0";
+  const expression = toneExpression(silenceRanges(fixtureSegments), floor);
+  const duration = totalSeconds(fixtureSegments);
+  return `aevalsrc='${expression}':s=${sampleRate}:d=${duration}`;
 };
 
 const videoSource = (rate: string) => {
-  const duration = totalSeconds(SEGMENTS);
+  const duration = totalSeconds(fixtureSegments);
   return `testsrc=size=320x180:rate=${rate}:duration=${duration}`;
 };
-
-const fixturePath = (name: string) => join(FIXTURE_DIRECTORY, name);
 
 const runFfmpeg = (args: readonly string[]) => {
   execFileSync("ffmpeg", ["-y", "-v", "error", ...args]);
@@ -93,7 +56,7 @@ const makeVideoFile = (name: string, rate: string, extraArgs: string[]) => {
 };
 
 const makeFixtures = () => {
-  mkdirSync(FIXTURE_DIRECTORY, { recursive: true });
+  mkdirSync(fixtureDirectory, { recursive: true });
   makeAudioFile("tone-silence.wav", false);
   makeAudioFile("tone-silence-noisy.wav", true);
   makeVideoFile("tone-silence.mp4", "25", []);
@@ -103,10 +66,4 @@ const makeFixtures = () => {
 
 if (import.meta.main) makeFixtures();
 
-export {
-  SEGMENTS,
-  fixturePath,
-  makeFixtures,
-  silenceRanges,
-  totalSeconds
-};
+export default makeFixtures;

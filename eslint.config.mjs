@@ -20,11 +20,21 @@ const restrictedSyntax = [
     selector:
       "ExportNamedDeclaration" +
       "[declaration.type=/^(VariableDeclaration|FunctionDeclaration)$/]",
-    message: "Declare first, then export: const name = …; export { name };"
+    message: "Declare first, then export: const name = …; export default name;"
   },
   {
     selector: "ExportDefaultDeclaration[declaration.type!='Identifier']",
     message: "Declare first, then export: const name = …; export default name;"
+  },
+  {
+    selector: "Program > ExportDefaultDeclaration:not(:last-child)",
+    message: "export default name; is the last statement in the module."
+  },
+  {
+    selector:
+      "ExportNamedDeclaration[exportKind='value'] > ExportSpecifier" +
+      ":not([local.name=/^(metadata|viewport|GET|POST|PUT|PATCH|DELETE|register)$/])",
+    message: "One default export per module. Named exports are for types only."
   }
 ];
 

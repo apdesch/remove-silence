@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import handleAnalysisRequest, {
-  INITIAL_ANALYSIS_STATE
-} from "@/lib/analysis/handleAnalysisRequest";
+import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
+import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
 
-const SAMPLE_RATE = 16_000;
+const sampleRate = 16_000;
 const settings = {
   thresholdDb: -40,
   minimumSeconds: 0.2,
@@ -14,17 +13,17 @@ const settings = {
 };
 
 const toneThenSilence = () => {
-  return Float32Array.from({ length: SAMPLE_RATE * 2 }, (_, index) => {
-    if (index >= SAMPLE_RATE) return 0;
-    return 0.5 * Math.sin((2 * Math.PI * 440 * index) / SAMPLE_RATE);
+  return Float32Array.from({ length: sampleRate * 2 }, (_, index) => {
+    if (index >= sampleRate) return 0;
+    return 0.5 * Math.sin((2 * Math.PI * 440 * index) / sampleRate);
   });
 };
 
 const load = () => {
-  return handleAnalysisRequest(INITIAL_ANALYSIS_STATE, {
+  return handleAnalysisRequest(initialAnalysisState, {
     type: "load",
     samples: toneThenSilence(),
-    sampleRate: SAMPLE_RATE
+    sampleRate: sampleRate
   });
 };
 
@@ -64,7 +63,7 @@ describe("handleAnalysisRequest: detect", () => {
 
   it("reports when no audio has been loaded", () => {
     const request = { type: "detect", requestId: 3, settings } as const;
-    const { reply } = handleAnalysisRequest(INITIAL_ANALYSIS_STATE, request);
+    const { reply } = handleAnalysisRequest(initialAnalysisState, request);
     expect(reply).toEqual({ type: "error", requestId: 3, error: "not-loaded" });
   });
 });

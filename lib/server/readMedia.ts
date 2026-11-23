@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { getMediaPaths } from "./storage";
+import getMediaPaths from "./getMediaPaths";
 
 const mediaRecordSchema = z.object({
   id: z.string(),

@@ -1,14 +1,11 @@
 import runTool from "./runTool";
+import parseVersion from "./parseVersion";
 
 type FfmpegStatus = Readonly<{
   isReady: boolean;
   ffmpegVersion: string | null;
   ffprobeVersion: string | null;
 }>;
-
-const parseVersion = (output: string) => {
-  return /^\S+ version (\S+)/.exec(output)?.[1] ?? null;
-};
 
 const readVersion = async (command: string) => {
   const result = await runTool(command, ["-version"]);
@@ -28,4 +25,4 @@ const checkFfmpeg = async (): Promise<FfmpegStatus> => {
   };
 };
 
-export { checkFfmpeg, parseVersion };
+export default checkFfmpeg;

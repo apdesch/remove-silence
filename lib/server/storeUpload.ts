@@ -1,16 +1,14 @@
 import { stat } from "node:fs/promises";
 import type { ReadableStream } from "node:stream/web";
-import type { ProbeResult } from "@/lib/media/probe";
+import type { ProbeResult } from "@/lib/media/parseProbeOutput";
 import sanitizeFileName from "@/lib/media/sanitizeFileName";
 import probeMedia from "./probeMedia";
-import {
-  createMediaId,
-  getMediaPaths,
-  removeMedia,
-  saveStream,
-  writeMetadata
-} from "./storage";
-import readUploadLimit from "./uploadLimit";
+import createMediaId from "./createMediaId";
+import getMediaPaths from "./getMediaPaths";
+import removeMedia from "./removeMedia";
+import saveStream from "./saveStream";
+import writeMetadata from "./writeMetadata";
+import readUploadLimit from "./readUploadLimit";
 
 type UploadError =
   | "too-large"

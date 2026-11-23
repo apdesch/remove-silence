@@ -1,11 +1,11 @@
 "use client";
 
 import type { FC, ReactNode } from "react";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import DropZone from "@/components/media/DropZone";
 import useMediaUpload, {
   type UploadState
 } from "@/components/media/useMediaUpload";
-import { IconButtonProvider } from "@/components/ui/iconButton";
 import AppHeader from "./AppHeader";
 import SectionBoundary from "./SectionBoundary";
 
@@ -36,7 +36,7 @@ const AppShell: FC = () => {
   const fileName = isReady ? uploadState.media.fileName : null;
 
   return (
-    <IconButtonProvider delayDuration={400}>
+    <Tooltip.Provider delayDuration={400}>
       <div className="flex min-h-dvh flex-col">
         <AppHeader fileName={fileName} />
         <main className={mainClassName}>
@@ -51,7 +51,7 @@ const AppShell: FC = () => {
           </Section>
         </main>
       </div>
-    </IconButtonProvider>
+    </Tooltip.Provider>
   );
 };
 

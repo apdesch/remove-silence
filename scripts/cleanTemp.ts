@@ -2,7 +2,7 @@ import { lstat, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const TEST_FOLDER = /^remove-silence(-(e2e|probe|root-test)-[\w-]+)?$/;
+const testFolder = /^remove-silence(-(e2e|probe|root-test)-[\w-]+)?$/;
 
 const isOurs = async (path: string) => {
   try {
@@ -16,7 +16,7 @@ const isOurs = async (path: string) => {
 
 const findTestFolders = async () => {
   const names = await readdir(tmpdir());
-  const candidates = names.filter((name) => TEST_FOLDER.test(name));
+  const candidates = names.filter((name) => testFolder.test(name));
   const owned = await Promise.all(candidates.map((name) => {
     return isOurs(join(tmpdir(), name));
   }));

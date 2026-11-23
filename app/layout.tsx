@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import type { FC } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import buildThemeCss from "@/lib/theme/themeCss";
-import { DEFAULT_THEME_ID, THEMES } from "@/lib/theme/themes";
-import { buildThemeScript } from "@/lib/theme/themeSettings";
+import buildThemeCss from "@/lib/theme/buildThemeCss";
+import buildThemeScript from "@/lib/theme/buildThemeScript";
+import defaultThemeId from "@/lib/theme/defaultThemeId";
+import themes from "@/lib/theme/themes";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,7 +16,7 @@ const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"]
 });
 const fontClasses = `${inter.variable} ${jetBrainsMono.variable}`;
-const themeCss = { __html: buildThemeCss(THEMES) };
+const themeCss = { __html: buildThemeCss(themes) };
 const themeScript = { __html: buildThemeScript() };
 
 const metadata: Metadata = {
@@ -26,7 +27,7 @@ const metadata: Metadata = {
 const RootLayout: FC<LayoutProps<"/">> = ({ children }) => (
   <html
     lang="en"
-    data-theme={DEFAULT_THEME_ID}
+    data-theme={defaultThemeId}
     data-appearance="system"
     className={`${fontClasses} h-full antialiased`}
     suppressHydrationWarning

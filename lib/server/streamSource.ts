@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
-import type { ByteRange } from "@/lib/media/byteRange";
-import mimeTypeFor from "@/lib/media/mimeType";
+import type { ByteRange } from "@/lib/media/parseByteRange";
+import mimeTypeFor from "@/lib/media/mimeTypeFor";
 import type { MediaRecord } from "./readMedia";
 
 type StreamableRange = Exclude<ByteRange, { kind: "invalid" }>;
@@ -47,9 +47,4 @@ const streamSource = (
   });
 };
 
-const rangeNotSatisfiable = (sizeBytes: number) => {
-  const headers = { "Content-Range": `bytes */${sizeBytes}` };
-  return new Response(null, { status: 416, headers });
-};
-
-export { rangeNotSatisfiable, streamSource };
+export default streamSource;

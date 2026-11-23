@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { uploadFixture } from "./fixtures";
+import uploadFixture from "./uploadFixture";
 
 const rootMeanSquare = (samples: Float32Array) => {
   const sum = samples.reduce((total, sample) => total + sample * sample, 0);

@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { Download, Redo2, Undo2 } from "lucide-react";
 import SettingsMenu from "@/components/settings/SettingsMenu";
-import { IconButton } from "@/components/ui/iconButton";
+import IconButton from "@/components/ui/IconButton";
 import AppearanceToggle from "./AppearanceToggle";
 
 type AppHeaderProps = { fileName: string | null };

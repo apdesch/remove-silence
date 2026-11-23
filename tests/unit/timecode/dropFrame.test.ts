@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { isDropFrameRate, type FrameRate } from "@/lib/timecode/frameRate";
-import { framesToTimecode, timecodeToFrames } from "@/lib/timecode/smpte";
+import isDropFrameRate from "@/lib/timecode/isDropFrameRate";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import framesToTimecode from "@/lib/timecode/framesToTimecode";
+import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
 
 const fps2997: FrameRate = { numerator: 30000, denominator: 1001 };
 const fps5994: FrameRate = { numerator: 60000, denominator: 1001 };

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const SECTIONS = ["Video", "Detection", "Timeline"];
-const DESKTOP = { width: 1280, height: 800 };
-const PHONE = { width: 375, height: 800 };
+const sections = ["Video", "Detection", "Timeline"];
+const desktop = { width: 1280, height: 800 };
+const phone = { width: 375, height: 800 };
 
 const region = (page: Page, name: string) => {
   return page.getByRole("region", { name });
@@ -16,14 +16,14 @@ const boxOf = async (page: Page, name: string) => {
 
 test("shows every section with its default state", async ({ page }) => {
   await page.goto("/");
-  for (const name of SECTIONS) await expect(region(page, name)).toBeVisible();
+  for (const name of sections) await expect(region(page, name)).toBeVisible();
   await expect(page.getByText("No file open")).toBeVisible();
   await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Export" })).toBeDisabled();
 });
 
 test("puts detection beside the video on wide screens", async ({ page }) => {
-  await page.setViewportSize(DESKTOP);
+  await page.setViewportSize(desktop);
   await page.goto("/");
   const video = await boxOf(page, "Video");
   const detection = await boxOf(page, "Detection");
@@ -34,7 +34,7 @@ test("puts detection beside the video on wide screens", async ({ page }) => {
 });
 
 test("stacks the sections on a phone", async ({ page }) => {
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(phone);
   await page.goto("/");
   const video = await boxOf(page, "Video");
   const detection = await boxOf(page, "Detection");

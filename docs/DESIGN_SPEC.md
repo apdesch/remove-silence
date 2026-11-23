@@ -135,7 +135,7 @@ Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", 
 
 On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
 (Esc leaves the input). The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
-reassigned. Bindings live in one pure table (`lib/shortcuts/keymap.ts`) so the editor and the key handler never drift apart.
+reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
 
 | Area | Key | Action |
 |---|---|---|
@@ -219,5 +219,5 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Unknown error | Section-level error boundary: "Something went wrong in the timeline." with "Try again" |
 
 - **Messages are short and human.** One sentence with cause and next step. Raw errors are mapped to known messages
-  (`lib/errors.ts`). Anything unmapped shows the generic message, never the raw string.
+  (`lib/errors/errorMessages.ts`). Anything unmapped shows the generic message, never the raw string.
 - **Error boundaries per region** (video, timeline, detection panel, export) so one failure doesn't blank the whole app.

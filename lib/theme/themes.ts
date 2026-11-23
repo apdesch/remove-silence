@@ -19,7 +19,7 @@ type Theme = Readonly<{
   dark: ThemeColors;
 }>;
 
-const THEMES: readonly Theme[] = [
+const themes: readonly Theme[] = [
   {
     id: "default",
     label: "Default",
@@ -342,7 +342,5 @@ const THEMES: readonly Theme[] = [
   }
 ];
 
-const DEFAULT_THEME_ID = "default";
-
 export type { Theme, ThemeColors };
-export { DEFAULT_THEME_ID, THEMES };
+export default themes;

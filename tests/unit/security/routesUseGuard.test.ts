@@ -2,11 +2,11 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const API_DIRECTORY = join(process.cwd(), "app", "api");
+const apiDirectory = join(process.cwd(), "app", "api");
 const guardCall = /withLocalGuard(<[^>]+>)?\(/;
 
 const findRouteFiles = async () => {
-  const entries = await readdir(API_DIRECTORY, {
+  const entries = await readdir(apiDirectory, {
     recursive: true,
     withFileTypes: true
   });

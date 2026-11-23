@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import padTwo from "@/lib/padTwo";
-import type { FrameRate } from "@/lib/timecode/frameRate";
-import { framesToTimecode, timecodeToFrames } from "@/lib/timecode/smpte";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import framesToTimecode from "@/lib/timecode/framesToTimecode";
+import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
 
 type Clock = {
   hours: number;

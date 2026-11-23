@@ -1,8 +1,8 @@
-import { errorResponse } from "@/lib/errors";
+import errorResponse from "@/lib/errors/errorResponse";
 import storeUpload, { type UploadError } from "@/lib/server/storeUpload";
 import withLocalGuard from "@/lib/server/withLocalGuard";
 
-const STATUS_BY_ERROR: Readonly<Record<UploadError, number>> = {
+const statusByError: Readonly<Record<UploadError, number>> = {
   "too-large": 413,
   "empty": 400,
   "write-failed": 500,
@@ -15,7 +15,7 @@ const STATUS_BY_ERROR: Readonly<Record<UploadError, number>> = {
 const POST = withLocalGuard(async (request) => {
   const result = await storeUpload(request);
   if (result.ok) return Response.json(result.media, { status: 201 });
-  return errorResponse(result.error, STATUS_BY_ERROR[result.error]);
+  return errorResponse(result.error, statusByError[result.error]);
 });
 
 export { POST };
