@@ -12,7 +12,8 @@ const uploadFixture = async (request: APIRequestContext, name: string) => {
     data: readFixture(name),
     headers: { "x-file-name": name },
   });
-  return (await response.json()) as UploadedMedia;
+  const media: UploadedMedia = await response.json();
+  return media;
 };
 
 export default uploadFixture;

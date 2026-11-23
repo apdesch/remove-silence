@@ -7,13 +7,17 @@ import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import type { AnalysisState } from "./initialAnalysisState";
 
-type AnalysisRequest =
-  | Readonly<{ type: "load"; samples: Float32Array; sampleRate: number }>
-  | Readonly<{
-      type: "detect";
-      requestId: number;
-      settings: DetectionSettings;
-    }>;
+type LoadRequest = Readonly<{
+  type: "load";
+  samples: Float32Array;
+  sampleRate: number;
+}>;
+type DetectRequest = Readonly<{
+  type: "detect";
+  requestId: number;
+  settings: DetectionSettings;
+}>;
+type AnalysisRequest = LoadRequest | DetectRequest;
 
 type AnalysisReply =
   | Readonly<{
@@ -34,23 +38,19 @@ type AnalysisResult = Readonly<{
   transfer: readonly ArrayBuffer[];
 }>;
 
-type LoadRequest = Extract<AnalysisRequest, { type: "load" }>;
-
-type DetectRequest = Extract<AnalysisRequest, { type: "detect" }>;
-
 const peakBuffers = (peaks: readonly PeakLevel[]) => {
   return peaks.flatMap((level) => {
-    return [level.minimums.buffer, level.maximums.buffer] as ArrayBuffer[];
+    return [level.minimums.buffer, level.maximums.buffer];
   });
 };
 
 const loadAudio = ({ samples, sampleRate }: LoadRequest): AnalysisResult => {
   const peaks = buildPeakPyramid(samples);
-  const reply = {
+  const reply: AnalysisReply = {
     type: "loaded",
     durationSeconds: sampleRate > 0 ? samples.length / sampleRate : 0,
     peaks,
-  } as const;
+  };
   return {
     state: { levels: computeWindowLevels(samples, sampleRate) },
     reply,

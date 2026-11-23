@@ -1,7 +1,7 @@
 type PeakLevel = Readonly<{
   samplesPerPeak: number;
-  minimums: Float32Array;
-  maximums: Float32Array;
+  minimums: Float32Array<ArrayBuffer>;
+  maximums: Float32Array<ArrayBuffer>;
 }>;
 
 type Extremes = Readonly<{ minimum: number; maximum: number }>;

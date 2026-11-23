@@ -10,9 +10,10 @@ const openFixture = async (page: Page, name: string) => {
 const currentTimecode = (page: Page) => page.getByLabel("Current timecode");
 
 const hasDrawnBars = async (page: Page) => {
-  return page.locator("canvas").first().evaluate((canvas) => {
-    const context = (canvas as HTMLCanvasElement).getContext("2d");
-    const { width, height } = canvas as HTMLCanvasElement;
+  const canvas = page.locator("canvas").first();
+  return canvas.evaluate((element: HTMLCanvasElement) => {
+    const context = element.getContext("2d");
+    const { width, height } = element;
     const pixels = context?.getImageData(0, 0, width, height).data ?? [];
     return Array.from(pixels).some((value, index) => index % 4 === 3 && value);
   });

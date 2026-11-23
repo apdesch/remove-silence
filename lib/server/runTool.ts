@@ -1,4 +1,7 @@
-import { execFile } from "node:child_process";
+import {
+  execFile,
+  type ExecFileOptionsWithStringEncoding,
+} from "node:child_process";
 import { promisify } from "node:util";
 
 type ToolError =
@@ -16,9 +19,9 @@ const execFileAsync = promisify(execFile);
 const defaultTimeoutMilliseconds = 10_000;
 const defaultMaxOutputBytes = 4 * 1024 * 1024;
 
-const readField = (error: unknown, field: string) => {
+const readField = (error: unknown, field: string): unknown => {
   if (typeof error !== "object" || error === null) return undefined;
-  return (error as Record<string, unknown>)[field];
+  return Reflect.get(error, field);
 };
 
 const classifyError = (error: unknown): ToolError => {
@@ -30,13 +33,15 @@ const classifyError = (error: unknown): ToolError => {
   return "failed";
 };
 
-const toExecOptions = (options: ToolOptions) => {
+const toExecOptions = (
+  options: ToolOptions,
+): ExecFileOptionsWithStringEncoding => {
   return {
     timeout: options.timeoutMs ?? defaultTimeoutMilliseconds,
     maxBuffer: options.maxOutputBytes ?? defaultMaxOutputBytes,
     windowsHide: true,
     encoding: "utf8",
-  } as const;
+  };
 };
 
 const toFailure = (error: unknown): ToolResult => {

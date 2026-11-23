@@ -50,6 +50,11 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 - **Arrow bodies stay beside the arrow** (`implicit-arrow-linebreak`). If the body doesn't fit on the `=>` line, use
   braces and `return`:
   `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`
+- **Plain types, no TypeScript tricks.** No `as const`, no type assertions (`as Something`), no `satisfies`, no
+  non-null `!`, and no derived types like `Extract<…>`, `ReturnType<…>` or `keyof typeof`. Write a named type and
+  annotate the value or the function's return instead (`const modifierOrder: readonly Modifier[] = …`). `readonly`
+  is fine wherever data is read-only. The only assertions left bridge Node's and the browser's two `ReadableStream`
+  types and the worker's global scope, each with a one-line reason. Enforced by lint.
 - **Few ternaries.** Prefer an early return, or `&&` in JSX. A ternary is fine for a simple choice between two values
   (`isDark ? "light" : "dark"`), never nested, never to pick between blocks of JSX.
 - **Clear names.** Write names out: `makeFile`, `appendEmoji(text)`, `regions`, `index`. No single letters (`id-length`;

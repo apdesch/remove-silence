@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import contrastRatio from "@/lib/theme/contrastRatio";
 import themes, { type ThemeColors } from "@/lib/theme/themes";
 
-type RequiredColor = Exclude<keyof ThemeColors, "waveUnplayed">;
+const modes: readonly ("light" | "dark")[] = ["light", "dark"];
+
 type Pair = Readonly<{
-  text: RequiredColor;
-  surface: RequiredColor;
+  text: keyof ThemeColors;
+  surface: keyof ThemeColors;
   minimum: number;
 }>;
 
@@ -50,10 +51,12 @@ const requiredPairs: readonly Pair[] = [
 ];
 
 const failures = themes.flatMap((theme) => {
-  return (["light", "dark"] as const).flatMap((mode) => {
+  return modes.flatMap((mode) => {
     const colors = theme[mode];
     return requiredPairs.flatMap(({ text, surface, minimum }) => {
-      const ratio = contrastRatio(colors[text], colors[surface]) ?? 0;
+      const textColor = colors[text] ?? "";
+      const surfaceColor = colors[surface] ?? "";
+      const ratio = contrastRatio(textColor, surfaceColor) ?? 0;
       if (ratio >= minimum) return [];
       return [`${theme.id} ${mode}: ${text} on ${surface} ${ratio.toFixed(2)}`];
     });
@@ -110,7 +113,7 @@ const areDistinct = (first: string, second: string) => {
 
 describe("waveform progress colours", () => {
   for (const theme of themes) {
-    for (const mode of ["light", "dark"] as const) {
+    for (const mode of modes) {
       const colors = theme[mode];
       const unplayed = colors.waveUnplayed ?? colors.wave;
 

@@ -1,4 +1,17 @@
-const errorMessages = {
+type ErrorCode =
+  | "forbidden"
+  | "too-large"
+  | "empty"
+  | "write-failed"
+  | "unreadable"
+  | "no-audio"
+  | "invalid-duration"
+  | "not-found"
+  | "storage-unsafe"
+  | "offline"
+  | "unexpected";
+
+const errorMessages: Record<ErrorCode, string> = {
   "forbidden": "This app only accepts requests from this computer.",
   "too-large": "That file is larger than the upload limit.",
   "empty": "That file is empty.",
@@ -10,6 +23,7 @@ const errorMessages = {
   "storage-unsafe": "The media folder isn't safe to use. See the server log.",
   "offline": "The app's server didn't answer. Check that it's still running.",
   "unexpected": "Something went wrong. Please try again.",
-} as const;
+};
 
+export type { ErrorCode };
 export default errorMessages;

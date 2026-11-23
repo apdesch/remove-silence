@@ -10,19 +10,24 @@ type WindowRun = Readonly<{ startWindow: number; endWindow: number }>;
 
 const floatTolerance = 1e-6;
 
-const openRun = (windowIndex: number) => {
+type OpenRun = { startWindow: number; endWindow: number };
+
+const openRun = (windowIndex: number): OpenRun => {
   return { startWindow: windowIndex, endWindow: windowIndex + 1 };
 };
 
-const findWindowRuns = (levels: Float32Array, thresholdDb: number) => {
-  const runs: ReturnType<typeof openRun>[] = [];
+const findWindowRuns = (
+  levels: Float32Array,
+  thresholdDb: number,
+): readonly WindowRun[] => {
+  const runs: OpenRun[] = [];
   for (const [index, level] of levels.entries()) {
     if (level >= thresholdDb) continue;
     const currentRun = runs.at(-1);
     if (currentRun?.endWindow === index) currentRun.endWindow = index + 1;
     else runs.push(openRun(index));
   }
-  return runs as readonly WindowRun[];
+  return runs;
 };
 
 const areSettingsValid = (settings: SilentRunSettings) => {

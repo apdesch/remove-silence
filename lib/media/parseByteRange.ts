@@ -1,7 +1,8 @@
-type ByteRange =
-  | Readonly<{ kind: "full" }>
-  | Readonly<{ kind: "partial"; start: number; end: number }>
-  | Readonly<{ kind: "invalid" }>;
+type FullRange = Readonly<{ kind: "full" }>;
+type PartialRange = Readonly<{ kind: "partial"; start: number; end: number }>;
+type InvalidRange = Readonly<{ kind: "invalid" }>;
+type StreamableRange = FullRange | PartialRange;
+type ByteRange = StreamableRange | InvalidRange;
 
 const full: ByteRange = { kind: "full" };
 const invalid: ByteRange = { kind: "invalid" };
@@ -35,5 +36,5 @@ const parseByteRange = (header: string | null, size: number): ByteRange => {
   return toPartial(Number(text.startText), end, size);
 };
 
-export type { ByteRange };
+export type { StreamableRange };
 export default parseByteRange;

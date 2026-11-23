@@ -1,6 +1,5 @@
-import errorMessages from "./errorMessages";
+import errorMessages, { type ErrorCode } from "./errorMessages";
 
-type ErrorCode = keyof typeof errorMessages;
 
 const isErrorCode = (value: unknown): value is ErrorCode => {
   return typeof value === "string" && Object.hasOwn(errorMessages, value);
@@ -11,5 +10,4 @@ const getErrorMessage = (code: unknown) => {
   return errorMessages[code];
 };
 
-export type { ErrorCode };
 export default getErrorMessage;

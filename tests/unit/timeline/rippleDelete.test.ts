@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
-import timelineReducer from "@/lib/timeline/timelineReducer";
+import timelineReducer, {
+  type TimelineAction,
+} from "@/lib/timeline/timelineReducer";
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
 
 type Range = { start: number; end: number };
 
 const detectRegions = (ranges: readonly Range[]) => {
-  const action = { type: "replaceRegions", ranges } as const;
+  const action: TimelineAction = { type: "replaceRegions", ranges };
   return timelineReducer(createTimelineDocument(1000), action);
 };
 

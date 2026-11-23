@@ -158,8 +158,8 @@ const parseJson = (text: string): unknown => {
   }
 };
 
-const fail = (error: ProbeError) => {
-  return { ok: false, error } as const;
+const fail = (error: ProbeError): ProbeResult => {
+  return { ok: false, error };
 };
 
 const readWholeNumber = (text?: string) => {
@@ -221,5 +221,5 @@ const parseProbeOutput = (output: string): ProbeResult => {
   return { ok: true, info: buildInfo(parsed.data, audio, durationSeconds) };
 };
 
-export type { ProbeResult };
+export type { MediaInfo, ProbeResult };
 export default parseProbeOutput;

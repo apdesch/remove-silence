@@ -107,4 +107,5 @@ const timelineReducer = (
   }
 };
 
+export type { TimelineAction };
 export default timelineReducer;

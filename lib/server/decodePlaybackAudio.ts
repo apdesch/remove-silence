@@ -70,4 +70,5 @@ const decodePlaybackAudio = async (
   return { ok: true, durationSeconds };
 };
 
+export type { DecodeResult };
 export default decodePlaybackAudio;

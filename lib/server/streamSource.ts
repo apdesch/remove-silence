@@ -1,6 +1,7 @@
 import mimeTypeFor from "@/lib/media/mimeTypeFor";
+import type { StreamableRange } from "@/lib/media/parseByteRange";
 import type { MediaRecord } from "./readMedia";
-import streamFile, { type StreamableRange } from "./streamFile";
+import streamFile from "./streamFile";
 
 const streamSource = (
   record: MediaRecord,

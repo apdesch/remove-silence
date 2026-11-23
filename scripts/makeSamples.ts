@@ -38,8 +38,9 @@ const runFfmpeg = (args: readonly string[]) => {
 };
 
 const hasFlite = () => {
-  const options = { encoding: "utf8" } as const;
-  const filters = execFileSync("ffmpeg", ["-hide_banner", "-filters"], options);
+  const filters = execFileSync("ffmpeg", ["-hide_banner", "-filters"], {
+    encoding: "utf8",
+  });
   return /\bflite\b/.test(filters);
 };
 

@@ -1,4 +1,34 @@
-const defaultKeymap = {
+type ActionId =
+  | "openFile"
+  | "openExport"
+  | "playPause"
+  | "shuttleReverse"
+  | "shuttleStop"
+  | "shuttleForward"
+  | "stepBack"
+  | "stepForward"
+  | "secondBack"
+  | "secondForward"
+  | "goToStart"
+  | "goToEnd"
+  | "previousSilence"
+  | "nextSilence"
+  | "toggleSkipPreview"
+  | "toggleKeep"
+  | "deleteMarker"
+  | "nudgeStartBack"
+  | "nudgeStartForward"
+  | "nudgeEndBack"
+  | "nudgeEndForward"
+  | "rippleDelete"
+  | "undo"
+  | "redo"
+  | "zoomIn"
+  | "zoomOut"
+  | "zoomToFit"
+  | "showShortcuts";
+
+const defaultKeymap: Record<ActionId, readonly string[]> = {
   openFile: ["Mod+O"],
   openExport: ["Mod+E"],
   playPause: ["Space"],
@@ -27,6 +57,7 @@ const defaultKeymap = {
   zoomOut: ["Minus"],
   zoomToFit: ["Shift+Z"],
   showShortcuts: ["Shift+Slash"],
-} as const satisfies Record<string, readonly string[]>;
+};
 
+export type { ActionId };
 export default defaultKeymap;

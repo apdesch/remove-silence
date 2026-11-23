@@ -1,6 +1,6 @@
 import normalizeCombo from "./normalizeCombo";
 import actionIds from "./actionIds";
-import type { ActionId } from "./actionIds";
+import type { ActionId } from "./defaultKeymap";
 import type { Keymap } from "./resolveKeymap";
 
 const findConflict = (keymap: Keymap, combo: string, except: ActionId) => {

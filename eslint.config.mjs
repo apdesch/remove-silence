@@ -27,6 +27,14 @@ const restrictedSyntax = [
     message: "Declare first, then export: const name = …; export default name;"
   },
   {
+    selector: "TSAsExpression > TSTypeReference > Identifier[name='const']",
+    message: "No `as const`: give the value an explicit type instead."
+  },
+  {
+    selector: "TSSatisfiesExpression",
+    message: "No `satisfies`: give the value an explicit type instead."
+  },
+  {
     selector: "Program > ExportDefaultDeclaration:not(:last-child)",
     message: "export default name; is the last statement in the module."
   },
@@ -117,6 +125,11 @@ const eslintConfig = defineConfig([
       "functional/no-let": ["error", { allowInFunctions: true }],
       "no-param-reassign": ["error", { props: true }],
       "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" }
+      ],
+      "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/no-floating-promises": "error"
     }
   },

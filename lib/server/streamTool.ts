@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { Readable } from "node:stream";
+import toResponseBody from "./toResponseBody";
 
 const ignoreSpawnError = () => undefined;
 
@@ -14,7 +14,7 @@ const streamTool = (
     signal,
   });
   child.on("error", ignoreSpawnError);
-  return Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>;
+  return toResponseBody(child.stdout);
 };
 
 export default streamTool;

@@ -1,8 +1,7 @@
 import { createReadStream } from "node:fs";
-import { Readable } from "node:stream";
-import type { ByteRange } from "@/lib/media/parseByteRange";
+import type { StreamableRange } from "@/lib/media/parseByteRange";
+import toResponseBody from "./toResponseBody";
 
-type StreamableRange = Exclude<ByteRange, { kind: "invalid" }>;
 type StreamedFile = { path: string; sizeBytes: number; contentType: string };
 
 const toBounds = (range: StreamableRange, size: number) => {
@@ -34,12 +33,10 @@ const buildHeaders = (file: StreamedFile, range: StreamableRange) => {
 const streamFile = (file: StreamedFile, range: StreamableRange) => {
   const bounds = toBounds(range, file.sizeBytes);
   const stream = createReadStream(file.path, bounds);
-  const body = Readable.toWeb(stream) as ReadableStream<Uint8Array>;
-  return new Response(body, {
+  return new Response(toResponseBody(stream), {
     status: range.kind === "partial" ? 206 : 200,
     headers: buildHeaders(file, range),
   });
 };
 
-export type { StreamableRange };
 export default streamFile;
