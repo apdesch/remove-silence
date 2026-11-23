@@ -113,7 +113,8 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 ### Timeline
 - Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
 - One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
-- Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub.
+- Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub. While dragging,
+  the audio plays at the drag's speed and direction, backwards included, like moving a record by hand.
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
 - Keyboard: see §11.
 
@@ -142,7 +143,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | File | Ctrl+O | Open file |
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
-| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×) |
+| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×). Reverse plays the audio genuinely backwards |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |

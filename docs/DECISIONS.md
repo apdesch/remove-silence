@@ -214,3 +214,13 @@ from the same worker detection will use.
 **Why:** editors match the timecode they see against their NLE, so it has to agree with the source. `timeupdate` fires
 only about four times a second, which skips frames on screen.
 
+## 31. Real reverse playback through Web Audio
+**Chose:** reverse shuttle and drag-scrubbing play genuinely reversed, continuous audio from an `AudioWorklet` reading
+decoded samples at any speed and direction, with frame-stepped reverse video and a click-free handover to and from
+`<video>` for normal playback (PLAN.md §4).
+**Considered:** a negative `playbackRate` (only Safari supports it); jumping back a frame and playing a short forward
+snippet at each stop, which is how most web editors fake it; full WebCodecs reverse video from the start.
+**Why:** the user wants reverse to sound like a record spun backwards, the way a desktop NLE behaves, and it should
+work in every browser. Audio carries the meaning in speech edits, so it gets the real treatment first. Smooth
+reverse video is worth doing, but costs far more memory and code, so it waits. A standalone spec
+(`docs/REVERSE_PLAYBACK.md`) comes first, because the user wants to understand the technique and share it.
