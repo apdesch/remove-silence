@@ -34,7 +34,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => (
       <style dangerouslySetInnerHTML={themeCss} />
       <script dangerouslySetInnerHTML={themeScript} />
     </head>
-    <body className="flex min-h-full flex-col">{children}</body>
+    <body>{children}</body>
   </html>
 );
 

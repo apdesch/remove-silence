@@ -24,6 +24,18 @@ const readThemeId = () => {
   return parseThemeId(document.documentElement.dataset.theme);
 };
 
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+const subscribeToSystemDark = (onChange: () => void) => {
+  const query = window.matchMedia(DARK_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+const readSystemDark = () => window.matchMedia(DARK_QUERY).matches;
+
+const readServerSystemDark = () => false;
+
 const readServerAppearance = (): Appearance => "system";
 
 const readServerThemeId = () => DEFAULT_THEME_ID;
@@ -52,9 +64,12 @@ const setThemeId = (themeId: string) => {
 export {
   readAppearance,
   readServerAppearance,
+  readServerSystemDark,
   readServerThemeId,
+  readSystemDark,
   readThemeId,
   setAppearance,
   setThemeId,
+  subscribeToSystemDark,
   subscribeToTheme
 };
