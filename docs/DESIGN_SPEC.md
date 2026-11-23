@@ -130,6 +130,13 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 - Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub. While dragging,
   the audio plays at the drag's speed and direction, backwards included, like moving a record by hand.
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
+- Trimming never overlaps: an edge stops at the neighbouring region's (or clip's) edge and at the file's ends.
+- Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
+  noise burst detection missed.
+- Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
+  badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
+- Ripple delete sits with a **Leave gaps** toggle (off by default). Copy: `Ripple delete` / `Leave gaps`, with the
+  hint `Media files are always rippled.` when a media export is chosen.
 - Keyboard: see §11.
 
 ### Empty, loading and error states

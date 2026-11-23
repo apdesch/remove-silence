@@ -3,8 +3,8 @@
 # Remove Silence: working rules
 
 - `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the code.
-- Keep `docs/SYSTEM_DESIGN.md` current: any change to a flow, route, pipeline step or formula updates its diagram or
-  section in the same commit.
+- Keep `docs/SYSTEM_DESIGN.md` and `docs/TIMELINE.md` current: any change to a flow, route, pipeline step, formula or
+  timeline behaviour updates its diagram or section in the same commit.
 - Record every notable decision (product, architecture, tooling or code rules) in `docs/DECISIONS.md`: what we
   chose, what we considered, and why. Brief entries, newest last.
 - Code style (PLAN.md §3, mostly enforced by ESLint). The goal: code that reads as if the user wrote it.
