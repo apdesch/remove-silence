@@ -3,6 +3,8 @@
 # Remove Silence: working rules
 
 - `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the code.
+- Record every notable decision (product, architecture, tooling or code rules) in `docs/DECISIONS.md`: what we
+  chose, what we considered, and why. Brief entries, newest last.
 - Code style (PLAN.md §3, mostly enforced by ESLint):
   - Arrow functions only. No classes.
   - Declare first, then export: `const makeFile = () => {}; export default makeFile;`. Helper modules use `export { a, b }`.

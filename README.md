@@ -6,6 +6,7 @@ ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve
 - Plan: [docs/PLAN.md](docs/PLAN.md)
 - Design spec (must be followed): [docs/DESIGN_SPEC.md](docs/DESIGN_SPEC.md)
 - Roadmap (sprints and daily commits): [docs/ROADMAP.md](docs/ROADMAP.md)
+- Decision log: [docs/DECISIONS.md](docs/DECISIONS.md)
 
 ## Requirements
 

@@ -1,0 +1,133 @@
+# Decision log
+
+Short records of notable decisions: what we chose, what we considered instead, and why. Newest last.
+Add an entry whenever a decision changes the product, the architecture, the tooling or the code rules.
+If a decision is reversed, add a new entry and mark the old one **Superseded by #N**.
+
+---
+
+## 1. Local Next.js server bound to 127.0.0.1
+**Chose:** Next.js (App Router) running locally, listening on 127.0.0.1 only. No auth, no database.
+**Considered:** a fully static browser app; an Electron/Tauri desktop app.
+**Why:** a local server can run native ffmpeg and stream large files, while the UI stays a normal web app. Binding to
+localhost keeps it private without needing auth.
+
+## 2. Native ffmpeg instead of ffmpeg.wasm
+**Chose:** spawn the system's `ffmpeg`/`ffprobe` from route handlers (args array, never a shell).
+**Considered:** ffmpeg.wasm in the browser.
+**Why:** native is far faster, handles multi-GB files and ProRes, and needs no ~30 MB download. The cost is a required
+install, which the app checks at startup and reports clearly.
+
+## 3. Silero VAD for opt-in AI detection
+**Chose:** Silero VAD (about 2 MB ONNX) running locally, only when the user ticks the box.
+**Considered:** Whisper via transformers.js; VAD now and Whisper later.
+**Why:** VAD answers exactly "is this speech?" and is small and fast. Whisper is heavy, invents words in silence and
+has looser timestamps. Whisper stays in the backlog for filler-word detection.
+
+## 4. Avid via EDL now, AAF later
+**Chose:** CMX3600 EDL for Avid in v1; AAF in phase 2 via pyaaf2.
+**Considered:** AAF now through Python; writing an AAF writer in TypeScript.
+**Why:** Avid imports EDL today. There's no maintained JS AAF writer, and hand-writing the compound-file format is large
+and risky.
+
+## 5. Design A, Classic NLE
+**Chose:** settings sidebar, video above, full-width timeline; bottom sheet on phones. Neutral grey dark mode, green
+accent, no purple.
+**Considered:** B (single focused column), C (inspector plus region list).
+**Why:** it matches the NLE layout the user works in daily. Purple and blue-tinted greys were rejected on look.
+
+## 6. Themes are token sets only
+**Chose:** 10 themes (Default, Everforest, Gruvbox, Catppuccin, Nord, One Half, Rosé Pine, Windows-, macOS- and
+Ubuntu-like), each a light and dark set of CSS variables, picked with a separate Appearance setting.
+**Considered:** light/dark only; per-component theme logic.
+**Why:** components never branch on theme, so adding a theme is data. A contrast test guards every set.
+
+## 7. Core logic written from scratch
+**Chose:** our own silence detection, timeline, undo and exporters.
+**Considered:** wavesurfer.js for waveform and regions; silence-detection libraries.
+**Why:** the user wants to understand how the app works. Detection is about 85 lines. wavesurfer keeps its own mutable
+region state, which would fight our single immutable document and undo.
+
+## 8. Libraries only for big or risky problems
+**Chose:** ffmpeg, shadcn/Radix (accessible primitives), zod (validating external data), onnxruntime (AI model).
+**Considered:** more libraries for convenience.
+**Why:** each of these solves something large, standardised or security-sensitive. Everything else stays small and
+readable in the repo.
+
+## 9. Times stored as integer frames
+**Chose:** regions and cuts in whole frames; frame rates as exact fractions (24000/1001).
+**Considered:** float seconds.
+**Why:** floats drift over long timelines and NLE exports need frame-exact edits.
+
+## 10. Drop-frame displayed the way NLEs do
+**Chose:** `HH:MM:SS;FF` with frames 00–59 at 59.94, verified against every frame of a 24-hour day.
+**Considered:** ST 12-1's frame-pair encoding for 50/60 fps.
+**Why:** Premiere, Resolve and Avid all display 00–59; matching them avoids confusing the user.
+
+## 11. One immutable edit document with snapshot undo
+**Chose:** `useReducer` with pure reducers; undo as a capped stack of snapshots (structural sharing). View state
+(playhead, zoom, selection) stays out of history.
+**Considered:** Zustand or Redux; command objects with inverse operations.
+**Why:** no extra library, no inverse logic to get wrong, and immutability makes snapshots cheap.
+
+## 12. Localhost guard as a route wrapper, not proxy.ts
+**Chose:** every API route wraps its handler in `withLocalGuard` (Host, Origin and Sec-Fetch-Site checks); a test fails
+if one doesn't.
+**Considered:** a single `proxy.ts`.
+**Why:** Next 16's proxy buffers request bodies in memory up to 10 MB, which would break video uploads.
+
+## 13. Uploads stream to private temp folders
+**Chose:** raw request body streamed to `tmp/remove-silence/<uuid>/source` (0700/0600, write-once), a 64 GiB default
+limit, then ffprobe decides whether to keep it.
+**Considered:** multipart form uploads; buffering in memory.
+**Why:** streaming handles huge files with flat memory, and a UUID folder makes path traversal impossible.
+
+## 14. Startup sweep removes uploads older than 24 hours
+**Chose:** delete only UUID-named media folders untouched for 24 hours.
+**Considered:** wiping everything at startup.
+**Why:** a restart mid-session shouldn't delete the file being edited.
+
+## 15. Code style enforced by lint
+**Chose:** arrow functions only; declare first, then export (default export for single-export files); one-line `if`s;
+written-out names; 80-column lines; arrow bodies beside the `=>` or in braces with `return`; one property per line for
+2+ properties; no trailing commas; short, rare comments.
+**Considered:** Prettier; leaving style to review.
+**Why:** this is how the user writes JavaScript. Lint makes it automatic and keeps reviews about behaviour.
+
+## 16. Functions do one job
+**Chose:** coordinators read as named steps with early returns (the `storeUpload` style). App functions are capped at
+20 lines, 8 statements and complexity 8.
+**Considered:** no limits; documenting long functions instead.
+**Why:** short, named steps are easier to read, test and review than one long function.
+
+## 17. Pragmatic functional style
+**Chose:** prefer `map`/`filter`, allow `for...of` where clearer or hot, allow local mutation, never mutate arguments or
+shared data, no module-level `let`. Arguments are protected by `readonly` types and `no-param-reassign`.
+**Considered:** the stricter rule set (no loops, no `let`, no mutation at all).
+**Why:** pairing and cursor logic read better as loops. `functional/immutable-data` was dropped because it can't tell a
+local array from shared data.
+**Supersedes:** the original "no loops, no mutation" rule.
+
+## 18. Hover docs in documented entry files
+**Chose:** one `index.ts` per area that re-exports its public functions with descriptions and `@example`s; a lint rule
+makes other code import through it.
+**Considered:** a separate `.d.ts`; JSDoc directly on each function.
+**Why:** VS Code reads hovers from the declaration, so a parallel `.d.ts` would be ignored. Entry files give the same
+hovers and keep implementation files comment-free.
+
+## 19. Small commits on day branches
+**Chose:** one concern per commit (typo fixes and small tweaks get their own), a branch per day, merged with `--no-ff`
+after review, real timestamps.
+**Considered:** one commit per milestone; backdated commits.
+**Why:** each commit is easy to review, and `main` reads like merged PRs.
+
+## 20. Exact dependency versions
+**Chose:** `saveExact` in `pnpm-workspace.yaml`; every version pinned.
+**Considered:** caret ranges; `save-exact` in `.npmrc`.
+**Why:** reproducible installs. pnpm 12 ignores the `.npmrc` setting.
+
+## 21. Test media generated, not committed
+**Chose:** `scripts/makeFixtures.ts` builds tone/silence files from timing data, before the e2e suite and on
+`pnpm fixtures`.
+**Considered:** committing sample files.
+**Why:** no binaries in git, and the same data that builds the files tells the tests where the silences are.
