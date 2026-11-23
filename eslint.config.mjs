@@ -31,6 +31,7 @@ const restrictedSyntax = [
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
     files: ["**/*.{ts,tsx}"],
     plugins: { functional },
@@ -94,9 +95,8 @@ const eslintConfig = defineConfig([
         }
       ],
       "prefer-const": "error",
-      "functional/no-let": "error",
-      "functional/immutable-data": "error",
-      "functional/no-loop-statements": "error",
+      "functional/no-let": ["error", { allowInFunctions: true }],
+      "no-param-reassign": ["error", { props: true }],
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-floating-promises": "error"
     }

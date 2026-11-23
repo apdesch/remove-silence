@@ -33,7 +33,10 @@ const DEFAULT_KEYMAP = {
 
 type ActionId = keyof typeof DEFAULT_KEYMAP;
 type Keymap = Readonly<Record<ActionId, readonly string[]>>;
-type Claim = Readonly<{ claimed: ReadonlySet<string>; keymap: Keymap }>;
+type Claim = Readonly<{
+  claimed: ReadonlySet<string>;
+  keymap: Readonly<Partial<Record<ActionId, readonly string[]>>>;
+}>;
 
 const MAX_BINDINGS = 2;
 const ACTION_IDS = Object.keys(DEFAULT_KEYMAP) as readonly ActionId[];
@@ -102,51 +105,45 @@ const readOverrides = (overrides: unknown) => {
   );
 };
 
-const claimCombos = (
-  claim: Claim,
-  actionId: ActionId,
-  combos: readonly string[]
-) => {
-  return {
-    claimed: new Set([...claim.claimed, ...combos]),
-    keymap: {
-      ...claim.keymap,
-      [actionId]: combos
-    }
-  };
-};
-
-const EMPTY_CLAIM: Claim = {
-  claimed: new Set(),
-  keymap: {} as Keymap
-};
-
 const resolveDefaults = (actionId: ActionId, platform: Platform) => {
   return DEFAULT_KEYMAP[actionId].map((combo) => {
     return resolvePlatformModifier(combo, platform);
   });
 };
 
-const claimOverrides = (parsed: ReadonlyMap<ActionId, readonly string[]>) => {
-  return [...parsed].reduce<Claim>((claim, [actionId, combos]) => {
-    const isTaken = combos.some((combo) => claim.claimed.has(combo));
-    return isTaken ? claim : claimCombos(claim, actionId, combos);
-  }, EMPTY_CLAIM);
+const claimOverrides = (
+  parsed: ReadonlyMap<ActionId, readonly string[]>
+): Claim => {
+  const claimed = new Set<string>();
+  const keymap: Partial<Record<ActionId, readonly string[]>> = {};
+  for (const [actionId, combos] of parsed) {
+    if (combos.some((combo) => claimed.has(combo))) continue;
+    keymap[actionId] = combos;
+    for (const combo of combos) claimed.add(combo);
+  }
+  return {
+    claimed,
+    keymap
+  };
 };
 
 const claimDefaults = (claim: Claim, platform: Platform) => {
-  return ACTION_IDS.reduce<Claim>((current, actionId) => {
-    if (actionId in current.keymap) return current;
+  const claimed = new Set(claim.claimed);
+  const keymap = { ...claim.keymap };
+  for (const actionId of ACTION_IDS) {
+    if (actionId in keymap) continue;
     const free = resolveDefaults(actionId, platform).filter((combo) => {
-      return !current.claimed.has(combo);
+      return !claimed.has(combo);
     });
-    return claimCombos(current, actionId, free);
-  }, claim);
+    keymap[actionId] = free;
+    for (const combo of free) claimed.add(combo);
+  }
+  return keymap as Keymap;
 };
 
 const resolveKeymap = (overrides: unknown, platform: Platform): Keymap => {
   const withOverrides = claimOverrides(readOverrides(overrides));
-  return claimDefaults(withOverrides, platform).keymap;
+  return claimDefaults(withOverrides, platform);
 };
 
 const findConflict = (keymap: Keymap, combo: string, except: ActionId) => {

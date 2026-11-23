@@ -14,8 +14,9 @@
   - An arrow function whose body doesn't fit beside the `=>` gets braces and `return`, never a
     bare expression on the next line.
   - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.
-  - Functional: `map`/`filter`/`reduce` over loops, no `let`, no mutation. Loops only for real performance gains, with a
-    one-line reason.
+  - Prefer `map`/`filter` for simple transforms. Use `for...of` when a loop reads clearer than `reduce` or index
+    tricks, or on hot paths. Mutating local variables inside a function is fine (`let`, `push` onto a local result);
+    never mutate arguments or shared data. Module-level `let` stays banned. Don't force a `while` loop.
   - Short, rare comments. No JSDoc.
   - Functions do one job. A coordinator's job is running named steps in order (see `storeUpload`). Lint caps app
     functions at 20 lines, 8 statements and complexity 8; tests are exempt.

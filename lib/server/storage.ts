@@ -45,7 +45,6 @@ const removeMedia = async (id: string) => {
 };
 
 const limitSize = (maxBytes: number) => {
-  // eslint-disable-next-line functional/no-let -- running byte count for the stream
   let receivedBytes = 0;
   return new Transform({
     transform: (chunk: Buffer, _encoding, callback) => {

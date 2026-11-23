@@ -3,6 +3,13 @@ import type { Region } from "./reducer";
 
 const byStart = (first: Region, second: Region) => first.start - second.start;
 
+const range = (start: number, end: number): FrameRange => {
+  return {
+    start,
+    end
+  };
+};
+
 const computeKeptRanges = (
   regions: readonly Region[],
   totalFrames: number
@@ -10,17 +17,14 @@ const computeKeptRanges = (
   const removed = regions
     .filter((region) => region.state === "remove")
     .toSorted(byStart);
-  const edges = removed.flatMap(({ start, end }) => [start, end]);
-  const boundaries = [0, ...edges, totalFrames];
-  return boundaries
-    .flatMap((boundary, index) => {
-      if (index % 2 !== 0) return [];
-      return [{
-        start: boundary,
-        end: boundaries[index + 1] ?? boundary
-      }];
-    })
-    .filter(({ start, end }) => end > start);
+  const kept: FrameRange[] = [];
+  let cursor = 0;
+  for (const region of removed) {
+    if (region.start > cursor) kept.push(range(cursor, region.start));
+    cursor = Math.max(cursor, region.end);
+  }
+  if (totalFrames > cursor) kept.push(range(cursor, totalFrames));
+  return kept;
 };
 
 export default computeKeptRanges;
