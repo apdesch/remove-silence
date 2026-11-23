@@ -1,6 +1,6 @@
 ---
 name: nle-formats
-description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, DaVinci Resolve FCPXML, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
+description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, DaVinci Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
 ---
 
 # NLE export formats
@@ -63,6 +63,26 @@ Rules:
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
 - `start` on an asset-clip is in the asset's timeline, so include the source start timecode. **[spec: verify]**
+
+
+## Final Cut Pro (current): FCPXML
+
+- Current Final Cut Pro imports FCPXML, never the classic FCP7 `xmeml`. **[spec]**
+- It expects a newer FCPXML version than Resolve reads. Write the version the current app accepts and record it here
+  once an import into Final Cut Pro has succeeded. **[unverified until built]**
+- Share the Resolve writer's structure where the versions overlap; keep the version and anything version-specific in
+  one place so both targets stay correct.
+
+
+## OpenTimelineIO (`.otio`)
+
+- Plain JSON. Every object names its schema: `{"OTIO_SCHEMA": "Timeline.1", …}` holding a `Stack.1` of `Track.1`
+  (`"kind": "Video"` / `"Audio"`), whose children are `Clip.1` and `Gap.1`. **[spec]**
+- Times are `RationalTime.1` (`value`, `rate`) and ranges `TimeRange.1` (`start_time`, `duration`); keep values in
+  whole frames at the file's rate so timecode never drifts. **[spec]**
+- Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`). **[spec]**
+- Resolve and recent Premiere Pro import it; Avid's support is a preview; Final Cut Pro has none natively. Verify by
+  importing into Resolve and record the result here. **[unverified until built]**
 
 ## Avid Media Composer: CMX3600 EDL
 

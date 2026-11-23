@@ -1,7 +1,7 @@
 # Remove Silence
 
 A local, offline browser app that marks the silent parts of spoken audio or video on a timeline, lets you edit them,
-ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve FCPXML, Avid EDL).
+ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL).
 
 - Plan: [docs/PLAN.md](docs/PLAN.md)
 - System design (diagrams and formulas): [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)

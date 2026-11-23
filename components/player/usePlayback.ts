@@ -2,6 +2,12 @@ import { useEffect, useState, type RefObject } from "react";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
+type Playback = {
+  isPlaying: boolean;
+  togglePlay: () => void;
+  stepFrames: (count: number) => void;
+  seekTo: (seconds: number) => void;
+};
 
 const useIsPlaying = (mediaRef: MediaRef) => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -67,9 +73,10 @@ const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {
   return { togglePlay, stepFrames, seekTo };
 };
 
-const usePlayback = (mediaRef: MediaRef, rate: FrameRate) => {
+const usePlayback = (mediaRef: MediaRef, rate: FrameRate): Playback => {
   const isPlaying = useIsPlaying(mediaRef);
   return { isPlaying, ...createPlaybackCommands(mediaRef, rate) };
 };
 
+export type { Playback };
 export default usePlayback;

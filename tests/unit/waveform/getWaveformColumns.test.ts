@@ -25,4 +25,11 @@ describe("getWaveformColumns", () => {
     expect(getWaveformColumns(peaks, 0).maximums.length).toBe(0);
     expect(getWaveformColumns(peaks, -5).maximums.length).toBe(0);
   });
+
+  it("reads only the part of the file a window covers", () => {
+    const peaks = buildPeakPyramid(loudThenQuiet);
+    const quietHalf = getWaveformColumns(peaks, 2, { start: 0.75, end: 1 });
+    expect(quietHalf.maximums[0]).toBeCloseTo(0.1);
+    expect(quietHalf.maximums[1]).toBeCloseTo(0.1);
+  });
 });
