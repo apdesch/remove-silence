@@ -77,6 +77,7 @@ if one doesn't.
 **Why:** Next 16's proxy buffers request bodies in memory up to 10 MB, which would break video uploads.
 
 ## 13. Uploads stream to private temp folders
+**Partly superseded by #24** (the folder's location and checks).
 **Chose:** raw request body streamed to `tmp/remove-silence/<uuid>/source` (0700/0600, write-once), a 64 GiB default
 limit, then ffprobe decides whether to keep it.
 **Considered:** multipart form uploads; buffering in memory.
@@ -147,3 +148,18 @@ base level, halved per level.
 **Considered:** logic inside the worker's message handler; a single fixed-resolution waveform.
 **Why:** a pure function is unit-tested without a browser, and the worker shrinks to a few lines. The pyramid keeps
 drawing cost flat at any zoom, and transferring its buffers avoids copying them back to the page.
+
+## 24. Per-user, checked media folder
+**Chose:** uploads live in `<tmp>/remove-silence-<uid>` (or `MEDIA_ROOT`). Before each use the folder is created
+private if missing, tightened if others can read it, and refused if it's a symlink, not a folder, or owned by another
+user. End-to-end tests use their own folder, emptied before each run.
+**Considered:** the shared `<tmp>/remove-silence` from #13.
+**Why:** on a multi-user machine another account could pre-create the shared folder and read uploads. Found in the
+Sprint 2 security review.
+
+## 25. GitHub with issues and pull requests after the app works
+**Chose:** once the app works end to end (after Sprint 4), push to GitHub, track work as issues and merge every change
+through a pull request with required CI. Day branches become pull requests.
+**Considered:** staying local with day-branch merges; moving to GitHub straight away.
+**Why:** it mirrors a real team's workflow and adds CI and an issue history. Waiting for a working app keeps the early
+churn out of the public history. Repository name and visibility are confirmed before publishing.
