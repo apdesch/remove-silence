@@ -1,6 +1,6 @@
 ---
 name: nle-formats
-description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, DaVinci Resolve FCPXML, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
+description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, DaVinci Resolve FCPXML, Final Cut Pro FCPXML, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
 ---
 
 # NLE export formats
@@ -63,6 +63,15 @@ Rules:
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
 - `start` on an asset-clip is in the asset's timeline, so include the source start timecode. **[spec: verify]**
+
+
+## Final Cut Pro (current): FCPXML
+
+- Current Final Cut Pro imports FCPXML, never the classic FCP7 `xmeml`. **[spec]**
+- It expects a newer FCPXML version than Resolve reads. Write the version the current app accepts and record it here
+  once an import into Final Cut Pro has succeeded. **[unverified until built]**
+- Share the Resolve writer's structure where the versions overlap; keep the version and anything version-specific in
+  one place so both targets stay correct.
 
 ## Avid Media Composer: CMX3600 EDL
 

@@ -110,7 +110,7 @@ flowchart TD
   Marked -- "Open another file" --> Uploading
   Marked -- "Close file" --> Empty
   ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, OGG]
-  ExportChoice --> Nle[NLE timeline:<br/>Premiere XML, Resolve FCPXML, Avid EDL]
+  ExportChoice --> Nle[NLE timeline:<br/>Premiere XML, Resolve FCPXML,<br/>Final Cut Pro FCPXML, Avid EDL]
   Media --> Done([Done])
   Nle --> Done
 ```

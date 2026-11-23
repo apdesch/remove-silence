@@ -8,7 +8,7 @@ Update this file whenever a skill, agent, hook or command is created or adopted.
 | Tool | What it does |
 |---|---|
 | Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning. Enabled by `pnpm install`. |
-| `nle-formats` skill (`.claude/skills/nle-formats/`) | Rules for the Premiere FCP7 XML, Resolve FCPXML and Avid EDL exporters, plus a testing checklist. Claude Code uses it whenever export work matches its description. Every rule is tagged **[spec]** until an import into the real NLE confirms it as **[verified]**. |
+| `nle-formats` skill (`.claude/skills/nle-formats/`) | Rules for the Premiere FCP7 XML, Resolve FCPXML, Final Cut Pro FCPXML and Avid EDL exporters, plus a testing checklist. Claude Code uses it whenever export work matches its description. Every rule is tagged **[spec]** until an import into the real NLE confirms it as **[verified]**. |
 | `/day` command (`.claude/commands/day.md`) | End-of-day review: checks the branch and tree, runs `pnpm verify` without piping away the exit code, counts warnings, summarises commits and sizes, checks the merge into `main`, opens the diff, and only merges after approval. |
 
 No custom agents have been created. The project's rules live in

@@ -155,6 +155,10 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(export): write CMX3600 EDL`
 - `feat(export): write Premiere FCP7 XML`
 - `feat(export): write DaVinci Resolve FCPXML`
+- `feat(export): write Final Cut Pro FCPXML`
+  - Current Final Cut Pro reads FCPXML, not the classic FCP7 XML Premiere uses, and expects a newer FCPXML version
+    than Resolve's. Shares the Resolve writer where the versions overlap; the exact version is confirmed by importing
+    into the app (nle-formats skill).
 
 ### Fri — AI detection and polish
 - `feat(detect): add opt-in Silero VAD speech detection`
