@@ -30,14 +30,18 @@ the browser on audio data the server streams down.
 flowchart TB
   subgraph Browser["Browser (your machine)"]
     direction TB
-    UI["Editor UI<br/>React, design A"]:::planned
+    UI["Editor UI<br/>React, design A"]
+    Player["Player<br/>video stage, transport, waveform scrubber"]
+    Theme["useTheme<br/>reads html data attributes"]
     History["Edit document + undo history<br/>lib/timeline, lib/history"]
     Keys["Shortcuts<br/>lib/shortcuts"]
-    Worker["Analysis Web Worker<br/>levels, runs, regions, peaks"]:::planned
+    Worker["Analysis Web Worker<br/>levels, runs, regions, peaks"]
     Detect["Detection functions<br/>lib/detect"]
+    UI --> Player
+    UI --> Theme
     UI --> History
     UI --> Keys
-    UI -. "PCM samples" .-> Worker
+    UI -- "PCM samples" --> Worker
     Worker --> Detect
   end
 
@@ -48,22 +52,24 @@ flowchart TB
     Upload["POST /api/media"]
     Stream["GET /api/media/:id<br/>range streaming"]
     Pcm["GET /api/media/:id/pcm<br/>16 kHz mono f32"]
+    Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/export"]:::planned
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source + metadata.json")]
+    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only)")]
   end
 
   UI -- "fetch" --> Guard
   Upload --> Temp
-  Upload -- "probe" --> Ffmpeg
+  Upload -- "probe, decode" --> Ffmpeg
   Stream --> Temp
+  Audio --> Temp
   Pcm -- "decode" --> Ffmpeg
   Delete --> Temp
   Export -.-> Ffmpeg
@@ -109,8 +115,9 @@ flowchart TD
 
 ## Upload pipeline
 
-`storeUpload` is the model for the code style: four named steps, each with an early return, and each step cleans up
-after its own failure.
+`storeUpload` is the model for the code style: named steps, each with an early return, and each step cleans up after
+its own failure. Inspection also fixes the file's exact length (see "Exact lengths" under Formulas): audio-only files
+are decoded once into `playback.wav`, and video is measured by its own frames.
 
 ```mermaid
 sequenceDiagram
@@ -126,9 +133,13 @@ sequenceDiagram
   Store->>Store: checkRequest: declared size vs limit, body present
   Store->>Disk: saveSource: new UUID folder (0700), stream in (wx, 0600)
   Note over Store,Disk: byte counter stops at the limit and the folder is removed
-  Store->>Probe: inspectSource: ffprobe -show_format -show_streams
-  Probe-->>Store: JSON, validated with zod
-  alt not media, no audio, broken duration
+  Store->>Probe: inspectSource: ffprobe -show_format -show_streams -count_packets
+  Probe-->>Store: JSON, validated with zod (video length = counted frames)
+  opt audio-only
+    Store->>Probe: preparePlayback: ffmpeg decodes to playback.wav
+    Note over Store,Disk: length read from the WAV header, exact to the sample
+  end
+  alt not media, no audio, broken duration, can't decode
     Store->>Disk: remove folder
     Store-->>Route: { ok: false, error }
     Route-->>Browser: 415 / 422 + short message
@@ -151,13 +162,52 @@ flowchart LR
   Levels --> Runs["findSilentRuns<br/>level &lt; threshold,<br/>length ≥ minimum to strip"]
   Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
   Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
-  Pcm -.-> Peaks["Peak cache<br/>min/max per bucket"]:::planned
-  Peaks -.-> Wave["Waveform canvas"]:::planned
-  classDef planned stroke-dasharray: 6 4
+  Pcm --> Peaks["buildPeakPyramid<br/>min/max per 160 samples, halved per level"]
+  Peaks --> Columns["getWaveformColumns<br/>one min/max per pixel column"]
+  Columns --> Wave["WaveformCanvas<br/>theme colours, redraws on resize or theme change"]
 ```
 
 Snapping is always inward (start rounds up, end rounds down), so a cut can come out a fraction of a frame short but
 never eats into speech. Padding is skipped at the file's very start and end, where there's no speech to protect.
+
+## Playback and timecode
+
+Timecode never drifts: every length and position comes from exact counts, never a container's duration or the
+browser's estimate. Audio-only files play ffmpeg's decoded WAV, so the browser plays the same samples detection and
+export use.
+
+```mermaid
+flowchart LR
+  Info["Upload info<br/>exact length, frame rate,<br/>start timecode"] --> Timebase["getPlaybackTimebase<br/>video rate, or 1/100 s for audio"]
+  Info --> Source{"Has video?"}
+  Source -- Yes --> Original["video src = /api/media/:id"]
+  Source -- No --> Wav["video src = /api/media/:id/audio"]
+  Original & Wav --> Element["&lt;video&gt; element"]
+  Element -- "seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
+  Clock --> Format["formatPlaybackTime<br/>floor to frame, add start TC"]
+  Timebase --> Format
+  Format --> Display["TimecodeDisplay"]
+  Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
+  Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
+  Seek --> Element
+```
+
+Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
+steps aim at the middle of the target frame so rounding can't land on a neighbour.
+
+## Theme
+
+```mermaid
+flowchart LR
+  Data["themes.ts<br/>typed tokens"] --> Css["buildThemeCss<br/>CSS per theme and mode"]
+  Script["Inline script in &lt;head&gt;<br/>before first paint"] -- "localStorage" --> Html["&lt;html&gt; data-theme,<br/>data-appearance, .dark/.light"]
+  Html -- "MutationObserver" --> Hook["useTheme<br/>useSyncExternalStore"]
+  Hook --> Menu["Settings menu, header toggle"]
+  Menu -- "setThemeId, setAppearance" --> Html
+  Menu -- "save" --> Store[("localStorage")]
+```
+
+The DOM is the single source: the script, the menu and the toggle can't disagree, and there's no hydration mismatch.
 
 ## Undo and redo
 
@@ -430,6 +480,14 @@ A region always keeps at least one frame and stays inside the file. Any neighbou
 ($a_{\text{start}} \le b_{\text{end}}$ and $a_{\text{end}} \ge b_{\text{start}}$) is absorbed, and the dragged region
 keeps its id and keep/remove state.
 
+### Exact lengths
+
+Audio (from the decoded WAV): $\text{seconds} = \dfrac{\text{data bytes}}{\text{bytes per second}}$, so 396,900
+mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted packets): $\text{seconds} =
+\text{frames} \times \dfrac{\text{denominator}}{\text{numerator}}$, so 272 frames at 25 fps is exactly 10.880 s.
+
+> The MP3 behind this rule claims 9.038 s in its container; the extra 38 ms is encoder padding, not audio.
+
 ### Seeking with byte ranges
 
 `lib/media/parseByteRange.ts` · `parseByteRange`
@@ -461,3 +519,7 @@ $S$ is the file size. A start past the end, an empty range or several ranges ans
 | Upload limit | 64 GiB | Default; set with `MAX_UPLOAD_BYTES` |
 | Startup sweep age | 24 hours | Untouched media folders only |
 | Shortcuts per action | 2 | e.g. Redo: Ctrl+Shift+Z and Ctrl+Y |
+| Audio-only timecode | 100 per second | Same step audio edges snap to |
+| Playback WAV size | ≈ 10.6 MB per minute | Stereo 16-bit 44.1 kHz: 176,400 bytes per second |
+| Probe timeout | 2 minutes | Counting packets reads the whole file |
+| Waveform peak base | 160 samples | 10 ms at 16 kHz; each coarser level halves it |
