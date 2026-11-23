@@ -5,6 +5,7 @@ const isDevelopment = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  reactCompiler: true,
   partialPrefetching: true,
   turbopack: {
     rules: {
