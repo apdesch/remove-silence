@@ -1,23 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted-foreground: #475569;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #f5f5f5;
-    --muted-foreground: #a3a3a3;
-  }
+  --silence-background: color-mix(in srgb, var(--silence) 16%, transparent);
+  --kept-border: var(--muted-foreground);
+  --playhead: var(--foreground);
+  --timecode-background: var(--foreground);
+  --timecode-foreground: var(--background);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-card: var(--card);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-wave: var(--wave);
+  --color-wave-silent: var(--wave-silent);
+  --color-silence: var(--silence);
+  --color-silence-background: var(--silence-background);
+  --color-kept-border: var(--kept-border);
+  --color-playhead: var(--playhead);
+  --color-timecode-background: var(--timecode-background);
+  --color-timecode-foreground: var(--timecode-foreground);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 }
