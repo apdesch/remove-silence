@@ -1,13 +1,15 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { catchError, type ErrorInfo } from "next/error";
 
-type SectionFallbackProps = Readonly<{ name: string }>;
+type SectionFallbackProps = { name: string };
+type SectionFallbackRenderer = (
+  props: SectionFallbackProps,
+  errorInfo: ErrorInfo
+) => ReactNode;
 
-const SectionFallback = (
-  { name }: SectionFallbackProps,
-  { retry }: ErrorInfo
-) => (
+const SectionFallback: SectionFallbackRenderer = ({ name }, { retry }) => (
   <div
     role="alert"
     className="flex flex-col items-center gap-3 text-sm text-foreground"

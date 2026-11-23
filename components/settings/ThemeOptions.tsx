@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -8,16 +9,19 @@ import { parseThemeId } from "@/lib/theme/themeSettings";
 import { setThemeId } from "@/lib/theme/themeStore";
 import { useThemeId } from "./useThemeSettings";
 
+type SwatchProps = { color: string };
+type ThemeSwatchesProps = { theme: Theme };
+
 const chooseTheme = (value: string) => setThemeId(parseThemeId(value));
 
-const Swatch = ({ color }: { color: string }) => (
+const Swatch: FC<SwatchProps> = ({ color }) => (
   <span
     className="size-3 rounded-full border border-border"
     style={{ backgroundColor: color }}
   />
 );
 
-const ThemeSwatches = ({ theme }: { theme: Theme }) => (
+const ThemeSwatches: FC<ThemeSwatchesProps> = ({ theme }) => (
   <span className="flex gap-1" aria-hidden>
     <Swatch color={theme.light.background} />
     <Swatch color={theme.dark.background} />
@@ -25,7 +29,7 @@ const ThemeSwatches = ({ theme }: { theme: Theme }) => (
   </span>
 );
 
-const ThemeOptions = () => {
+const ThemeOptions: FC = () => {
   const themeId = useThemeId();
   return (
     <DropdownMenuRadioGroup value={themeId} onValueChange={chooseTheme}>

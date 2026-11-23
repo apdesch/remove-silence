@@ -1,5 +1,6 @@
 "use client";
 
+import type { FC } from "react";
 import { Settings } from "lucide-react";
 import {
   DropdownMenu,
@@ -11,15 +12,11 @@ import {
 import AppearanceSegments from "./AppearanceSegments";
 import ThemeOptions from "./ThemeOptions";
 
-const TRIGGER_CLASSES = [
-  "inline-flex size-8 items-center justify-center rounded-md",
-  "text-muted-foreground hover:bg-muted hover:text-foreground",
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-].join(" ");
+const triggerClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-const SettingsMenu = () => (
+const SettingsMenu: FC = () => (
   <DropdownMenu>
-    <DropdownMenuTrigger aria-label="Settings" className={TRIGGER_CLASSES}>
+    <DropdownMenuTrigger aria-label="Settings" className={triggerClassName}>
       <Settings className="size-4" aria-hidden />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">

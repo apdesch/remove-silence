@@ -1,36 +1,26 @@
 "use client";
 
-import { useState, type ChangeEvent, type DragEvent } from "react";
+import { useState, type ChangeEvent, type DragEvent, type FC } from "react";
 import { Upload } from "lucide-react";
 import ProgressBar from "@/components/ui/progressBar";
 import type { UploadState } from "./useMediaUpload";
 
-type DropZoneProps = Readonly<{
-  state: UploadState;
-  onFile: (file: File) => void;
-}>;
-type UploadingProps = Readonly<{ fileName: string; progress: number }>;
+type DropZoneProps = { state: UploadState; onFile: (file: File) => void };
+type ChooseFileProps = { onFile: (file: File) => void };
+type UploadingNoticeProps = { fileName: string; progress: number };
 
-const FORMATS = "MP4, MOV, MKV, WebM, WAV, MP3, M4A, AAC, OGG or FLAC";
-const CHOOSE_CLASSES = [
-  "cursor-pointer rounded-md bg-primary px-3 py-1.5 text-sm font-medium",
-  "text-primary-foreground has-focus-visible:ring-2",
-  "has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
-  "pointer-coarse:py-3"
-].join(" ");
-const DROP_CLASSES = [
-  "flex size-full flex-col items-center justify-center gap-3 rounded-md",
-  "border-2 border-dashed border-border p-6 text-center",
-  "data-[dragging=true]:border-ring data-[dragging=true]:bg-muted"
-].join(" ");
+const uploadFormats = "MP4, MOV, MKV, WebM, WAV, MP3, M4A, AAC, OGG or FLAC";
+const chooseClassName = "cursor-pointer rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 pointer-coarse:py-3";
+const dropClassName = "flex size-full flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed border-border p-6 text-center data-[dragging=true]:border-ring data-[dragging=true]:bg-muted";
 
-const ChooseFile = ({ onFile }: Pick<DropZoneProps, "onFile">) => {
+const ChooseFile: FC<ChooseFileProps> = ({ onFile }) => {
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) onFile(file);
   };
+
   return (
-    <label className={CHOOSE_CLASSES}>
+    <label className={chooseClassName}>
       Choose file
       <input
         type="file"
@@ -42,21 +32,21 @@ const ChooseFile = ({ onFile }: Pick<DropZoneProps, "onFile">) => {
   );
 };
 
-const DropPrompt = ({ state, onFile }: DropZoneProps) => (
+const DropPrompt: FC<DropZoneProps> = ({ state, onFile }) => (
   <>
     <Upload className="size-6 text-muted-foreground" aria-hidden />
     <p className="font-medium text-foreground">Drop an audio or video file</p>
     <ChooseFile onFile={onFile} />
-    <p className="text-xs text-muted-foreground">{FORMATS}</p>
-    {state.status === "failed" ? (
+    <p className="text-xs text-muted-foreground">{uploadFormats}</p>
+    {state.status === "failed" && (
       <p role="alert" className="text-sm text-silence">
         {state.message}
       </p>
-    ) : null}
+    )}
   </>
 );
 
-const UploadingNotice = ({ fileName, progress }: UploadingProps) => (
+const UploadingNotice: FC<UploadingNoticeProps> = ({ fileName, progress }) => (
   <>
     <p className="max-w-full truncate font-medium text-foreground">
       Uploading {fileName}
@@ -65,47 +55,34 @@ const UploadingNotice = ({ fileName, progress }: UploadingProps) => (
   </>
 );
 
-const DropZoneContent = ({ state, onFile }: DropZoneProps) => {
-  if (state.status === "uploading") return <UploadingNotice {...state} />;
-  return <DropPrompt state={state} onFile={onFile} />;
-};
-
-const useDragHighlight = () => {
+const DropZone: FC<DropZoneProps> = ({ state, onFile }) => {
   const [isDragging, setIsDragging] = useState(false);
-  const onDragOver = (event: DragEvent) => {
+  const isUploading = state.status === "uploading";
+
+  const handleDragOver = (event: DragEvent) => {
     event.preventDefault();
     setIsDragging(true);
   };
-  const stopHighlight = () => setIsDragging(false);
-  return {
-    isDragging,
-    onDragOver,
-    stopHighlight
-  };
-};
 
-const droppedFile = (event: DragEvent) => {
-  event.preventDefault();
-  return event.dataTransfer.files[0];
-};
-
-const DropZone = ({ state, onFile }: DropZoneProps) => {
-  const isUploading = state.status === "uploading";
-  const { isDragging, onDragOver, stopHighlight } = useDragHighlight();
-  const onDrop = (event: DragEvent) => {
-    stopHighlight();
-    const file = droppedFile(event);
+  const handleDrop = (event: DragEvent) => {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files[0];
     if (file && !isUploading) onFile(file);
   };
+
   return (
     <div
-      onDragOver={onDragOver}
-      onDragLeave={stopHighlight}
-      onDrop={onDrop}
+      onDragOver={handleDragOver}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={handleDrop}
       data-dragging={isDragging}
-      className={DROP_CLASSES}
+      className={dropClassName}
     >
-      <DropZoneContent state={state} onFile={onFile} />
+      {state.status === "uploading" && <UploadingNotice {...state} />}
+      {state.status !== "uploading" && (
+        <DropPrompt state={state} onFile={onFile} />
+      )}
     </div>
   );
 };

@@ -1,32 +1,21 @@
 import { z } from "zod";
 import { getErrorMessage } from "@/lib/errors";
 
-const uploadedMediaSchema = z.object({
-  id: z.string(),
-  fileName: z.string()
-});
+const uploadedMediaSchema = z.object({ id: z.string(), fileName: z.string() });
 const errorBodySchema = z.object({ error: z.string() });
 
 type UploadedMedia = z.infer<typeof uploadedMediaSchema>;
 type UploadResult =
-  | Readonly<{ ok: true; media: UploadedMedia }>
-  | Readonly<{ ok: false; message: string }>;
+  | { ok: true; media: UploadedMedia }
+  | { ok: false; message: string };
 
 const readResult = (request: XMLHttpRequest): UploadResult => {
   const body: unknown = request.response;
   const media = uploadedMediaSchema.safeParse(body);
   const isStored = request.status === 201 && media.success;
-  if (isStored) {
-    return {
-      ok: true,
-      media: media.data
-    };
-  }
+  if (isStored) return { ok: true, media: media.data };
   const errorBody = errorBodySchema.safeParse(body);
-  return {
-    ok: false,
-    message: getErrorMessage(errorBody.data?.error)
-  };
+  return { ok: false, message: getErrorMessage(errorBody.data?.error) };
 };
 
 const uploadMedia = (file: File, onProgress: (fraction: number) => void) => {
@@ -40,14 +29,11 @@ const uploadMedia = (file: File, onProgress: (fraction: number) => void) => {
     };
     request.onload = () => resolve(readResult(request));
     request.onerror = () => {
-      resolve({
-        ok: false,
-        message: getErrorMessage("offline")
-      });
+      resolve({ ok: false, message: getErrorMessage("offline") });
     };
     request.send(file);
   });
 };
 
-export type { UploadedMedia };
+export type { UploadedMedia, UploadResult };
 export default uploadMedia;

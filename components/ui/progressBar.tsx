@@ -1,11 +1,13 @@
-type ProgressBarProps = Readonly<{ label: string; fraction: number }>;
+import type { FC } from "react";
+
+type ProgressBarProps = { label: string; fraction: number };
 
 const toPercent = (fraction: number) => {
-  const isUsable = Number.isFinite(fraction);
-  return isUsable ? Math.round(Math.min(Math.max(fraction, 0), 1) * 100) : 0;
+  if (!Number.isFinite(fraction)) return 0;
+  return Math.round(Math.min(Math.max(fraction, 0), 1) * 100);
 };
 
-const ProgressBar = ({ label, fraction }: ProgressBarProps) => {
+const ProgressBar: FC<ProgressBarProps> = ({ label, fraction }) => {
   const percent = toPercent(fraction);
   return (
     <div className="grid w-full max-w-64 gap-1.5">

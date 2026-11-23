@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { FC } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import buildThemeCss from "@/lib/theme/themeCss";
 import { DEFAULT_THEME_ID, THEMES } from "@/lib/theme/themes";
@@ -22,7 +23,7 @@ const metadata: Metadata = {
   description: "Mark and remove silent parts of spoken audio and video."
 };
 
-const RootLayout = ({ children }: LayoutProps<"/">) => (
+const RootLayout: FC<LayoutProps<"/">> = ({ children }) => (
   <html
     lang="en"
     data-theme={DEFAULT_THEME_ID}
