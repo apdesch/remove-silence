@@ -225,6 +225,12 @@ every change merged through a reviewed pull request.
 ### Wed — Release
 - `chore: release v1.0.0`
 
+### After release — Postmortem
+- A discussion, not code. What worked and what didn't, then recommendations for the next project: which skills,
+  agents, workflows and processes to use, and how to plan better from the brainstorming stage.
+- Next time, planning runs like an early-stage startup of two to five people: features, user flows, architecture
+  diagrams and flow charts are drawn and agreed before any code is written.
+
 ---
 
 ## Phase 2 backlog

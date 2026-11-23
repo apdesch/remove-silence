@@ -39,17 +39,21 @@
   counted while probing), held as integer frames. Never take a length from the container's duration or the browser's
   media clock when an exact count exists. Audio-only playback streams ffmpeg's decoded WAV so the browser plays the
   same samples detection and export use. Any change touching timing ships with a test pinning exact values.
+- **Spend the user's usage carefully** (Claude Pro, 5-hour limits). Run only the affected tests while working and the
+  full `pnpm verify` once before the day's review. Keep command output to the lines that matter, don't re-read files
+  already in context, keep messages short, and put nice-to-haves in the backlog instead of building them on the spot.
 - Performance: no needless re-renders; memoise derived data; keep hot paths lean.
 - Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
   default state.
 - No unused code or dependencies (`pnpm knip`). Add a dependency only in the commit that first uses it. Pin exact versions.
 - Git hooks enforce the checks: pre-commit runs typecheck, lint, knip and unit tests; pre-push runs `pnpm verify` and
-  fails on any build warning. Never bypass them with `--no-verify`. Still run `pnpm verify` before proposing a commit. **Never commit without showing the user the diff and getting approval.**
+  fails on any build warning. Never bypass them with `--no-verify`. Still run `pnpm verify` before proposing commits. **Never commit without showing the user the diff and getting approval.**
 - Small, easy-to-review commits: one concern each, aiming for under ~10 files and ~300 hand-written lines. Split
   milestones into several commits. Generated files (lockfile) are called out so they can be skimmed.
 - Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
   ("add theme menu + toggle that applies it + its unit tests" is one commit; "add theme menu, fix typo" is two).
 - A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
-  per day (`sprint<N>/<day>-<topic>`), the user reviews each commit, then it's merged into `main` with `--no-ff`.
+  per day (`sprint<N>/<day>-<topic>`), the user reviews the day's commits together (one diff, one approval), then they're committed and the branch is
+  merged into `main` with `--no-ff`.
   After each merge, run `pnpm clean:temp` to remove test leftovers from the temp folder.
 - Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.
