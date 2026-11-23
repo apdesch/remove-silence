@@ -230,4 +230,6 @@ every change merged through a reviewed pull request.
 ## Phase 2 backlog
 
 Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
-cap simultaneous ffmpeg processes (Sprint 2 security review, low).
+cap simultaneous ffmpeg processes (Sprint 2 security review, low) · **proxies for files the browser can't play**
+(ProRes, DNxHR, MXF…; frame-exact H.264 playback copy, originals still used for detection and export; clear message
+for BRAW/R3D, which ffmpeg can't read). Design in PLAN.md §5, copy in DESIGN_SPEC.md §10.

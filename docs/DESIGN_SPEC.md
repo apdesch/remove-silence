@@ -144,6 +144,20 @@ every control reachable by keyboard, and region overlays announced as "Silence 5
 
 Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", "Minimum to strip"). No exclamation marks.
 
+**Proxy dialog (phase 2).** Shown when ffmpeg can read a file but this browser can't play it. "Proxy" is the word
+editors already use; the body explains it for everyone else.
+- Title: `Create a proxy for interview.mov?`
+- Body: `This browser can't play ProRes 422 HQ video. A proxy is a lightweight copy used only for playback. Detection
+  and export still use your original file, frame for frame.`
+- Detail line: `About 2 minutes · uses about 850 MB of disk space` (estimates from the probe; omitted if unknown).
+- Buttons: `Create proxy` (primary) · `Cancel`.
+- While it runs: `Creating proxy… 42%` with `Cancel`. When done the file opens; no success toast.
+- If it fails: `The proxy couldn't be created. Your original file wasn't changed.` with `Try again`.
+
+**Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
+`interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy
+from DaVinci Resolve, then add that file.`
+
 ## 11. Keyboard shortcuts
 
 On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
