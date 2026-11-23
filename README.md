@@ -4,6 +4,8 @@ A local, offline browser app that marks the silent parts of spoken audio or vide
 ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve FCPXML, Avid EDL).
 
 - Plan: [docs/PLAN.md](docs/PLAN.md)
+- System design (diagrams and formulas): [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
+- Tooling (skills, agents, helpers): [docs/TOOLING.md](docs/TOOLING.md)
 - Design spec (must be followed): [docs/DESIGN_SPEC.md](docs/DESIGN_SPEC.md)
 - Roadmap (sprints and daily commits): [docs/ROADMAP.md](docs/ROADMAP.md)
 - Decision log: [docs/DECISIONS.md](docs/DECISIONS.md)

@@ -1,0 +1,463 @@
+# Remove Silence — System Design
+
+How the app is put together and how its core algorithms work, drawn from the code at the end of Sprint 2. Server,
+detection, timecode, timeline and undo are built; the editor UI, Web Worker wiring and exports are planned. In the
+diagrams, **dashed** boxes are planned.
+
+Diagrams are [Mermaid](https://mermaid.js.org) and formulas are LaTeX. Both render on GitHub. In VS Code, formulas
+render in the built-in Markdown preview; diagrams need the "Markdown Preview Mermaid Support" extension.
+
+- [Architecture](#architecture)
+- [User flow](#user-flow)
+- [Upload pipeline](#upload-pipeline)
+- [Detection pipeline](#detection-pipeline)
+- [Undo and redo](#undo-and-redo)
+- [Region lifecycle](#region-lifecycle)
+- [Shortcut resolution](#shortcut-resolution)
+- [Localhost guard](#localhost-guard)
+- [Formulas](#formulas)
+- [Key numbers](#key-numbers)
+
+---
+
+## Architecture
+
+Everything runs on your computer. The browser UI talks only to a Next.js server bound to `127.0.0.1`. The server stores
+uploads in the system temp folder and does all media work with the installed `ffmpeg` and `ffprobe`. Detection runs in
+the browser on audio data the server streams down.
+
+```mermaid
+flowchart TB
+  subgraph Browser["Browser (your machine)"]
+    direction TB
+    UI["Editor UI<br/>React, design A"]:::planned
+    History["Edit document + undo history<br/>lib/timeline, lib/history"]
+    Keys["Shortcuts<br/>lib/shortcuts"]
+    Worker["Analysis Web Worker<br/>levels, runs, regions, peaks"]:::planned
+    Detect["Detection functions<br/>lib/detect"]
+    UI --> History
+    UI --> Keys
+    UI -. "PCM samples" .-> Worker
+    Worker --> Detect
+  end
+
+  subgraph Server["Next.js server on 127.0.0.1"]
+    direction TB
+    Guard["withLocalGuard<br/>Host, Origin, Sec-Fetch-Site"]
+    Health["GET /api/health"]
+    Upload["POST /api/media"]
+    Stream["GET /api/media/:id<br/>range streaming"]
+    Pcm["GET /api/media/:id/pcm<br/>16 kHz mono f32"]
+    Delete["DELETE /api/media/:id"]
+    Export["POST /api/export"]:::planned
+    Startup["Startup tasks<br/>sweep + ffmpeg check"]
+    Guard --> Health & Upload & Stream & Pcm & Delete & Export
+  end
+
+  subgraph System["Operating system"]
+    direction TB
+    Ffmpeg[["ffmpeg / ffprobe"]]
+    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source + metadata.json")]
+  end
+
+  UI -- "fetch" --> Guard
+  Upload --> Temp
+  Upload -- "probe" --> Ffmpeg
+  Stream --> Temp
+  Pcm -- "decode" --> Ffmpeg
+  Delete --> Temp
+  Export -.-> Ffmpeg
+  Startup --> Temp
+  Startup --> Ffmpeg
+
+  classDef planned stroke-dasharray: 6 4
+```
+
+The server never runs a shell: every ffmpeg call passes its arguments as an array, and file paths get a `file:` prefix
+so a name can't be read as a URL or option.
+
+## User flow
+
+The everyday loop: open a file, let detection mark the silences, adjust, cut, export. Every failure lands on a short
+message with a way forward.
+
+```mermaid
+flowchart TD
+  Start([Open the app]) --> Ready{ffmpeg installed?}
+  Ready -- No --> Install["'ffmpeg wasn't found.<br/>Install it and restart the app.'"]
+  Ready -- Yes --> Empty["Empty state:<br/>'Please add a media file'"]
+  Empty --> Drop[Drop or choose a file]
+  Drop --> Uploading[Upload streams to the server]
+  Uploading --> Valid{Media with audio?}
+  Valid -- No --> Reject["Short error, e.g.<br/>'That file has no audio track.'"]
+  Reject --> Empty
+  Valid -- Yes --> Analyse[Analyse audio and draw waveform]
+  Analyse --> Marked[Silences marked on the timeline]
+  Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
+  Adjust -- "updates live" --> Marked
+  Marked --> Review[Review regions:<br/>keep, delete marker, trim edges]
+  Review --> Preview[Preview with silences skipped]
+  Preview --> Review
+  Review --> Cut[Ripple delete]
+  Cut -- "undo" --> Review
+  Cut --> ExportChoice{Export as}
+  ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, OGG]
+  ExportChoice --> Nle[NLE timeline:<br/>Premiere XML, Resolve FCPXML, Avid EDL]
+  Media --> Done([Done])
+  Nle --> Done
+```
+
+## Upload pipeline
+
+`storeUpload` is the model for the code style: four named steps, each with an early return, and each step cleans up
+after its own failure.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Browser
+  participant Route as POST /api/media
+  participant Store as storeUpload
+  participant Disk as tmp/remove-silence
+  participant Probe as ffprobe
+  Browser->>Route: raw file body (+ x-file-name)
+  Route->>Route: withLocalGuard (403 if not local)
+  Route->>Store: storeUpload(request)
+  Store->>Store: checkRequest: declared size vs limit, body present
+  Store->>Disk: saveSource: new UUID folder (0700), stream in (wx, 0600)
+  Note over Store,Disk: byte counter stops at the limit and the folder is removed
+  Store->>Probe: inspectSource: ffprobe -show_format -show_streams
+  Probe-->>Store: JSON, validated with zod
+  alt not media, no audio, broken duration
+    Store->>Disk: remove folder
+    Store-->>Route: { ok: false, error }
+    Route-->>Browser: 415 / 422 + short message
+  else usable
+    Store->>Disk: recordMedia: metadata.json
+    Store-->>Route: { ok: true, media }
+    Route-->>Browser: 201 { id, fileName, sizeBytes, info }
+  end
+```
+
+## Detection pipeline
+
+From raw audio to frame-accurate regions in four pure functions. The same chain runs in the end-to-end test against
+generated files with known silences, matching within one frame.
+
+```mermaid
+flowchart LR
+  Source[(source file)] -- "ffmpeg -map 0:a:0<br/>-ac 1 -ar 16000 -f f32le" --> Pcm["PCM samples<br/>Float32Array"]
+  Pcm --> Levels["computeWindowLevels<br/>10 ms windows → RMS → dBFS"]
+  Levels --> Runs["findSilentRuns<br/>level &lt; threshold,<br/>length ≥ minimum to strip"]
+  Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
+  Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
+  Pcm -.-> Peaks["Peak cache<br/>min/max per bucket"]:::planned
+  Peaks -.-> Wave["Waveform canvas"]:::planned
+  classDef planned stroke-dasharray: 6 4
+```
+
+Snapping is always inward (start rounds up, end rounds down), so a cut can come out a fraction of a frame short but
+never eats into speech. Padding is skipped at the file's very start and end, where there's no speech to protect.
+
+## Undo and redo
+
+History holds whole snapshots of the edit document (settings, regions, cuts). Unchanged parts are shared between
+snapshots, so each entry only costs what changed. Playhead, zoom and selection are view state and never enter history.
+
+```mermaid
+flowchart TD
+  Action([User edits: toggle keep, delete marker,<br/>trim, ripple delete, slider change]) --> Gesture{Still dragging?}
+  Gesture -- Yes --> Draft[Render a live draft.<br/>Nothing is recorded.]
+  Draft --> Gesture
+  Gesture -- "No: pointer up, Enter or blur" --> Reduce["timelineReducer(present, action)"]
+  Reduce --> Same{Returned the same object?}
+  Same -- "Yes: nothing changed" --> NoEntry[No history entry, no re-render]
+  Same -- No --> Commit["commit:<br/>past ← past + present<br/>present ← next<br/>future ← empty"]
+  Commit --> Cap{"past longer than 200?"}
+  Cap -- Yes --> Trim[Drop the oldest snapshot]
+  Cap -- No --> Saved([Recorded])
+  Trim --> Saved
+
+  Undo([Undo]) --> HasPast{past empty?}
+  HasPast -- Yes --> UndoNoop[Same history returned]
+  HasPast -- No --> UndoMove["present ← last of past<br/>future ← old present + future"]
+
+  Redo([Redo]) --> HasFuture{future empty?}
+  HasFuture -- Yes --> RedoNoop[Same history returned]
+  HasFuture -- No --> RedoMove["present ← first of future<br/>past ← past + old present"]
+```
+
+What the three stacks look like:
+
+```mermaid
+flowchart LR
+  subgraph S1["After edits A, B, C"]
+    direction LR
+    p1["past: [start, A, B]"] --- c1(["present: C"]) --- f1["future: []"]
+  end
+  subgraph S2["After undo twice"]
+    direction LR
+    p2["past: [start]"] --- c2(["present: A"]) --- f2["future: [B, C]"]
+  end
+  subgraph S3["After new edit D"]
+    direction LR
+    p3["past: [start, A]"] --- c3(["present: D"]) --- f3["future: [] (B, C dropped)"]
+  end
+  S1 --> S2 --> S3
+```
+
+## Region lifecycle
+
+Every region starts marked for removal. Ripple delete records the parts to keep but leaves the regions untouched,
+which is what lets one undo bring the marked timeline back.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Remove: detected
+  Remove --> Keep: toggle (T)
+  Keep --> Remove: toggle (T)
+  Remove --> Remove: trim edge (merges into neighbours it touches)
+  Keep --> Keep: trim edge
+  Remove --> [*]: delete marker (audio stays)
+  Keep --> [*]: delete marker
+  Remove --> Cut: ripple delete
+  Keep --> Cut: ripple delete (kept audio stays in)
+  Cut --> Remove: undo
+  note right of Cut
+    Region edits are ignored while cut.
+    Refused if nothing is marked or if it
+    would remove the whole file.
+  end note
+```
+
+## Shortcut resolution
+
+Saved shortcut changes are untrusted input: they're checked on load, and anything broken falls back to the default
+rather than failing.
+
+```mermaid
+flowchart TD
+  Saved[(Saved overrides)] --> Read[readOverrides]
+  Read --> Each{For each action}
+  Each --> Valid{"Array of at most 2 combos,<br/>each well formed,<br/>none reserved?"}
+  Valid -- No --> Ignore[Ignore it, keep the default]
+  Valid -- Yes --> Taken{Combo already taken<br/>by an earlier override?}
+  Taken -- Yes --> Ignore
+  Taken -- No --> Claim[Claim the combos]
+  Claim --> Defaults
+  Ignore --> Defaults["claimDefaults: every action without an override<br/>gets its default combos, minus any already claimed"]
+  Defaults --> Platform["Mod → Ctrl on Linux and Windows, ⌘ on macOS"]
+  Platform --> Keymap([Final keymap: no combo bound twice])
+```
+
+## Localhost guard
+
+Every API route is wrapped in `withLocalGuard`, and a unit test fails if any route forgets it. It's a wrapper rather
+than `proxy.ts` because Next 16's proxy buffers request bodies in memory, which would break large uploads.
+
+```mermaid
+flowchart LR
+  Req([Request]) --> Host{"Host is localhost,<br/>127.0.0.1 or [::1]?"}
+  Host -- No --> F1["403 'forbidden'<br/>(blocks DNS rebinding)"]
+  Host -- Yes --> Site{Sec-Fetch-Site<br/>is cross-site?}
+  Site -- Yes --> F2[403]
+  Site -- No --> Origin{Origin absent, or<br/>same local host and port?}
+  Origin -- No --> F3[403]
+  Origin -- Yes --> Run[Run the handler]
+  Run --> Threw{Threw an error?}
+  Threw -- Yes --> E500["Log details on the server,<br/>500 'Something went wrong.'"]
+  Threw -- No --> Ok([Response])
+```
+
+---
+
+## Formulas
+
+The math behind the parts that are easy to read past in code. Each one names the file it lives in.
+
+### Loudness of a window (RMS and dBFS)
+
+`lib/detect/levels.ts` · `computeWindowLevels`
+
+$$
+\mathrm{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^{2}}
+\qquad
+L = \max\left(20\log_{10}\mathrm{RMS},\ -120\right)
+$$
+
+Samples $x$ are floats from −1 to 1. Each window is $N = \mathrm{round}(16000 \times 0.01) = 160$ samples, so one level
+per 10 ms. Digital silence (RMS 0) would be $-\infty$, so it's floored at −120 dB.
+
+> A square wave at ±0.5 has RMS 0.5, so $L = 20\log_{10}0.5 \approx -6.02$ dBFS. Full scale (±1) is 0 dBFS.
+
+### Silent windows and minimum to strip
+
+`lib/detect/silentRuns.ts` · `findSilentRuns`
+
+$$
+\text{window } k \text{ is silent} \iff L_k < T
+\qquad
+m_{\min} = \max\left(1,\ \left\lceil \frac{t_{\min}}{w} - \varepsilon \right\rceil\right)
+$$
+
+$T$ is the threshold in dB; a level exactly at it counts as sound. A run of silent windows is kept only if it spans at
+least $m_{\min}$ windows, where $t_{\min}$ is "Minimum to strip" in seconds and $w = 0.01$ s. The tiny
+$\varepsilon = 10^{-6}$ stops float error ($0.24 / 0.01 = 23.9999\ldots$) from rounding up to 25.
+
+> Minimum to strip 12 frames at 25 fps = 0.48 s → $m_{\min} = 48$ windows. The fixture's 0.4 s pause (40 windows) is
+> ignored.
+
+### Seconds to frames, snapped inward
+
+`lib/detect/frameRegions.ts` · `toFrameRange`
+
+$$
+\mathit{fps} = \frac{\mathit{numerator}}{\mathit{denominator}}
+\qquad
+f_{\text{start}} = \left\lceil s \cdot \mathit{fps} - \varepsilon \right\rceil + \mathit{postTail}
+\qquad
+f_{\text{end}} = \min\left(\left\lfloor e \cdot \mathit{fps} + \varepsilon \right\rfloor,\ F\right) - \mathit{preHead}
+$$
+
+A silent run from $s$ to $e$ seconds becomes frames. Post tail is skipped when $f_{\text{start}} = 0$; pre head is
+skipped when $f_{\text{end}} = F$ (the last frame). The region is dropped unless $f_{\text{end}} > f_{\text{start}}$.
+Rates stay exact fractions (23.976 is 24000/1001), so long files never drift.
+
+> At 25 fps, silence 1.00–3.00 s with pre head 3 and post tail 5 → frames $25 + 5 = 30$ to $75 - 3 = 72$.
+
+### Non-drop-frame timecode
+
+`lib/timecode/smpte.ts` · `countLabels`, `splitFrames`
+
+$$
+\mathit{tb} = \mathrm{round}(\mathit{fps})
+\qquad
+n = (3600h + 60m + s)\cdot \mathit{tb} + f
+$$
+
+The timebase $\mathit{tb}$ is the whole-number rate used for counting: 24 for 23.976, 30 for 29.97. Going the other
+way, frames wrap every 24 hours, then split into `HH:MM:SS:FF` by division and remainder.
+
+> 23.976 fps: one hour of labels is $3600 \times 24 = 86{,}400$ frames, shown as `01:00:00:00`.
+
+### Why drop-frame exists
+
+$$
+3600 \cdot \frac{30000}{1001} \approx 107{,}892 \text{ real frames per hour}
+\quad\text{vs}\quad
+3600 \cdot 30 = 108{,}000 \text{ labels}
+$$
+
+Counting 29.97 fps video at 30 labels per second runs 108 labels ahead of the clock every hour, about 3.6 s.
+Drop-frame skips exactly 108 labels per hour (2 per minute, except every tenth minute: $2 \times 54$) so the timecode
+matches wall-clock time. No video frames are dropped, only label numbers.
+
+### Drop-frame: frame number to label
+
+`lib/timecode/smpte.ts` · `addDroppedLabels`, `countDroppedBefore`
+
+$$
+d = \frac{\mathit{tb}}{15}
+\qquad
+F_1 = 60\,\mathit{tb} - d
+\qquad
+F_{10} = 600\,\mathit{tb} - 9d
+$$
+
+$$
+\mathit{label} = n + d\left(9\left\lfloor \frac{n}{F_{10}} \right\rfloor
++ \left\lfloor \frac{r - d}{F_1} \right\rfloor\right),
+\qquad r = n \bmod F_{10}
+$$
+
+$d$ is labels dropped per minute (2 at 29.97, 4 at 59.94). $F_1$ and $F_{10}$ are real frames in one minute and in ten
+minutes. The second term only applies when $r > d$. The label is then split like non-drop timecode and shown with a
+`;`.
+
+> 29.97: frame 1800 → $1800 + 2(0 + 1) = 1802$ → `00:01:00;02`. Frame 17,982 → 18,000 → `00:10:00;00`. Verified against
+> every frame of a 24-hour day (2,589,408 frames).
+
+### Drop-frame: label back to frame number
+
+`lib/timecode/smpte.ts` · `countDroppedLabels`, `dropFrameToFrames`
+
+$$
+M = 60h + m
+\qquad
+n = \mathit{label} - d\left(M - \left\lfloor \frac{M}{10} \right\rfloor\right)
+$$
+
+Every minute except each tenth drops $d$ labels. Labels that drop-frame never uses (seconds 00, frames below $d$,
+minute not divisible by 10) are rejected as invalid.
+
+> `00:01:00;02` at 29.97 → label 1802, $M = 1$ → $1802 - 2(1 - 0) = 1800$. `00:01:00;00` is rejected.
+
+### Variable frame rate
+
+`lib/media/probe.ts` · `readFrameRates`
+
+$$
+\text{variable} \iff \left|\mathit{fps}_{\text{stream}} - \mathit{fps}_{\text{average}}\right| > 0.01
+$$
+
+ffprobe reports a stream rate and an average rate. Phone footage often claims 120/1 while averaging 30000/1001; when
+they disagree, the average is used for timecode and exports.
+
+### Kept ranges after ripple delete
+
+`lib/timeline/keptRanges.ts` · `computeKeptRanges`
+
+$$
+\mathit{Kept} = [0, F) \setminus \bigcup_{r \,\in\, \text{remove}} [r_{\text{start}}, r_{\text{end}})
+$$
+
+The parts to keep are the whole file minus every region still marked "remove", walked in order: keep each gap before a
+region, then whatever is left after the last one. New length $= \sum (\mathit{end} - \mathit{start})$ over kept ranges.
+
+> 1000 frames, remove 0–50, 400–450, 600–700, 950–1000 → keep 50–400, 450–600, 700–950 (650 frames).
+
+### Trimming an edge
+
+`lib/timeline/trim.ts` · `moveEdge`, `absorbOverlaps`
+
+$$
+\mathit{start}' = \mathrm{clamp}\left(\mathrm{round}(x),\ 0,\ \mathit{end} - 1\right)
+\qquad
+\mathit{end}' = \mathrm{clamp}\left(\mathrm{round}(x),\ \mathit{start} + 1,\ F\right)
+$$
+
+A region always keeps at least one frame and stays inside the file. Any neighbour it now overlaps or touches
+($a_{\text{start}} \le b_{\text{end}}$ and $a_{\text{end}} \ge b_{\text{start}}$) is absorbed, and the dragged region
+keeps its id and keep/remove state.
+
+### Seeking with byte ranges
+
+`lib/media/byteRange.ts` · `parseByteRange`
+
+$$
+\texttt{bytes=a-b} \to [a,\ \min(b, S - 1)]
+\qquad
+\texttt{bytes=-k} \to [\max(S - k, 0),\ S - 1]
+\qquad
+\text{length} = \mathit{end} - \mathit{start} + 1
+$$
+
+$S$ is the file size. A start past the end, an empty range or several ranges answer 416 with
+`Content-Range: bytes */S`.
+
+---
+
+## Key numbers
+
+| Quantity | Value | Where it comes from |
+|---|---|---|
+| Analysis sample rate | 16,000 Hz mono | Plenty for speech; keeps data small |
+| Analysis data per hour | ≈ 230 MB | 4 bytes × 16,000 × 3,600 |
+| Loudness windows per hour | 360,000 | One per 10 ms (160 samples) |
+| Silence floor | −120 dBFS | Stands in for −∞ on digital silence |
+| Drop-frame day at 29.97 | 2,589,408 frames | Checked frame by frame in tests |
+| Labels dropped per hour (29.97) | 108 | 2 per minute, except every tenth |
+| Undo history | 200 steps | Oldest dropped first |
+| Upload limit | 64 GiB | Default; set with `MAX_UPLOAD_BYTES` |
+| Startup sweep age | 24 hours | Untouched media folders only |
+| Shortcuts per action | 2 | e.g. Redo: Ctrl+Shift+Z and Ctrl+Y |
