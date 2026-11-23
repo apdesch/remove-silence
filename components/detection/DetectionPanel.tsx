@@ -1,0 +1,88 @@
+import type { FC } from "react";
+import type { Ranges } from "@/components/analysis/useAnalysis";
+import SliderField from "@/components/ui/SliderField";
+import type { StepRange } from "@/lib/clampToStep";
+import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
+import describeDetectionResult from "@/lib/detect/describeDetectionResult";
+
+type DetectionPanelProps = {
+  values: DetectionValues;
+  onChange: (values: DetectionValues) => void;
+  ranges: Ranges;
+  totalFrames: number;
+  showHeading: boolean;
+};
+
+type FieldConfig = StepRange & {
+  key: keyof DetectionValues;
+  label: string;
+  unit: string;
+  hint: string;
+};
+
+const fields: readonly FieldConfig[] = [
+  {
+    key: "thresholdDb",
+    label: "Threshold",
+    unit: "dB",
+    minimum: -80,
+    maximum: 0,
+    step: 0.5,
+    hint: "Quieter than this counts as silence.",
+  },
+  {
+    key: "preHeadFrames",
+    label: "Pre head",
+    unit: "fr",
+    minimum: 0,
+    maximum: 48,
+    step: 1,
+    hint: "Kept before speech starts.",
+  },
+  {
+    key: "postTailFrames",
+    label: "Post tail",
+    unit: "fr",
+    minimum: 0,
+    maximum: 48,
+    step: 1,
+    hint: "Kept after speech ends.",
+  },
+  {
+    key: "minimumFrames",
+    label: "Minimum to strip",
+    unit: "fr",
+    minimum: 1,
+    maximum: 240,
+    step: 1,
+    hint: "Shorter pauses are left alone.",
+  },
+];
+
+const DetectionPanel: FC<DetectionPanelProps> = ({
+  values,
+  onChange,
+  ranges,
+  totalFrames,
+  showHeading,
+}) => (
+  <div className="grid w-full content-start gap-4 self-stretch">
+    {showHeading && (
+      <h2 className="text-sm font-semibold text-foreground">Detection</h2>
+    )}
+    {fields.map(({ key, ...field }) => (
+      <SliderField
+        key={key}
+        id={key}
+        {...field}
+        value={values[key]}
+        onChange={(value) => onChange({ ...values, [key]: value })}
+      />
+    ))}
+    <p aria-live="polite" className="text-sm text-foreground">
+      {describeDetectionResult(ranges, totalFrames)}
+    </p>
+  </div>
+);
+
+export default DetectionPanel;

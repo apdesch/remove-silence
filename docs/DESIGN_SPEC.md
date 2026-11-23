@@ -106,6 +106,8 @@ settings uses `DropdownMenuRadioGroup` for Theme and a segmented control for App
 ### Slider + numeric input
 Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
 Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240 frames.
+Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every change
+once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
 
 ### Transport and silence stepper
 - Transport: Back one frame · Play/Pause · Forward one frame, then the timecode. Go to start and end are Home and End on

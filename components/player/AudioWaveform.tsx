@@ -1,12 +1,12 @@
 import type { FC, RefObject } from "react";
 import { Music } from "lucide-react";
-import useAnalysis from "@/components/analysis/useAnalysis";
+import type { Analysis } from "@/components/analysis/useAnalysis";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import WaveformCanvas from "./WaveformCanvas";
 import WaveformScrubber from "./WaveformScrubber";
 
 type AudioWaveformProps = {
-  mediaId: string;
+  analysis: Analysis;
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
   durationSeconds: number;
@@ -19,15 +19,13 @@ const upcomingCanvasClassName = "absolute inset-0 size-full text-wave-unplayed";
 const playedCanvasClassName = "absolute inset-0 size-full text-primary";
 
 const AudioWaveform: FC<AudioWaveformProps> = ({
-  mediaId,
+  analysis,
   mediaRef,
   isPlaying,
   durationSeconds,
   timebase,
   onSeek,
 }) => {
-  const analysis = useAnalysis(mediaId);
-
   const isLoading = analysis.status === "loading";
   if (isLoading) return <p className={noticeClassName}>Reading audio…</p>;
   if (analysis.status === "failed") {

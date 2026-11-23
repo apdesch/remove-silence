@@ -167,6 +167,10 @@ flowchart LR
   Columns --> Wave["WaveformCanvas<br/>theme colours, redraws on resize or theme change"]
 ```
 
+The sliders drive this chain live: `MediaWorkspace` builds the settings (`buildDetectionSettings`, frames to seconds
+at the file's rate) and posts them to the worker with a request number; replies to an older request are dropped, so
+a fast drag always ends on the latest settings.
+
 Snapping is always inward (start rounds up, end rounds down), so a cut can come out a fraction of a frame short but
 never eats into speech. Padding is skipped at the file's very start and end, where there's no speech to protect.
 
