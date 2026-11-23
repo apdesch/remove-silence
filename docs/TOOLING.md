@@ -8,8 +8,10 @@ Update this file whenever a skill, agent, hook or command is created or adopted.
 | Tool | What it does |
 |---|---|
 | Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning. Enabled by `pnpm install`. |
+| `nle-formats` skill (`.claude/skills/nle-formats/`) | Rules for the Premiere FCP7 XML, Resolve FCPXML and Avid EDL exporters, plus a testing checklist. Claude Code uses it whenever export work matches its description. Every rule is tagged **[spec]** until an import into the real NLE confirms it as **[verified]**. |
+| `/day` command (`.claude/commands/day.md`) | End-of-day review: checks the branch and tree, runs `pnpm verify` without piping away the exit code, counts warnings, summarises commits and sizes, checks the merge into `main`, opens the diff, and only merges after approval. |
 
-No custom skills, agents or slash commands have been created. The project's rules live in
+No custom agents have been created. The project's rules live in
 [CLAUDE.md](../CLAUDE.md), which Claude Code loads in every session, and in `docs/` (plan, spec, roadmap, decisions).
 
 ## Used while building
@@ -31,10 +33,8 @@ that created them.
 | `/security-review` | Sprint 2 review, Sprint 4 review | Review server routes, uploads and exports |
 | `/code-review` | Sprint 4 review | Correctness review before release |
 | `run` skill + `.claude/launch.json` | Sprint 3, Monday | Open the app in the preview pane to try each UI commit |
-| `nle-formats` project skill | Sprint 4 | Capture the FCP7 XML, FCPXML and EDL rules verified against real NLEs, so later edits don't break imports |
+| Verify `nle-formats` rules | Sprint 4 | Import each export into Premiere, Resolve and Avid and mark confirmed rules **[verified]** |
 
 ## Recommended to create
 
-1. **The `nle-formats` skill** from the roadmap, created as soon as the first exporter is verified in an NLE.
-2. **A `/day` slash command** (optional) that runs the day-branch routine: confirm a clean tree, run verify, list the
-   branch's commits with sizes, and open the diff for review. It saves a few steps each day but isn't essential.
+Nothing outstanding. Revisit when a task keeps repeating or a process keeps being explained again.
