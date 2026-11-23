@@ -44,4 +44,11 @@ const buildThemeScript = () => {
   return `(() => {const settings = ${settings};${APPLY_STORED_THEME}})();`;
 };
 
-export { buildThemeScript, parseAppearance, parseThemeId };
+export type { Appearance };
+export {
+  APPEARANCE_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  buildThemeScript,
+  parseAppearance,
+  parseThemeId
+};

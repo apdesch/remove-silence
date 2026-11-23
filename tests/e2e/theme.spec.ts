@@ -18,3 +18,39 @@ test.describe("default theme", () => {
     expect(await backgroundOf(page)).toBe("rgb(10, 10, 10)");
   });
 });
+
+test.describe("settings menu", () => {
+  test("applies the chosen theme and appearance", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await page.getByRole("menuitemradio", { name: "Everforest" }).click();
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-theme", "everforest");
+    await expect(root).toHaveClass(/\bdark\b/);
+    await expect(
+      page.getByRole("menuitemradio", { name: "Everforest" })
+    ).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("keeps the choice after a reload", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("menuitemradio", { name: "Light" }).click();
+    await page.getByRole("menuitemradio", { name: "Nord" }).click();
+    await page.reload({ waitUntil: "commit" });
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-theme", "nord");
+    await expect(root).toHaveClass(/\blight\b/);
+    expect(await backgroundOf(page)).not.toBe("rgb(10, 10, 10)");
+  });
+
+  test("goes back to following the system", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await page.getByRole("menuitemradio", { name: "System" }).click();
+    await expect(page.locator("html")).not.toHaveClass(/\b(dark|light)\b/);
+  });
+});

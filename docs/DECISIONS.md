@@ -173,3 +173,14 @@ churn out of the public history. Repository name and visibility are confirmed be
 **Why:** nonces force dynamic rendering of every page and add proxy plumbing, to defend against injected scripts in a
 local app that never renders user-written HTML. The real risk found in review was clickjacking, which
 `frame-ancestors` closes.
+
+## 27. Hand-written shadcn-style menu on one Radix package
+**Chose:** `@radix-ui/react-dropdown-menu` plus `lucide-react`, with the shadcn-style wrappers written by hand in
+`components/ui/` to our lint rules. Theme state lives on `<html>` (`data-theme`, `data-appearance`, `.dark`/`.light`),
+read through `useSyncExternalStore` with a `MutationObserver`, and saved to localStorage. An inline script applies the
+saved values before first paint.
+**Considered:** the shadcn CLI (rewrites `globals.css`, adds `components.json`, `clsx` and `tailwind-merge`); the
+all-in-one `radix-ui` package (about 1,100 more lockfile lines for primitives we don't use); React state plus an effect.
+**Why:** one small dependency for the hard part (focus, keyboard, dismissal), nothing unused. Keeping the DOM as the
+single source means the inline script, the menu and the upcoming header toggle can't disagree, and there's no
+hydration mismatch.
