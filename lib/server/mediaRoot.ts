@@ -30,29 +30,35 @@ const isOwnedByUs = (ownerId: number) => {
   return userId === undefined || ownerId === userId;
 };
 
-const createPrivateFolder = async (path: string): Promise<RootStatus> => {
-  try {
-    await mkdir(path, { mode: PRIVATE_MODE });
-    return "ready";
-  } catch {
-    return "unsafe";
-  }
-};
-
 const makePrivate = async (path: string, mode: number): Promise<RootStatus> => {
   const isOpenToOthers = (mode & 0o077) !== 0;
   if (isOpenToOthers) await chmod(path, PRIVATE_MODE);
   return "ready";
 };
 
-const ensureMediaRoot = async (path = MEDIA_ROOT): Promise<RootStatus> => {
+const checkExisting = async (path: string): Promise<RootStatus> => {
   const entry = await readEntry(path);
-  if (!entry) return createPrivateFolder(path);
+  if (!entry) return "unsafe";
 
   const isPlainFolder = entry.isDirectory() && !entry.isSymbolicLink();
   if (!isPlainFolder || !isOwnedByUs(entry.uid)) return "unsafe";
 
   return makePrivate(path, entry.mode);
+};
+
+const createPrivateFolder = async (path: string): Promise<RootStatus> => {
+  try {
+    await mkdir(path, { mode: PRIVATE_MODE });
+    return "ready";
+  } catch {
+    return checkExisting(path);
+  }
+};
+
+const ensureMediaRoot = async (path = MEDIA_ROOT): Promise<RootStatus> => {
+  const entry = await readEntry(path);
+  if (!entry) return createPrivateFolder(path);
+  return checkExisting(path);
 };
 
 export { MEDIA_ROOT, ensureMediaRoot, resolveMediaRoot };

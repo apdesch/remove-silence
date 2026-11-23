@@ -43,6 +43,13 @@ describe("ensureMediaRoot", () => {
     expect(await modeOf(path)).toBe(0o700);
   });
 
+  it("copes with several uploads creating the folder at once", async () => {
+    const path = pathTo("raced");
+    const attempts = Array.from({ length: 8 }, () => ensureMediaRoot(path));
+    const results = await Promise.all(attempts);
+    expect(results).toEqual(Array.from({ length: 8 }, () => "ready"));
+  });
+
   it("tightens a folder that others can read", async () => {
     const path = pathTo("open");
     await mkdir(path, { mode: 0o755 });
