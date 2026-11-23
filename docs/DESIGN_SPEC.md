@@ -77,7 +77,7 @@ Rules:
 
 - **lucide-react** (the default with shadcn), 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
 - Icon-only buttons always have `aria-label` and a tooltip on desktop.
-- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, SkipBack/SkipForward (prev/next silence), Undo2/Redo2,
+- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, StepBack/StepForward (one frame), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
   Check (keep), Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
 
 ## 7. Responsive behaviour (mandatory)
@@ -106,6 +106,15 @@ settings uses `DropdownMenuRadioGroup` for Theme and a segmented control for App
 ### Slider + numeric input
 Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
 Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240 frames.
+
+### Transport and silence stepper
+- Transport: Back one frame · Play/Pause · Forward one frame, then the timecode. Go to start and end are Home and End on
+  the keyboard, not buttons.
+- Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
+  marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
+  The number is the silence under the playhead, otherwise the next one ahead.
+- It appears once detection has found silences and is hidden before that, never shown disabled. Each arrow disables
+  only past the first or last silence. On phones it shortens to `‹ 2/3 ›`.
 
 ### Timecode
 Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turns it into an input so you can jump to a typed TC.

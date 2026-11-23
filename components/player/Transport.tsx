@@ -1,12 +1,5 @@
 import type { FC, RefObject } from "react";
-import {
-  Pause,
-  Play,
-  SkipBack,
-  SkipForward,
-  StepBack,
-  StepForward,
-} from "lucide-react";
+import { Pause, Play, StepBack, StepForward } from "lucide-react";
 import IconButton from "@/components/ui/IconButton";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import TimecodeDisplay from "./TimecodeDisplay";
@@ -30,9 +23,6 @@ const Transport: FC<TransportProps> = ({
 }) => (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-1">
-        <IconButton label="Previous silence" disabled>
-          <SkipBack className="size-4" />
-        </IconButton>
         <IconButton label="Back one frame" onClick={() => onStepFrames(-1)}>
           <StepBack className="size-4" />
         </IconButton>
@@ -42,9 +32,6 @@ const Transport: FC<TransportProps> = ({
         </IconButton>
         <IconButton label="Forward one frame" onClick={() => onStepFrames(1)}>
           <StepForward className="size-4" />
-        </IconButton>
-        <IconButton label="Next silence" disabled>
-          <SkipForward className="size-4" />
         </IconButton>
       </div>
       <TimecodeDisplay

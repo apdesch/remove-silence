@@ -130,6 +130,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 ### Mon — Editing workflow
 - `feat(edit): add ripple delete action and stats line`
 - `feat(playback): add skip-silence preview and silence navigation`
+  - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
 - `feat(shortcuts): add global keyboard handler`
 - `docs: write the reverse playback spec`
   - `docs/REVERSE_PLAYBACK.md`, written before any code and approved by the user before the build starts. It stands

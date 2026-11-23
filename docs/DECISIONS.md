@@ -224,3 +224,12 @@ snippet at each stop, which is how most web editors fake it; full WebCodecs reve
 work in every browser. Audio carries the meaning in speech edits, so it gets the real treatment first. Smooth
 reverse video is worth doing, but costs far more memory and code, so it waits. A standalone spec
 (`docs/REVERSE_PLAYBACK.md`) comes first, because the user wants to understand the technique and share it.
+
+## 32. A silence stepper instead of transport buttons
+**Chose:** silence navigation is its own pill beside the transport, `‹ Silence 2 of 3 ›`, shown only once detection
+has found silences. The transport keeps three buttons (frame back, play, frame forward); start and end are Home/End.
+**Considered:** prev/next buttons inside the transport (they read as go-to-start/end and sat disabled for days); an
+NLE-style second group of marker buttons; arrows in the timeline header.
+**Why:** the word and the counter leave no doubt about what the arrows do and show how far through the review you
+are. Keeping it apart from playback matches how NLEs separate marker navigation, and it stays near Play for quick
+one-by-one review.
