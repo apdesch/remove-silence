@@ -1,6 +1,6 @@
 "use client";
 
-import type { FC } from "react";
+import type { DragEvent, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import MediaWorkspace from "@/components/editor/MediaWorkspace";
 import DropZone from "@/components/media/DropZone";
@@ -9,16 +9,36 @@ import AppHeader from "./AppHeader";
 import WorkspaceLayout from "./WorkspaceLayout";
 
 const AppShell: FC = () => {
-  const { uploadState, upload } = useMediaUpload();
+  const { uploadState, upload, close } = useMediaUpload();
   const media = uploadState.status === "ready" ? uploadState.media : null;
+
+  // With a file open, a file dropped anywhere replaces it. The drop zone
+  // handles drops itself when nothing is open.
+  const handleDrop = (event: DragEvent) => {
+    const file = event.dataTransfer.files[0];
+    if (!media || !file) return;
+    event.preventDefault();
+    upload(file).catch(() => undefined);
+  };
 
   return (
     <Tooltip.Provider delayDuration={400}>
-      <div className="flex min-h-dvh flex-col">
-        {media && <MediaWorkspace key={media.id} media={media} />}
+      <div
+        className="flex min-h-dvh flex-col"
+        onDragOver={(event) => media && event.preventDefault()}
+        onDrop={handleDrop}
+      >
+        {media && (
+          <MediaWorkspace
+            key={media.id}
+            media={media}
+            onOpenFile={(file) => upload(file).catch(() => undefined)}
+            onCloseFile={close}
+          />
+        )}
         {!media && (
           <>
-            <AppHeader fileName={null} actions={null} />
+            <AppHeader fileName={null} fileActions={null} actions={null} />
             <WorkspaceLayout
               video={<DropZone state={uploadState} onFile={upload} />}
               detection="Detection settings appear once a file is open."

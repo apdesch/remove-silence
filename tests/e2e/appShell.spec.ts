@@ -42,6 +42,7 @@ test("stacks the sections on a phone", async ({ page }) => {
 });
 
 test("the header toggle flips between light and dark", async ({ page }) => {
+  await page.setViewportSize(desktop);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to dark" }).click();

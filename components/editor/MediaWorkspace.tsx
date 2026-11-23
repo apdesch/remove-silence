@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FC } from "react";
 import useAnalysis from "@/components/analysis/useAnalysis";
+import FileActions from "@/components/media/FileActions";
 import DetectionBottomSheet from "@/components/detection/DetectionBottomSheet";
 import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionSideSheet from "@/components/detection/DetectionSideSheet";
@@ -15,12 +16,20 @@ import describeDetectionResult from "@/lib/detect/describeDetectionResult";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 
-type MediaWorkspaceProps = { media: UploadedMedia };
+type MediaWorkspaceProps = {
+  media: UploadedMedia;
+  onOpenFile: (file: File) => void;
+  onCloseFile: () => void;
+};
 
 // Everything for one open file: its analysis worker, the detection
 // settings, and where the Detection panel lives for this screen size (a
 // column on desktop, a side sheet on tablets, a bottom sheet on phones).
-const MediaWorkspace: FC<MediaWorkspaceProps> = ({ media }) => {
+const MediaWorkspace: FC<MediaWorkspaceProps> = ({
+  media,
+  onOpenFile,
+  onCloseFile,
+}) => {
   const { analysis, ranges, detect } = useAnalysis(media.id);
   const [values, setValues] = useState(defaultDetectionValues);
   const screenSize = useScreenSize();
@@ -56,6 +65,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({ media }) => {
     <>
       <AppHeader
         fileName={media.fileName}
+        fileActions={
+          <FileActions onOpenFile={onOpenFile} onCloseFile={onCloseFile} />
+        }
         actions={screenSize === "tablet" && sideSheet}
       />
       <WorkspaceLayout
