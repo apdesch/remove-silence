@@ -11,7 +11,10 @@ const GET = withLocalGuard<Context>(async (request, context) => {
   const media = await readMedia(id);
   if (!media) return errorResponse("not-found", 404);
 
-  return streamPcm(media.paths.source, request.signal);
+  // Mono unless the timeline asks for both sides of a stereo file.
+  const asked = new URL(request.url).searchParams.get("channels");
+  const channels = asked === "2" ? 2 : 1;
+  return streamPcm(media.paths.source, request.signal, channels);
 });
 
 export { GET };

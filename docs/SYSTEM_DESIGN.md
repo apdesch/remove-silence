@@ -51,7 +51,7 @@ flowchart TB
     Health["GET /api/health"]
     Upload["POST /api/media"]
     Stream["GET /api/media/:id<br/>range streaming"]
-    Pcm["GET /api/media/:id/pcm<br/>16 kHz mono f32"]
+    Pcm["GET /api/media/:id/pcm<br/>16 kHz f32, mono or ?channels=2"]
     Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/export"]:::planned
@@ -203,6 +203,8 @@ steps aim at the middle of the target frame so rounding can't land on a neighbou
 
 ## Timeline rendering
 
+The full walkthrough (units, layers, clock, zoom maths, editing and a code reading order) is in `TIMELINE.md`.
+
 The canvas is only as wide as the screen and draws the frames in view, so a long file never needs a huge canvas. A
 scroll layer on top, as wide as the zoom makes the file, holds the regions, the ruler and the playhead as real
 elements.
@@ -242,8 +244,11 @@ The DOM is the single source: the script, the menu and the toggle can't disagree
 
 ## Undo and redo
 
-History holds whole snapshots of the edit document (settings, regions, cuts). Unchanged parts are shared between
-snapshots, so each entry only costs what changed. Playhead, zoom and selection are view state and never enter history.
+History holds whole snapshots: the edit document (regions, cuts), the detection settings, and the settings those
+regions were detected with. Detection runs only when the last two differ, so undo (which restores both) never
+re-detects over edited regions. Settings changes less than 600 ms apart are one gesture and one step; a detection
+result updates the present step instead of adding one. Unchanged parts are shared between snapshots. Playhead, zoom
+and selection are view state and never enter history.
 
 ```mermaid
 flowchart TD

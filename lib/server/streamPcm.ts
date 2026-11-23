@@ -2,7 +2,7 @@ import streamTool from "./streamTool";
 
 const pcmSampleRate = 16_000;
 
-const pcmArgs = (sourcePath: string) => {
+const pcmArgs = (sourcePath: string, channels: number) => {
   return [
     "-v",
     "error",
@@ -12,7 +12,7 @@ const pcmArgs = (sourcePath: string) => {
     "-map",
     "0:a:0",
     "-ac",
-    "1",
+    String(channels),
     "-ar",
     String(pcmSampleRate),
     "-f",
@@ -21,14 +21,19 @@ const pcmArgs = (sourcePath: string) => {
   ];
 };
 
-const streamPcm = (sourcePath: string, signal: AbortSignal) => {
-  const body = streamTool("ffmpeg", pcmArgs(sourcePath), signal);
+const streamPcm = (
+  sourcePath: string,
+  signal: AbortSignal,
+  channels: number,
+) => {
+  const body = streamTool("ffmpeg", pcmArgs(sourcePath, channels), signal);
   return new Response(body, {
     headers: {
       "Cache-Control": "no-store",
       "Content-Type": "application/octet-stream",
       "X-Sample-Format": "f32le",
       "X-Sample-Rate": String(pcmSampleRate),
+      "X-Channels": String(channels),
     },
   });
 };

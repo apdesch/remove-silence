@@ -54,41 +54,26 @@ describe("trimRegion", () => {
     expect(trim("region-600", "end", 5000).regions[2]?.end).toBe(1000);
   });
 
-  it("merges into neighbours it touches, keeping its id and state", () => {
+  it("stops at a neighbour's edge and never changes it", () => {
     expect(ranges(trim("region-100", "end", 420))).toEqual([
-      {
-        id: "region-100",
-        start: 100,
-        end: 450,
-      },
-      {
-        id: "region-600",
-        start: 600,
-        end: 700,
-      },
+      { id: "region-100", start: 100, end: 400 },
+      { id: "region-400", start: 400, end: 450 },
+      { id: "region-600", start: 600, end: 700 },
     ]);
-    expect(ranges(trim("region-600", "start", 450))).toEqual([
-      {
-        id: "region-100",
-        start: 100,
-        end: 200,
-      },
-      {
-        id: "region-600",
-        start: 400,
-        end: 700,
-      },
+    expect(ranges(trim("region-600", "start", 300))).toEqual([
+      { id: "region-100", start: 100, end: 200 },
+      { id: "region-400", start: 400, end: 450 },
+      { id: "region-600", start: 450, end: 700 },
     ]);
   });
 
-  it("swallows several neighbours in one drag", () => {
-    expect(ranges(trim("region-100", "end", 650))).toEqual([
-      {
-        id: "region-100",
-        start: 100,
-        end: 700,
-      },
-    ]);
+  it("can't jump over a neighbour in one drag", () => {
+    expect(firstRegion("end", 650)).toEqual({
+      id: "region-100",
+      start: 100,
+      end: 400,
+      state: "remove",
+    });
   });
 
   it("returns the same document when nothing changes", () => {

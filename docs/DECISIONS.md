@@ -244,3 +244,14 @@ rule in CLAUDE.md and PLAN.md §3.
 9.038 s, but the real decoded audio is 9.000 s (the rest is encoder padding), and browsers estimate MP3 length and
 position differently on each load. Video files had the same flaw in their totals whenever audio ran past the picture.
 NLE exports depend on exact frames, so timing has one source: ffmpeg's exact counts.
+
+## 34. Edits never overlap; ripple by default; stereo in two lanes
+**Chose:** region and clip edges clamp to their neighbours and the file's ends, so a trim never shortens, merges or
+overwrites anything else. Ripple delete is the default, with a Leave gaps toggle; after a cut, clip edges ripple
+later clips (ripple mode) or stop at the neighbour (gaps mode). The track shows a Mono/Stereo badge and two lanes
+for stereo; 3+ channels show one mixed lane. A clip detection kept can be deleted, which marks its range for removal
+without covering its neighbours.
+**Considered:** merging regions an edge is dragged into (what trimRegion did); ripple only; showing every channel.
+**Why:** dragging one edge silently changing another region is the kind of surprise an editor never expects. Gaps
+let editors tighten by hand in their NLE. Two lanes show who is talking on a two-mic interview, while more than two
+lanes become unreadably thin.

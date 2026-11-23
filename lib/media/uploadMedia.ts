@@ -10,6 +10,7 @@ const uploadedMediaSchema = z.object({
   fileName: z.string(),
   info: z.object({
     durationSeconds: z.number(),
+    audio: z.object({ channels: z.number() }),
     video: z.object({ frameRate: frameRateSchema }).nullable(),
     startTimecode: z
       .object({ text: z.string(), dropFrame: z.boolean() })

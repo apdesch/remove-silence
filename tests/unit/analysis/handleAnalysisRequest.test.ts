@@ -26,6 +26,7 @@ const load = () => {
     type: "load",
     samples: toneThenSilence(),
     sampleRate: sampleRate,
+    channels: 1,
   });
 };
 

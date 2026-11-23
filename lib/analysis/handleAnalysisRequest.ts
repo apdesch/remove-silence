@@ -4,6 +4,7 @@ import detectSilence, {
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import computeWindowLevels from "@/lib/detect/computeWindowLevels";
 import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
+import splitStereo from "./splitStereo";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import type { AnalysisState } from "./initialAnalysisState";
 
@@ -11,6 +12,7 @@ type LoadRequest = Readonly<{
   type: "load";
   samples: Float32Array;
   sampleRate: number;
+  channels: number;
 }>;
 type DetectRequest = Readonly<{
   type: "detect";
@@ -24,6 +26,7 @@ type AnalysisReply =
       type: "loaded";
       durationSeconds: number;
       peaks: readonly PeakLevel[];
+      lanePeaks: readonly (readonly PeakLevel[])[];
     }>
   | Readonly<{
       type: "detected";
@@ -38,23 +41,38 @@ type AnalysisResult = Readonly<{
   transfer: readonly ArrayBuffer[];
 }>;
 
-const peakBuffers = (peaks: readonly PeakLevel[]) => {
-  return peaks.flatMap((level) => {
+const peakBuffers = (pyramids: readonly (readonly PeakLevel[])[]) => {
+  const buffers = pyramids.flat().flatMap((level) => {
     return [level.minimums.buffer, level.maximums.buffer];
   });
+  return [...new Set(buffers)];
 };
 
-const loadAudio = ({ samples, sampleRate }: LoadRequest): AnalysisResult => {
-  const peaks = buildPeakPyramid(samples);
+// Stereo arrives interleaved: the timeline gets a lane per side, while
+// detection and the stage use their mix.
+const readChannels = (samples: Float32Array, channels: number) => {
+  if (channels !== 2) {
+    const peaks = buildPeakPyramid(samples);
+    return { mix: samples, peaks, lanePeaks: [peaks] };
+  }
+  const { left, right, mix } = splitStereo(samples);
+  const lanePeaks = [buildPeakPyramid(left), buildPeakPyramid(right)];
+  return { mix, peaks: buildPeakPyramid(mix), lanePeaks };
+};
+
+const loadAudio = (request: LoadRequest): AnalysisResult => {
+  const { samples, sampleRate, channels } = request;
+  const { mix, peaks, lanePeaks } = readChannels(samples, channels);
   const reply: AnalysisReply = {
     type: "loaded",
-    durationSeconds: sampleRate > 0 ? samples.length / sampleRate : 0,
+    durationSeconds: sampleRate > 0 ? mix.length / sampleRate : 0,
     peaks,
+    lanePeaks,
   };
   return {
-    state: { levels: computeWindowLevels(samples, sampleRate) },
+    state: { levels: computeWindowLevels(mix, sampleRate) },
     reply,
-    transfer: peakBuffers(peaks),
+    transfer: peakBuffers([peaks, ...lanePeaks]),
   };
 };
 

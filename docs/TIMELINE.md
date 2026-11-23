@@ -1,0 +1,289 @@
+# The timeline
+
+How the timeline is built, how its clock and playhead work, and how to read its code. The system design
+(`SYSTEM_DESIGN.md`) shows where the timeline sits in the app; this document goes inside it.
+
+## 1. What it is
+
+One track for one file. It shows the waveform, a SMPTE ruler, the silences detection found (as regions you can
+select and, from Friday, trim, keep and delete), and a playhead that follows playback. You can zoom and scroll it.
+
+Version 1 deliberately stays with one track: cuts apply to the whole file, so every channel is cut together. How the
+track shows a file's channels (mono, stereo, more) is a proposal in §10, waiting for a decision.
+
+## 2. Three units of time
+
+Everything on the timeline is one of three units, and most bugs in timeline code come from mixing them.
+
+| Unit | Used for | Exact? |
+|---|---|---|
+| **Frames** (integers) | Regions, cuts, ruler ticks, exports, timecode labels | Yes: the source of truth |
+| **Seconds** (floats) | The media element's clock (`currentTime`), seeking | Close, but never stored |
+| **Pixels** (floats) | Drawing and pointer input | Only meaningful at the current zoom |
+
+The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`. Conversions:
+
+$$\text{frame} = \lfloor \text{seconds} \times \tfrac{\text{numerator}}{\text{denominator}} \rfloor
+\qquad
+x = \frac{\text{frame} - \text{firstFrame}}{\text{lastFrame} - \text{firstFrame}} \times \text{viewport width}$$
+
+Seconds become frames by rounding **down** (the frame on screen is the one that started most recently). Pixels never
+flow back into stored data except through a frame: a drag converts the pointer to a frame first, then stores the frame.
+
+## 3. Layers
+
+The track is a stack of layers. Each does one job, and only the top ones take input.
+
+```mermaid
+flowchart TB
+  subgraph Track["TimelineTrack (relative box)"]
+    direction TB
+    Toolbar["Zoom toolbar<br/>zoom out · zoom in · fit"]
+    subgraph Area["Track area"]
+      Canvas["1 · TimelineCanvas<br/>ruler ticks, labels, waveform bars<br/>(viewport-sized, no input)"]
+      subgraph Scroll["2 · Scroll layer (overflow-x)"]
+        Content["Content box: zoom × 100% wide"]
+        Regions["3 · RegionOverlay buttons<br/>select, Tab, Esc"]
+        Ruler["4 · Ruler hit area<br/>click or drag to scrub"]
+        Playhead["5 · TimelinePlayhead<br/>line + head marker"]
+      end
+    end
+  end
+```
+
+- **Why a canvas under everything:** thousands of bars as DOM elements would be slow. One canvas, the size of the
+  screen, draws only the frames in view.
+- **Why DOM for regions and the playhead:** regions are interactive and must be focusable and announced; the playhead
+  moves every frame and a single positioned element is cheaper to move than repainting the canvas.
+- **Why a scroll layer above the canvas:** it gives native scrolling (trackpads, scrollbars, two-finger pan) for free.
+  Its content box is as wide as the zoom makes the file; regions, the ruler and the playhead are positioned in it as
+  percentages, so zooming changes one width instead of recalculating every element.
+
+## 4. Components and who owns what
+
+```mermaid
+flowchart TD
+  Workspace["MediaWorkspace<br/>owns: analysis worker, detection settings,<br/>timeline document, media element, playback"]
+  Workspace --> Timeline["Timeline<br/>loading and error states"]
+  Timeline --> TrackC["TimelineTrack<br/>owns: selection, scrubbing, zoom (useTimelineZoom)"]
+  TrackC --> CanvasC["TimelineCanvas<br/>paints the view"]
+  TrackC --> RegionC["RegionOverlay × n"]
+  TrackC --> PlayheadC["TimelinePlayhead<br/>reads the clock (useCurrentTime)"]
+```
+
+| State | Lives in | Why there |
+|---|---|---|
+| Regions, settings, undo | `useEditorHistory` in `MediaWorkspace` | Undo/redo and export read the same document |
+| Detection runs | `useDetectionRuns` | Asks the worker when settings change; records each reply |
+| Detection result | `useAnalysis` | Comes from the worker; becomes regions via `replaceRegions` |
+| Media element + playback | `MediaWorkspace` (`usePlayback`) | The stage and the timeline share one clock |
+| Selection (a silence or a clip), trim draft, scrubbing | `TimelineTrack` | Only the timeline cares |
+| Zoom and scroll | `useTimelineZoom` inside `TimelineTrack` | Only the timeline cares |
+| Current time | `useCurrentTime`, used by the playhead alone | So only the playhead re-renders each frame |
+
+`Timeline` and `TimelineTrack` are split on purpose: the track's scroll and zoom listeners attach in effects, so the
+track only mounts once the audio is ready and its scroll element exists.
+
+## 5. The clock and the playhead
+
+**The media element is the master clock.** The browser plays audio and video in sync and advances
+`currentTime`; everything on screen follows it. The app never runs its own timer for playback.
+
+```mermaid
+sequenceDiagram
+  participant Media as video element
+  participant Clock as useCurrentTime
+  participant Head as TimelinePlayhead
+  Media->>Clock: play event → isPlaying = true
+  loop every animation frame while playing
+    Clock->>Media: read currentTime
+    Clock->>Head: setCurrentTime(seconds)
+    Head->>Head: left = seconds ÷ duration × 100%
+  end
+  Media->>Clock: pause, seeked, timeupdate
+  Clock->>Head: final position
+```
+
+- **Why animation frames and not `timeupdate`:** `timeupdate` fires about four times a second, which would make the
+  playhead jump. Reading `currentTime` on each `requestAnimationFrame` (about 60 times a second) moves it smoothly.
+- **Why only the playhead re-renders:** `useCurrentTime` is called inside `TimelinePlayhead` (and the timecode
+  display), not in the track. The track, canvas and regions don't re-render during playback.
+- **Seeking:** clicking or dragging the ruler converts the pointer to a fraction of the content width, then to
+  seconds, and calls `seekTo`. The media element seeks; its `seeked` event updates the playhead. One path, no special
+  case for scrubbing.
+- **Exactness:** audio-only files play ffmpeg's decoded WAV and video uses the file's own frame timestamps, so the
+  position the clock reports is the position detection and export use (decision #33).
+
+## 6. Drawing the view
+
+Every paint draws the frames from `firstFrame` to `lastFrame`, which `getTimelineView` computes from the scroll
+position and zoom:
+
+$$\text{firstFrame} = \frac{\text{scrollLeft}}{\text{viewport} \times \text{zoom}} \times \text{totalFrames}$$
+
+**Waveform.** The peak pyramid (built once in the worker) holds min/max pairs at 160 samples per pair, then 320, 640…
+`getWaveformColumns` asks for one pair per bar for just the visible window. It picks the coarsest level that still has
+at least one pair per bar (`selectPeakLevel`), so zoomed out it reads a handful of coarse pairs, zoomed in the fine
+ones. Each bar's frame is checked against the regions; bars inside a silence use `--wave-silent`.
+
+**Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
+(1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
+Because steps are whole frames or whole timecode seconds, every labelled tick lands exactly on a frame and its label;
+labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
+
+**When it repaints:** on resize (a `ResizeObserver`), when the view, peaks or regions change, and when the theme
+changes (colours come from CSS variables). The canvas is scaled by `devicePixelRatio` so bars stay sharp.
+
+## 7. Zoom and scroll
+
+`zoom` is how many viewport widths the whole file spans: 1 fits the file, 4 shows a quarter of it. Zooming keeps the
+point under the pointer still (`getZoomedScroll`):
+
+$$\text{newScrollLeft} = \frac{\text{scrollLeft} + \text{anchorX}}{\text{viewport} \times \text{fromZoom}} \times
+\text{viewport} \times \text{toZoom} - \text{anchorX}$$
+
+The order matters: set the new zoom (the content box grows), then, in a layout effect before the browser paints,
+set `scrollLeft`. Doing it the other way round would clamp the scroll to the old, narrower width.
+
+- **Inputs:** buttons zoom around the centre; Ctrl+wheel and trackpad pinch (which browsers report as Ctrl+wheel)
+  zoom around the pointer through a non-passive listener, so the page itself doesn't zoom; two-finger touch pinch is
+  tracked with pointer events; two-finger pan and the scrollbar scroll natively.
+- **Limits:** zoom stops at 24 px per frame (`getMaxZoom`); below zoom 1 there's nothing more to see.
+
+## 8. Regions and the document
+
+```ts
+type Region = Readonly<{ id: string; start: number; end: number; state: "remove" | "keep" }>;
+```
+
+- `start` and `end` are frames; `end` is exclusive. Ids come from the start frame, so a silence keeps its id across
+  re-detection as long as its start doesn't move.
+- Each detection result becomes the document's regions through `replaceRegions`. The document, not the detection
+  result, is what the timeline draws and what exports will read.
+- A region is drawn at `start ÷ totalFrames` of the content width and is a real `<button>` labelled like
+  "Silence 2, 00:00:01:50 to 00:00:03:00, will be removed", so Tab reaches it and screen readers announce it.
+
+## 9. Editing
+
+Every edit is an action on the pure reducer, and every committed action is one snapshot in the undo history:
+
+```mermaid
+flowchart LR
+  Handle["Trim handle drag<br/>(pointer → frame)"] -- "on release" --> Reducer
+  Toggle["Keep / Remove"] --> Reducer
+  Delete["Delete marker"] --> Reducer
+  DeleteClip["Delete clip<br/>(range becomes a remove region)"] --> Reducer
+  Slider["Slider change committed"] --> Detect["detection"] --> Reducer
+  Reducer["timelineReducer<br/>trimRegion · toggleKeep · deleteRegion · removeClip · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
+  Commit --> Undo["Undo / Redo<br/>move between snapshots"]
+```
+
+- A trim drag shows the edge moving live but commits once, on release, so one drag is one undo step.
+- **Nothing ever overlaps or overwrites.** `trimRegion` snaps to whole frames and clamps each edge between its
+  neighbours: a start can't go before the previous region's end, an end can't pass the next region's start, and
+  neither can leave the file or cross its own other edge. Dragging into a neighbour stops at its edge; it never
+  trims, merges or swallows it. Regions may touch, never overlap.
+- **Deleting a clip.** The audio between two regions is a clip (for example a pop or burst of noise detection kept).
+  Selecting it and pressing Delete marks its whole range for removal: a new "remove" region exactly covering the clip,
+  so it can only touch its neighbours, never cover them. It's undoable and can be switched to keep like any region.
+- **Marking part of a clip** (proposed for Sprint 4): drag across the waveform, or set in and out points, to create a
+  removal region over just that range, clamped to the space between existing regions. This handles a pop inside
+  speech without losing the words around it.
+- Undo restores both the regions and the settings that produced them, so re-detection never silently discards edits.
+  Each snapshot also records the settings its regions were detected with; detection runs only when those differ
+  from the current settings (`useDetectionRuns`), and undo restores both, so it never re-detects.
+- Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
+- **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
+  and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
+  Esc clears the selection. Closing or replacing a file with edits asks first.
+
+## 10. Channels (decided: lanes up to two)
+
+Today the waveform comes from a mono mix (the PCM is decoded with `-ac 1`), and that mix is also what detection
+listens to, which is right: silence means silence on every channel. What's missing is showing the user what they
+actually have.
+
+| Option | Mono | Stereo | 3+ channels |
+|---|---|---|---|
+| **A. Label only** | `Mono` badge | `Stereo` badge, one mixed lane | `6 channels` badge, one mixed lane |
+| **B. Lanes up to two** (recommended) | One lane, `Mono` badge | Two lanes, L above R, `Stereo` badge | One mixed lane, `6 ch · shown mixed` badge |
+| **C. A lane per channel** | One lane | Two lanes | One lane each |
+
+**Chosen: B.** Stereo is common in interviews (two lavaliers, one per side) and seeing each side tells you who
+is talking; regions and the playhead still span both lanes because cuts apply to both. Beyond two, lanes get too
+thin to read on a laptop, and surround speech files are rare, so a mixed lane with a clear badge is honest and simple.
+
+How it works:
+- The upload info carries `audio.channels`; the track shows `describeChannels` as a badge.
+- Stereo files ask the PCM route for `?channels=2`. The worker splits the interleaved samples (`splitStereo`) into
+  left, right and their mix: a peak pyramid per side becomes `lanePeaks`; the mix drives detection and the stage's
+  waveform. Mono and 3+ channel files stay one mixed decode, so they cost nothing extra.
+- `TimelineCanvas` divides the band under the ruler into one lane per entry in `lanePeaks`, labelled L and R for
+  stereo; regions, the ruler and the playhead span all lanes unchanged.
+
+## 11. Ripple or leave gaps
+
+**Ripple delete** removes every region marked "remove" and closes the gaps: later material moves earlier. A toggle
+next to it, **Leave gaps**, keeps everything at its original time instead, with empty space where the silences were.
+Ripple is the default.
+
+- **Timeline view:** after ripple the timeline shows the condensed sequence; with gaps it shows the kept clips at
+  their original times.
+- **NLE exports:** ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors
+  can tighten by hand.
+- **Media exports** always ripple (a file with gaps is just the original), and the toggle says so when a media
+  format is chosen.
+
+**Clip edges after a cut.** Each kept piece becomes a clip whose edges can be dragged to extend or trim it, never past
+its source material and never over another clip:
+- With **ripple**, extending or trimming an edge moves every later clip with it (an NLE ripple trim), so nothing can
+  overlap by construction.
+- With **gaps**, an edge stops at the neighbouring clip's edge; dragging further does nothing.
+
+Deleting a clip after a cut removes it from the sequence: later clips move up with ripple, or a gap is left. Both are
+undoable, one step per drag or delete.
+
+## 12. Growing to more tracks
+
+The layers already separate "where in time" (one shared axis: view, ruler, playhead) from "what's drawn per track".
+More tracks would mean the document holds a list of tracks, each with its own lanes and regions; the canvas paints
+each track's band; the ruler and playhead stay single and span them all, because there is still one clock.
+
+## 13. Performance budget
+
+| Situation | What re-renders | What repaints |
+|---|---|---|
+| Playing | The playhead and timecode only | Nothing |
+| Scrolling | The track (new view) | The canvas, once per scroll event |
+| Zooming | The track | The canvas |
+| Dragging a slider | Workspace and regions | The canvas (new regions) |
+| Theme change | The canvas | The canvas |
+
+The canvas never exceeds the viewport, so a two-hour file costs the same to draw as a ten-second one.
+
+## 14. Reading the code
+
+In this order; each file is short.
+
+1. **`lib/timecode/getPlaybackTimebase.ts`**: the rate and start frame everything else uses.
+2. **`lib/timeline/createTimelineDocument.ts`** and **`timelineReducer.ts`**: the regions and every edit.
+3. **`components/player/usePlayback.ts`** and **`useCurrentTime.ts`**: the clock. `useCurrentTime` is the whole of
+   §5 in about forty lines: event listeners for paused changes, an animation-frame loop while playing.
+4. **`lib/timeline/getTimelineView.ts`**, **`getZoomedScroll.ts`**, **`getMaxZoom.ts`**: the arithmetic of §6 and §7,
+   pure and unit-tested.
+5. **`components/timeline/useTimelineZoom.ts`**: zoom state and its inputs. Read `useZoomLevel` for the
+   "zoom, then scroll in a layout effect" order.
+6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
+7. **`components/timeline/TimelineCanvas.tsx`**: `paintRuler` and `paintWaveform`, then the effect that resizes and
+   repaints.
+8. **`components/timeline/TimelineTrack.tsx`**: the layer stack of §3 in JSX, from canvas to playhead.
+9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with
+   its handles (dragging previews through `trimRegion`, committing on release), and the only per-frame render.
+10. **`lib/timeline/findClips.ts`**, **`ClipOverlay.tsx`** and **`SelectionBar.tsx`**: clips and the actions bar.
+11. **`components/editor/useEditorHistory.ts`** and **`useDetectionRuns.ts`**: undo snapshots, gesture steps, and
+    when detection runs.
+12. **`lib/analysis/splitStereo.ts`**: the stereo split behind the two lanes.
+
+**Tests:** `tests/unit/timeline/*` pin the arithmetic (ticks, view, zoom anchor, max zoom, clamped trims, clips, the
+reducer); e2e specs check regions, selection, scrubbing and zoom (`timeline.spec.ts`), editing and undo
+(`timelineEditing.spec.ts`) and channel badges (`channels.spec.ts`) in a real browser.

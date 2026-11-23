@@ -118,6 +118,10 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 ### Fri — Timeline editing
 - `feat(timeline): add trim handles for mouse and touch`
 - `feat(timeline): wire keep, delete and undo/redo to the UI`
+  - Includes deleting a clip: selecting the audio between regions and pressing Delete marks its range for removal.
+- `feat(timeline): show mono or stereo, with two lanes for stereo`
+  - Upload info passes the channel count; stereo PCM gives a peak pyramid per channel (detection still uses their
+    mix); the canvas draws one or two lanes with a `Mono` / `Stereo` badge, and 3+ channels one mixed lane.
 
 **Sprint review:** React DevTools Profiler pass (no needless re-renders); review on a real phone over `--lan`.
 
@@ -129,6 +133,9 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 ### Mon — Editing workflow
 - `feat(edit): add ripple delete action and stats line`
+  - With a **Leave gaps** toggle (ripple by default), and clip edges that extend or trim without ever overlapping
+    (ripple trim when rippling; clamped to neighbours with gaps). TIMELINE.md §11.
+  - Proposed: mark part of a clip for removal by dragging across the waveform or setting in/out points.
 - `feat(playback): add skip-silence preview and silence navigation`
   - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
 - `feat(shortcuts): add global keyboard handler`

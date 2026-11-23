@@ -1,7 +1,8 @@
-import type { FC, RefObject } from "react";
+import type { FC, ReactNode, RefObject } from "react";
 import type { Analysis, Ranges } from "@/components/analysis/useAnalysis";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import TimelineTrack from "./TimelineTrack";
 
 type TimelineProps = {
@@ -12,7 +13,9 @@ type TimelineProps = {
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
+  trackLabel: ReactNode;
   onSeek: (seconds: number) => void;
+  onEdit: (action: TimelineAction) => void;
 };
 
 const failedMessage = "The waveform couldn’t be drawn for this file.";
@@ -22,7 +25,7 @@ const failedMessage = "The waveform couldn’t be drawn for this file.";
 const Timeline: FC<TimelineProps> = ({ analysis, ...track }) => {
   if (analysis.status === "loading") return <p>Reading audio…</p>;
   if (analysis.status === "failed") return <p>{failedMessage}</p>;
-  return <TimelineTrack peaks={analysis.peaks} {...track} />;
+  return <TimelineTrack lanes={analysis.lanePeaks} {...track} />;
 };
 
 export default Timeline;
