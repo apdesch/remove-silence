@@ -8,8 +8,8 @@ const mediaRecordSchema = z.object({
   sizeBytes: z.number().int().nonnegative(),
   info: z.looseObject({
     formatName: z.string(),
-    video: z.looseObject({}).nullable()
-  })
+    video: z.looseObject({}).nullable(),
+  }),
 });
 
 type MediaRecord = z.infer<typeof mediaRecordSchema>;

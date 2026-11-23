@@ -14,38 +14,38 @@ const requiredPairs: readonly Pair[] = [
   {
     text: "foreground",
     surface: "background",
-    minimum: textContrastMinimum
+    minimum: textContrastMinimum,
   },
   {
     text: "foreground",
     surface: "card",
-    minimum: textContrastMinimum
+    minimum: textContrastMinimum,
   },
   {
     text: "mutedForeground",
     surface: "background",
-    minimum: textContrastMinimum
+    minimum: textContrastMinimum,
   },
   {
     text: "mutedForeground",
     surface: "card",
-    minimum: textContrastMinimum
+    minimum: textContrastMinimum,
   },
   {
     text: "primaryForeground",
     surface: "primary",
-    minimum: textContrastMinimum
+    minimum: textContrastMinimum,
   },
   {
     text: "wave",
     surface: "background",
-    minimum: graphics
+    minimum: graphics,
   },
   {
     text: "silence",
     surface: "background",
-    minimum: graphics
-  }
+    minimum: graphics,
+  },
 ];
 
 const failures = themes.flatMap((theme) => {

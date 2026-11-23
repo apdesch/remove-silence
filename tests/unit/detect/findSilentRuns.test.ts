@@ -6,7 +6,7 @@ const quiet = -60;
 const settings = {
   thresholdDb: -40,
   minimumSeconds: 0.02,
-  windowSeconds: 0.01
+  windowSeconds: 0.01,
 };
 
 const levelsOf = (pattern: string) => {
@@ -21,7 +21,7 @@ const runsFor = (pattern: string, overrides = {}) => {
   const runs = findSilentRuns(levelsOf(pattern), { ...settings, ...overrides });
   return runs.map(({ start, end }) => ({
     start: roundSeconds(start),
-    end: roundSeconds(end)
+    end: roundSeconds(end),
   }));
 };
 
@@ -43,12 +43,12 @@ describe("findSilentRuns", () => {
     expect(runsFor("__##__")).toEqual([
       {
         start: 0,
-        end: 0.02
+        end: 0.02,
       },
       {
         start: 0.04,
-        end: 0.06
-      }
+        end: 0.06,
+      },
     ]);
   });
 

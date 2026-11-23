@@ -1,5 +1,5 @@
 import parseProbeOutput, {
-  type ProbeResult
+  type ProbeResult,
 } from "@/lib/media/parseProbeOutput";
 import runTool from "./runTool";
 
@@ -9,7 +9,7 @@ const probeArgs = [
   "-print_format",
   "json",
   "-show_format",
-  "-show_streams"
+  "-show_streams",
 ];
 
 const probeMedia = async (absolutePath: string): Promise<ProbeResult> => {

@@ -26,7 +26,7 @@ const defaultKeymap = {
   zoomIn: ["Equal"],
   zoomOut: ["Minus"],
   zoomToFit: ["Shift+Z"],
-  showShortcuts: ["Shift+Slash"]
+  showShortcuts: ["Shift+Slash"],
 } as const satisfies Record<string, readonly string[]>;
 
 export default defaultKeymap;

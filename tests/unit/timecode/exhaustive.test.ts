@@ -21,7 +21,7 @@ const midnight: Clock = {
   hours: 0,
   minutes: 0,
   seconds: 0,
-  frames: 0
+  frames: 0,
 };
 
 const formatClock = (clock: Clock, separator: string) => {
@@ -42,7 +42,7 @@ const advanceClock = (clock: Clock, walk: Walk): Clock => {
     hours: Math.floor(totalMinutes / 60) % 24,
     minutes: totalMinutes % 60,
     seconds: 0,
-    frames: keepsAllLabels ? 0 : walk.droppedPerMinute
+    frames: keepsAllLabels ? 0 : walk.droppedPerMinute,
   };
 };
 
@@ -78,7 +78,7 @@ describe("every frame of a 24-hour day matches a literal clock walk", () => {
       rate: ntsc(30),
       timebase: 30,
       droppedPerMinute: 2,
-      framesPerDay: 2_589_408
+      framesPerDay: 2_589_408,
     };
     expect(findFirstMismatch(walk)).toBeNull();
   });
@@ -88,7 +88,7 @@ describe("every frame of a 24-hour day matches a literal clock walk", () => {
       rate: ntsc(60),
       timebase: 60,
       droppedPerMinute: 4,
-      framesPerDay: 5_178_816
+      framesPerDay: 5_178_816,
     };
     expect(findFirstMismatch(walk)).toBeNull();
   });
@@ -98,7 +98,7 @@ describe("every frame of a 24-hour day matches a literal clock walk", () => {
       rate: ntsc(24),
       timebase: 24,
       droppedPerMinute: 0,
-      framesPerDay: 2_073_600
+      framesPerDay: 2_073_600,
     };
     expect(findFirstMismatch(walk)).toBeNull();
   });
@@ -108,7 +108,7 @@ describe("every frame of a 24-hour day matches a literal clock walk", () => {
       rate: { numerator: 25, denominator: 1 },
       timebase: 25,
       droppedPerMinute: 0,
-      framesPerDay: 2_160_000
+      framesPerDay: 2_160_000,
     };
     expect(findFirstMismatch(walk)).toBeNull();
   });

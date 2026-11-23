@@ -1,7 +1,7 @@
 import { useState } from "react";
 import uploadMedia, {
   type UploadedMedia,
-  type UploadResult
+  type UploadResult,
 } from "@/lib/media/uploadMedia";
 
 type UploadState =
@@ -17,7 +17,7 @@ const toFinalState = (result: UploadResult): UploadState => {
 
 const useMediaUpload = () => {
   const [uploadState, setUploadState] = useState<UploadState>({
-    status: "idle"
+    status: "idle",
   });
 
   const upload = async (file: File) => {

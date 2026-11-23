@@ -4,7 +4,7 @@ import fixturePath from "../../scripts/fixturePath";
 const notMedia = {
   name: "notes.txt",
   mimeType: "text/plain",
-  buffer: Buffer.from("not a media file")
+  buffer: Buffer.from("not a media file"),
 };
 
 test("opening a media file shows its name", async ({ page }) => {
@@ -21,7 +21,7 @@ test("a file that isn't media shows a short message", async ({ page }) => {
   await page.getByLabel("Choose file").setInputFiles(notMedia);
   const video = page.getByRole("region", { name: "Video" });
   await expect(video.getByRole("alert")).toHaveText(
-    "That file isn't an audio or video file this app can read."
+    "That file isn't an audio or video file this app can read.",
   );
   await expect(page.getByText("No file open")).toBeVisible();
 });

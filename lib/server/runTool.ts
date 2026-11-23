@@ -35,7 +35,7 @@ const toExecOptions = (options: ToolOptions) => {
     timeout: options.timeoutMs ?? defaultTimeoutMilliseconds,
     maxBuffer: options.maxOutputBytes ?? defaultMaxOutputBytes,
     windowsHide: true,
-    encoding: "utf8"
+    encoding: "utf8",
   } as const;
 };
 
@@ -44,14 +44,14 @@ const toFailure = (error: unknown): ToolResult => {
   return {
     ok: false,
     error: classifyError(error),
-    stderr: typeof stderr === "string" ? stderr : ""
+    stderr: typeof stderr === "string" ? stderr : "",
   };
 };
 
 const runTool = async (
   command: string,
   args: readonly string[],
-  options: ToolOptions = {}
+  options: ToolOptions = {},
 ): Promise<ToolResult> => {
   try {
     const execOptions = toExecOptions(options);

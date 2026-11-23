@@ -17,7 +17,7 @@ const pcmArgs = (sourcePath: string) => {
     String(pcmSampleRate),
     "-f",
     "f32le",
-    "pipe:1"
+    "pipe:1",
   ];
 };
 
@@ -28,8 +28,8 @@ const streamPcm = (sourcePath: string, signal: AbortSignal) => {
       "Cache-Control": "no-store",
       "Content-Type": "application/octet-stream",
       "X-Sample-Format": "f32le",
-      "X-Sample-Rate": String(pcmSampleRate)
-    }
+      "X-Sample-Rate": String(pcmSampleRate),
+    },
   });
 };
 

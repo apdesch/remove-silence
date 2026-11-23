@@ -29,7 +29,7 @@ test.describe("settings menu", () => {
     await expect(root).toHaveAttribute("data-theme", "everforest");
     await expect(root).toHaveClass(/\bdark\b/);
     await expect(
-      page.getByRole("menuitemradio", { name: "Everforest" })
+      page.getByRole("menuitemradio", { name: "Everforest" }),
     ).toHaveAttribute("aria-checked", "true");
   });
 

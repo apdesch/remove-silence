@@ -9,7 +9,7 @@ const errorMessages = {
   "not-found": "That media file is no longer available.",
   "storage-unsafe": "The media folder isn't safe to use. See the server log.",
   "offline": "The app's server didn't answer. Check that it's still running.",
-  "unexpected": "Something went wrong. Please try again."
+  "unexpected": "Something went wrong. Please try again.",
 } as const;
 
 export default errorMessages;

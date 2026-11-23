@@ -3,7 +3,7 @@ import uploadFixture from "./uploadFixture";
 
 test.describe("DELETE /api/media/:id", () => {
   test("removes the media so it can no longer be streamed", async ({
-    request
+    request,
   }) => {
     const media = await uploadFixture(request, "tone-silence.mp4");
     const deleted = await request.delete(`/api/media/${media.id}`);

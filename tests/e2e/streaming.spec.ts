@@ -17,7 +17,7 @@ test.describe("GET /api/media/:id", () => {
     const response = await request.get(`/api/media/${media.id}`, { headers });
     expect(response.status()).toBe(206);
     expect(response.headers()["content-range"]).toBe(
-      `bytes 0-99/${media.sizeBytes}`
+      `bytes 0-99/${media.sizeBytes}`,
     );
     expect((await response.body()).length).toBe(100);
   });

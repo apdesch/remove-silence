@@ -12,7 +12,7 @@ const press = (key: string, code: string, held: Partial<KeyPress> = {}) => {
     altKey: false,
     shiftKey: false,
     metaKey: false,
-    ...held
+    ...held,
   };
 };
 
@@ -31,7 +31,7 @@ describe("comboFromPress", () => {
     const shift = { shiftKey: true };
     expect(comboFromPress(press("!", "Digit1", shift))).toBe("Shift+1");
     expect(comboFromPress(press("{", "BracketLeft", shift))).toBe(
-      "Shift+BracketLeft"
+      "Shift+BracketLeft",
     );
     expect(comboFromPress(press("?", "Slash", shift))).toBe("Shift+Slash");
   });
@@ -78,7 +78,7 @@ describe("getComboLabelParts", () => {
     expect(getComboLabelParts("Ctrl+Shift+Z", "other")).toEqual([
       "Ctrl",
       "Shift",
-      "Z"
+      "Z",
     ]);
     expect(getComboLabelParts("Meta+Shift+Z", "mac")).toEqual(["⇧", "⌘", "Z"]);
   });
@@ -86,7 +86,7 @@ describe("getComboLabelParts", () => {
   it("shows symbols and arrows instead of key codes", () => {
     expect(getComboLabelParts("Shift+BracketLeft", "other")).toEqual([
       "Shift",
-      "["
+      "[",
     ]);
     expect(getComboLabelParts("ArrowUp", "mac")).toEqual(["↑"]);
   });

@@ -25,7 +25,7 @@ const namedCodes = new Set([
   "ArrowLeft",
   "ArrowRight",
   "ArrowUp",
-  "ArrowDown"
+  "ArrowDown",
 ]);
 
 const mainKeyFromPress = ({ key, code }: KeyPress) => {

@@ -59,14 +59,14 @@ const inspectSource = async (id: string, source: string) => {
 const recordMedia = async (
   request: Request,
   saved: SavedSource,
-  info: MediaInfo
+  info: MediaInfo,
 ) => {
   const { size } = await stat(saved.source);
   const media = {
     id: saved.id,
     fileName: sanitizeFileName(request.headers.get("x-file-name")),
     sizeBytes: size,
-    info
+    info,
   };
   await writeMetadata(saved.id, media);
   return { ok: true, media } as const;

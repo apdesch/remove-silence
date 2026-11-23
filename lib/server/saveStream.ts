@@ -17,7 +17,7 @@ const limitSize = (maxBytes: number) => {
     },
     flush: (callback) => {
       callback(receivedBytes === 0 ? new Error("empty") : null);
-    }
+    },
   });
 };
 
@@ -35,7 +35,7 @@ const toSaveFailure = (error: unknown): SaveResult => {
 const saveStream = async (
   stream: ReadableStream<Uint8Array>,
   destination: string,
-  maxBytes: number
+  maxBytes: number,
 ): Promise<SaveResult> => {
   try {
     const source = Readable.fromWeb(stream);

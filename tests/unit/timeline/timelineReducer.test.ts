@@ -8,17 +8,17 @@ const detected = timelineReducer(createTimelineDocument(1000), {
   ranges: [
     {
       start: 100,
-      end: 200
+      end: 200,
     },
     {
       start: 400,
-      end: 450
-    }
-  ]
+      end: 450,
+    },
+  ],
 });
 const cutDocument: TimelineDocument = {
   ...detected,
-  cuts: [{ start: 0, end: 100 }]
+  cuts: [{ start: 0, end: 100 }],
 };
 
 const toggleKeep = (document: TimelineDocument, id: string) => {
@@ -36,14 +36,14 @@ describe("replaceRegions", () => {
         id: "region-100",
         start: 100,
         end: 200,
-        state: "remove"
+        state: "remove",
       },
       {
         id: "region-400",
         start: 400,
         end: 450,
-        state: "remove"
-      }
+        state: "remove",
+      },
     ]);
   });
 

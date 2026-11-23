@@ -8,7 +8,7 @@ const warnIfFfmpegMissing = async () => {
   if (status.isReady) return;
   console.warn(
     "ffmpeg or ffprobe wasn't found on PATH. " +
-      "Install ffmpeg and restart the app."
+      "Install ffmpeg and restart the app.",
   );
 };
 
@@ -16,7 +16,7 @@ const warnIfMediaRootUnsafe = async () => {
   if (await ensureMediaRoot() === "ready") return;
   console.warn(
     `The media folder ${mediaRoot} is a symlink, not a folder, or owned by ` +
-      "another user. Remove it or set mediaRoot, then restart the app."
+      "another user. Remove it or set mediaRoot, then restart the app.",
   );
 };
 

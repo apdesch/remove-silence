@@ -5,7 +5,7 @@ test.describe("POST /api/media", () => {
   test("stores a media file and returns its details", async ({ request }) => {
     const response = await request.post("/api/media", {
       data: readFixture("tone-silence.mp4"),
-      headers: { "x-file-name": encodeURIComponent("take 1.mp4") }
+      headers: { "x-file-name": encodeURIComponent("take 1.mp4") },
     });
     expect(response.status()).toBe(201);
     expect(await response.json()).toMatchObject({
@@ -13,9 +13,9 @@ test.describe("POST /api/media", () => {
       fileName: "take 1.mp4",
       info: {
         video: {
-          frameRate: { numerator: 25, denominator: 1 }
-        }
-      }
+          frameRate: { numerator: 25, denominator: 1 },
+        },
+      },
     });
   });
 
@@ -25,7 +25,7 @@ test.describe("POST /api/media", () => {
     expect(response.status()).toBe(415);
     expect(await response.json()).toEqual({
       error: "unreadable",
-      message: "That file isn't an audio or video file this app can read."
+      message: "That file isn't an audio or video file this app can read.",
     });
   });
 
@@ -38,7 +38,7 @@ test.describe("POST /api/media", () => {
   test("rejects uploads from other origins", async ({ request }) => {
     const response = await request.post("/api/media", {
       data: Buffer.from("x"),
-      headers: { origin: "https://evil.example" }
+      headers: { origin: "https://evil.example" },
     });
     expect(response.status()).toBe(403);
   });

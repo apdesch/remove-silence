@@ -18,7 +18,7 @@ const reservedCombos = new Set([
   "Meta+Q",
   "Shift+Meta+W",
   "Shift+Meta+T",
-  "Shift+Meta+N"
+  "Shift+Meta+N",
 ]);
 
 const isReservedCombo = (combo: string) => {

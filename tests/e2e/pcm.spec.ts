@@ -8,7 +8,7 @@ const rootMeanSquare = (samples: Float32Array) => {
 
 test.describe("GET /api/media/:id/pcm", () => {
   test("returns the whole file as 16 kHz mono float audio", async ({
-    request
+    request,
   }) => {
     const media = await uploadFixture(request, "tone-silence.mp4");
     const response = await request.get(`/api/media/${media.id}/pcm`);
@@ -19,7 +19,7 @@ test.describe("GET /api/media/:id/pcm", () => {
     const samples = new Float32Array(
       body.buffer,
       body.byteOffset,
-      body.byteLength / 4
+      body.byteLength / 4,
     );
     const expectedSamples = media.info.durationSeconds * 16_000;
     expect(samples.length / expectedSamples).toBeCloseTo(1, 1);

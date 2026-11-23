@@ -21,20 +21,20 @@ const toggleKeep = (document: TimelineDocument, id: string) => {
 const detected = detectRegions([
   {
     start: 0,
-    end: 50
+    end: 50,
   },
   {
     start: 400,
-    end: 450
+    end: 450,
   },
   {
     start: 600,
-    end: 700
+    end: 700,
   },
   {
     start: 950,
-    end: 1000
-  }
+    end: 1000,
+  },
 ]);
 
 describe("rippleDelete", () => {
@@ -42,16 +42,16 @@ describe("rippleDelete", () => {
     expect(rippleDelete(detected).cuts).toEqual([
       {
         start: 50,
-        end: 400
+        end: 400,
       },
       {
         start: 450,
-        end: 600
+        end: 600,
       },
       {
         start: 700,
-        end: 950
-      }
+        end: 950,
+      },
     ]);
   });
 
@@ -60,12 +60,12 @@ describe("rippleDelete", () => {
     expect(rippleDelete(kept).cuts).toEqual([
       {
         start: 50,
-        end: 600
+        end: 600,
       },
       {
         start: 700,
-        end: 950
-      }
+        end: 950,
+      },
     ]);
   });
 

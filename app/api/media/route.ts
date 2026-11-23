@@ -9,7 +9,7 @@ const statusByError: Readonly<Record<UploadError, number>> = {
   "unreadable": 415,
   "no-audio": 422,
   "invalid-duration": 422,
-  "storage-unsafe": 500
+  "storage-unsafe": 500,
 };
 
 const POST = withLocalGuard(async (request) => {

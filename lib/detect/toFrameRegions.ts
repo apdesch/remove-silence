@@ -43,7 +43,7 @@ const toFrameRange = (run: SilentRun, settings: FrameRegionSettings) => {
   const endFrame = snapEndDown(run.end, settings);
   return {
     start: startFrame > 0 ? startFrame + postTailFrames : 0,
-    end: endFrame < totalFrames ? endFrame - preHeadFrames : totalFrames
+    end: endFrame < totalFrames ? endFrame - preHeadFrames : totalFrames,
   };
 };
 
@@ -51,7 +51,7 @@ const hasLength = (range: FrameRange) => range.end > range.start;
 
 const toFrameRegions = (
   runs: readonly SilentRun[],
-  settings: FrameRegionSettings
+  settings: FrameRegionSettings,
 ): readonly FrameRange[] => {
   if (!areSettingsValid(settings)) return [];
   return runs.map((run) => toFrameRange(run, settings)).filter(hasLength);

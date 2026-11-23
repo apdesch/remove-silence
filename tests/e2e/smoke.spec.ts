@@ -12,7 +12,7 @@ test("renders the app shell", async ({ page }) => {
 test("has no horizontal page scroll", async ({ page }) => {
   await page.goto("/");
   const hasOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > window.innerWidth
+    () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(hasOverflow).toBe(false);
 });

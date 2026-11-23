@@ -16,7 +16,7 @@ const fps25 = { numerator: 25, denominator: 1 };
 const detectRegions = (
   samples: Float32Array,
   durationSeconds: number,
-  thresholdDb: number
+  thresholdDb: number,
 ) => {
   const levels = computeWindowLevels(samples, sampleRate);
   return detectSilence(levels, {
@@ -25,7 +25,7 @@ const detectRegions = (
     preHeadFrames: 0,
     postTailFrames: 0,
     rate: fps25,
-    totalFrames: Math.floor(durationSeconds * 25)
+    totalFrames: Math.floor(durationSeconds * 25),
   });
 };
 
@@ -37,7 +37,7 @@ const expectedRegions = (durationSeconds: number) => {
     preHeadFrames: 0,
     postTailFrames: 0,
     rate: fps25,
-    totalFrames: Math.floor(durationSeconds * 25)
+    totalFrames: Math.floor(durationSeconds * 25),
   });
 };
 
@@ -48,7 +48,7 @@ const expectNear = (actual = -1, expected: number, tolerance: number) => {
 const expectClose = (
   actual: readonly Range[],
   expected: readonly Range[],
-  toleranceFrames: number
+  toleranceFrames: number,
 ) => {
   expect(actual).toHaveLength(expected.length);
   expected.forEach((range, index) => {
@@ -60,14 +60,14 @@ const expectClose = (
 const analyse = async (
   request: Parameters<typeof fetchPcm>[0],
   fixture: string,
-  thresholdDb: number
+  thresholdDb: number,
 ) => {
   const media = await uploadFixture(request, fixture);
   const samples = await fetchPcm(request, media.id);
   const duration = media.info.durationSeconds;
   return {
     actual: detectRegions(samples, duration, thresholdDb),
-    expected: expectedRegions(duration)
+    expected: expectedRegions(duration),
   };
 };
 
@@ -78,12 +78,12 @@ test.describe("silence detection on fixtures with known silences", () => {
     expect(expected).toEqual([
       {
         start: 50,
-        end: 87
+        end: 87,
       },
       {
         start: 223,
-        end: 272
-      }
+        end: 272,
+      },
     ]);
     expectClose(actual, expected, 1);
   });

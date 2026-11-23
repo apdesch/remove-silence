@@ -15,7 +15,7 @@ const buildContentSecurityPolicy = (isDevelopment: boolean) => {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'"
+    "frame-ancestors 'none'",
   ].join("; ");
 };
 
@@ -23,13 +23,13 @@ const fixedHeaders = {
   "X-Frame-Options": "DENY",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
 const buildSecurityHeaders = (isDevelopment: boolean): readonly Header[] => {
   const values = {
     "Content-Security-Policy": buildContentSecurityPolicy(isDevelopment),
-    ...fixedHeaders
+    ...fixedHeaders,
   };
   return Object.entries(values).map(([key, value]) => ({ key, value }));
 };

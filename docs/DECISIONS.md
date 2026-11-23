@@ -194,7 +194,7 @@ hydration mismatch.
 
 ## 29. Code conventions follow the user's own React style
 **Chose:** `FC`-typed components; one default export per file, with the file named exactly after it (`AppShell.tsx`); camelCase constants;
-short objects on one line; few ternaries; size caps on logic only, with components split by meaning; plain types
+short objects on one line; trailing commas on multi-line lists; few ternaries; size caps on logic only, with components split by meaning; plain types
 for props and state; long class lists as named single-string constants.
 **Considered:** keeping the stricter rules from Sprints 1–3 (multi-line objects from 2 properties, size caps on
 components, `export { a, b }` helper modules, `Readonly<>` everywhere), and kebab-case file names as in

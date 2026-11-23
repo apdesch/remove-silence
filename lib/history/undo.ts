@@ -6,7 +6,7 @@ const undo = <Snapshot>(history: History<Snapshot>): History<Snapshot> => {
   return {
     past: past.slice(0, -1),
     present: past[past.length - 1] as Snapshot,
-    future: [present, ...future]
+    future: [present, ...future],
   };
 };
 

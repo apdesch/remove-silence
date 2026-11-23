@@ -1,5 +1,5 @@
 import detectSilence, {
-  type DetectionSettings
+  type DetectionSettings,
 } from "@/lib/detect/detectSilence";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import computeWindowLevels from "@/lib/detect/computeWindowLevels";
@@ -49,12 +49,12 @@ const loadAudio = ({ samples, sampleRate }: LoadRequest): AnalysisResult => {
   const reply = {
     type: "loaded",
     durationSeconds: sampleRate > 0 ? samples.length / sampleRate : 0,
-    peaks
+    peaks,
   } as const;
   return {
     state: { levels: computeWindowLevels(samples, sampleRate) },
     reply,
-    transfer: peakBuffers(peaks)
+    transfer: peakBuffers(peaks),
   };
 };
 
@@ -69,7 +69,7 @@ const detect = (state: AnalysisState, request: DetectRequest) => {
     return replyOnly(state, {
       type: "error",
       requestId,
-      error: "not-loaded"
+      error: "not-loaded",
     });
   }
 
@@ -79,7 +79,7 @@ const detect = (state: AnalysisState, request: DetectRequest) => {
 
 const handleAnalysisRequest = (
   state: AnalysisState,
-  request: AnalysisRequest
+  request: AnalysisRequest,
 ): AnalysisResult => {
   if (request.type === "load") return loadAudio(request);
   return detect(state, request);

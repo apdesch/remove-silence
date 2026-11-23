@@ -9,7 +9,7 @@ const settings = {
   preHeadFrames: 0,
   postTailFrames: 0,
   rate: { numerator: 25, denominator: 1 },
-  totalFrames: 50
+  totalFrames: 50,
 };
 
 const toneThenSilence = () => {
@@ -23,7 +23,7 @@ const load = () => {
   return handleAnalysisRequest(initialAnalysisState, {
     type: "load",
     samples: toneThenSilence(),
-    sampleRate: sampleRate
+    sampleRate: sampleRate,
   });
 };
 
@@ -50,7 +50,7 @@ describe("handleAnalysisRequest: detect", () => {
     expect(reply).toEqual({
       type: "detected",
       requestId: 7,
-      ranges: [{ start: 25, end: 50 }]
+      ranges: [{ start: 25, end: 50 }],
     });
     expect(transfer).toEqual([]);
   });

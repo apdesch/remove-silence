@@ -6,12 +6,12 @@ const ignoreSpawnError = () => undefined;
 const streamTool = (
   command: string,
   args: readonly string[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) => {
   const child = spawn(command, [...args], {
     stdio: ["ignore", "pipe", "ignore"],
     windowsHide: true,
-    signal
+    signal,
   });
   child.on("error", ignoreSpawnError);
   return Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>;

@@ -18,7 +18,7 @@ type TimelineDocument = Readonly<{
 const createTimelineDocument = (totalFrames: number): TimelineDocument => ({
   totalFrames,
   regions: [],
-  cuts: null
+  cuts: null,
 });
 
 export type { Region, TimelineDocument };

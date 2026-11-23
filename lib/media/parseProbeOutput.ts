@@ -36,7 +36,7 @@ const streamSchema = z.object({
   sample_rate: z.string().optional(),
   channels: z.number().optional(),
   disposition: z.object({ attached_pic: z.number().optional() }).optional(),
-  tags: tagsSchema
+  tags: tagsSchema,
 });
 const probeSchema = z.object({
   streams: z.array(streamSchema).default([]),
@@ -44,9 +44,9 @@ const probeSchema = z.object({
     .object({
       duration: z.string().optional(),
       format_name: z.string().optional(),
-      tags: tagsSchema
+      tags: tagsSchema,
     })
-    .optional()
+    .optional(),
 });
 
 type ProbeStream = z.infer<typeof streamSchema>;
@@ -73,7 +73,7 @@ const parseStartTimecode = (text?: string): StartTimecode | null => {
   const isDropFrame = /[;.]\d+$/.test(text);
   return {
     text: text.replace(/[;.](\d+)$/, isDropFrame ? ";$1" : ":$1"),
-    dropFrame: isDropFrame
+    dropFrame: isDropFrame,
   };
 };
 
@@ -95,7 +95,7 @@ const readFrameRates = (stream: ProbeStream) => {
   const steadyRate = realRate ?? averageRate;
   return {
     frameRate: isVariableFrameRate ? averageRate : steadyRate,
-    isVariableFrameRate
+    isVariableFrameRate,
   };
 };
 
@@ -108,7 +108,7 @@ const readVideo = (stream?: ProbeStream) => {
     width: stream.width ?? 0,
     height: stream.height ?? 0,
     frameRate,
-    isVariableFrameRate
+    isVariableFrameRate,
   };
 };
 
@@ -122,7 +122,7 @@ const readAudio = (streams: readonly ProbeStream[]) => {
     codec: first.codec_name ?? "unknown",
     sampleRate: Number(first.sample_rate) || 0,
     channels: first.channels ?? 0,
-    streamCount: audioStreams.length
+    streamCount: audioStreams.length,
   };
 };
 
@@ -141,7 +141,7 @@ const findVideoStream = (streams: readonly ProbeStream[]) => {
 
 const findTimecodeTag = (
   streams: readonly ProbeStream[],
-  formatTag?: string
+  formatTag?: string,
 ) => {
   const tagged = streams.find((stream) => stream.tags?.timecode);
   return tagged?.tags?.timecode ?? formatTag;
@@ -162,7 +162,7 @@ const fail = (error: ProbeError) => {
 const buildInfo = (
   data: ProbeData,
   audio: AudioInfo,
-  durationSeconds: number
+  durationSeconds: number,
 ) => {
   const { streams, format } = data;
   const timecodeTag = findTimecodeTag(streams, format?.tags?.timecode);
@@ -171,7 +171,7 @@ const buildInfo = (
     formatName: format?.format_name ?? "unknown",
     audio,
     video: readVideo(findVideoStream(streams)),
-    startTimecode: parseStartTimecode(timecodeTag)
+    startTimecode: parseStartTimecode(timecodeTag),
   };
 };
 

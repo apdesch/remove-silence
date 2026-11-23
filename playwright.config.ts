@@ -13,17 +13,17 @@ const config = defineConfig({
   retries: isCI ? 1 : 0,
   use: {
     baseURL: baseUrl,
-    trace: "on-first-retry"
+    trace: "on-first-retry",
   },
   projects: [
     {
       name: "desktop-chromium",
-      use: { ...devices["Desktop Chrome"] }
+      use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile-pixel",
-      use: { ...devices["Pixel 7"] }
-    }
+      use: { ...devices["Pixel 7"] },
+    },
   ],
   webServer: {
     command: `pnpm build && pnpm exec next start -H 127.0.0.1 -p ${port}`,
@@ -31,10 +31,10 @@ const config = defineConfig({
     reuseExistingServer: !isCI,
     env: {
       MAX_UPLOAD_BYTES: String(5 * 1024 * 1024),
-      mediaRoot: e2eMediaRoot
+      mediaRoot: e2eMediaRoot,
     },
-    timeout: 180_000
-  }
+    timeout: 180_000,
+  },
 });
 
 export default config;

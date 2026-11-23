@@ -15,7 +15,7 @@ const rmsOfRange = (samples: Float32Array, start: number, end: number) => {
 const computeWindowLevels = (
   samples: Float32Array,
   sampleRate: number,
-  windowSeconds = defaultWindowSeconds
+  windowSeconds = defaultWindowSeconds,
 ) => {
   const windowSize = Math.round(sampleRate * windowSeconds);
   const isValidSize = Number.isFinite(windowSize) && windowSize >= 1;

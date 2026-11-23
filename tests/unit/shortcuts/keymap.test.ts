@@ -45,7 +45,7 @@ describe("resolveKeymap overrides", () => {
       undo: ["A", "B", "C"],
       redo: ["Ctrl+W"],
       zoomIn: ["Ctrl+"],
-      notAnAction: ["Q"]
+      notAnAction: ["Q"],
     };
     const keymap = resolveKeymap(overrides, "other");
     expect(keymap.toggleKeep).toEqual(["T"]);
@@ -77,7 +77,7 @@ describe("resolveKeymap overrides", () => {
 describe("findConflict", () => {
   it("names the action already using a combo", () => {
     expect(findConflict(defaults, "S", "zoomToFit")).toBe(
-      "toggleSkipPreview"
+      "toggleSkipPreview",
     );
     expect(findConflict(defaults, "shift+ctrl+z", "undo")).toBe("redo");
   });

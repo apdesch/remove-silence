@@ -8,7 +8,7 @@ const guardCall = /withLocalGuard(<[^>]+>)?\(/;
 const findRouteFiles = async () => {
   const entries = await readdir(apiDirectory, {
     recursive: true,
-    withFileTypes: true
+    withFileTypes: true,
   });
   return entries
     .filter((entry) => entry.isFile() && entry.name === "route.ts")

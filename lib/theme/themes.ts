@@ -35,7 +35,7 @@ const themes: readonly Theme[] = [
       ring: "#047857",
       wave: "#64748b",
       waveSilent: "#cbd5e1",
-      silence: "#e11d48"
+      silence: "#e11d48",
     },
     dark: {
       background: "#0a0a0a",
@@ -49,8 +49,8 @@ const themes: readonly Theme[] = [
       ring: "#34d399",
       wave: "#a3a3a3",
       waveSilent: "#404040",
-      silence: "#fb7185"
-    }
+      silence: "#fb7185",
+    },
   },
   {
     id: "everforest",
@@ -67,7 +67,7 @@ const themes: readonly Theme[] = [
       ring: "#8da101",
       wave: "#3586b2",
       waveSilent: "#bdc3af",
-      silence: "#d84447"
+      silence: "#d84447",
     },
     dark: {
       background: "#272e33",
@@ -81,8 +81,8 @@ const themes: readonly Theme[] = [
       ring: "#a7c080",
       wave: "#7fbbb3",
       waveSilent: "#4f585e",
-      silence: "#e67e80"
-    }
+      silence: "#e67e80",
+    },
   },
   {
     id: "gruvbox",
@@ -99,7 +99,7 @@ const themes: readonly Theme[] = [
       ring: "#79740e",
       wave: "#076678",
       waveSilent: "#d5c4a1",
-      silence: "#9d0006"
+      silence: "#9d0006",
     },
     dark: {
       background: "#282828",
@@ -113,8 +113,8 @@ const themes: readonly Theme[] = [
       ring: "#b8bb26",
       wave: "#83a598",
       waveSilent: "#504945",
-      silence: "#fb4934"
-    }
+      silence: "#fb4934",
+    },
   },
   {
     id: "catppuccin",
@@ -131,7 +131,7 @@ const themes: readonly Theme[] = [
       ring: "#40a02b",
       wave: "#1e66f5",
       waveSilent: "#bcc0cc",
-      silence: "#d20f39"
+      silence: "#d20f39",
     },
     dark: {
       background: "#1e1e2e",
@@ -145,8 +145,8 @@ const themes: readonly Theme[] = [
       ring: "#a6e3a1",
       wave: "#89b4fa",
       waveSilent: "#45475a",
-      silence: "#f38ba8"
-    }
+      silence: "#f38ba8",
+    },
   },
   {
     id: "nord",
@@ -163,7 +163,7 @@ const themes: readonly Theme[] = [
       ring: "#4b6d97",
       wave: "#5e81ac",
       waveSilent: "#c7cfdc",
-      silence: "#bf616a"
+      silence: "#bf616a",
     },
     dark: {
       background: "#2e3440",
@@ -177,8 +177,8 @@ const themes: readonly Theme[] = [
       ring: "#88c0d0",
       wave: "#81a1c1",
       waveSilent: "#4c566a",
-      silence: "#bf616a"
-    }
+      silence: "#bf616a",
+    },
   },
   {
     id: "one-half",
@@ -195,7 +195,7 @@ const themes: readonly Theme[] = [
       ring: "#50a14f",
       wave: "#0184bc",
       waveSilent: "#d4d4d6",
-      silence: "#e45649"
+      silence: "#e45649",
     },
     dark: {
       background: "#282c34",
@@ -209,8 +209,8 @@ const themes: readonly Theme[] = [
       ring: "#98c379",
       wave: "#61afef",
       waveSilent: "#4b5263",
-      silence: "#e06c75"
-    }
+      silence: "#e06c75",
+    },
   },
   {
     id: "rose-pine",
@@ -227,7 +227,7 @@ const themes: readonly Theme[] = [
       ring: "#286983",
       wave: "#56949f",
       waveSilent: "#dfdad9",
-      silence: "#b4637a"
+      silence: "#b4637a",
     },
     dark: {
       background: "#191724",
@@ -241,8 +241,8 @@ const themes: readonly Theme[] = [
       ring: "#9ccfd8",
       wave: "#9ccfd8",
       waveSilent: "#403d52",
-      silence: "#eb6f92"
-    }
+      silence: "#eb6f92",
+    },
   },
   {
     id: "windows",
@@ -259,7 +259,7 @@ const themes: readonly Theme[] = [
       ring: "#005fb8",
       wave: "#0067c0",
       waveSilent: "#d1d1d1",
-      silence: "#c42b1c"
+      silence: "#c42b1c",
     },
     dark: {
       background: "#202020",
@@ -273,8 +273,8 @@ const themes: readonly Theme[] = [
       ring: "#60cdff",
       wave: "#4cc2ff",
       waveSilent: "#4a4a4a",
-      silence: "#ff99a4"
-    }
+      silence: "#ff99a4",
+    },
   },
   {
     id: "macos",
@@ -291,7 +291,7 @@ const themes: readonly Theme[] = [
       ring: "#0066cc",
       wave: "#007aff",
       waveSilent: "#d2d2d7",
-      silence: "#ff3b30"
+      silence: "#ff3b30",
     },
     dark: {
       background: "#1c1c1e",
@@ -305,8 +305,8 @@ const themes: readonly Theme[] = [
       ring: "#0a84ff",
       wave: "#0a84ff",
       waveSilent: "#48484a",
-      silence: "#ff453a"
-    }
+      silence: "#ff453a",
+    },
   },
   {
     id: "ubuntu",
@@ -323,7 +323,7 @@ const themes: readonly Theme[] = [
       ring: "#c7461b",
       wave: "#6f6f6f",
       waveSilent: "#d6d6d6",
-      silence: "#c7162b"
+      silence: "#c7162b",
     },
     dark: {
       background: "#1d1d1d",
@@ -337,9 +337,9 @@ const themes: readonly Theme[] = [
       ring: "#e95420",
       wave: "#b3b3b3",
       waveSilent: "#4a4a4a",
-      silence: "#f66151"
-    }
-  }
+      silence: "#f66151",
+    },
+  },
 ];
 
 export type { Theme, ThemeColors };

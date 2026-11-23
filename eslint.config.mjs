@@ -101,7 +101,7 @@ const eslintConfig = defineConfig([
         "error",
         { allowAllPropertiesOnSameLine: true }
       ],
-      "comma-dangle": ["error", "never"],
+      "comma-dangle": ["error", "always-multiline"],
       "no-nested-ternary": "error",
       "object-curly-spacing": ["error", "always"],
       "no-trailing-spaces": "error",

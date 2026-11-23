@@ -8,13 +8,13 @@ type FakeRoot = { dataset: Record<string, string>; classes: Set<string> };
 const runScript = (stored: Record<string, string>, storageThrows = false) => {
   const root: FakeRoot = {
     dataset: {},
-    classes: new Set()
+    classes: new Set(),
   };
   const localStorage = {
     getItem: (key: string) => {
       if (storageThrows) throw new Error("storage blocked");
       return stored[key] ?? null;
-    }
+    },
   };
   const documentElement = {
     dataset: root.dataset,
@@ -22,8 +22,8 @@ const runScript = (stored: Record<string, string>, storageThrows = false) => {
       toggle: (name: string, isOn: boolean) => {
         if (isOn) root.classes.add(name);
         else root.classes.delete(name);
-      }
-    }
+      },
+    },
   };
   const script = new Function("localStorage", "document", buildThemeScript());
   script(localStorage, { documentElement });
@@ -47,7 +47,7 @@ describe("buildThemeScript", () => {
   it("applies the saved theme and appearance before paint", () => {
     const root = runScript({
       "remove-silence.theme": "nord",
-      "remove-silence.appearance": "dark"
+      "remove-silence.appearance": "dark",
     });
     expect(root.dataset).toEqual({ theme: "nord", appearance: "dark" });
     expect([...root.classes]).toEqual(["dark"]);

@@ -6,7 +6,7 @@ const request = (overrides = {}) => {
     host: "127.0.0.1:3000",
     origin: null,
     fetchSite: null,
-    ...overrides
+    ...overrides,
   });
 };
 

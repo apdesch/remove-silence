@@ -7,17 +7,17 @@ const detected = timelineReducer(createTimelineDocument(1000), {
   ranges: [
     {
       start: 100,
-      end: 200
+      end: 200,
     },
     {
       start: 400,
-      end: 450
+      end: 450,
     },
     {
       start: 600,
-      end: 700
-    }
-  ]
+      end: 700,
+    },
+  ],
 });
 
 const trim = (id: string, edge: "start" | "end", frame: number) => {
@@ -25,7 +25,7 @@ const trim = (id: string, edge: "start" | "end", frame: number) => {
     type: "trimRegion",
     id,
     edge,
-    frame
+    frame,
   });
 };
 
@@ -59,25 +59,25 @@ describe("trimRegion", () => {
       {
         id: "region-100",
         start: 100,
-        end: 450
+        end: 450,
       },
       {
         id: "region-600",
         start: 600,
-        end: 700
-      }
+        end: 700,
+      },
     ]);
     expect(ranges(trim("region-600", "start", 450))).toEqual([
       {
         id: "region-100",
         start: 100,
-        end: 200
+        end: 200,
       },
       {
         id: "region-600",
         start: 400,
-        end: 700
-      }
+        end: 700,
+      },
     ]);
   });
 
@@ -86,8 +86,8 @@ describe("trimRegion", () => {
       {
         id: "region-100",
         start: 100,
-        end: 700
-      }
+        end: 700,
+      },
     ]);
   });
 

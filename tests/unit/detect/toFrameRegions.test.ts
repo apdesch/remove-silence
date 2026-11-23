@@ -7,7 +7,7 @@ const settings = {
   preHeadFrames: 3,
   postTailFrames: 5,
   rate: fps25,
-  totalFrames: 250
+  totalFrames: 250,
 };
 const noPadding = { ...settings, preHeadFrames: 0, postTailFrames: 0 };
 

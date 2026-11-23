@@ -45,7 +45,8 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 - **Short objects stay on one line:** up to 3 simple properties when it fits, `{ path: "/", label: "Home" }`.
   Four or more properties, or any long one, go one property per line. A single object in an array may hug the
   brackets: `return [{` … `}];`.
-- **No trailing commas** (`comma-dangle: never`), plus `object-curly-spacing: always` and `no-trailing-spaces`.
+- **Trailing commas on everything that spans lines** (`comma-dangle: always-multiline`, the same as Prettier's
+  default), plus `object-curly-spacing: always` and `no-trailing-spaces`.
 - **Arrow bodies stay beside the arrow** (`implicit-arrow-linebreak`). If the body doesn't fit on the `=>` line, use
   braces and `return`:
   `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`

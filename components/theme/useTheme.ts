@@ -14,7 +14,7 @@ const subscribeToRoot = (onChange: () => void) => {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme", "data-appearance"]
+    attributeFilter: ["data-theme", "data-appearance"],
   });
   return () => observer.disconnect();
 };
@@ -68,7 +68,7 @@ const useAppearance = () => {
   return useSyncExternalStore(
     subscribeToRoot,
     readAppearance,
-    readServerAppearance
+    readServerAppearance,
   );
 };
 
@@ -87,7 +87,7 @@ const useTheme = () => {
     appearance,
     isDark,
     setThemeId,
-    setAppearance
+    setAppearance,
   };
 };
 

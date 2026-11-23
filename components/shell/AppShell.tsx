@@ -4,7 +4,7 @@ import type { FC, ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import DropZone from "@/components/media/DropZone";
 import useMediaUpload, {
-  type UploadState
+  type UploadState,
 } from "@/components/media/useMediaUpload";
 import AppHeader from "./AppHeader";
 import SectionBoundary from "./SectionBoundary";

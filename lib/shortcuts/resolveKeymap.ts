@@ -38,7 +38,7 @@ const readOverrides = (overrides: unknown) => {
     actionIds.flatMap((actionId) => {
       const combos = parseOverride(source[actionId]);
       return combos ? [[actionId, combos] as const] : [];
-    })
+    }),
   );
 };
 
@@ -49,7 +49,7 @@ const resolveDefaults = (actionId: ActionId, platform: Platform) => {
 };
 
 const claimOverrides = (
-  parsed: ReadonlyMap<ActionId, readonly string[]>
+  parsed: ReadonlyMap<ActionId, readonly string[]>,
 ): Claim => {
   const claimed = new Set<string>();
   const keymap: Partial<Record<ActionId, readonly string[]>> = {};

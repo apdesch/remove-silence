@@ -14,7 +14,7 @@ const toBounds = (range: StreamableRange, size: number) => {
 
 const contentRangeHeader = (
   range: StreamableRange,
-  size: number
+  size: number,
 ): Record<string, string> => {
   if (range.kind === "full") return {};
   return { "Content-Range": `bytes ${range.start}-${range.end}/${size}` };
@@ -29,21 +29,21 @@ const buildHeaders = (record: MediaRecord, range: StreamableRange) => {
     "Content-Length": String(end - start + 1),
     "Content-Type": mimeTypeFor(formatName, video !== null),
     "X-Content-Type-Options": "nosniff",
-    ...contentRangeHeader(range, record.sizeBytes)
+    ...contentRangeHeader(range, record.sizeBytes),
   });
 };
 
 const streamSource = (
   record: MediaRecord,
   sourcePath: string,
-  range: StreamableRange
+  range: StreamableRange,
 ) => {
   const bounds = toBounds(range, record.sizeBytes);
   const file = createReadStream(sourcePath, bounds);
   const body = Readable.toWeb(file) as ReadableStream<Uint8Array>;
   return new Response(body, {
     status: range.kind === "partial" ? 206 : 200,
-    headers: buildHeaders(record, range)
+    headers: buildHeaders(record, range),
   });
 };
 

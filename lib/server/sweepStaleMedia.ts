@@ -26,7 +26,7 @@ const isStale = async (id: string, cutoffMs: number) => {
 
 const sweepStaleMedia = async (
   maxAgeMs = dayInMilliseconds,
-  nowMs = Date.now()
+  nowMs = Date.now(),
 ) => {
   const ids = await listMediaIds();
   const staleness = await Promise.all(ids.map((id) => {

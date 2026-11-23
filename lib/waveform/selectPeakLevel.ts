@@ -2,7 +2,7 @@ import type { PeakLevel } from "./buildPeakPyramid";
 
 const selectPeakLevel = (
   levels: readonly PeakLevel[],
-  samplesPerPixel: number
+  samplesPerPixel: number,
 ) => {
   const fitting = levels.findLast((level) => {
     return level.samplesPerPeak <= samplesPerPixel;

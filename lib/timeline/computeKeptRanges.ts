@@ -9,7 +9,7 @@ const range = (start: number, end: number): FrameRange => {
 
 const computeKeptRanges = (
   regions: readonly Region[],
-  totalFrames: number
+  totalFrames: number,
 ): readonly FrameRange[] => {
   const removed = regions
     .filter((region) => region.state === "remove")

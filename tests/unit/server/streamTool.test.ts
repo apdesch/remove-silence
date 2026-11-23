@@ -20,7 +20,7 @@ describe("streamTool", () => {
   it("streams the program's output", async () => {
     const script = [
       "process.stdout.write('first');",
-      "process.stdout.write('second');"
+      "process.stdout.write('second');",
     ].join(" ");
     const stream = streamTool(node, ["-e", script]);
     expect(await readText(stream)).toBe("firstsecond");

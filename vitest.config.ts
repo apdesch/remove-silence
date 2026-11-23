@@ -6,8 +6,8 @@ const config = defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
-    passWithNoTests: true
-  }
+    passWithNoTests: true,
+  },
 });
 
 export default config;

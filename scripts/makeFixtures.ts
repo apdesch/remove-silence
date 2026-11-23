@@ -51,7 +51,7 @@ const makeVideoFile = (name: string, rate: string, extraArgs: string[]) => {
     audioSource(false),
     ...extraArgs,
     "-shortest",
-    fixturePath(name)
+    fixturePath(name),
   ]);
 };
 

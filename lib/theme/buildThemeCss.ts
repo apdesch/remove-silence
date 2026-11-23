@@ -17,7 +17,7 @@ const themeRules = (theme: Theme) => {
   return [
     `${selector}{${light}}`,
     `@media (prefers-color-scheme:dark){${selector}:not(.light){${dark}}}`,
-    `${selector}.dark{${dark}}`
+    `${selector}.dark{${dark}}`,
   ].join("");
 };
 

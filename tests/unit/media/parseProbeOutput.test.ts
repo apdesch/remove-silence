@@ -5,7 +5,7 @@ const audioStream = {
   codec_type: "audio",
   codec_name: "aac",
   sample_rate: "48000",
-  channels: 2
+  channels: 2,
 };
 const videoStream = {
   codec_type: "video",
@@ -13,17 +13,17 @@ const videoStream = {
   width: 1920,
   height: 1080,
   r_frame_rate: "24000/1001",
-  avg_frame_rate: "24000/1001"
+  avg_frame_rate: "24000/1001",
 };
 const format = {
   duration: "768.000000",
-  format_name: "mov,mp4,m4a,3gp,3g2,mj2"
+  format_name: "mov,mp4,m4a,3gp,3g2,mj2",
 };
 
 const probe = (streams: readonly object[], formatOverrides = {}) => {
   const output = JSON.stringify({
     streams,
-    format: { ...format, ...formatOverrides }
+    format: { ...format, ...formatOverrides },
   });
   return parseProbeOutput(output);
 };
@@ -43,16 +43,16 @@ describe("parseProbeOutput", () => {
         codec: "aac",
         sampleRate: 48_000,
         channels: 2,
-        streamCount: 1
+        streamCount: 1,
       },
       video: {
         codec: "h264",
         width: 1920,
         height: 1080,
         frameRate: { numerator: 24000, denominator: 1001 },
-        isVariableFrameRate: false
+        isVariableFrameRate: false,
       },
-      startTimecode: null
+      startTimecode: null,
     });
   });
 
@@ -60,7 +60,7 @@ describe("parseProbeOutput", () => {
     const coverArt = {
       ...videoStream,
       codec_name: "mjpeg",
-      disposition: { attached_pic: 1 }
+      disposition: { attached_pic: 1 },
     };
     expect(infoOf([audioStream, coverArt]).video).toBeNull();
   });
@@ -69,7 +69,7 @@ describe("parseProbeOutput", () => {
     const phoneVideo = {
       ...videoStream,
       r_frame_rate: "120/1",
-      avg_frame_rate: "30000/1001"
+      avg_frame_rate: "30000/1001",
     };
     const { video } = infoOf([phoneVideo, audioStream]);
     expect(video?.isVariableFrameRate).toBe(true);
@@ -86,7 +86,7 @@ describe("parseProbeOutput", () => {
   it("reads start timecode from a timecode track", () => {
     const timecodeTrack = {
       codec_type: "data",
-      tags: { timecode: "01:00:00;00" }
+      tags: { timecode: "01:00:00;00" },
     };
     const { startTimecode } = infoOf([videoStream, audioStream, timecodeTrack]);
     expect(startTimecode).toEqual({ text: "01:00:00;00", dropFrame: true });
@@ -96,7 +96,7 @@ describe("parseProbeOutput", () => {
     const tags = { tags: { timecode: "10:00:00.12" } };
     expect(infoOf([audioStream], tags).startTimecode).toEqual({
       text: "10:00:00;12",
-      dropFrame: true
+      dropFrame: true,
     });
   });
 

@@ -42,7 +42,7 @@ const findSilentRuns = (levels: Float32Array, settings: SilentRunSettings) => {
   const minimumWindows = Math.max(1, Math.ceil(windowsNeeded));
   const toSeconds = ({ startWindow, endWindow }: WindowRun): SilentRun => ({
     start: startWindow * windowSeconds,
-    end: endWindow * windowSeconds
+    end: endWindow * windowSeconds,
   });
   const isLongEnough = ({ startWindow, endWindow }: WindowRun) => {
     return endWindow - startWindow >= minimumWindows;

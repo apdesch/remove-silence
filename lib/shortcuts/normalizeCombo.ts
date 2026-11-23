@@ -17,7 +17,7 @@ const splitCombo = (text: string) => {
   const lastPart = parts.at(-1) ?? "";
   return {
     mainKey: lastPart.length === 1 ? lastPart.toUpperCase() : lastPart,
-    modifiers: parts.slice(0, -1).map(toModifier)
+    modifiers: parts.slice(0, -1).map(toModifier),
   };
 };
 

@@ -25,7 +25,7 @@ describe("runTool", () => {
     expect(result).toEqual({
       ok: false,
       error: "exit-code",
-      stderr: "bad input"
+      stderr: "bad input",
     });
   });
 

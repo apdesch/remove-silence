@@ -16,12 +16,12 @@ const readVersion = async (command: string) => {
 const checkFfmpeg = async (): Promise<FfmpegStatus> => {
   const [ffmpegVersion, ffprobeVersion] = await Promise.all([
     readVersion("ffmpeg"),
-    readVersion("ffprobe")
+    readVersion("ffprobe"),
   ]);
   return {
     isReady: ffmpegVersion !== null && ffprobeVersion !== null,
     ffmpegVersion,
-    ffprobeVersion
+    ffprobeVersion,
   };
 };
 

@@ -19,7 +19,7 @@
   - Lines are at most 80 columns (URLs, regexes, class strings and `eslint-disable` comments excepted).
   - Short objects (up to 3 simple properties) stay on one line when they fit; otherwise one property per line.
     `[{` and `}]` may hug.
-  - No trailing commas, ever.
+  - Trailing commas on every multi-line object, array, import, parameter list and call (Prettier's default).
   - An arrow function whose body doesn't fit beside the `=>` gets braces and `return`, never a
     bare expression on the next line.
   - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.

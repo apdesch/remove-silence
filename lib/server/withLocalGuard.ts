@@ -12,7 +12,7 @@ const withLocalGuard = <Context>(handler: RouteHandler<Context>) => {
     const isAllowed = isLocalRequest({
       host: headers.get("host"),
       origin: headers.get("origin"),
-      fetchSite: headers.get("sec-fetch-site")
+      fetchSite: headers.get("sec-fetch-site"),
     });
     if (!isAllowed) return errorResponse("forbidden", 403);
     try {

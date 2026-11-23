@@ -6,7 +6,7 @@ const redo = <Snapshot>(history: History<Snapshot>): History<Snapshot> => {
   return {
     past: [...past, present],
     present: future[0] as Snapshot,
-    future: future.slice(1)
+    future: future.slice(1),
   };
 };
 

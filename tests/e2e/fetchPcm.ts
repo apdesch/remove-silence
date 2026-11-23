@@ -5,7 +5,7 @@ const fetchPcm = async (request: APIRequestContext, id: string) => {
   const body = await response.body();
   const bytes = body.buffer.slice(
     body.byteOffset,
-    body.byteOffset + body.byteLength
+    body.byteOffset + body.byteLength,
   );
   return new Float32Array(bytes);
 };

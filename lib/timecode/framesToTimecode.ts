@@ -27,13 +27,13 @@ const getDropFrameBlockSizes = (timebase: number) => {
   return {
     dropped,
     framesPerMinute: timebase * 60 - dropped,
-    framesPerTenMinutes: timebase * 600 - dropped * 9
+    framesPerTenMinutes: timebase * 600 - dropped * 9,
   };
 };
 
 const countDroppedBefore = (
   frameCount: number,
-  blocks: DropFrameBlocks
+  blocks: DropFrameBlocks,
 ) => {
   const { dropped, framesPerMinute, framesPerTenMinutes } = blocks;
   const tenMinuteBlocks = Math.floor(frameCount / framesPerTenMinutes);
@@ -58,7 +58,7 @@ const splitFrames = (frameCount: number, timebase: number) => {
     hours: Math.floor(totalSeconds / secondsPerHour),
     minutes: Math.floor(totalSeconds / 60) % 60,
     seconds: totalSeconds % 60,
-    frames: wrappedFrames % timebase
+    frames: wrappedFrames % timebase,
   };
 };
 
@@ -72,7 +72,7 @@ const joinParts = (parts: TimecodeParts, dropFrame: boolean) => {
 const framesToTimecode = (
   frameCount: number,
   rate: FrameRate,
-  options: TimecodeOptions = {}
+  options: TimecodeOptions = {},
 ): string | null => {
   const dropFrame = options.dropFrame ?? false;
   if (!isWholeNonNegative(frameCount) || !isValidFrameRate(rate)) return null;

@@ -2,7 +2,7 @@ import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
 import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
 import type {
   AnalysisReply,
-  AnalysisRequest
+  AnalysisRequest,
 } from "@/lib/analysis/handleAnalysisRequest";
 
 type WorkerScope = Readonly<{

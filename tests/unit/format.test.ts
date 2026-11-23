@@ -14,7 +14,7 @@ const brokenNumbers = [
   Number.POSITIVE_INFINITY,
   Number.NEGATIVE_INFINITY,
   undefined,
-  null
+  null,
 ];
 
 describe("formatTimecode", () => {

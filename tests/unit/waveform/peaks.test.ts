@@ -18,11 +18,11 @@ describe("buildPeakPyramid", () => {
     const [base] = buildPeakPyramid(samples);
     expect(Array.from(base?.minimums ?? [])).toEqual([
       expect.closeTo(-0.8, 5),
-      0
+      0,
     ]);
     expect(Array.from(base?.maximums ?? [])).toEqual([
       expect.closeTo(0.1, 5),
-      expect.closeTo(0.6, 5)
+      expect.closeTo(0.6, 5),
     ]);
   });
 

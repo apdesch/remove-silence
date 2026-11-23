@@ -11,16 +11,16 @@ const nextConfig: NextConfig = {
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css"
-      }
-    }
+        as: "*.css",
+      },
+    },
   },
   headers: async () => {
     return [{
       source: "/:path*",
-      headers: [...buildSecurityHeaders(isDevelopment)]
+      headers: [...buildSecurityHeaders(isDevelopment)],
     }];
-  }
+  },
 };
 
 export default nextConfig;

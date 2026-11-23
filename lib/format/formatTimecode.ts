@@ -5,7 +5,7 @@ import timecodePlaceholder from "./timecodePlaceholder";
 const formatTimecode = (
   frameCount?: number | null,
   rate?: FrameRate | null,
-  options: { dropFrame?: boolean } = {}
+  options: { dropFrame?: boolean } = {},
 ) => {
   if (frameCount == null || rate == null) return timecodePlaceholder;
   return framesToTimecode(frameCount, rate, options) ?? timecodePlaceholder;

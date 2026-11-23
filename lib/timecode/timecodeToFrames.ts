@@ -32,9 +32,9 @@ const parseTimecode = (text: string): ParsedTimecode | null => {
       hours: Number(hours),
       minutes: Number(minutes),
       seconds: Number(seconds),
-      frames: Number(frames)
+      frames: Number(frames),
     },
-    dropFrame: separator === ";"
+    dropFrame: separator === ";",
   };
 };
 
@@ -53,7 +53,7 @@ const countLabels = (parts: TimecodeParts, timebase: number) => {
 const dropFrameToFrames = (
   parts: TimecodeParts,
   rate: FrameRate,
-  timebase: number
+  timebase: number,
 ) => {
   const isValidDrop =
     isDropFrameRate(rate) && !isDroppedLabel(parts, timebase);

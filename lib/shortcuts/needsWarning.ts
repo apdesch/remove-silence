@@ -7,7 +7,7 @@ const warningCombos = new Set([
   "Ctrl+P",
   "Meta+R",
   "Meta+L",
-  "Meta+P"
+  "Meta+P",
 ]);
 
 const needsWarning = (combo: string) => {

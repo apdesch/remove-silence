@@ -8,7 +8,7 @@ const getMediaPaths = (id: string) => {
   return {
     directory,
     source: join(directory, "source"),
-    metadata: join(directory, "metadata.json")
+    metadata: join(directory, "metadata.json"),
   };
 };
 

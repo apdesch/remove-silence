@@ -25,7 +25,7 @@ beforeAll(async () => {
     "-timecode",
     "01:00:00;00",
     "-shortest",
-    pathTo("sample.mov")
+    pathTo("sample.mov"),
   ]);
   await writeFile(pathTo("notes.txt"), "not media");
 });
@@ -42,23 +42,23 @@ describe("probeMedia", () => {
     expect(result.info.durationSeconds).toBeCloseTo(1, 1);
     expect(result.info.video?.frameRate).toEqual({
       numerator: 30000,
-      denominator: 1001
+      denominator: 1001,
     });
     expect(result.info.audio.sampleRate).toBe(48_000);
     expect(result.info.startTimecode).toEqual({
       text: "01:00:00;00",
-      dropFrame: true
+      dropFrame: true,
     });
   });
 
   it("reports files ffprobe cannot read", async () => {
     expect(await probeMedia(pathTo("notes.txt"))).toEqual({
       ok: false,
-      error: "unreadable"
+      error: "unreadable",
     });
     expect(await probeMedia(pathTo("missing.mov"))).toEqual({
       ok: false,
-      error: "unreadable"
+      error: "unreadable",
     });
   });
 });

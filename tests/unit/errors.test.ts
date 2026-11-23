@@ -27,7 +27,7 @@ describe("getErrorMessage", () => {
       "invalid-duration",
       "not-found",
       "storage-unsafe",
-      "unexpected"
+      "unexpected",
     ];
     codes.forEach((code) => {
       const message = getErrorMessage(code);
@@ -43,7 +43,7 @@ describe("errorResponse", () => {
     expect(response.status).toBe(413);
     expect(await response.json()).toEqual({
       error: "too-large",
-      message: "That file is larger than the upload limit."
+      message: "That file is larger than the upload limit.",
     });
   });
 });

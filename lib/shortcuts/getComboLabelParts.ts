@@ -18,7 +18,7 @@ const keyLabels: Readonly<Record<string, string>> = {
   Period: ".",
   Semicolon: ";",
   Quote: "'",
-  Backquote: "`"
+  Backquote: "`",
 };
 
 type Modifier = (typeof modifierOrder)[number];
@@ -27,7 +27,7 @@ type PlatformLabels = Readonly<Record<Platform, readonly string[]>>;
 
 const modifierLabelsByPlatform: PlatformLabels = {
   mac: ["⌃", "⌥", "⇧", "⌘"],
-  other: ["Ctrl", "Alt", "Shift", "Super"]
+  other: ["Ctrl", "Alt", "Shift", "Super"],
 };
 
 const getComboLabelParts = (combo: string, platform: Platform) => {

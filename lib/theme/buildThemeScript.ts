@@ -26,7 +26,7 @@ const buildThemeScript = () => {
     appearances,
     themeKey: themeStorageKey,
     appearanceKey: appearanceStorageKey,
-    defaultThemeId
+    defaultThemeId,
   });
   return `(() => {const settings = ${settings};${applyStoredTheme}})();`;
 };

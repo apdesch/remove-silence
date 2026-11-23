@@ -8,7 +8,7 @@ import parseAppearance from "@/lib/theme/parseAppearance";
 const appearanceOptions = [
   { value: "system", label: "System", Icon: Monitor },
   { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon }
+  { value: "dark", label: "Dark", Icon: Moon },
 ] as const;
 
 type SegmentProps = { option: (typeof appearanceOptions)[number] };

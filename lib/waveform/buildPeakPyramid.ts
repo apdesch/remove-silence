@@ -20,12 +20,12 @@ const bucketExtremes = (samples: Float32Array, start: number, end: number) => {
 
 const toLevel = (
   extremes: readonly Extremes[],
-  samplesPerPeak: number
+  samplesPerPeak: number,
 ): PeakLevel => {
   return {
     samplesPerPeak,
     minimums: Float32Array.from(extremes, (pair) => pair.minimum),
-    maximums: Float32Array.from(extremes, (pair) => pair.maximum)
+    maximums: Float32Array.from(extremes, (pair) => pair.maximum),
   };
 };
 
@@ -45,14 +45,14 @@ const halveLevel = (level: PeakLevel) => {
     const first = peak * 2;
     return {
       minimum: Math.min(minimums[first] ?? 0, minimums[first + 1] ?? 0),
-      maximum: Math.max(maximums[first] ?? 0, maximums[first + 1] ?? 0)
+      maximum: Math.max(maximums[first] ?? 0, maximums[first + 1] ?? 0),
     };
   });
   return toLevel(extremes, level.samplesPerPeak * 2);
 };
 
 const addCoarserLevels = (
-  levels: readonly PeakLevel[]
+  levels: readonly PeakLevel[],
 ): readonly PeakLevel[] => {
   const coarsest = levels.at(-1);
   if (!coarsest || coarsest.minimums.length <= 1) return levels;
