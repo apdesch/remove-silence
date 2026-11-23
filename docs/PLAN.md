@@ -29,18 +29,28 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 ## 3. Code rules (enforced by ESLint where possible)
 
 - **Arrow functions only.** No `function`, no classes.
-- **Declare first, then export.** `const makeFile = () => {}; export default makeFile;` One main thing per file means a
-  default export (`import/prefer-default-export`). A module of related helpers uses `export { a, b };`.
+- **One default export per module, declared first.** `const findSilentRuns = () => {}; export default findSilentRuns;`
+  at the end of the file. No `export const`, no `export { a, b }`. Named exports are only for types and for what
+  Next.js requires (`metadata`, `GET`, `POST`, `register`…). Constants get their own module too
+  (`defaultThemeId.ts`).
+- **A file has exactly the name of its default export:** `AppShell.tsx` exports `AppShell`, `useTheme.ts` exports
+  `useTheme`, `findSilentRuns.ts` exports `findSilentRuns`. Folders are lowercase. Tests mirror the file they cover
+  (`findSilentRuns.test.ts`).
+- **Constants are camelCase** like everything else: `defaultThemeId`, `uploadFormats`.
+- **Components are typed with `FC`:** `const AppHeader: FC<AppHeaderProps> = ({ fileName }) => …`.
 - **One-line `if` when the body is one simple statement:** `if (!file) return null;`. Braces only for multi-line bodies
   (`curly: multi-or-nest`). If it won't fit in 80 columns, name the condition in a variable first.
 - **80-column lines** (`max-len`; URLs, regexes and `eslint-disable` comments excepted). Wrap at natural points:
   parameters one per line, long conditions into named variables, long calls split into steps.
-- **Objects with 2+ properties go one property per line** (`object-curly-newline`, `object-property-newline`).
-  A single object in an array may hug the brackets: `return [{` … `}];`. Destructuring and imports may stay on one line.
+- **Short objects stay on one line:** up to 3 simple properties when it fits, `{ path: "/", label: "Home" }`.
+  Four or more properties, or any long one, go one property per line. A single object in an array may hug the
+  brackets: `return [{` … `}];`.
 - **No trailing commas** (`comma-dangle: never`), plus `object-curly-spacing: always` and `no-trailing-spaces`.
 - **Arrow bodies stay beside the arrow** (`implicit-arrow-linebreak`). If the body doesn't fit on the `=>` line, use
   braces and `return`:
   `const clamp = (value, minimum, maximum) => {` / `return Math.min(Math.max(value, minimum), maximum);` / `};`
+- **Few ternaries.** Prefer an early return, or `&&` in JSX. A ternary is fine for a simple choice between two values
+  (`isDark ? "light" : "dark"`), never nested, never to pick between blocks of JSX.
 - **Clear names.** Write names out: `makeFile`, `appendEmoji(text)`, `regions`, `index`. No single letters (`id-length`;
   only `_`, `x`, `y` are allowed). Widely known short forms like `ctx` are acceptable but spelled-out names are preferred.
 - **Functional, pragmatically.** Pure functions with no side effects outside their own scope.
@@ -49,12 +59,15 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
     with early decisions), and on hot paths (DSP over PCM, canvas drawing). Don't force a `while` loop.
   - Mutating **local** variables inside a function is fine: `let` counters, `push` onto a local result array, a
     local `Set`.
-  - **Never mutate arguments or shared data.** Parameters are typed `readonly`, so mutating one is a compile error,
-    and `no-param-reassign` (with `props`) blocks reassigning them or their properties.
+  - **Never mutate arguments or shared data.** Domain data in `lib/` (regions, timelines, history, PCM) is typed
+    `readonly`, so mutating it is a compile error, and `no-param-reassign` (with `props`) blocks reassigning
+    parameters or their properties. Component props and state use plain types; React already treats them as
+    read-only.
   - **Module-level `let` stays banned** (`functional/no-let` with `allowInFunctions`).
 - **Functions do one job.** If describing it needs an "and", split it. A coordinating function's one job is calling
   named steps in order (`storeUpload`, `parseProbeOutput`). Extract only when the piece earns a meaningful name, not
-  one-line wrappers. Enforced in app code by `max-lines-per-function` (20), `max-statements` (8) and `complexity` (8).
+  one-line wrappers. Logic (`.ts`) is held to `max-lines-per-function` (20), `max-statements` (8) and `complexity` (8).
+  Components (`.tsx`) are exempt: split a component when a piece has its own meaning, never to satisfy a counter.
 - **Coordinator style** (the model is `lib/server/storeUpload.ts`):
   ```ts
   const storeUpload = async (request: Request) => {
@@ -74,6 +87,8 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   ```
   Each step is named for what it does, returns `{ ok, … }` or a failure, and cleans up after itself. A blank line
   separates steps. The coordinator holds no validation, cleanup or object building of its own.
+- **Long Tailwind class lists** go in a named single-string constant next to the component
+  (`const triggerClassName = "inline-flex size-8 …";`). `max-len` skips class strings.
 - **Comments: short and rare.** No JSDoc, no comment blocks. A comment only explains a non-obvious *why*, in one line.
 - **Performance.** Think about cost: memoise derived data, keep hot paths allocation-light, and draw the waveform on canvas.
   React Compiler (`reactCompiler: true`) is enabled with the first components (milestone 4) to remove needless re-renders.

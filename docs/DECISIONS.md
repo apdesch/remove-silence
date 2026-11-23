@@ -191,3 +191,14 @@ hydration mismatch.
 **Considered:** a hand-written React error boundary (needs a class component, which our rules ban), and
 `react-error-boundary` (a dependency that wraps the same class).
 **Why:** it's a plain function, ships with Next, and its `retry()` keeps state outside the failed section.
+
+## 29. Code conventions follow the user's own React style
+**Chose:** `FC`-typed components; one default export per file, with the file named exactly after it (`AppShell.tsx`); camelCase constants;
+short objects on one line; few ternaries; size caps on logic only, with components split by meaning; plain types
+for props and state; long class lists as named single-string constants.
+**Considered:** keeping the stricter rules from Sprints 1–3 (multi-line objects from 2 properties, size caps on
+components, `export { a, b }` helper modules, `Readonly<>` everywhere), and kebab-case file names as in
+`next-portfolio`. The user chose file names that match the export, as in `react-portfolio`.
+**Why:** the user reviews every file and wants it to read like code they wrote. These match their own projects
+(`react-portfolio`, `next-portfolio`). The stricter rules forced splits and line breaks that made code longer
+without making it clearer.
