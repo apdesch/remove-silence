@@ -139,3 +139,11 @@ pre-commit runs typecheck, lint, knip and unit tests; pre-push runs `pnpm verify
 **Why:** no extra dependency, and git hooks guard everyone's commits, not just Claude's. Splitting fast checks
 (commit) from the build and e2e run (push) keeps commits quick while still catching build warnings, which `verify`
 alone lets through.
+
+## 23. Worker logic as a pure function
+**Chose:** `handleAnalysisRequest(state, request)` returns the new state, the reply and the buffers to transfer;
+`workers/analysis.worker.ts` only connects it to `message` events. The waveform cache is a min/max pyramid with a 10 ms
+base level, halved per level.
+**Considered:** logic inside the worker's message handler; a single fixed-resolution waveform.
+**Why:** a pure function is unit-tested without a browser, and the worker shrinks to a few lines. The pyramid keeps
+drawing cost flat at any zoom, and transferring its buffers avoids copying them back to the page.

@@ -75,4 +75,5 @@ const selectPeakLevel = (
   return fitting ?? levels[0];
 };
 
+export type { PeakLevel };
 export { buildPeakPyramid, selectPeakLevel };
