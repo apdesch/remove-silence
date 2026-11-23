@@ -184,3 +184,10 @@ all-in-one `radix-ui` package (about 1,100 more lockfile lines for primitives we
 **Why:** one small dependency for the hard part (focus, keyboard, dismissal), nothing unused. Keeping the DOM as the
 single source means the inline script, the menu and the upcoming header toggle can't disagree, and there's no
 hydration mismatch.
+
+## 28. Section error boundaries with Next's `catchError`
+**Chose:** `catchError` from `next/error` (stable since Next 16.3) wraps each editor section, so a crash in one shows
+"Something went wrong in the timeline." with Try again, and the rest of the app keeps working.
+**Considered:** a hand-written React error boundary (needs a class component, which our rules ban), and
+`react-error-boundary` (a dependency that wraps the same class).
+**Why:** it's a plain function, ships with Next, and its `retry()` keeps state outside the failed section.

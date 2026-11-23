@@ -9,10 +9,14 @@ const EXPORT_CLASSES = [
   "pointer-coarse:h-11"
 ].join(" ");
 
-const FileTitle = () => (
+type FileNameProps = Readonly<{ fileName: string | null }>;
+
+const FileTitle = ({ fileName }: FileNameProps) => (
   <div className="mr-auto flex min-w-0 items-baseline gap-2">
     <h1 className="shrink-0 text-sm font-semibold">Remove Silence</h1>
-    <span className="truncate text-sm text-muted-foreground">No file open</span>
+    <span className="truncate text-sm text-muted-foreground">
+      {fileName ?? "No file open"}
+    </span>
   </div>
 );
 
@@ -23,9 +27,9 @@ const ExportButton = () => (
   </button>
 );
 
-const AppHeader = () => (
+const AppHeader = ({ fileName }: FileNameProps) => (
   <header className="flex items-center gap-1 border-b border-border px-3 py-2">
-    <FileTitle />
+    <FileTitle fileName={fileName} />
     <IconButton label="Undo" disabled>
       <Undo2 className="size-4" />
     </IconButton>

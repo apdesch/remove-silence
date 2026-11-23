@@ -8,6 +8,7 @@ const ERROR_MESSAGES = {
   "invalid-duration": "That file's length couldn't be read.",
   "not-found": "That media file is no longer available.",
   "storage-unsafe": "The media folder isn't safe to use. See the server log.",
+  "offline": "The app's server didn't answer. Check that it's still running.",
   "unexpected": "Something went wrong. Please try again."
 } as const;
 
