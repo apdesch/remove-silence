@@ -25,6 +25,25 @@ pnpm build && pnpm start   # http://127.0.0.1:3000 (bound to localhost only)
 
 For development: `pnpm dev`.
 
+## Try it
+
+```bash
+pnpm samples   # writes spoken sample files to samples/
+pnpm dev       # http://127.0.0.1:3000
+```
+
+`pnpm samples` uses ffmpeg's built-in speech synthesiser (flite) to make a short interview with pauses of different
+lengths, so the sliders have something to work on:
+
+| File | What it's for |
+|---|---|
+| `interview.mp4` | Everyday case: 25 fps video with clean speech |
+| `interview-noisy.mp4` | Background noise; try raising the threshold or AI detection |
+| `interview-2997df.mov` | 29.97 drop-frame timecode starting at `01:00:00;00` |
+| `podcast.wav`, `podcast-noisy.wav` | Audio only |
+
+If ffmpeg was built without flite, the samples use tone bursts instead of speech.
+
 ## Scripts
 
 | Script | What it does |
@@ -35,6 +54,7 @@ For development: `pnpm dev`.
 | `pnpm knip` | Fails on unused files, exports or dependencies |
 | `pnpm test` | Vitest unit tests (`tests/unit`) |
 | `pnpm test:e2e` | Playwright e2e on desktop Chromium and a mobile (Pixel 7) profile (`tests/e2e`) |
+| `pnpm clean:temp` | Removes test leftovers from the temp folder (never the app's real media folder) |
 
 First time running e2e tests: `pnpm exec playwright install chromium`.
 

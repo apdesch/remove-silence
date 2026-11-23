@@ -163,3 +163,24 @@ through a pull request with required CI. Day branches become pull requests.
 **Considered:** staying local with day-branch merges; moving to GitHub straight away.
 **Why:** it mirrors a real team's workflow and adds CI and an issue history. Waiting for a working app keeps the early
 churn out of the public history. Repository name and visibility are confirmed before publishing.
+
+## 26. A fixed CSP instead of nonces
+**Chose:** security headers from `next.config.ts` on every route: a CSP allowing only this app (`frame-ancestors 'none'`,
+`connect-src 'self'`, `media-src 'self' blob:`, inline scripts allowed, `eval` in development only), plus
+`X-Frame-Options: DENY`, `nosniff`, `no-referrer` and a restrictive `Permissions-Policy`. No
+`upgrade-insecure-requests`, because the app runs on plain http at 127.0.0.1.
+**Considered:** per-request nonces through `proxy.ts`, as Next's guide recommends for strict CSPs.
+**Why:** nonces force dynamic rendering of every page and add proxy plumbing, to defend against injected scripts in a
+local app that never renders user-written HTML. The real risk found in review was clickjacking, which
+`frame-ancestors` closes.
+
+## 27. Hand-written shadcn-style menu on one Radix package
+**Chose:** `@radix-ui/react-dropdown-menu` plus `lucide-react`, with the shadcn-style wrappers written by hand in
+`components/ui/` to our lint rules. Theme state lives on `<html>` (`data-theme`, `data-appearance`, `.dark`/`.light`),
+read through `useSyncExternalStore` with a `MutationObserver`, and saved to localStorage. An inline script applies the
+saved values before first paint.
+**Considered:** the shadcn CLI (rewrites `globals.css`, adds `components.json`, `clsx` and `tailwind-merge`); the
+all-in-one `radix-ui` package (about 1,100 more lockfile lines for primitives we don't use); React state plus an effect.
+**Why:** one small dependency for the hard part (focus, keyboard, dismissal), nothing unused. Keeping the DOM as the
+single source means the inline script, the menu and the upcoming header toggle can't disagree, and there's no
+hydration mismatch.

@@ -40,8 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# generated test media
+# generated test media and samples
 /tests/fixtures/generated
+/samples
 
 # playwright
 /test-results

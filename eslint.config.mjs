@@ -102,7 +102,12 @@ const eslintConfig = defineConfig([
     }
   },
   {
-    files: ["app/**/*.{ts,tsx}", "lib/**/*.ts", "instrumentation.ts"],
+    files: [
+      "app/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "lib/**/*.ts",
+      "instrumentation.ts"
+    ],
     rules: {
       "max-lines-per-function": [
         "error",
