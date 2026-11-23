@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import contrastRatio from "@/lib/theme/contrastRatio";
 import themes, { type ThemeColors } from "@/lib/theme/themes";
 
+type RequiredColor = Exclude<keyof ThemeColors, "waveUnplayed">;
 type Pair = Readonly<{
-  text: keyof ThemeColors;
-  surface: keyof ThemeColors;
+  text: RequiredColor;
+  surface: RequiredColor;
   minimum: number;
 }>;
 
@@ -75,4 +76,52 @@ describe("every theme meets WCAG contrast", () => {
   it("in light and dark", () => {
     expect(failures).toEqual([]);
   });
+});
+
+const readChannels = (hex: string) => {
+  return [1, 3, 5].map((start) => {
+    return Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+  });
+};
+
+// Hue in degrees, or null for greys (low saturation), which always read as
+// different from a coloured accent.
+const readHue = (hex: string) => {
+  const [red = 0, green = 0, blue = 0] = readChannels(hex);
+  const maximum = Math.max(red, green, blue);
+  const minimum = Math.min(red, green, blue);
+  const lightness = (maximum + minimum) / 2;
+  const spread = maximum - minimum;
+  const saturation = spread / (1 - Math.abs(2 * lightness - 1) || 1);
+  if (saturation < 0.2) return null;
+  if (maximum === red) return (((green - blue) / spread) * 60 + 360) % 360;
+  if (maximum === green) return ((blue - red) / spread + 2) * 60;
+  return ((red - green) / spread + 4) * 60;
+};
+
+const areDistinct = (first: string, second: string) => {
+  const firstHue = readHue(first);
+  const secondHue = readHue(second);
+  if (firstHue === null || secondHue === null) return firstHue !== secondHue;
+  const hueGap = Math.abs(firstHue - secondHue);
+  const isOtherHue = Math.min(hueGap, 360 - hueGap) >= 30;
+  return isOtherHue || (contrastRatio(first, second) ?? 0) >= 1.5;
+};
+
+describe("waveform progress colours", () => {
+  for (const theme of themes) {
+    for (const mode of ["light", "dark"] as const) {
+      const colors = theme[mode];
+      const unplayed = colors.waveUnplayed ?? colors.wave;
+
+      it(`${theme.id} ${mode}: unplayed and played look different`, () => {
+        expect(areDistinct(unplayed, colors.primary)).toBe(true);
+      });
+
+      it(`${theme.id} ${mode}: unplayed bars show on the stage`, () => {
+        const ratio = contrastRatio(unplayed, colors.muted) ?? 0;
+        expect(ratio).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
 });

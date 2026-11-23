@@ -15,7 +15,7 @@ type AudioWaveformProps = {
 };
 
 const noticeClassName = "absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-muted-foreground";
-const upcomingCanvasClassName = "absolute inset-0 size-full text-wave";
+const upcomingCanvasClassName = "absolute inset-0 size-full text-wave-unplayed";
 const playedCanvasClassName = "absolute inset-0 size-full text-primary";
 
 const AudioWaveform: FC<AudioWaveformProps> = ({

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --wave-unplayed: var(--wave);
   --silence-background: color-mix(in srgb, var(--silence) 16%, transparent);
   --kept-border: var(--muted-foreground);
   --playhead: var(--foreground);
@@ -19,6 +20,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
   --color-wave: var(--wave);
+  --color-wave-unplayed: var(--wave-unplayed);
   --color-wave-silent: var(--wave-silent);
   --color-silence: var(--silence);
   --color-silence-background: var(--silence-background);
