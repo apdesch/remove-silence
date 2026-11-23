@@ -156,6 +156,10 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(export): write Premiere FCP7 XML`
 - `feat(export): write DaVinci Resolve FCPXML`
 - `feat(export): write Final Cut Pro FCPXML`
+- `feat(export): write OpenTimelineIO (.otio)`
+  - The open, JSON-based interchange format from the Academy Software Foundation. Resolve and recent Premiere Pro
+    import it; Avid's support is a preview and Final Cut Pro has none natively, so it complements the other formats
+    rather than replacing them. Written from scratch (it's plain JSON), verified by importing into Resolve.
   - Current Final Cut Pro reads FCPXML, not the classic FCP7 XML Premiere uses, and expects a newer FCPXML version
     than Resolve's. Shares the Resolve writer where the versions overlap; the exact version is confirmed by importing
     into the app (nle-formats skill).
@@ -232,6 +236,9 @@ every change merged through a reviewed pull request.
 ### After release — Postmortem
 - A discussion, not code. What worked and what didn't, then recommendations for the next project: which skills,
   agents, workflows and processes to use, and how to plan better from the brainstorming stage.
+- Feature to discuss (not planned): a transcript view with timestamps and markers at every pause, plus SRT export.
+  It's close to a separate app, so the discussion covers whether it belongs here, how it would reuse detection
+  (pauses already are the silences), and what it needs (speech-to-text such as Whisper, running locally).
 - Next time, planning runs like an early-stage startup of two to five people: features, user flows, architecture
   diagrams and flow charts are drawn and agreed before any code is written.
 
