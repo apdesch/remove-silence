@@ -26,6 +26,7 @@ Run the end-of-day review for the current branch. Follow these steps in order an
 On approval, and only then:
 - `git checkout main && git merge --no-ff <branch> -m "Merge branch '<branch>'" -m "<one-line summary>"`
 - delete the merged branch with `git branch -d <branch>`
+- run `pnpm clean:temp` and report what it removed
 - create the next day's branch from `main`, named from the roadmap
 
 Never use `--no-verify`, never force-push, and never merge without the user's explicit approval.

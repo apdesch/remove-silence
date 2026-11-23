@@ -54,6 +54,7 @@ If ffmpeg was built without flite, the samples use tone bursts instead of speech
 | `pnpm knip` | Fails on unused files, exports or dependencies |
 | `pnpm test` | Vitest unit tests (`tests/unit`) |
 | `pnpm test:e2e` | Playwright e2e on desktop Chromium and a mobile (Pixel 7) profile (`tests/e2e`) |
+| `pnpm clean:temp` | Removes test leftovers from the temp folder (never the app's real media folder) |
 
 First time running e2e tests: `pnpm exec playwright install chromium`.
 

@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "fixtures": "node scripts/makeFixtures.ts",
     "samples": "node scripts/makeSamples.ts",
+    "clean:temp": "node scripts/cleanTemp.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test && pnpm test:e2e",
     "prepare": "git config core.hooksPath .githooks"
   },
