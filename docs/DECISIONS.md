@@ -131,3 +131,11 @@ after review, real timestamps.
 `pnpm fixtures`.
 **Considered:** committing sample files.
 **Why:** no binaries in git, and the same data that builds the files tells the tests where the silences are.
+
+## 22. Git hooks without a hook manager
+**Chose:** plain shell scripts in `.githooks/`, enabled by `git config core.hooksPath` in the `prepare` script.
+pre-commit runs typecheck, lint, knip and unit tests; pre-push runs `pnpm verify` and fails on any build warning.
+**Considered:** husky or lefthook; a Claude Code-only hook; the full verify on every commit.
+**Why:** no extra dependency, and git hooks guard everyone's commits, not just Claude's. Splitting fast checks
+(commit) from the build and e2e run (push) keeps commits quick while still catching build warnings, which `verify`
+alone lets through.

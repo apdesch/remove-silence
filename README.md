@@ -37,3 +37,12 @@ For development: `pnpm dev`.
 | `pnpm test:e2e` | Playwright e2e on desktop Chromium and a mobile (Pixel 7) profile (`tests/e2e`) |
 
 First time running e2e tests: `pnpm exec playwright install chromium`.
+
+## Git hooks
+
+`pnpm install` turns on the hooks in `.githooks/` (via the `prepare` script):
+
+| Hook | Runs | Takes |
+|---|---|---|
+| pre-commit | typecheck, lint, knip, unit tests | about 15 s |
+| pre-push | full `pnpm verify`, and fails if the build prints any warning | about 20 s |
