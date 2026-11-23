@@ -27,7 +27,7 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
       {video}
     </Section>
     {detection && (
-      <Section label="Detection" className="min-h-40 items-start">
+      <Section label="Detection" className="min-h-40">
         {detection}
       </Section>
     )}
