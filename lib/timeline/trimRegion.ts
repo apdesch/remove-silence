@@ -1,48 +1,41 @@
 import type { Region } from "./createTimelineDocument";
 
 type RegionEdge = "start" | "end";
+type EdgeLimits = { earliest: number; latest: number };
 
 const clamp = (value: number, minimum: number, maximum: number) => {
   return Math.min(Math.max(value, minimum), maximum);
 };
 
-const byStart = (first: Region, second: Region) => first.start - second.start;
+// The free space this region may grow into: up to the previous region's
+// end and the next region's start, or the file's ends.
+const findLimits = (
+  regions: readonly Region[],
+  region: Region,
+  totalFrames: number,
+): EdgeLimits => {
+  const before = regions.filter((other) => other.end <= region.start);
+  const after = regions.filter((other) => other.start >= region.end);
+  const earliest = Math.max(0, ...before.map((other) => other.end));
+  const latest = Math.min(totalFrames, ...after.map((other) => other.start));
+  return { earliest, latest };
+};
 
 const moveEdge = (
   region: Region,
   edge: RegionEdge,
   frame: number,
-  totalFrames: number,
+  limits: EdgeLimits,
 ): Region => {
   const wholeFrame = Math.round(frame);
-  const start = clamp(wholeFrame, 0, region.end - 1);
+  const start = clamp(wholeFrame, limits.earliest, region.end - 1);
   if (edge === "start") return { ...region, start };
-
-  return { ...region, end: clamp(wholeFrame, region.start + 1, totalFrames) };
+  return { ...region, end: clamp(wholeFrame, region.start + 1, limits.latest) };
 };
 
-const overlapsOrTouches = (first: Region, second: Region) => {
-  return first.start <= second.end && first.end >= second.start;
-};
-
-const combine = (combined: Region, region: Region): Region => ({
-  ...combined,
-  start: Math.min(combined.start, region.start),
-  end: Math.max(combined.end, region.end),
-});
-
-const absorbOverlaps = (
-  regions: readonly Region[],
-  trimmed: Region,
-): readonly Region[] => {
-  const others = regions.filter((region) => region.id !== trimmed.id);
-  const absorbed = others.filter((region) => {
-    return overlapsOrTouches(region, trimmed);
-  });
-  const untouched = others.filter((region) => !absorbed.includes(region));
-  return [...untouched, absorbed.reduce(combine, trimmed)].toSorted(byStart);
-};
-
+// Moves one edge to a frame, clamped so it never crosses its own other
+// edge, a neighbouring region or the file's ends. Neighbours are never
+// changed: dragging into one stops at its edge.
 const trimRegion = (
   regions: readonly Region[],
   id: string,
@@ -52,11 +45,12 @@ const trimRegion = (
 ) => {
   const region = regions.find((candidate) => candidate.id === id);
   if (!region || !Number.isFinite(frame)) return regions;
-  const trimmed = moveEdge(region, edge, frame, totalFrames);
+  const limits = findLimits(regions, region, totalFrames);
+  const trimmed = moveEdge(region, edge, frame, limits);
   const isUnchanged =
     trimmed.start === region.start && trimmed.end === region.end;
   if (isUnchanged) return regions;
-  return absorbOverlaps(regions, trimmed);
+  return regions.map((other) => (other.id === id ? trimmed : other));
 };
 
 export type { RegionEdge };

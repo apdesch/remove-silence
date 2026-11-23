@@ -39,6 +39,11 @@ const makeAudioFile = (name: string, noisy: boolean) => {
   runFfmpeg(["-f", "lavfi", "-i", audioSource(noisy), fixturePath(name)]);
 };
 
+const makeStereoFile = (name: string) => {
+  const args = ["-f", "lavfi", "-i", audioSource(false), "-ac", "2"];
+  runFfmpeg([...args, fixturePath(name)]);
+};
+
 const makeVideoFile = (name: string, rate: string, extraArgs: string[]) => {
   runFfmpeg([
     "-f",
@@ -60,6 +65,7 @@ const makeFixtures = () => {
   makeAudioFile("tone-silence.wav", false);
   makeAudioFile("tone-silence-noisy.wav", true);
   makeAudioFile("tone-silence.mp3", false);
+  makeStereoFile("tone-silence-stereo.wav");
   makeVideoFile("tone-silence.mp4", "25", []);
   const dropFrameTimecode = ["-timecode", "01:00:00;00"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);

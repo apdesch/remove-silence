@@ -3,16 +3,29 @@ import { Download, Redo2, Undo2 } from "lucide-react";
 import SettingsMenu from "@/components/settings/SettingsMenu";
 import IconButton from "@/components/ui/IconButton";
 import AppearanceToggle from "./AppearanceToggle";
+import MoreMenu from "./MoreMenu";
 
+type EditHistory = {
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+};
 type AppHeaderProps = {
   fileName: string | null;
   fileActions: ReactNode;
   actions: ReactNode;
+  history: EditHistory | null;
 };
 
 const exportClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50 pointer-coarse:h-11";
 
-const AppHeader: FC<AppHeaderProps> = ({ fileName, fileActions, actions }) => (
+const AppHeader: FC<AppHeaderProps> = ({
+  fileName,
+  fileActions,
+  actions,
+  history,
+}) => (
   <header className="flex items-center gap-1 border-b border-border px-3 py-2">
     <div className="mr-auto flex min-w-0 items-center gap-2">
       <h1 className="shrink-0 text-sm font-semibold max-sm:sr-only">
@@ -23,15 +36,28 @@ const AppHeader: FC<AppHeaderProps> = ({ fileName, fileActions, actions }) => (
       </span>
       {fileActions}
     </div>
-    <IconButton label="Undo" disabled>
+    <IconButton
+      label="Undo"
+      disabled={!history?.canUndo}
+      onClick={history?.onUndo}
+    >
       <Undo2 className="size-4" />
     </IconButton>
     <span className="contents max-sm:hidden">
-      <IconButton label="Redo" disabled>
+      <IconButton
+        label="Redo"
+        disabled={!history?.canRedo}
+        onClick={history?.onRedo}
+      >
         <Redo2 className="size-4" />
       </IconButton>
       <AppearanceToggle />
     </span>
+    {history && (
+      <span className="sm:hidden">
+        <MoreMenu canRedo={history.canRedo} onRedo={history.onRedo} />
+      </span>
+    )}
     <SettingsMenu />
     {actions}
     <button type="button" className={exportClassName} disabled>

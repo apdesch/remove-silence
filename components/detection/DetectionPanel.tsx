@@ -10,6 +10,7 @@ type DetectionPanelProps = {
   onChange: (values: DetectionValues) => void;
   ranges: Ranges;
   totalFrames: number;
+  keptCount: number;
   showHeading: boolean;
 };
 
@@ -64,6 +65,7 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
   onChange,
   ranges,
   totalFrames,
+  keptCount,
   showHeading,
 }) => (
   <div className="grid w-full content-start gap-4 self-stretch">
@@ -81,6 +83,7 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
     ))}
     <p aria-live="polite" className="text-sm text-foreground">
       {describeDetectionResult(ranges, totalFrames)}
+      {keptCount > 0 && ` · ${keptCount} kept`}
     </p>
   </div>
 );

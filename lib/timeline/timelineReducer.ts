@@ -1,5 +1,6 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import computeKeptRanges from "./computeKeptRanges";
+import findClips from "./findClips";
 import trimRegion, { type RegionEdge } from "./trimRegion";
 import type { Region, TimelineDocument } from "./createTimelineDocument";
 
@@ -15,8 +16,15 @@ type RegionAction =
   | Readonly<{ type: "deleteRegion"; id: string }>
   | TrimAction;
 
+type RemoveClipAction = Readonly<{
+  type: "removeClip";
+  start: number;
+  end: number;
+}>;
+
 type TimelineAction =
   | RegionAction
+  | RemoveClipAction
   | Readonly<{ type: "replaceRegions"; ranges: readonly FrameRange[] }>
   | Readonly<{ type: "rippleDelete" }>;
 
@@ -93,6 +101,27 @@ const editRegion = (document: TimelineDocument, action: RegionAction) => {
   return trim(document, action);
 };
 
+// Marks a whole clip for removal. Only an exact clip (the full gap between
+// regions) is accepted, so the new region can touch its neighbours but
+// never cover them.
+const removeClip = (
+  document: TimelineDocument,
+  action: RemoveClipAction,
+): TimelineDocument => {
+  if (document.cuts !== null) return document;
+  const clips = findClips(document.regions, document.totalFrames);
+  const isClip = clips.some((clip) => {
+    return clip.start === action.start && clip.end === action.end;
+  });
+  if (!isClip) return document;
+  const region = createRegion({ start: action.start, end: action.end });
+  const regions = [...document.regions, region];
+  const sorted = regions.toSorted((first, second) => {
+    return first.start - second.start;
+  });
+  return { ...document, regions: sorted };
+};
+
 const timelineReducer = (
   document: TimelineDocument,
   action: TimelineAction,
@@ -102,6 +131,8 @@ const timelineReducer = (
       return replaceRegions(document, action.ranges);
     case "rippleDelete":
       return rippleDelete(document);
+    case "removeClip":
+      return removeClip(document, action);
     default:
       return editRegion(document, action);
   }

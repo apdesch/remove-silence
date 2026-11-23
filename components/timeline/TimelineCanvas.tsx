@@ -11,7 +11,7 @@ import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
 
 type TimelineView = { firstFrame: number; lastFrame: number };
 type TimelineCanvasProps = {
-  peaks: readonly PeakLevel[];
+  lanes: readonly (readonly PeakLevel[])[];
   ranges: Ranges;
   timebase: PlaybackTimebase;
   totalFrames: number;
@@ -78,22 +78,24 @@ const paintRuler = (
   }
 };
 
-// Mirrored bars under the ruler; bars inside a silence are paler.
-const paintWaveform = (
+type Lane = { peaks: readonly PeakLevel[]; top: number; height: number };
+
+// Mirrored bars for one lane; bars inside a silence are paler.
+const paintLane = (
   painter: Painter,
   props: TimelineCanvasProps,
+  lane: Lane,
   pixelsPerFrame: number,
 ) => {
-  const { context, ratio, width, height, colors } = painter;
-  const { peaks, ranges, totalFrames, view } = props;
+  const { context, ratio, width, colors } = painter;
+  const { ranges, totalFrames, view } = props;
   const step = (barWidth + barGap) * ratio;
-  const columns = getWaveformColumns(peaks, Math.floor(width / step), {
+  const columns = getWaveformColumns(lane.peaks, Math.floor(width / step), {
     start: view.firstFrame / totalFrames,
     end: view.lastFrame / totalFrames,
   });
-  const top = rulerHeight * ratio;
-  const middle = top + (height - top) / 2;
-  const halfHeight = (height - top) / 2 - 4 * ratio;
+  const middle = lane.top + lane.height / 2;
+  const halfHeight = lane.height / 2 - 3 * ratio;
   columns.maximums.forEach((maximum, column) => {
     const minimum = columns.minimums[column] ?? 0;
     const frame = view.firstFrame + (column * step) / ratio / pixelsPerFrame;
@@ -102,6 +104,32 @@ const paintWaveform = (
     const barTop = middle - maximum * halfHeight;
     const barHeight = Math.max(ratio, (maximum - minimum) * halfHeight);
     context.fillRect(column * step, barTop, barWidth * ratio, barHeight);
+  });
+};
+
+// The band under the ruler is split into one lane per channel shown (one,
+// or L above R for stereo), with a thin line and a label between them.
+const paintWaveform = (
+  painter: Painter,
+  props: TimelineCanvasProps,
+  pixelsPerFrame: number,
+) => {
+  const { context, ratio, width, height, colors } = painter;
+  const top = rulerHeight * ratio;
+  const laneHeight = (height - top) / Math.max(1, props.lanes.length);
+  const labels = props.lanes.length === 2 ? ["L", "R"] : [];
+  props.lanes.forEach((peaks, index) => {
+    const laneTop = top + index * laneHeight;
+    const lane = { peaks, top: laneTop, height: laneHeight };
+    paintLane(painter, props, lane, pixelsPerFrame);
+    if (index > 0) {
+      context.fillStyle = colors.line;
+      context.fillRect(0, laneTop, width, ratio);
+    }
+    const label = labels[index];
+    if (!label) return;
+    context.fillStyle = colors.label;
+    context.fillText(label, 4 * ratio, laneTop + 12 * ratio);
   });
 };
 

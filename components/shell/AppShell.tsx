@@ -38,7 +38,12 @@ const AppShell: FC = () => {
         )}
         {!media && (
           <>
-            <AppHeader fileName={null} fileActions={null} actions={null} />
+            <AppHeader
+              fileName={null}
+              fileActions={null}
+              actions={null}
+              history={null}
+            />
             <WorkspaceLayout
               video={<DropZone state={uploadState} onFile={upload} />}
               detection="Detection settings appear once a file is open."

@@ -1,0 +1,112 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import fixturePath from "../../scripts/fixturePath";
+
+const openFixture = async (page: Page) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const chooser = page.getByLabel("Choose file");
+  await chooser.setInputFiles(fixturePath("tone-silence.wav"));
+  const silences = page.getByRole("button", { name: /^Silence \d/ });
+  await expect(silences).toHaveCount(3);
+};
+
+const silences = (page: Page) => {
+  return page.getByRole("button", { name: /^Silence \d/ });
+};
+
+// Audio-only timecode counts hundredths: 00:00:03:47 is frame 347.
+const framesIn = async (region: Locator) => {
+  const name = (await region.getAttribute("aria-label")) ?? "";
+  const codes = [...name.matchAll(/(\d\d):(\d\d):(\d\d):(\d\d)/g)];
+  return codes.map(([, hours, minutes, seconds, frames]) => {
+    const totalSeconds = Number(hours) * 3600 + Number(minutes) * 60;
+    return (totalSeconds + Number(seconds)) * 100 + Number(frames);
+  });
+};
+
+const header = (page: Page) => page.getByRole("banner");
+
+test("trimming with the keyboard is one undoable step", async ({ page }) => {
+  await openFixture(page);
+  const first = silences(page).first();
+  const [, endBefore = 0] = await framesIn(first);
+  await first.click();
+  const handleName = "Trim the end of silence 1";
+  const handle = page.getByRole("slider", { name: handleName });
+  await handle.press("ArrowLeft");
+  const endOf = async () => (await framesIn(first))[1];
+  await expect.poll(endOf).toBe(endBefore - 1);
+  await header(page).getByRole("button", { name: "Undo" }).click();
+  await expect.poll(endOf).toBe(endBefore);
+});
+
+test("a dragged edge stops at the next silence", async ({ page }) => {
+  await openFixture(page);
+  const [first, second] = [silences(page).nth(0), silences(page).nth(1)];
+  const [secondStart = 0] = await framesIn(second);
+  await first.click();
+  const handleName = "Trim the end of silence 1";
+  const handle = page.getByRole("slider", { name: handleName });
+  const box = await handle.boundingBox();
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const track = await timeline.boundingBox();
+  if (!box || !track) throw new Error("timeline is not visible");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(track.x + track.width - 5, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect(silences(page)).toHaveCount(3);
+  const endOf = async () => (await framesIn(first))[1];
+  await expect.poll(endOf).toBe(secondStart);
+});
+
+test("keep, delete marker, undo and redo", async ({ page }) => {
+  await openFixture(page);
+  await silences(page).first().click();
+  await page.getByRole("button", { name: "Keep" }).click();
+  await expect(silences(page).first()).toHaveAccessibleName(/will be kept$/);
+  await expect(page.getByText("3 silences found · 1 kept")).toBeVisible();
+  await page.getByRole("button", { name: "Delete marker" }).click();
+  await expect(silences(page)).toHaveCount(2);
+  await header(page).getByRole("button", { name: "Undo" }).click();
+  await expect(silences(page)).toHaveCount(3);
+  await header(page).getByRole("button", { name: "Redo" }).click();
+  await expect(silences(page)).toHaveCount(2);
+});
+
+test("deleting a clip marks it for removal", async ({ page }) => {
+  await openFixture(page);
+  await page.getByRole("button", { name: /^Clip 2,/ }).click();
+  await page.getByRole("button", { name: "Delete clip" }).click();
+  await expect(silences(page)).toHaveCount(4);
+});
+
+test("undo restores old settings without re-detecting", async ({ page }) => {
+  await openFixture(page);
+  const minimum = page.getByLabel("Minimum to strip").first();
+  await minimum.fill("60");
+  await minimum.press("Enter");
+  await expect(silences(page)).toHaveCount(2);
+  await silences(page).first().click();
+  await page.getByRole("button", { name: "Delete marker" }).click();
+  await expect(silences(page)).toHaveCount(1);
+  const undo = header(page).getByRole("button", { name: "Undo" });
+  await undo.click();
+  await expect(silences(page)).toHaveCount(2);
+  await undo.click();
+  await expect(minimum).toHaveValue("12");
+  await expect(silences(page)).toHaveCount(3);
+});
+
+test("closing a file with edits asks first", async ({ page }) => {
+  await openFixture(page);
+  await silences(page).first().click();
+  await page.getByRole("button", { name: "Delete marker" }).click();
+  await header(page).getByRole("button", { name: "Close file" }).click();
+  const dialog = page.getByRole("dialog", { name: "Close tone-silence.wav?" });
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(header(page).getByText("tone-silence.wav")).toBeVisible();
+  await header(page).getByRole("button", { name: "Close file" }).click();
+  await page.getByRole("button", { name: "Close file" }).last().click();
+  await expect(header(page).getByText("No file open")).toBeVisible();
+});
