@@ -117,6 +117,9 @@ Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames,
   only past the first or last silence. On phones it shortens to `‹ 2/3 ›`.
 
 ### Timecode
+Timecode never drifts: lengths and positions come from exact counts (decoded samples for audio, the video track's
+frames for video), never from a container's duration or the browser's estimate. The same file always shows the same
+timecode, and it matches what an NLE sees on import.
 Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turns it into an input so you can jump to a typed TC.
 
 ### Timeline

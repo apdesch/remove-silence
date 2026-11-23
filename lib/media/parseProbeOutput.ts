@@ -35,6 +35,9 @@ const streamSchema = z.object({
   avg_frame_rate: z.string().optional(),
   sample_rate: z.string().optional(),
   channels: z.number().optional(),
+  duration: z.string().optional(),
+  nb_frames: z.string().optional(),
+  nb_read_packets: z.string().optional(),
   disposition: z.object({ attached_pic: z.number().optional() }).optional(),
   tags: tagsSchema,
 });
@@ -159,18 +162,48 @@ const fail = (error: ProbeError) => {
   return { ok: false, error } as const;
 };
 
+const readWholeNumber = (text?: string) => {
+  const value = Number(text);
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+};
+
+// The video track's own frame count: packets counted while probing (exact
+// in every container, including WebM), then the stored count, then the
+// track's length. The container's length often includes longer audio.
+const countVideoFrames = (stream: ProbeStream, rate: FrameRate) => {
+  const counted = readWholeNumber(stream.nb_read_packets);
+  const stored = readWholeNumber(stream.nb_frames);
+  const trackSeconds = readDuration(stream.duration);
+  const framesPerSecond = rate.numerator / rate.denominator;
+  const estimated = trackSeconds && Math.round(trackSeconds * framesPerSecond);
+  return counted ?? stored ?? (estimated || null);
+};
+
+const readVideoDuration = (
+  stream: ProbeStream | undefined,
+  rate: FrameRate | undefined,
+) => {
+  if (!stream || !rate) return null;
+  const frames = countVideoFrames(stream, rate);
+  if (frames === null) return null;
+  return (frames * rate.denominator) / rate.numerator;
+};
+
 const buildInfo = (
   data: ProbeData,
   audio: AudioInfo,
-  durationSeconds: number,
+  containerSeconds: number,
 ) => {
   const { streams, format } = data;
   const timecodeTag = findTimecodeTag(streams, format?.tags?.timecode);
+  const videoStream = findVideoStream(streams);
+  const video = readVideo(videoStream);
+  const videoSeconds = readVideoDuration(videoStream, video?.frameRate);
   return {
-    durationSeconds,
+    durationSeconds: videoSeconds ?? containerSeconds,
     formatName: format?.format_name ?? "unknown",
     audio,
-    video: readVideo(findVideoStream(streams)),
+    video,
     startTimecode: parseStartTimecode(timecodeTag),
   };
 };

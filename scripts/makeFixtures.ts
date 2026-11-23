@@ -59,6 +59,7 @@ const makeFixtures = () => {
   mkdirSync(fixtureDirectory, { recursive: true });
   makeAudioFile("tone-silence.wav", false);
   makeAudioFile("tone-silence-noisy.wav", true);
+  makeAudioFile("tone-silence.mp3", false);
   makeVideoFile("tone-silence.mp4", "25", []);
   const dropFrameTimecode = ["-timecode", "01:00:00;00"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);

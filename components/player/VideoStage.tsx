@@ -24,13 +24,16 @@ const VideoStage: FC<VideoStageProps> = ({ media }) => {
   );
   const isAudioOnly = media.info.video === null;
   const stageColor = isAudioOnly ? "bg-muted" : "bg-black";
+  const playbackSource = isAudioOnly
+    ? `/api/media/${media.id}/audio`
+    : `/api/media/${media.id}`;
 
   return (
     <div className="flex size-full flex-col gap-2">
       <div className={`${stageClassName} ${stageColor}`}>
         <video
           ref={mediaRef}
-          src={`/api/media/${media.id}`}
+          src={playbackSource}
           preload="metadata"
           playsInline
           onError={() => setHasPlaybackError(true)}

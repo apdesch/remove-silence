@@ -90,6 +90,10 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   separates steps. The coordinator holds no validation, cleanup or object building of its own.
 - **Long Tailwind class lists** go in a named single-string constant next to the component
   (`const triggerClassName = "inline-flex size-8 …";`). `max-len` skips class strings.
+- **Timecode never drifts (strict).** Lengths and positions come from exact counts: ffmpeg's decoded samples for audio,
+  the video track's counted frames for video, held as integer frames. Container durations and the browser's media
+  clock are estimates and are never the source of a length. Audio-only playback streams ffmpeg's decoded WAV, so
+  playback, detection and export agree to the sample. Timing changes ship with tests that pin exact values.
 - **Comments: short and rare.** No JSDoc, no comment blocks. A comment only explains a non-obvious *why*, in one line.
 - **Performance.** Think about cost: memoise derived data, keep hot paths allocation-light, and draw the waveform on canvas.
   React Compiler (`reactCompiler: true`) is enabled with the first components (milestone 4) to remove needless re-renders.

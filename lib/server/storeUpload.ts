@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import type { ReadableStream } from "node:stream/web";
 import type { ProbeResult } from "@/lib/media/parseProbeOutput";
 import sanitizeFileName from "@/lib/media/sanitizeFileName";
+import decodePlaybackAudio from "./decodePlaybackAudio";
 import probeMedia from "./probeMedia";
 import createMediaId from "./createMediaId";
 import getMediaPaths from "./getMediaPaths";
@@ -50,10 +51,35 @@ const saveSource = async (request: Request, maxBytes: number) => {
   return fail(saved);
 };
 
-const inspectSource = async (id: string, source: string) => {
-  const probe = await probeMedia(source);
-  if (!probe.ok) await removeMedia(id);
-  return probe;
+const decodeAudio = async (saved: SavedSource) => {
+  const paths = getMediaPaths(saved.id);
+  if (!paths) return { ok: false } as const;
+  return decodePlaybackAudio(saved.source, paths.playbackAudio);
+};
+
+// Audio-only files get a WAV decoded by ffmpeg, and its exact length
+// replaces the container's estimate, which counts MP3 padding as audio.
+const preparePlayback = async (saved: SavedSource, info: MediaInfo) => {
+  if (info.video !== null) return { ok: true, info } as const;
+  const decoded = await decodeAudio(saved);
+  if (!decoded.ok) return fail("unreadable");
+  const durationSeconds = decoded.durationSeconds;
+  return { ok: true, info: { ...info, durationSeconds } } as const;
+};
+
+const discardSaved = async <Failure>(id: string, failure: Failure) => {
+  await removeMedia(id);
+  return failure;
+};
+
+const inspectSource = async (saved: SavedSource) => {
+  const probe = await probeMedia(saved.source);
+  if (!probe.ok) return discardSaved(saved.id, probe);
+
+  const prepared = await preparePlayback(saved, probe.info);
+  if (!prepared.ok) return discardSaved(saved.id, prepared);
+
+  return prepared;
 };
 
 const recordMedia = async (
@@ -81,7 +107,7 @@ const storeUpload = async (request: Request) => {
   const saved = await saveSource(request, maxBytes);
   if (!saved.ok) return saved;
 
-  const inspected = await inspectSource(saved.id, saved.source);
+  const inspected = await inspectSource(saved);
   if (!inspected.ok) return fail(inspected.error);
 
   return recordMedia(request, saved, inspected.info);

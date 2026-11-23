@@ -34,6 +34,11 @@
   - Write coordinators like `storeUpload`: each step is a named function, followed by its one-line early return,
     with a blank line between steps. Detail (validation, cleanup, building objects) lives inside the steps.
   - Long Tailwind class lists go in a named single-string constant (`triggerClassName`).
+- **Timecode never drifts (strict).** Every length, position and timecode comes from exact counts, never an estimate:
+  decoded samples for audio (ffmpeg's decode, MP3 padding removed), the video track's own frames for video (packets
+  counted while probing), held as integer frames. Never take a length from the container's duration or the browser's
+  media clock when an exact count exists. Audio-only playback streams ffmpeg's decoded WAV so the browser plays the
+  same samples detection and export use. Any change touching timing ships with a test pinning exact values.
 - Performance: no needless re-renders; memoise derived data; keep hot paths lean.
 - Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
   default state.

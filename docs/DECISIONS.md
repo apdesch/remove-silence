@@ -233,3 +233,14 @@ NLE-style second group of marker buttons; arrows in the timeline header.
 **Why:** the word and the counter leave no doubt about what the arrows do and show how far through the review you
 are. Keeping it apart from playback matches how NLEs separate marker navigation, and it stays near Play for quick
 one-by-one review.
+
+## 33. Timecode comes from exact counts, never estimates
+**Chose:** audio-only files are decoded once by ffmpeg into a WAV at upload. Its exact length replaces the
+container's duration and the player streams it. A video's length is its own frame count, from packets counted while
+probing (exact in MP4, MOV and WebM alike), not the container length, which follows the longest track. Made a strict
+rule in CLAUDE.md and PLAN.md §3.
+**Considered:** keeping ffprobe's container duration and the browser's own decoding of the original file.
+**Why:** the same MP3 showed 00:00:09:00, 00:00:09:02 and 00:00:09:07 on different uploads. Its container claims
+9.038 s, but the real decoded audio is 9.000 s (the rest is encoder padding), and browsers estimate MP3 length and
+position differently on each load. Video files had the same flaw in their totals whenever audio ran past the picture.
+NLE exports depend on exact frames, so timing has one source: ffmpeg's exact counts.
