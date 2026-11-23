@@ -147,6 +147,19 @@ const eslintConfig = defineConfig([
     }
   },
   {
+    files: ["scripts/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...restrictedSyntax,
+        {
+          selector: "ImportDeclaration[source.value=/^\\.{1,2}\\/(?!.*\\.ts$)/]",
+          message: "Scripts run in plain Node: end relative imports with .ts."
+        }
+      ]
+    }
+  },
+  {
     files: ["app/**/route.ts", "instrumentation.ts"],
     rules: { "import/prefer-default-export": "off" }
   },

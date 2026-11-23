@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import fixtureSegments from "./fixtureSegments";
-import fixturePath from "./fixturePath";
-import silenceRanges from "./silenceRanges";
-import totalSeconds from "./totalSeconds";
-import fixtureDirectory from "./fixtureDirectory";
+import fixtureSegments from "./fixtureSegments.ts";
+import fixturePath from "./fixturePath.ts";
+import silenceRanges from "./silenceRanges.ts";
+import totalSeconds from "./totalSeconds.ts";
+import fixtureDirectory from "./fixtureDirectory.ts";
 
 type TimeRange = Readonly<{ start: number; end: number }>;
 
