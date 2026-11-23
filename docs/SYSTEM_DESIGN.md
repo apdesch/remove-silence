@@ -107,6 +107,8 @@ flowchart TD
   Review --> Cut[Ripple delete]
   Cut -- "undo" --> Review
   Cut --> ExportChoice{Export as}
+  Marked -- "Open another file" --> Uploading
+  Marked -- "Close file" --> Empty
   ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, OGG]
   ExportChoice --> Nle[NLE timeline:<br/>Premiere XML, Resolve FCPXML, Avid EDL]
   Media --> Done([Done])
@@ -198,6 +200,31 @@ flowchart LR
 
 Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
 steps aim at the middle of the target frame so rounding can't land on a neighbour.
+
+## Timeline rendering
+
+The canvas is only as wide as the screen and draws the frames in view, so a long file never needs a huge canvas. A
+scroll layer on top, as wide as the zoom makes the file, holds the regions, the ruler and the playhead as real
+elements.
+
+```mermaid
+flowchart LR
+  Peaks["Peak pyramid<br/>from the worker"] --> Columns["getWaveformColumns<br/>visible window only"]
+  Columns --> Canvas["TimelineCanvas<br/>ruler + bars, silent bars paler"]
+  Ticks["getRulerTicks<br/>whole frames or TC seconds,<br/>labels ≥ 96 px apart"] --> Canvas
+  Scroll["Scroll layer<br/>zoom × viewport wide"] -- "scrollLeft, width" --> View["getTimelineView<br/>first and last frame in view"]
+  View --> Columns
+  View --> Ticks
+  Input["Zoom buttons, Ctrl+wheel,<br/>trackpad or touch pinch"] --> Zoom["useTimelineZoom<br/>getZoomedScroll keeps the anchor"]
+  Zoom --> Scroll
+  Ranges["Detection ranges"] --> Doc["Timeline document<br/>replaceRegions"]
+  Doc --> Regions["RegionOverlay buttons<br/>select, Tab, Esc"]
+  Ruler["Ruler click or drag"] --> Seek["seekTo"]
+```
+
+Regions, the ruler and the playhead are positioned as percentages of the zoomed width, so zooming never recomputes
+them. Opening another file or closing the current one deletes the old upload on the server (`DELETE
+/api/media/:id`); the startup sweep catches anything a failed delete leaves.
 
 ## Theme
 
@@ -527,3 +554,5 @@ $S$ is the file size. A start past the end, an empty range or several ranges ans
 | Playback WAV size | ≈ 10.6 MB per minute | Stereo 16-bit 44.1 kHz: 176,400 bytes per second |
 | Probe timeout | 2 minutes | Counting packets reads the whole file |
 | Waveform peak base | 160 samples | 10 ms at 16 kHz; each coarser level halves it |
+| Maximum timeline zoom | 24 px per frame | Zooming further shows no more detail |
+| Ruler label spacing | ≥ 96 px | Room for one `HH:MM:SS:FF` label |

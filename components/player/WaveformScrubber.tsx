@@ -8,6 +8,7 @@ import {
 } from "react";
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import getPointerFraction from "@/components/ui/getPointerFraction";
 import useCurrentTime from "./useCurrentTime";
 
 type WaveformScrubberProps = {
@@ -29,12 +30,6 @@ const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 const getProgressPercent = (seconds: number, durationSeconds: number) => {
   if (!(durationSeconds > 0) || !Number.isFinite(seconds)) return 0;
   return Math.min(Math.max(seconds / durationSeconds, 0), 1) * 100;
-};
-
-const getPointerFraction = (event: PointerEvent<HTMLDivElement>) => {
-  const bounds = event.currentTarget.getBoundingClientRect();
-  if (bounds.width <= 0) return 0;
-  return Math.min(Math.max((event.clientX - bounds.left) / bounds.width, 0), 1);
 };
 
 // The waveform is the seek bar: click or tap to jump, drag to scrub, arrow

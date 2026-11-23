@@ -1,0 +1,28 @@
+import type { FC, RefObject } from "react";
+import type { Analysis, Ranges } from "@/components/analysis/useAnalysis";
+import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { Region } from "@/lib/timeline/createTimelineDocument";
+import TimelineTrack from "./TimelineTrack";
+
+type TimelineProps = {
+  analysis: Analysis;
+  ranges: Ranges;
+  regions: readonly Region[];
+  timebase: PlaybackTimebase;
+  totalFrames: number;
+  mediaRef: RefObject<HTMLMediaElement | null>;
+  isPlaying: boolean;
+  onSeek: (seconds: number) => void;
+};
+
+const failedMessage = "The waveform couldn’t be drawn for this file.";
+
+// The track mounts once the audio is ready, so its scroll and zoom
+// listeners attach to an element that exists.
+const Timeline: FC<TimelineProps> = ({ analysis, ...track }) => {
+  if (analysis.status === "loading") return <p>Reading audio…</p>;
+  if (analysis.status === "failed") return <p>{failedMessage}</p>;
+  return <TimelineTrack peaks={analysis.peaks} {...track} />;
+};
+
+export default Timeline;
