@@ -12,7 +12,8 @@ const parseVersion = (output: string) => {
 
 const readVersion = async (command: string) => {
   const result = await runTool(command, ["-version"]);
-  return result.ok ? parseVersion(result.stdout) : null;
+  if (!result.ok) return null;
+  return parseVersion(result.stdout);
 };
 
 const checkFfmpeg = async (): Promise<FfmpegStatus> => {

@@ -44,7 +44,8 @@ const mimeTypeFor = (formatName: string, hasVideo: boolean) => {
     return candidate.formats.some((format) => formats.includes(format));
   });
   if (!rule) return FALLBACK_TYPE;
-  return hasVideo ? rule.video : rule.audio;
+  if (hasVideo) return rule.video;
+  return rule.audio;
 };
 
 export default mimeTypeFor;

@@ -31,10 +31,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(directory, {
-    recursive: true,
-    force: true
-  });
+  await rm(directory, { recursive: true, force: true });
 });
 
 describe("probeMedia", () => {

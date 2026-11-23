@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import parseByteRange from "@/lib/media/byteRange";
 
 const partial = (start: number, end: number) => {
-  return {
-    kind: "partial",
-    start,
-    end
-  };
+  return { kind: "partial", start, end };
 };
 
 describe("parseByteRange", () => {

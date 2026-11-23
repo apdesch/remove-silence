@@ -20,24 +20,15 @@ const detected = timelineReducer(createTimelineDocument(1000), {
 });
 const cutDocument: TimelineDocument = {
   ...detected,
-  cuts: [{
-    start: 0,
-    end: 100
-  }]
+  cuts: [{ start: 0, end: 100 }]
 };
 
 const toggleKeep = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, {
-    type: "toggleKeep",
-    id
-  });
+  return timelineReducer(document, { type: "toggleKeep", id });
 };
 
 const deleteRegion = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, {
-    type: "deleteRegion",
-    id
-  });
+  return timelineReducer(document, { type: "deleteRegion", id });
 };
 
 describe("replaceRegions", () => {
@@ -59,10 +50,7 @@ describe("replaceRegions", () => {
   });
 
   it("clears any previous cut", () => {
-    const action = {
-      type: "replaceRegions",
-      ranges: []
-    } as const;
+    const action = { type: "replaceRegions", ranges: [] } as const;
     expect(timelineReducer(cutDocument, action).cuts).toBeNull();
   });
 });

@@ -14,10 +14,7 @@ const bucketExtremes = (samples: Float32Array, start: number, end: number) => {
     if (sample < minimum) minimum = sample;
     if (sample > maximum) maximum = sample;
   }
-  return {
-    minimum,
-    maximum
-  };
+  return { minimum, maximum };
 };
 
 const toLevel = (

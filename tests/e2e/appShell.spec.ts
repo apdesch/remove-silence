@@ -1,14 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const SECTIONS = ["Video", "Detection", "Timeline"];
-const DESKTOP = {
-  width: 1280,
-  height: 800
-};
-const PHONE = {
-  width: 375,
-  height: 800
-};
+const DESKTOP = { width: 1280, height: 800 };
+const PHONE = { width: 375, height: 800 };
 
 const region = (page: Page, name: string) => {
   return page.getByRole("region", { name });

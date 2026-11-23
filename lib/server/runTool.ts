@@ -56,10 +56,7 @@ const runTool = async (
   try {
     const execOptions = toExecOptions(options);
     const { stdout } = await execFileAsync(command, [...args], execOptions);
-    return {
-      ok: true,
-      stdout
-    };
+    return { ok: true, stdout };
   } catch (error) {
     return toFailure(error);
   }

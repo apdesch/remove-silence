@@ -9,10 +9,7 @@ type Range = { start: number; end: number };
 
 const SAMPLE_RATE = 16_000;
 const MINIMUM_SECONDS = 0.48;
-const fps25 = {
-  numerator: 25,
-  denominator: 1
-};
+const fps25 = { numerator: 25, denominator: 1 };
 
 const detectRegions = (
   samples: Float32Array,

@@ -56,11 +56,7 @@ const loadAudio = ({ samples, sampleRate }: LoadRequest): AnalysisResult => {
 };
 
 const replyOnly = (state: AnalysisState, reply: AnalysisReply) => {
-  return {
-    state,
-    reply,
-    transfer: []
-  };
+  return { state, reply, transfer: [] };
 };
 
 const detect = (state: AnalysisState, request: DetectRequest) => {
@@ -75,11 +71,7 @@ const detect = (state: AnalysisState, request: DetectRequest) => {
   }
 
   const ranges = detectSilence(state.levels, settings);
-  return replyOnly(state, {
-    type: "detected",
-    requestId,
-    ranges
-  });
+  return replyOnly(state, { type: "detected", requestId, ranges });
 };
 
 const handleAnalysisRequest = (

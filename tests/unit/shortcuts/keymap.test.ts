@@ -69,10 +69,7 @@ describe("resolveKeymap overrides", () => {
   });
 
   it("drops a later override that conflicts with an earlier one", () => {
-    const overrides = {
-      playPause: ["Q"],
-      toggleKeep: ["Q"]
-    };
+    const overrides = { playPause: ["Q"], toggleKeep: ["Q"] };
     const keymap = resolveKeymap(overrides, "other");
     expect(keymap.playPause).toEqual(["Q"]);
     expect(keymap.toggleKeep).toEqual(["T"]);

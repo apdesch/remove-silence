@@ -31,19 +31,10 @@ const formatClock = (clock: Clock, separator: string) => {
 
 const advanceClock = (clock: Clock, walk: Walk): Clock => {
   const { frames, seconds } = clock;
-  if (frames + 1 < walk.timebase) {
-    return {
-      ...clock,
-      frames: frames + 1
-    };
-  }
-  if (seconds + 1 < 60) {
-    return {
-      ...clock,
-      seconds: seconds + 1,
-      frames: 0
-    };
-  }
+  if (frames + 1 < walk.timebase) return { ...clock, frames: frames + 1 };
+
+  if (seconds + 1 < 60) return { ...clock, seconds: seconds + 1, frames: 0 };
+
   const totalMinutes = clock.hours * 60 + clock.minutes + 1;
   const keepsAllLabels = totalMinutes % 10 === 0;
   return {
@@ -63,38 +54,21 @@ const findFirstMismatch = (walk: Walk) => {
   for (let frameIndex = 0; frameIndex < framesPerDay; frameIndex += 1) {
     const expected = formatClock(clock, separator);
     const actual = framesToTimecode(frameIndex, rate, options);
-    if (actual !== expected) {
-      return {
-        frameIndex,
-        expected,
-        actual
-      };
-    }
+    if (actual !== expected) return { frameIndex, expected, actual };
+
     const parsed = timecodeToFrames(expected, rate);
-    if (parsed !== frameIndex) {
-      return {
-        frameIndex,
-        expected,
-        parsed
-      };
-    }
+    if (parsed !== frameIndex) return { frameIndex, expected, parsed };
+
     clock = advanceClock(clock, walk);
   }
   const expected = formatClock(midnight, separator);
   const actual = framesToTimecode(framesPerDay, rate, options);
   if (actual === expected) return null;
-  return {
-    frameIndex: framesPerDay,
-    expected,
-    actual
-  };
+  return { frameIndex: framesPerDay, expected, actual };
 };
 
 const ntsc = (frames: number) => {
-  return {
-    numerator: frames * 1000,
-    denominator: 1001
-  };
+  return { numerator: frames * 1000, denominator: 1001 };
 };
 
 describe("every frame of a 24-hour day matches a literal clock walk", () => {
@@ -130,10 +104,7 @@ describe("every frame of a 24-hour day matches a literal clock walk", () => {
 
   it("25 non-drop-frame (2,160,000 frames per day)", () => {
     const walk = {
-      rate: {
-        numerator: 25,
-        denominator: 1
-      },
+      rate: { numerator: 25, denominator: 1 },
       timebase: 25,
       droppedPerMinute: 0,
       framesPerDay: 2_160_000

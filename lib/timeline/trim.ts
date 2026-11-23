@@ -15,16 +15,10 @@ const moveEdge = (
   totalFrames: number
 ): Region => {
   const wholeFrame = Math.round(frame);
-  if (edge === "start") {
-    return {
-      ...region,
-      start: clamp(wholeFrame, 0, region.end - 1)
-    };
-  }
-  return {
-    ...region,
-    end: clamp(wholeFrame, region.start + 1, totalFrames)
-  };
+  const start = clamp(wholeFrame, 0, region.end - 1);
+  if (edge === "start") return { ...region, start };
+
+  return { ...region, end: clamp(wholeFrame, region.start + 1, totalFrames) };
 };
 
 const overlapsOrTouches = (first: Region, second: Region) => {

@@ -28,10 +28,7 @@ const readMedia = async (id: string) => {
   const json = await readJsonFile(paths.metadata);
   const parsed = mediaRecordSchema.safeParse(json);
   if (!parsed.success) return null;
-  return {
-    record: parsed.data,
-    paths
-  };
+  return { record: parsed.data, paths };
 };
 
 export type { MediaRecord };

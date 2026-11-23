@@ -121,10 +121,9 @@ const framesToTimecode = (
   if (!isWholeNonNegative(frameCount) || !isValidFrameRate(rate)) return null;
   if (dropFrame && !isDropFrameRate(rate)) return null;
   const timebase = getTimebase(rate);
-  const labelCount = dropFrame
-    ? addDroppedLabels(frameCount, timebase)
-    : frameCount;
-  return joinParts(splitFrames(labelCount, timebase), dropFrame);
+  if (!dropFrame) return joinParts(splitFrames(frameCount, timebase), false);
+  const labelCount = addDroppedLabels(frameCount, timebase);
+  return joinParts(splitFrames(labelCount, timebase), true);
 };
 
 const dropFrameToFrames = (

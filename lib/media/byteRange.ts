@@ -10,11 +10,7 @@ const rangePattern = /^bytes=(\d*)-(\d*)$/;
 const toPartial = (start: number, end: number, size: number): ByteRange => {
   const lastByte = Math.min(end, size - 1);
   if (start > lastByte) return INVALID;
-  return {
-    kind: "partial",
-    start,
-    end: lastByte
-  };
+  return { kind: "partial", start, end: lastByte };
 };
 
 const fromSuffix = (suffixLength: number, size: number) => {
@@ -27,10 +23,7 @@ const readRangeText = (header: string) => {
   const [, startText = "", endText = ""] = match ?? [];
   const isEmpty = startText === "" && endText === "";
   if (!match || isEmpty) return null;
-  return {
-    startText,
-    endText
-  };
+  return { startText, endText };
 };
 
 const parseByteRange = (header: string | null, size: number): ByteRange => {

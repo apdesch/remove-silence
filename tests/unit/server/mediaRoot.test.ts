@@ -14,10 +14,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await rm(sandbox, {
-    recursive: true,
-    force: true
-  });
+  await rm(sandbox, { recursive: true, force: true });
 });
 
 describe("resolveMediaRoot", () => {

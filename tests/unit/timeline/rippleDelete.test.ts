@@ -8,10 +8,7 @@ import {
 type Range = { start: number; end: number };
 
 const detectRegions = (ranges: readonly Range[]) => {
-  const action = {
-    type: "replaceRegions",
-    ranges
-  } as const;
+  const action = { type: "replaceRegions", ranges } as const;
   return timelineReducer(createTimelineDocument(1000), action);
 };
 
@@ -20,10 +17,7 @@ const rippleDelete = (document: TimelineDocument) => {
 };
 
 const toggleKeep = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, {
-    type: "toggleKeep",
-    id
-  });
+  return timelineReducer(document, { type: "toggleKeep", id });
 };
 
 const detected = detectRegions([
@@ -84,19 +78,13 @@ describe("rippleDelete", () => {
   it("does nothing when nothing is marked for removal", () => {
     const empty = detectRegions([]);
     expect(rippleDelete(empty)).toBe(empty);
-    const single = detectRegions([{
-      start: 10,
-      end: 20
-    }]);
+    const single = detectRegions([{ start: 10, end: 20 }]);
     const allKept = toggleKeep(single, "region-10");
     expect(rippleDelete(allKept)).toBe(allKept);
   });
 
   it("refuses to remove the whole file", () => {
-    const allSilent = detectRegions([{
-      start: 0,
-      end: 1000
-    }]);
+    const allSilent = detectRegions([{ start: 0, end: 1000 }]);
     expect(rippleDelete(allSilent)).toBe(allSilent);
   });
 

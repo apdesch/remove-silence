@@ -64,7 +64,8 @@ const mainKeyFromPress = ({ key, code }: KeyPress) => {
   const digit = /^Digit(\d)$/.exec(code)?.[1];
   if (digit) return digit;
   if (NAMED_CODES.has(code) || /^F\d{1,2}$/.test(code)) return code;
-  return code.length > 0 ? code : null;
+  if (code.length === 0) return null;
+  return code;
 };
 
 const comboFromPress = (press: KeyPress) => {

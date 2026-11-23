@@ -23,10 +23,7 @@ const format = {
 const probe = (streams: readonly object[], formatOverrides = {}) => {
   const output = JSON.stringify({
     streams,
-    format: {
-      ...format,
-      ...formatOverrides
-    }
+    format: { ...format, ...formatOverrides }
   });
   return parseProbeOutput(output);
 };
@@ -52,10 +49,7 @@ describe("parseProbeOutput", () => {
         codec: "h264",
         width: 1920,
         height: 1080,
-        frameRate: {
-          numerator: 24000,
-          denominator: 1001
-        },
+        frameRate: { numerator: 24000, denominator: 1001 },
         isVariableFrameRate: false
       },
       startTimecode: null
@@ -79,17 +73,11 @@ describe("parseProbeOutput", () => {
     };
     const { video } = infoOf([phoneVideo, audioStream]);
     expect(video?.isVariableFrameRate).toBe(true);
-    expect(video?.frameRate).toEqual({
-      numerator: 30000,
-      denominator: 1001
-    });
+    expect(video?.frameRate).toEqual({ numerator: 30000, denominator: 1001 });
   });
 
   it("falls back to the stream rate when the average is unknown", () => {
-    const unknownAverage = {
-      ...videoStream,
-      avg_frame_rate: "0/0"
-    };
+    const unknownAverage = { ...videoStream, avg_frame_rate: "0/0" };
     const { video } = infoOf([unknownAverage, audioStream]);
     expect(video?.frameRate.numerator).toBe(24000);
     expect(video?.isVariableFrameRate).toBe(false);
@@ -101,10 +89,7 @@ describe("parseProbeOutput", () => {
       tags: { timecode: "01:00:00;00" }
     };
     const { startTimecode } = infoOf([videoStream, audioStream, timecodeTrack]);
-    expect(startTimecode).toEqual({
-      text: "01:00:00;00",
-      dropFrame: true
-    });
+    expect(startTimecode).toEqual({ text: "01:00:00;00", dropFrame: true });
   });
 
   it("reads start timecode from the container and normalises dots", () => {
@@ -126,26 +111,17 @@ describe("parseProbeOutput", () => {
   });
 
   it("rejects files without audio", () => {
-    expect(probe([videoStream])).toEqual({
-      ok: false,
-      error: "no-audio"
-    });
+    expect(probe([videoStream])).toEqual({ ok: false, error: "no-audio" });
   });
 
   it("rejects missing or broken durations", () => {
-    const expected = {
-      ok: false,
-      error: "invalid-duration"
-    };
+    const expected = { ok: false, error: "invalid-duration" };
     expect(probe([audioStream], { duration: "N/A" })).toEqual(expected);
     expect(probe([audioStream], { duration: "0" })).toEqual(expected);
   });
 
   it("rejects output that is not ffprobe JSON", () => {
-    const expected = {
-      ok: false,
-      error: "unreadable"
-    };
+    const expected = { ok: false, error: "unreadable" };
     expect(parseProbeOutput("not json")).toEqual(expected);
     expect(parseProbeOutput('{"streams": "nope"}')).toEqual(expected);
   });

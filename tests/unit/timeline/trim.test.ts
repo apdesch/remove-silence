@@ -36,23 +36,13 @@ const firstRegion = (edge: "start" | "end", frame: number) => {
 };
 
 const ranges = (document: typeof detected) => {
-  return document.regions.map(({ id, start, end }) => ({
-    id,
-    start,
-    end
-  }));
+  return document.regions.map(({ id, start, end }) => ({ id, start, end }));
 };
 
 describe("trimRegion", () => {
   it("moves either edge", () => {
-    expect(firstRegion("start", 120)).toMatchObject({
-      start: 120,
-      end: 200
-    });
-    expect(firstRegion("end", 180)).toMatchObject({
-      start: 100,
-      end: 180
-    });
+    expect(firstRegion("start", 120)).toMatchObject({ start: 120, end: 200 });
+    expect(firstRegion("end", 180)).toMatchObject({ start: 100, end: 180 });
   });
 
   it("rounds to whole frames", () => {
@@ -60,14 +50,8 @@ describe("trimRegion", () => {
   });
 
   it("keeps at least one frame and stays inside the file", () => {
-    expect(firstRegion("start", 500)).toMatchObject({
-      start: 199,
-      end: 200
-    });
-    expect(firstRegion("end", 50)).toMatchObject({
-      start: 100,
-      end: 101
-    });
+    expect(firstRegion("start", 500)).toMatchObject({ start: 199, end: 200 });
+    expect(firstRegion("end", 50)).toMatchObject({ start: 100, end: 101 });
     expect(firstRegion("start", -40)?.start).toBe(0);
     expect(trim("region-600", "end", 5000).regions[2]?.end).toBe(1000);
   });

@@ -91,7 +91,8 @@ const parseOverride = (value: unknown): readonly string[] | null => {
   const isValid = combos.every((combo) => {
     return combo !== null && !isReservedCombo(combo);
   });
-  return isValid ? (combos as string[]) : null;
+  if (!isValid) return null;
+  return combos as string[];
 };
 
 const readOverrides = (overrides: unknown) => {
@@ -121,10 +122,7 @@ const claimOverrides = (
     keymap[actionId] = combos;
     for (const combo of combos) claimed.add(combo);
   }
-  return {
-    claimed,
-    keymap
-  };
+  return { claimed, keymap };
 };
 
 const claimDefaults = (claim: Claim, platform: Platform) => {

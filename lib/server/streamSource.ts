@@ -7,16 +7,9 @@ import type { MediaRecord } from "./readMedia";
 type StreamableRange = Exclude<ByteRange, { kind: "invalid" }>;
 
 const toBounds = (range: StreamableRange, size: number) => {
-  if (range.kind === "full") {
-    return {
-      start: 0,
-      end: size - 1
-    };
-  }
-  return {
-    start: range.start,
-    end: range.end
-  };
+  if (range.kind === "full") return { start: 0, end: size - 1 };
+
+  return { start: range.start, end: range.end };
 };
 
 const contentRangeHeader = (
@@ -56,10 +49,7 @@ const streamSource = (
 
 const rangeNotSatisfiable = (sizeBytes: number) => {
   const headers = { "Content-Range": `bytes */${sizeBytes}` };
-  return new Response(null, {
-    status: 416,
-    headers
-  });
+  return new Response(null, { status: 416, headers });
 };
 
 export { rangeNotSatisfiable, streamSource };

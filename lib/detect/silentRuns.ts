@@ -11,10 +11,7 @@ type WindowRun = Readonly<{ startWindow: number; endWindow: number }>;
 const FLOAT_TOLERANCE = 1e-6;
 
 const openRun = (windowIndex: number) => {
-  return {
-    startWindow: windowIndex,
-    endWindow: windowIndex + 1
-  };
+  return { startWindow: windowIndex, endWindow: windowIndex + 1 };
 };
 
 const findWindowRuns = (levels: Float32Array, thresholdDb: number) => {

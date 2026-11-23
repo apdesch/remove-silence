@@ -5,10 +5,7 @@ import {
   parseThemeId
 } from "@/lib/theme/themeSettings";
 
-type FakeRoot = {
-  dataset: Record<string, string>;
-  classes: Set<string>;
-};
+type FakeRoot = { dataset: Record<string, string>; classes: Set<string>; };
 
 const runScript = (stored: Record<string, string>, storageThrows = false) => {
   const root: FakeRoot = {
@@ -54,10 +51,7 @@ describe("buildThemeScript", () => {
       "remove-silence.theme": "nord",
       "remove-silence.appearance": "dark"
     });
-    expect(root.dataset).toEqual({
-      theme: "nord",
-      appearance: "dark"
-    });
+    expect(root.dataset).toEqual({ theme: "nord", appearance: "dark" });
     expect([...root.classes]).toEqual(["dark"]);
   });
 

@@ -7,11 +7,7 @@ type History<Snapshot> = Readonly<{
 const HISTORY_LIMIT = 200;
 
 const createHistory = <Snapshot>(present: Snapshot): History<Snapshot> => {
-  return {
-    past: [],
-    present,
-    future: []
-  };
+  return { past: [], present, future: [] };
 };
 
 const commit = <Snapshot>(

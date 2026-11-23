@@ -13,10 +13,7 @@ test.describe("POST /api/media", () => {
       fileName: "take 1.mp4",
       info: {
         video: {
-          frameRate: {
-            numerator: 25,
-            denominator: 1
-          }
+          frameRate: { numerator: 25, denominator: 1 }
         }
       }
     });

@@ -19,14 +19,12 @@ const isErrorCode = (value: unknown): value is ErrorCode => {
 };
 
 const getErrorMessage = (code: unknown) => {
-  return isErrorCode(code) ? ERROR_MESSAGES[code] : ERROR_MESSAGES.unexpected;
+  if (!isErrorCode(code)) return ERROR_MESSAGES.unexpected;
+  return ERROR_MESSAGES[code];
 };
 
 const errorResponse = (code: ErrorCode, status: number) => {
-  const body = {
-    error: code,
-    message: ERROR_MESSAGES[code]
-  };
+  const body = { error: code, message: ERROR_MESSAGES[code] };
   return Response.json(body, { status });
 };
 

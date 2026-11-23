@@ -25,11 +25,7 @@ describe("comboFromPress", () => {
   });
 
   it("orders modifiers as Ctrl, Alt, Shift, Meta", () => {
-    const held = {
-      metaKey: true,
-      shiftKey: true,
-      ctrlKey: true
-    };
+    const held = { metaKey: true, shiftKey: true, ctrlKey: true };
     expect(comboFromPress(press("Z", "KeyZ", held))).toBe("Ctrl+Shift+Meta+Z");
   });
 

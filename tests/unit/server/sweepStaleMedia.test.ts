@@ -29,10 +29,7 @@ const createFolder = async (name: string, ageMs: number) => {
 afterAll(async () => {
   const names = [staleId, freshId, otherFolder];
   await Promise.all(names.map((name) => {
-    return rm(join(MEDIA_ROOT, name), {
-      recursive: true,
-      force: true
-    });
+    return rm(join(MEDIA_ROOT, name), { recursive: true, force: true });
   }));
 });
 

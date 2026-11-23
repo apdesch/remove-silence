@@ -16,7 +16,8 @@ const sanitizeFileName = (raw: string | null) => {
   const cleaned = baseName.replace(controlCharacters, "").trim();
   const truncated = cleaned.slice(0, MAX_LENGTH);
   const isUsable = truncated.length > 0 && !DOT_NAMES.has(truncated);
-  return isUsable ? truncated : FALLBACK_NAME;
+  if (!isUsable) return FALLBACK_NAME;
+  return truncated;
 };
 
 export default sanitizeFileName;

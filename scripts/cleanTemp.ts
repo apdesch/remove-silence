@@ -26,10 +26,7 @@ const findTestFolders = async () => {
 const cleanTemp = async () => {
   const folders = await findTestFolders();
   await Promise.all(folders.map((name) => {
-    return rm(join(tmpdir(), name), {
-      recursive: true,
-      force: true
-    });
+    return rm(join(tmpdir(), name), { recursive: true, force: true });
   }));
   const summary = folders.length > 0 ? folders.join(", ") : "nothing to remove";
   console.log(`Removed test folders from ${tmpdir()}: ${summary}`);

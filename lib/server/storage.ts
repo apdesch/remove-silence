@@ -35,10 +35,7 @@ const createMediaId = async () => {
 const removeMedia = async (id: string) => {
   const paths = getMediaPaths(id);
   if (!paths) return;
-  await rm(paths.directory, {
-    recursive: true,
-    force: true
-  });
+  await rm(paths.directory, { recursive: true, force: true });
 };
 
 const limitSize = (maxBytes: number) => {
@@ -56,10 +53,7 @@ const limitSize = (maxBytes: number) => {
 };
 
 const openNewFile = (destination: string) => {
-  return createWriteStream(destination, {
-    flags: "wx",
-    mode: 0o600
-  });
+  return createWriteStream(destination, { flags: "wx", mode: 0o600 });
 };
 
 const toSaveFailure = (error: unknown): SaveResult => {

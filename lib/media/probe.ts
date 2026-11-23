@@ -61,10 +61,7 @@ const parseFrameRate = (text?: string): FrameRate | null => {
   const numerator = Number(match?.[1]);
   const denominator = Number(match?.[2]);
   if (!(numerator > 0) || !(denominator > 0)) return null;
-  return {
-    numerator,
-    denominator
-  };
+  return { numerator, denominator };
 };
 
 const toFramesPerSecond = (rate: FrameRate) => {
@@ -131,7 +128,9 @@ const readAudio = (streams: readonly ProbeStream[]) => {
 
 const readDuration = (duration?: string) => {
   const seconds = Number(duration);
-  return seconds > 0 && Number.isFinite(seconds) ? seconds : null;
+  const isUsable = seconds > 0 && Number.isFinite(seconds);
+  if (!isUsable) return null;
+  return seconds;
 };
 
 const findVideoStream = (streams: readonly ProbeStream[]) => {
@@ -157,10 +156,7 @@ const parseJson = (text: string): unknown => {
 };
 
 const fail = (error: ProbeError) => {
-  return {
-    ok: false,
-    error
-  } as const;
+  return { ok: false, error } as const;
 };
 
 const buildInfo = (
@@ -189,10 +185,7 @@ const parseProbeOutput = (output: string): ProbeResult => {
   const durationSeconds = readDuration(parsed.data.format?.duration);
   if (durationSeconds === null) return fail("invalid-duration");
 
-  return {
-    ok: true,
-    info: buildInfo(parsed.data, audio, durationSeconds)
-  };
+  return { ok: true, info: buildInfo(parsed.data, audio, durationSeconds) };
 };
 
 export type { ProbeResult };

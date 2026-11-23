@@ -4,10 +4,7 @@ import type { Region } from "./reducer";
 const byStart = (first: Region, second: Region) => first.start - second.start;
 
 const range = (start: number, end: number): FrameRange => {
-  return {
-    start,
-    end
-  };
+  return { start, end };
 };
 
 const computeKeptRanges = (

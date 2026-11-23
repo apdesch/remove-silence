@@ -1,9 +1,8 @@
 type Header = Readonly<{ key: string; value: string }>;
 
 const buildContentSecurityPolicy = (isDevelopment: boolean) => {
-  const scriptSources = isDevelopment
-    ? "'self' 'unsafe-inline' 'unsafe-eval'"
-    : "'self' 'unsafe-inline'";
+  const evalSource = isDevelopment ? " 'unsafe-eval'" : "";
+  const scriptSources = `'self' 'unsafe-inline'${evalSource}`;
   return [
     "default-src 'self'",
     `script-src ${scriptSources}`,
@@ -32,10 +31,7 @@ const buildSecurityHeaders = (isDevelopment: boolean): readonly Header[] => {
     "Content-Security-Policy": buildContentSecurityPolicy(isDevelopment),
     ...FIXED_HEADERS
   };
-  return Object.entries(values).map(([key, value]) => ({
-    key,
-    value
-  }));
+  return Object.entries(values).map(([key, value]) => ({ key, value }));
 };
 
 export default buildSecurityHeaders;

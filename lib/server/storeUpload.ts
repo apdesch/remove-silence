@@ -24,10 +24,7 @@ type SavedSource = Readonly<{ id: string; source: string }>;
 type MediaInfo = Extract<ProbeResult, { ok: true }>["info"];
 
 const fail = (error: UploadError) => {
-  return {
-    ok: false,
-    error
-  } as const;
+  return { ok: false, error } as const;
 };
 
 const checkRequest = (request: Request, maxBytes: number) => {
@@ -40,10 +37,7 @@ const checkRequest = (request: Request, maxBytes: number) => {
 const reserveMediaFolder = async () => {
   const id = await createMediaId();
   if (!id) return null;
-  return {
-    id,
-    source: getMediaPaths(id)?.source ?? ""
-  };
+  return { id, source: getMediaPaths(id)?.source ?? "" };
 };
 
 const saveSource = async (request: Request, maxBytes: number) => {
@@ -52,12 +46,7 @@ const saveSource = async (request: Request, maxBytes: number) => {
 
   const body = request.body as unknown as ReadableStream<Uint8Array>;
   const saved = await saveStream(body, folder.source, maxBytes);
-  if (saved === "saved") {
-    return {
-      ok: true,
-      ...folder
-    } as const;
-  }
+  if (saved === "saved") return { ok: true, ...folder } as const;
 
   await removeMedia(folder.id);
   return fail(saved);
@@ -82,10 +71,7 @@ const recordMedia = async (
     info
   };
   await writeMetadata(saved.id, media);
-  return {
-    ok: true,
-    media
-  } as const;
+  return { ok: true, media } as const;
 };
 
 const storeUpload = async (request: Request) => {

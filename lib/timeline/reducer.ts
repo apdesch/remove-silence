@@ -89,10 +89,7 @@ const rippleDelete = (document: TimelineDocument): TimelineDocument => {
   const removesNothing = isWholeFile(cuts, document.totalFrames);
   const isCut = document.cuts !== null;
   if (isCut || cuts.length === 0 || removesNothing) return document;
-  return {
-    ...document,
-    cuts
-  };
+  return { ...document, cuts };
 };
 
 const trim = (document: TimelineDocument, action: TrimAction) => {
@@ -100,10 +97,7 @@ const trim = (document: TimelineDocument, action: TrimAction) => {
   const { regions, totalFrames } = document;
   const trimmed = trimRegion(regions, id, edge, frame, totalFrames);
   if (trimmed === regions) return document;
-  return {
-    ...document,
-    regions: trimmed
-  };
+  return { ...document, regions: trimmed };
 };
 
 const editRegion = (document: TimelineDocument, action: RegionAction) => {
