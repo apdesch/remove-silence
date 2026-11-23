@@ -163,3 +163,13 @@ through a pull request with required CI. Day branches become pull requests.
 **Considered:** staying local with day-branch merges; moving to GitHub straight away.
 **Why:** it mirrors a real team's workflow and adds CI and an issue history. Waiting for a working app keeps the early
 churn out of the public history. Repository name and visibility are confirmed before publishing.
+
+## 26. A fixed CSP instead of nonces
+**Chose:** security headers from `next.config.ts` on every route: a CSP allowing only this app (`frame-ancestors 'none'`,
+`connect-src 'self'`, `media-src 'self' blob:`, inline scripts allowed, `eval` in development only), plus
+`X-Frame-Options: DENY`, `nosniff`, `no-referrer` and a restrictive `Permissions-Policy`. No
+`upgrade-insecure-requests`, because the app runs on plain http at 127.0.0.1.
+**Considered:** per-request nonces through `proxy.ts`, as Next's guide recommends for strict CSPs.
+**Why:** nonces force dynamic rendering of every page and add proxy plumbing, to defend against injected scripts in a
+local app that never renders user-written HTML. The real risk found in review was clickjacking, which
+`frame-ancestors` closes.
