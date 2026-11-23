@@ -3,6 +3,8 @@
 # Remove Silence: working rules
 
 - `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the code.
+- Keep `docs/SYSTEM_DESIGN.md` current: any change to a flow, route, pipeline step or formula updates its diagram or
+  section in the same commit.
 - Record every notable decision (product, architecture, tooling or code rules) in `docs/DECISIONS.md`: what we
   chose, what we considered, and why. Brief entries, newest last.
 - Code style (PLAN.md §3, mostly enforced by ESLint). The goal: code that reads as if the user wrote it.
@@ -15,6 +17,8 @@
   - Components are typed with `FC`: `const SiteHeader: FC<SiteHeaderProps> = (props) => …`.
   - Simple `if` on one line: `if (!file) return null;`. If it won't fit, name the condition first
     (`const isLocked = …; if (isLocked) return document;`) instead of breaking the line.
+  - Plain types, no TypeScript tricks: no `as const`, `as` assertions, `satisfies`, non-null `!`, or derived types
+    (`Extract`, `ReturnType`, `keyof typeof`). Write a named type and annotate. `readonly` is welcome.
   - Few ternaries: prefer early returns, or `&&` in JSX. A ternary only picks between two simple values; never nested.
   - Lines are at most 80 columns (URLs, regexes, class strings and `eslint-disable` comments excepted).
   - Short objects (up to 3 simple properties) stay on one line when they fit; otherwise one property per line.
@@ -34,17 +38,26 @@
   - Write coordinators like `storeUpload`: each step is a named function, followed by its one-line early return,
     with a blank line between steps. Detail (validation, cleanup, building objects) lives inside the steps.
   - Long Tailwind class lists go in a named single-string constant (`triggerClassName`).
+- **Timecode never drifts (strict).** Every length, position and timecode comes from exact counts, never an estimate:
+  decoded samples for audio (ffmpeg's decode, MP3 padding removed), the video track's own frames for video (packets
+  counted while probing), held as integer frames. Never take a length from the container's duration or the browser's
+  media clock when an exact count exists. Audio-only playback streams ffmpeg's decoded WAV so the browser plays the
+  same samples detection and export use. Any change touching timing ships with a test pinning exact values.
+- **Spend the user's usage carefully** (Claude Pro, 5-hour limits). Run only the affected tests while working and the
+  full `pnpm verify` once before the day's review. Keep command output to the lines that matter, don't re-read files
+  already in context, keep messages short, and put nice-to-haves in the backlog instead of building them on the spot.
 - Performance: no needless re-renders; memoise derived data; keep hot paths lean.
 - Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
   default state.
 - No unused code or dependencies (`pnpm knip`). Add a dependency only in the commit that first uses it. Pin exact versions.
 - Git hooks enforce the checks: pre-commit runs typecheck, lint, knip and unit tests; pre-push runs `pnpm verify` and
-  fails on any build warning. Never bypass them with `--no-verify`. Still run `pnpm verify` before proposing a commit. **Never commit without showing the user the diff and getting approval.**
+  fails on any build warning. Never bypass them with `--no-verify`. Still run `pnpm verify` before proposing commits. **Never commit without showing the user the diff and getting approval.**
 - Small, easy-to-review commits: one concern each, aiming for under ~10 files and ~300 hand-written lines. Split
   milestones into several commits. Generated files (lockfile) are called out so they can be skimmed.
 - Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
   ("add theme menu + toggle that applies it + its unit tests" is one commit; "add theme menu, fix typo" is two).
 - A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
-  per day (`sprint<N>/<day>-<topic>`), the user reviews each commit, then it's merged into `main` with `--no-ff`.
+  per day (`sprint<N>/<day>-<topic>`), the user reviews the day's commits together (one diff, one approval), then they're committed and the branch is
+  merged into `main` with `--no-ff`.
   After each merge, run `pnpm clean:temp` to remove test leftovers from the temp folder.
 - Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.

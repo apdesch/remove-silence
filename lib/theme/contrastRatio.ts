@@ -9,9 +9,9 @@ const toLinear = (channel: number) => {
 const relativeLuminance = (hex: string) => {
   const match = hexPattern.exec(hex);
   if (!match) return null;
-  const [red, green, blue] = match.slice(1).map((pair) => {
+  const [red = 0, green = 0, blue = 0] = match.slice(1).map((pair) => {
     return toLinear(Number.parseInt(pair, 16));
-  }) as [number, number, number];
+  });
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
 

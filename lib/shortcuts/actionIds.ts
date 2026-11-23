@@ -1,8 +1,11 @@
-import defaultKeymap from "./defaultKeymap";
+import defaultKeymap, { type ActionId } from "./defaultKeymap";
 
-type ActionId = keyof typeof defaultKeymap;
+const isActionId = (key: string): key is ActionId => {
+  return Object.hasOwn(defaultKeymap, key);
+};
 
-const actionIds = Object.keys(defaultKeymap) as readonly ActionId[];
+const actionIds: readonly ActionId[] = Object.keys(defaultKeymap).filter(
+  isActionId,
+);
 
-export type { ActionId };
 export default actionIds;

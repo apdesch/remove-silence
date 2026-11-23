@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import fixtureSegments from "./fixtureSegments";
-import fixturePath from "./fixturePath";
-import silenceRanges from "./silenceRanges";
-import totalSeconds from "./totalSeconds";
-import fixtureDirectory from "./fixtureDirectory";
+import fixtureSegments from "./fixtureSegments.ts";
+import fixturePath from "./fixturePath.ts";
+import silenceRanges from "./silenceRanges.ts";
+import totalSeconds from "./totalSeconds.ts";
+import fixtureDirectory from "./fixtureDirectory.ts";
 
 type TimeRange = Readonly<{ start: number; end: number }>;
 
@@ -59,6 +59,7 @@ const makeFixtures = () => {
   mkdirSync(fixtureDirectory, { recursive: true });
   makeAudioFile("tone-silence.wav", false);
   makeAudioFile("tone-silence-noisy.wav", true);
+  makeAudioFile("tone-silence.mp3", false);
   makeVideoFile("tone-silence.mp4", "25", []);
   const dropFrameTimecode = ["-timecode", "01:00:00;00"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);

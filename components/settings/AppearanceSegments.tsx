@@ -1,17 +1,20 @@
 import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import keepMenuOpen from "@/components/ui/keepMenuOpen";
 import useTheme from "@/components/theme/useTheme";
+import type { Appearance } from "@/lib/theme/appearances";
 import parseAppearance from "@/lib/theme/parseAppearance";
 
-const appearanceOptions = [
+type AppearanceOption = { value: Appearance; label: string; Icon: LucideIcon };
+
+const appearanceOptions: readonly AppearanceOption[] = [
   { value: "system", label: "System", Icon: Monitor },
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
-] as const;
+];
 
-type SegmentProps = { option: (typeof appearanceOptions)[number] };
+type SegmentProps = { option: AppearanceOption };
 
 const segmentClassName = "flex cursor-default items-center justify-center gap-1.5 rounded-md px-2 py-1 text-sm outline-none select-none data-highlighted:ring-2 data-highlighted:ring-ring data-[state=checked]:bg-card data-[state=checked]:shadow-sm";
 

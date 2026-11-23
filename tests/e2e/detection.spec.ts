@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import detectSilence from "@/lib/detect/detectSilence";
 import toFrameRegions from "@/lib/detect/toFrameRegions";
 import computeWindowLevels from "@/lib/detect/computeWindowLevels";
@@ -58,7 +58,7 @@ const expectClose = (
 };
 
 const analyse = async (
-  request: Parameters<typeof fetchPcm>[0],
+  request: APIRequestContext,
   fixture: string,
   thresholdDb: number,
 ) => {

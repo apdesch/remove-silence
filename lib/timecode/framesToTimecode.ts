@@ -16,13 +16,17 @@ type TimecodeParts = Readonly<{
 
 type TimecodeOptions = Readonly<{ dropFrame?: boolean }>;
 
-type DropFrameBlocks = ReturnType<typeof getDropFrameBlockSizes>;
+type DropFrameBlocks = Readonly<{
+  dropped: number;
+  framesPerMinute: number;
+  framesPerTenMinutes: number;
+}>;
 
 const isWholeNonNegative = (value: number) => {
   return Number.isSafeInteger(value) && value >= 0;
 };
 
-const getDropFrameBlockSizes = (timebase: number) => {
+const getDropFrameBlockSizes = (timebase: number): DropFrameBlocks => {
   const dropped = getDroppedPerMinute(timebase);
   return {
     dropped,

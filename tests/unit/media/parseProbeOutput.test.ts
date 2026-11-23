@@ -125,4 +125,43 @@ describe("parseProbeOutput", () => {
     expect(parseProbeOutput("not json")).toEqual(expected);
     expect(parseProbeOutput('{"streams": "nope"}')).toEqual(expected);
   });
+
+  describe("video length comes from the video track's frames", () => {
+    const paddedAudio = { duration: "10.900000" };
+    const pal = {
+      ...videoStream,
+      r_frame_rate: "25/1",
+      avg_frame_rate: "25/1",
+    };
+    const lengthOf = (stream: object) => {
+      return infoOf([stream, audioStream], paddedAudio).durationSeconds;
+    };
+
+    it("uses the packets counted while probing", () => {
+      const counted = { ...pal, nb_read_packets: "272", nb_frames: "999" };
+      const info = infoOf([counted, audioStream], paddedAudio);
+      expect(info.durationSeconds).toBe(10.88);
+    });
+
+    it("falls back to the stored frame count", () => {
+      const stored = { ...pal, nb_frames: "272" };
+      expect(lengthOf(stored)).toBe(10.88);
+    });
+
+    it("falls back to the track's own length, snapped to frames", () => {
+      const timed = { ...pal, duration: "10.879" };
+      expect(lengthOf(timed)).toBe(10.88);
+    });
+
+    it("counts 29.97 frames without rounding drift", () => {
+      const ntsc = {
+        ...videoStream,
+        r_frame_rate: "30000/1001",
+        avg_frame_rate: "30000/1001",
+        nb_read_packets: "326",
+      };
+      const info = infoOf([ntsc, audioStream], paddedAudio);
+      expect(info.durationSeconds * 30000 / 1001).toBeCloseTo(326, 9);
+    });
+  });
 });

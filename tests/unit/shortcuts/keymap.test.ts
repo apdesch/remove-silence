@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Platform } from "@/lib/shortcuts/getComboLabelParts";
 import findConflict from "@/lib/shortcuts/findConflict";
 import isReservedCombo from "@/lib/shortcuts/isReservedCombo";
 import needsWarning from "@/lib/shortcuts/needsWarning";
@@ -16,8 +17,9 @@ describe("resolveKeymap defaults", () => {
   });
 
   it("never binds one combo to two actions", () => {
-    ["other", "mac"].forEach((platform) => {
-      const keymap = resolveKeymap({}, platform as "other" | "mac");
+    const platforms: readonly Platform[] = ["other", "mac"];
+    platforms.forEach((platform) => {
+      const keymap = resolveKeymap({}, platform);
       const combos = Object.values(keymap).flat();
       expect(new Set(combos).size).toBe(combos.length);
     });

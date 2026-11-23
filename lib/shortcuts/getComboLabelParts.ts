@@ -21,7 +21,6 @@ const keyLabels: Readonly<Record<string, string>> = {
   Backquote: "`",
 };
 
-type Modifier = (typeof modifierOrder)[number];
 
 type PlatformLabels = Readonly<Record<Platform, readonly string[]>>;
 
@@ -36,7 +35,7 @@ const getComboLabelParts = (combo: string, platform: Platform) => {
   const parts = normalized.split("+");
   const mainKey = parts.at(-1) ?? "";
   const modifierLabels = parts.slice(0, -1).map((modifier) => {
-    const index = modifierOrder.indexOf(modifier as Modifier);
+    const index = modifierOrder.findIndex((name) => name === modifier);
     return modifierLabelsByPlatform[platform][index] ?? modifier;
   });
   return [...modifierLabels, keyLabels[mainKey] ?? mainKey];

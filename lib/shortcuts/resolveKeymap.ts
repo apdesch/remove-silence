@@ -3,7 +3,7 @@ import type { Platform } from "./getComboLabelParts";
 import isReservedCombo from "./isReservedCombo";
 import actionIds from "./actionIds";
 import defaultKeymap from "./defaultKeymap";
-import type { ActionId } from "./actionIds";
+import type { ActionId } from "./defaultKeymap";
 
 type Keymap = Readonly<Record<ActionId, readonly string[]>>;
 
@@ -21,25 +21,27 @@ const resolvePlatformModifier = (combo: string, platform: Platform) => {
 
 const parseOverride = (value: unknown): readonly string[] | null => {
   if (!Array.isArray(value) || value.length > maxBindings) return null;
-  const combos = value.map((item) => {
-    return typeof item === "string" ? normalizeCombo(item) : null;
-  });
-  const isValid = combos.every((combo) => {
-    return combo !== null && !isReservedCombo(combo);
-  });
-  if (!isValid) return null;
-  return combos as string[];
+  const combos: string[] = [];
+  for (const item of value) {
+    const combo = typeof item === "string" ? normalizeCombo(item) : null;
+    if (combo === null || isReservedCombo(combo)) return null;
+    combos.push(combo);
+  }
+  return combos;
+};
+
+const readOverride = (overrides: unknown, actionId: ActionId): unknown => {
+  if (typeof overrides !== "object" || overrides === null) return undefined;
+  return Reflect.get(overrides, actionId);
 };
 
 const readOverrides = (overrides: unknown) => {
-  const isObject = typeof overrides === "object" && overrides !== null;
-  const source = isObject ? (overrides as Record<string, unknown>) : {};
-  return new Map(
-    actionIds.flatMap((actionId) => {
-      const combos = parseOverride(source[actionId]);
-      return combos ? [[actionId, combos] as const] : [];
-    }),
-  );
+  const entries: [ActionId, readonly string[]][] = [];
+  for (const actionId of actionIds) {
+    const combos = parseOverride(readOverride(overrides, actionId));
+    if (combos) entries.push([actionId, combos]);
+  }
+  return new Map(entries);
 };
 
 const resolveDefaults = (actionId: ActionId, platform: Platform) => {
@@ -61,18 +63,28 @@ const claimOverrides = (
   return { claimed, keymap };
 };
 
-const claimDefaults = (claim: Claim, platform: Platform) => {
+const freeDefaults = (
+  actionId: ActionId,
+  platform: Platform,
+  claimed: ReadonlySet<string>,
+) => {
+  return resolveDefaults(actionId, platform).filter((combo) => {
+    return !claimed.has(combo);
+  });
+};
+
+// Every action ends up with its override if it has one, otherwise the
+// defaults no override has already claimed.
+const claimDefaults = (claim: Claim, platform: Platform): Keymap => {
   const claimed = new Set(claim.claimed);
-  const keymap = { ...claim.keymap };
+  const keymap: Record<ActionId, readonly string[]> = { ...defaultKeymap };
   for (const actionId of actionIds) {
-    if (actionId in keymap) continue;
-    const free = resolveDefaults(actionId, platform).filter((combo) => {
-      return !claimed.has(combo);
-    });
-    keymap[actionId] = free;
-    for (const combo of free) claimed.add(combo);
+    const combos =
+      claim.keymap[actionId] ?? freeDefaults(actionId, platform, claimed);
+    keymap[actionId] = combos;
+    for (const combo of combos) claimed.add(combo);
   }
-  return keymap as Keymap;
+  return keymap;
 };
 
 const resolveKeymap = (overrides: unknown, platform: Platform): Keymap => {

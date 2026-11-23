@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
+import handleAnalysisRequest, {
+  type AnalysisRequest,
+} from "@/lib/analysis/handleAnalysisRequest";
 import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
 
 const sampleRate = 16_000;
@@ -45,7 +47,7 @@ describe("handleAnalysisRequest: load", () => {
 describe("handleAnalysisRequest: detect", () => {
   it("finds the silence in the loaded audio", () => {
     const { state } = load();
-    const request = { type: "detect", requestId: 7, settings } as const;
+    const request: AnalysisRequest = { type: "detect", requestId: 7, settings };
     const { reply, transfer } = handleAnalysisRequest(state, request);
     expect(reply).toEqual({
       type: "detected",
@@ -57,12 +59,12 @@ describe("handleAnalysisRequest: detect", () => {
 
   it("keeps the measured audio between requests", () => {
     const { state } = load();
-    const request = { type: "detect", requestId: 1, settings } as const;
+    const request: AnalysisRequest = { type: "detect", requestId: 1, settings };
     expect(handleAnalysisRequest(state, request).state).toBe(state);
   });
 
   it("reports when no audio has been loaded", () => {
-    const request = { type: "detect", requestId: 3, settings } as const;
+    const request: AnalysisRequest = { type: "detect", requestId: 3, settings };
     const { reply } = handleAnalysisRequest(initialAnalysisState, request);
     expect(reply).toEqual({ type: "error", requestId: 3, error: "not-loaded" });
   });

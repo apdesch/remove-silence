@@ -9,6 +9,7 @@ type ThemeColors = Readonly<{
   primaryForeground: string;
   ring: string;
   wave: string;
+  waveUnplayed?: string;
   waveSilent: string;
   silence: string;
 }>;
@@ -162,6 +163,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#ffffff",
       ring: "#4b6d97",
       wave: "#5e81ac",
+      waveUnplayed: "#3b4252",
       waveSilent: "#c7cfdc",
       silence: "#bf616a",
     },
@@ -176,6 +178,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#2e3440",
       ring: "#88c0d0",
       wave: "#81a1c1",
+      waveUnplayed: "#aeb3bb",
       waveSilent: "#4c566a",
       silence: "#bf616a",
     },
@@ -226,6 +229,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#ffffff",
       ring: "#286983",
       wave: "#56949f",
+      waveUnplayed: "#6e6a86",
       waveSilent: "#dfdad9",
       silence: "#b4637a",
     },
@@ -258,6 +262,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#ffffff",
       ring: "#005fb8",
       wave: "#0067c0",
+      waveUnplayed: "#5f5f5f",
       waveSilent: "#d1d1d1",
       silence: "#c42b1c",
     },
@@ -272,6 +277,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#000000",
       ring: "#60cdff",
       wave: "#4cc2ff",
+      waveUnplayed: "#c5c5c5",
       waveSilent: "#4a4a4a",
       silence: "#ff99a4",
     },
@@ -290,6 +296,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#ffffff",
       ring: "#0066cc",
       wave: "#007aff",
+      waveUnplayed: "#6e6e73",
       waveSilent: "#d2d2d7",
       silence: "#ff3b30",
     },
@@ -304,6 +311,7 @@ const themes: readonly Theme[] = [
       primaryForeground: "#ffffff",
       ring: "#0a84ff",
       wave: "#0a84ff",
+      waveUnplayed: "#a1a1a6",
       waveSilent: "#48484a",
       silence: "#ff453a",
     },

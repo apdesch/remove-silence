@@ -13,6 +13,8 @@ type WorkerScope = Readonly<{
   postMessage: (message: AnalysisReply, transfer: ArrayBuffer[]) => void;
 }>;
 
+// The project's TypeScript lib types globalThis as a window, not a worker.
+// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 const scope = globalThis as unknown as WorkerScope;
 
 const startAnalysisWorker = () => {

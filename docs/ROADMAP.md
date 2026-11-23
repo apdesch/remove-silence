@@ -130,6 +130,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 ### Mon — Editing workflow
 - `feat(edit): add ripple delete action and stats line`
 - `feat(playback): add skip-silence preview and silence navigation`
+  - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
 - `feat(shortcuts): add global keyboard handler`
 - `docs: write the reverse playback spec`
   - `docs/REVERSE_PLAYBACK.md`, written before any code and approved by the user before the build starts. It stands
@@ -224,9 +225,17 @@ every change merged through a reviewed pull request.
 ### Wed — Release
 - `chore: release v1.0.0`
 
+### After release — Postmortem
+- A discussion, not code. What worked and what didn't, then recommendations for the next project: which skills,
+  agents, workflows and processes to use, and how to plan better from the brainstorming stage.
+- Next time, planning runs like an early-stage startup of two to five people: features, user flows, architecture
+  diagrams and flow charts are drawn and agreed before any code is written.
+
 ---
 
 ## Phase 2 backlog
 
 Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
-cap simultaneous ffmpeg processes (Sprint 2 security review, low).
+cap simultaneous ffmpeg processes (Sprint 2 security review, low) · **proxies for files the browser can't play**
+(ProRes, DNxHR, MXF…; frame-exact H.264 playback copy, originals still used for detection and export; clear message
+for BRAW/R3D, which ffmpeg can't read). Design in PLAN.md §5, copy in DESIGN_SPEC.md §10.

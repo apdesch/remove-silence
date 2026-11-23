@@ -224,3 +224,23 @@ snippet at each stop, which is how most web editors fake it; full WebCodecs reve
 work in every browser. Audio carries the meaning in speech edits, so it gets the real treatment first. Smooth
 reverse video is worth doing, but costs far more memory and code, so it waits. A standalone spec
 (`docs/REVERSE_PLAYBACK.md`) comes first, because the user wants to understand the technique and share it.
+
+## 32. A silence stepper instead of transport buttons
+**Chose:** silence navigation is its own pill beside the transport, `‹ Silence 2 of 3 ›`, shown only once detection
+has found silences. The transport keeps three buttons (frame back, play, frame forward); start and end are Home/End.
+**Considered:** prev/next buttons inside the transport (they read as go-to-start/end and sat disabled for days); an
+NLE-style second group of marker buttons; arrows in the timeline header.
+**Why:** the word and the counter leave no doubt about what the arrows do and show how far through the review you
+are. Keeping it apart from playback matches how NLEs separate marker navigation, and it stays near Play for quick
+one-by-one review.
+
+## 33. Timecode comes from exact counts, never estimates
+**Chose:** audio-only files are decoded once by ffmpeg into a WAV at upload. Its exact length replaces the
+container's duration and the player streams it. A video's length is its own frame count, from packets counted while
+probing (exact in MP4, MOV and WebM alike), not the container length, which follows the longest track. Made a strict
+rule in CLAUDE.md and PLAN.md §3.
+**Considered:** keeping ffprobe's container duration and the browser's own decoding of the original file.
+**Why:** the same MP3 showed 00:00:09:00, 00:00:09:02 and 00:00:09:07 on different uploads. Its container claims
+9.038 s, but the real decoded audio is 9.000 s (the rest is encoder padding), and browsers estimate MP3 length and
+position differently on each load. Video files had the same flaw in their totals whenever audio ran past the picture.
+NLE exports depend on exact frames, so timing has one source: ffmpeg's exact counts.

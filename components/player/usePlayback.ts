@@ -27,8 +27,11 @@ const togglePlayback = (media: HTMLMediaElement) => {
   media.play().catch(() => undefined);
 };
 
+// Before the length is known, duration is NaN; only clamp at the start then,
+// and the browser applies the position once the metadata arrives.
 const clampToMedia = (media: HTMLMediaElement, seconds: number) => {
-  return Math.min(Math.max(seconds, 0), media.duration || 0);
+  const end = Number.isFinite(media.duration) ? media.duration : Infinity;
+  return Math.min(Math.max(seconds, 0), end);
 };
 
 // Aims at the middle of the target frame, so rounding can't land on its

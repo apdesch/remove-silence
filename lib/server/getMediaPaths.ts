@@ -9,6 +9,7 @@ const getMediaPaths = (id: string) => {
     directory,
     source: join(directory, "source"),
     metadata: join(directory, "metadata.json"),
+    playbackAudio: join(directory, "playback.wav"),
   };
 };
 
