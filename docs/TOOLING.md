@@ -5,7 +5,11 @@ Update this file whenever a skill, agent, hook or command is created or adopted.
 
 ## Created for this project
 
-**None yet.** No custom skills, agents, hooks or slash commands have been created. The project's rules live in
+| Tool | What it does |
+|---|---|
+| Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning. Enabled by `pnpm install`. |
+
+No custom skills, agents or slash commands have been created. The project's rules live in
 [CLAUDE.md](../CLAUDE.md), which Claude Code loads in every session, and in `docs/` (plan, spec, roadmap, decisions).
 
 ## Used while building
@@ -31,10 +35,6 @@ that created them.
 
 ## Recommended to create
 
-1. **A pre-commit check hook** (Claude Code hook in `.claude/settings.json`). Before any `git commit`, it runs
-   `pnpm verify` and blocks the commit if verify fails or the build prints warnings. This automates two checks that are
-   currently done by hand: a piped command once hid a failing exit code, and build warnings once went unnoticed because
-   `verify` still passes when the build warns.
-2. **The `nle-formats` skill** from the roadmap, created as soon as the first exporter is verified in an NLE.
-3. **A `/day` slash command** (optional) that runs the day-branch routine: confirm a clean tree, run verify, list the
+1. **The `nle-formats` skill** from the roadmap, created as soon as the first exporter is verified in an NLE.
+2. **A `/day` slash command** (optional) that runs the day-branch routine: confirm a clean tree, run verify, list the
    branch's commits with sizes, and open the diff for review. It saves a few steps each day but isn't essential.

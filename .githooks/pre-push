@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+log_file=$(mktemp)
+trap 'rm -f "$log_file"' EXIT
+
+echo "pre-push: full verify (typecheck, lint, knip, unit, build, e2e)"
+if ! pnpm --silent verify > "$log_file" 2>&1; then
+  cat "$log_file"
+  echo "pre-push: verify failed"
+  exit 1
+fi
+
+if grep -qi "warning" "$log_file"; then
+  grep -i -B2 -A6 "warning" "$log_file"
+  echo "pre-push: the build printed warnings"
+  exit 1
+fi
+
+echo "pre-push: all checks passed with no warnings"
