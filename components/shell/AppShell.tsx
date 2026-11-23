@@ -6,6 +6,7 @@ import DropZone from "@/components/media/DropZone";
 import useMediaUpload, {
   type UploadState,
 } from "@/components/media/useMediaUpload";
+import VideoStage from "@/components/player/VideoStage";
 import AppHeader from "./AppHeader";
 import SectionBoundary from "./SectionBoundary";
 
@@ -27,7 +28,7 @@ const Section: FC<SectionProps> = ({ label, className, children }) => (
 const VideoArea: FC<VideoAreaProps> = ({ uploadState, onFile }) => {
   const hasMedia = uploadState.status === "ready";
   if (!hasMedia) return <DropZone state={uploadState} onFile={onFile} />;
-  return <p>Video preview appears here.</p>;
+  return <VideoStage key={uploadState.media.id} media={uploadState.media} />;
 };
 
 const AppShell: FC = () => {

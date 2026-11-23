@@ -202,3 +202,15 @@ components, `export { a, b }` helper modules, `Readonly<>` everywhere), and keba
 **Why:** the user reviews every file and wants it to read like code they wrote. These match their own projects
 (`react-portfolio`, `next-portfolio`). The stricter rules forced splits and line breaks that made code longer
 without making it clearer.
+
+## 30. Playback timecode follows the file
+**Chose:** the timecode uses the video's own frame rate and starts at the file's embedded timecode (drop-frame when the
+file says so). Audio-only files count hundredths of a second (`00:00:12:34`), the same step their edges snap to. The
+current frame is read every animation frame while playing, and a file the browser can't decode shows a short notice
+while detection and export keep working. Audio-only files show their waveform on the theme's muted surface, in
+the theme's wave and accent colours, with a playhead. Clicking, tapping or dragging the waveform seeks (as in Premiere's source monitor); the peaks come
+from the same worker detection will use.
+**Considered:** always starting at `00:00:00:00`; a fixed 30 fps clock for audio; using only the `timeupdate` event.
+**Why:** editors match the timecode they see against their NLE, so it has to agree with the source. `timeupdate` fires
+only about four times a second, which skips frames on screen.
+

@@ -1,7 +1,21 @@
 import { z } from "zod";
 import getErrorMessage from "@/lib/errors/getErrorMessage";
 
-const uploadedMediaSchema = z.object({ id: z.string(), fileName: z.string() });
+const frameRateSchema = z.object({
+  numerator: z.number(),
+  denominator: z.number(),
+});
+const uploadedMediaSchema = z.object({
+  id: z.string(),
+  fileName: z.string(),
+  info: z.object({
+    durationSeconds: z.number(),
+    video: z.object({ frameRate: frameRateSchema }).nullable(),
+    startTimecode: z
+      .object({ text: z.string(), dropFrame: z.boolean() })
+      .nullable(),
+  }),
+});
 const errorBodySchema = z.object({ error: z.string() });
 
 type UploadedMedia = z.infer<typeof uploadedMediaSchema>;
