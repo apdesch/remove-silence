@@ -31,8 +31,9 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
 - **Arrow functions only.** No `function`, no classes.
 - **One default export per module, declared first.** `const findSilentRuns = () => {}; export default findSilentRuns;`
   at the end of the file. No `export const`, no `export { a, b }`. Named exports are only for types and for what
-  Next.js requires (`metadata`, `GET`, `POST`, `register`…). Constants get their own module too
-  (`defaultThemeId.ts`).
+  Next.js requires (`metadata`, `GET`, `POST`, `register`…). A constant lives in the module that uses it; it gets its
+  own module only when two or more modules share real data or configuration (`defaultThemeId.ts`). Shared markup or
+  styling becomes a tiny component, never a module holding only a class string.
 - **A file has exactly the name of its default export:** `AppShell.tsx` exports `AppShell`, `useTheme.ts` exports
   `useTheme`, `findSilentRuns.ts` exports `findSilentRuns`. Folders are lowercase. Tests mirror the file they cover
   (`findSilentRuns.test.ts`).
@@ -93,7 +94,7 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   ```
   Each step is named for what it does, returns `{ ok, … }` or a failure, and cleans up after itself. A blank line
   separates steps. The coordinator holds no validation, cleanup or object building of its own.
-- **Long Tailwind class lists** go in a named single-string constant next to the component
+- **Long Tailwind class lists** go in a named single-string constant in the component's own file
   (`const triggerClassName = "inline-flex size-8 …";`). `max-len` skips class strings.
 - **Timecode never drifts (strict).** Lengths and positions come from exact counts: ffmpeg's decoded samples for audio,
   the video track's counted frames for video, held as integer frames. Container durations and the browser's media

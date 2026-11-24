@@ -297,3 +297,12 @@ seeks over removed material; with gaps it plays straight through and mutes outsi
 a timer in gaps (the spec's first idea; a timer drifts from the media clock).
 **Why:** one mapping means one place for off-by-one bugs, pinned by tests at every clip boundary, and muting keeps
 gaps exact for free because gaps mode is file time.
+
+## 39. Tiny components over class-string modules; commit as you go
+**Chose:** a constant stays in the module that uses it. It gets its own module only when several modules share real
+data or configuration; shared markup or styling becomes a tiny component (`PlayheadMarker.tsx`). Commits go back to
+small, one-concern commits, each shown and approved before the next, instead of one review per day.
+**Considered:** keeping "constants get their own module" (it produced `playheadMarkerClassName.ts`, a file holding one
+string); a Tailwind `@utility`; one big review per day to save usage.
+**Why:** a file per string is bloat, and a component is the natural unit of shared UI. A whole day in one diff (68
+files) was too much to review well; small commits are easier to read and to trust.

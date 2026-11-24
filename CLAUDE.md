@@ -10,7 +10,10 @@
 - Code style (PLAN.md §3, mostly enforced by ESLint). The goal: code that reads as if the user wrote it.
   - Arrow functions only. No classes.
   - One default export per module, declared first and exported last: `const makeFile = () => {}; export default makeFile;`.
-    Named exports only for types and Next.js-required names. Constants get their own module.
+    Named exports only for types and Next.js-required names.
+  - A constant lives in the module that uses it. It gets its own module only when two or more modules need it and it's
+    real data or configuration (theme tokens, a storage key, default settings). Shared markup or styling becomes a tiny
+    component (`PlayheadMarker.tsx`), never a module that only holds a class string.
   - A file has exactly the name of its default export: `AppShell.tsx`, `useTheme.ts`, `findSilentRuns.ts`.
     Folders are lowercase. Tests mirror the file they cover (`findSilentRuns.test.ts`).
   - Constants are camelCase, like every other name.
@@ -58,7 +61,8 @@
 - Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
   ("add theme menu + toggle that applies it + its unit tests" is one commit; "add theme menu, fix typo" is two).
 - A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
-  per day (`sprint<N>/<day>-<topic>`), the user reviews the day's commits together (one diff, one approval), then they're committed and the branch is
-  merged into `main` with `--no-ff`.
+  per day (`sprint<N>/<day>-<topic>`). Commit as you go: show each small commit's diff, get approval, commit, then
+  start the next. Never let a day's work pile up into one big review. The branch is merged into `main` with `--no-ff`
+  at the end of the day.
   After each merge, run `pnpm clean:temp` to remove test leftovers from the temp folder.
 - Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.
