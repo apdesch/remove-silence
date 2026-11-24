@@ -15,14 +15,17 @@ type SectionProps = {
 };
 
 const sectionClassName = "flex min-w-0 items-center justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground";
-const mainClassName = "grid flex-1 gap-3 p-3 lg:grid-rows-[minmax(0,1fr)_auto]";
-const stageClassName = "relative grid min-h-0 gap-3 max-lg:overflow-hidden";
+// The app fills the window and never scrolls as a page, at every size: the
+// timeline keeps its height, the viewer takes the rest, and a panel that
+// needs more room scrolls inside itself.
+const mainClassName = "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3 p-3";
+const stageClassName = "relative grid min-h-0 grid-rows-[minmax(0,1fr)] gap-3 max-lg:overflow-hidden";
 const columnClassName = "lg:grid-cols-[minmax(0,1fr)_320px]";
 // Below lg the same section slides in over the viewer from the right (the
 // whole viewer on phones), so the viewer keeps its size and the timeline
 // stays in view. It's moved off and made invisible rather than removed, so
 // it can animate both ways.
-const drawerClassName = "absolute inset-y-0 right-0 z-20 w-80 overflow-y-auto shadow-lg transition-[translate,visibility] duration-200 ease-out max-lg:items-start max-sm:w-full motion-reduce:transition-none lg:static lg:w-auto lg:translate-x-0 lg:shadow-none lg:transition-none";
+const drawerClassName = "absolute inset-y-0 right-0 z-20 min-h-0 w-80 overflow-y-auto shadow-lg transition-[translate,visibility] duration-200 ease-out max-lg:items-start max-sm:w-full motion-reduce:transition-none lg:static lg:w-auto lg:translate-x-0 lg:shadow-none lg:transition-none";
 const visibilityClassNames = {
   default: "max-lg:invisible max-lg:translate-x-full",
   open: "translate-x-0",
@@ -53,7 +56,7 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
   return (
     <main className={mainClassName}>
       <div className={`${stageClassName} ${hasColumn ? columnClassName : ""}`}>
-        <Section label="Video" className="aspect-video p-2 lg:aspect-auto">
+        <Section label="Video" className="min-h-0 p-2">
           {video}
         </Section>
         <Section label="Detection" className={detectionClassName}>

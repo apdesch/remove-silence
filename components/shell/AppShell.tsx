@@ -30,7 +30,7 @@ const AppShell: FC = () => {
   return (
     <Tooltip.Provider delayDuration={400}>
       <div
-        className="flex min-h-dvh flex-col"
+        className="flex h-dvh flex-col overflow-hidden"
         onDragOver={(event) => media && event.preventDefault()}
         onDrop={handleDrop}
       >
