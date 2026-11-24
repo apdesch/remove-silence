@@ -247,6 +247,41 @@ its source material and never over another clip:
 Deleting a clip after a cut removes it from the sequence: later clips move up with ripple, or a gap is left. Both are
 undoable, one step per drag or delete.
 
+### 11a. After a cut: the sequence model
+
+A cut turns the document's `cuts` (kept source ranges, in order) into **clips**. Everything after a cut works in
+**sequence frames**, the timeline's own clock, and maps to **source frames** in the file only when it reads audio.
+
+| | Ripple (default) | Leave gaps |
+|---|---|---|
+| Clip *i* starts at (sequence) | sum of the lengths of clips before it | its source start (unchanged) |
+| Sequence length | sum of clip lengths | the file's length |
+| Between clips | nothing, clips touch | empty space |
+
+- **One mapping, in `lib/timeline`:** `buildSequence(cuts, mode)` lists each clip as `{ sourceStart, sourceEnd,
+  sequenceStart }`. `sequenceToSource(frame)` and `sourceToSequence(frame)` convert through it with whole-frame
+  arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
+- **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame). With
+  ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
+  and pauses after the last. With gaps, sequence time *is* file time, so it plays straight through and mutes outside
+  the clips: the clock stays exact with no timer. "Skip silences" before a cut uses the same module.
+- **The main timecode** shows sequence time too (`TimecodeDisplay` maps through `sourceToSequence`).
+- **Detection after a cut:** moving a slider starts over from freshly detected silences (the cut is dropped), and the
+  panel says so; Undo brings the cut back.
+- **Drawing:** the canvas draws each visible clip's slice of the waveform at its sequence position. Columns are found
+  per clip with the existing `getWaveformColumns`, so the peak pyramid is untouched.
+- **Clip edges** change a clip's source range, by whole frames. An edge can grow only into material that no other clip
+  uses (the removed silence beside it) and never past the file's ends. With ripple, later clips move with it; with
+  gaps, it stops at the neighbouring clip, which is the same rule there.
+- **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it.
+- **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
+  the cut brings back exactly the regions you had.
+- **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` checkbox sit in the timeline toolbar beside the zoom
+  buttons. Shift+Delete runs it from the keyboard (with the global handler). There's no separate "uncut" button: Undo
+  does that. The toggle can change after a cut, and the view re-lays out at once.
+- **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
+  sliders move, `aria-live="polite"`, and `—` before detection finishes.
+
 ## 12. Growing to more tracks
 
 The layers already separate "where in time" (one shared axis: view, ruler, playhead) from "what's drawn per track".

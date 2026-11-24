@@ -287,3 +287,13 @@ height, the viewer takes what's left and letterboxes its picture, and panels scr
 timeline below the fold); a fixed 16:9 viewer below 1024 px (it squeezed the timeline off screen on short windows).
 **Why:** an editor should behave like a desktop app, with every control in view. One rule for every size also keeps
 the layout from changing shape as the window narrows.
+
+## 38. After a cut, the timeline runs on sequence time
+**Chose:** a cut keeps the silence regions underneath and adds `cuts` (kept file ranges) to the undo snapshot. One
+mapping (`buildSequence`, `sequenceToSource`, `sourceToSequence`, whole frames only) turns them into sequence time for
+the ruler, waveform, playhead, timecode and clip edges. Playback keeps the media element as the clock: with ripple it
+seeks over removed material; with gaps it plays straight through and mutes outside the clips.
+**Considered:** rewriting regions into a new document on cut (undo would lose the original silences); holding still on
+a timer in gaps (the spec's first idea; a timer drifts from the media clock).
+**Why:** one mapping means one place for off-by-one bugs, pinned by tests at every clip boundary, and muting keeps
+gaps exact for free because gaps mode is file time.
