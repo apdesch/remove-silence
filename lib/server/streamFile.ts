@@ -1,4 +1,5 @@
-import { open } from "node:fs/promises";
+import { createReadStream, open } from "node:fs";
+import { promisify } from "node:util";
 import errorResponse from "@/lib/errors/errorResponse";
 import type { StreamableRange } from "@/lib/media/parseByteRange";
 import toResponseBody from "./toResponseBody";
@@ -31,20 +32,27 @@ const buildHeaders = (file: StreamedFile, range: StreamableRange) => {
   });
 };
 
+// A plain descriptor rather than a FileHandle: the stream owns it and closes
+// it (autoClose), and Node never has to close it on garbage collection.
 const openFile = async (path: string) => {
-  return open(path).catch(() => null);
+  return promisify(open)(path, "r").catch(() => null);
 };
 
 // The file is opened before the response starts: if it was deleted first the
 // answer is a clean 404, and once open, a delete can't cut the stream off.
-const streamFile = async (file: StreamedFile, range: StreamableRange) => {
-  const handle = await openFile(file.path);
-  if (!handle) return errorResponse("not-found", 404);
+const streamFile = async (
+  file: StreamedFile,
+  range: StreamableRange,
+  signal: AbortSignal,
+) => {
+  const descriptor = await openFile(file.path);
+  if (descriptor === null) return errorResponse("not-found", 404);
 
-  const stream = handle.createReadStream(toBounds(range, file.sizeBytes));
-  // A request the browser abandons (seeking does) never reaches the end, so
-  // the file is closed when the stream closes for any reason.
-  stream.once("close", () => handle.close().catch(() => undefined));
+  const bounds = toBounds(range, file.sizeBytes);
+  const stream = createReadStream("", { fd: descriptor, ...bounds });
+  // A request the browser abandons (seeking does) may never be read to the
+  // end: the abort ends the stream, which closes the file.
+  signal.addEventListener("abort", () => stream.destroy(), { once: true });
   return new Response(toResponseBody(stream), {
     status: range.kind === "partial" ? 206 : 200,
     headers: buildHeaders(file, range),

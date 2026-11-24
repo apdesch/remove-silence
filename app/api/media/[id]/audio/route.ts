@@ -26,7 +26,11 @@ const GET = withLocalGuard<Context>(async (request, context) => {
   const range = parseByteRange(request.headers.get("range"), sizeBytes);
   if (range.kind === "invalid") return rangeNotSatisfiable(sizeBytes);
 
-  return streamFile({ path, sizeBytes, contentType: "audio/wav" }, range);
+  return streamFile(
+    { path, sizeBytes, contentType: "audio/wav" },
+    range,
+    request.signal,
+  );
 });
 
 export { GET };

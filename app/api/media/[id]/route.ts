@@ -19,7 +19,7 @@ const GET = withLocalGuard<Context>(async (request, context) => {
   const range = parseByteRange(request.headers.get("range"), record.sizeBytes);
   if (range.kind === "invalid") return rangeNotSatisfiable(record.sizeBytes);
 
-  return streamSource(record, paths.source, range);
+  return streamSource(record, paths.source, range, request.signal);
 });
 
 const DELETE = withLocalGuard<Context>(async (_request, context) => {

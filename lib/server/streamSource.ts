@@ -7,6 +7,7 @@ const streamSource = (
   record: MediaRecord,
   sourcePath: string,
   range: StreamableRange,
+  signal: AbortSignal,
 ) => {
   const { formatName, video } = record.info;
   return streamFile(
@@ -16,6 +17,7 @@ const streamSource = (
       contentType: mimeTypeFor(formatName, video !== null),
     },
     range,
+    signal,
   );
 };
 
