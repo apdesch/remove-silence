@@ -48,6 +48,9 @@ type TimelineTrackProps = {
 
 const rulerClassName = "absolute inset-x-0 top-0 h-[22px] cursor-pointer";
 const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
+// Clips the playhead's line and marker at the ends, so at the last frame
+// they can't widen the scroll area and add a scrollbar.
+const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
 
 const formatRange = (range: FrameRange, timebase: PlaybackTimebase) => {
   const options = { dropFrame: timebase.isDropFrame };
@@ -243,11 +246,13 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               onPointerUp={() => setIsScrubbing(false)}
               onPointerCancel={() => setIsScrubbing(false)}
             />
-            <TimelinePlayhead
-              mediaRef={mediaRef}
-              isPlaying={isPlaying}
-              durationSeconds={durationSeconds}
-            />
+            <div className={playheadClipClassName}>
+              <TimelinePlayhead
+                mediaRef={mediaRef}
+                isPlaying={isPlaying}
+                durationSeconds={durationSeconds}
+              />
+            </div>
           </div>
         </div>
       </div>

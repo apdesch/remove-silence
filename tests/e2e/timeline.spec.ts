@@ -44,6 +44,19 @@ test("a press outside clears the selection, scrubbing keeps it", async ({
   await expect(first).toHaveAttribute("aria-pressed", "false");
 });
 
+test("the playhead at the last frame adds no scrollbar", async ({ page }) => {
+  await openFixture(page);
+  await page.getByRole("slider", { name: "Playhead position" }).press("End");
+  const playhead = page.getByTestId("timeline-playhead");
+  await expect(playhead).toHaveAttribute("style", /left: 100%/);
+  const overflow = await playhead.evaluate((element) => {
+    const scroller = element.closest("[data-keeps-selection]");
+    if (!scroller) return -1;
+    return scroller.scrollWidth - scroller.clientWidth;
+  });
+  expect(overflow).toBe(0);
+});
+
 test("clicking the ruler moves the playhead", async ({ page }) => {
   await openFixture(page);
   const area = await timeline(page).locator("canvas").boundingBox();

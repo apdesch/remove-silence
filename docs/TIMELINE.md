@@ -108,6 +108,8 @@ sequenceDiagram
   playhead jump. Reading `currentTime` on each `requestAnimationFrame` (about 60 times a second) moves it smoothly.
 - **Why only the playhead re-renders:** `useCurrentTime` is called inside `TimelinePlayhead` (and the timecode
   display), not in the track. The track, canvas and regions don't re-render during playback.
+- **Clipped at the ends:** the playhead sits in an `overflow-hidden` layer the size of the content. At the last frame
+  its line and triangle would otherwise poke past the content and give the scroll box a scrollbar.
 - **Seeking:** clicking or dragging the ruler converts the pointer to a fraction of the content width, then to
   seconds, and calls `seekTo`. The media element seeks; its `seeked` event updates the playhead. One path, no special
   case for scrubbing.
