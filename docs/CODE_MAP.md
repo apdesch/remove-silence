@@ -55,6 +55,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/useCurrentTime.ts` — Reads the media clock on every animation frame while playing.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
 - `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text colour.
+- `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
 - `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
 
 **Detection**

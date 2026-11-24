@@ -9,6 +9,7 @@ import {
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import getPointerFraction from "@/components/ui/getPointerFraction";
+import PlayheadMarker from "./PlayheadMarker";
 import useCurrentTime from "./useCurrentTime";
 
 type WaveformScrubberProps = {
@@ -23,7 +24,6 @@ type WaveformScrubberProps = {
 
 const scrubberClassName = "absolute inset-x-4 inset-y-6 cursor-pointer touch-pan-y rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-muted";
 const playheadClassName = "pointer-events-none absolute -inset-y-3 w-0.5 -translate-x-1/2 rounded-full bg-playhead";
-const handleClassName = "absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-playhead";
 
 const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
@@ -96,7 +96,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         className={playheadClassName}
         style={{ left: `${percent}%` }}
       >
-        <span className={handleClassName} />
+        <PlayheadMarker />
       </div>
     </div>
   );

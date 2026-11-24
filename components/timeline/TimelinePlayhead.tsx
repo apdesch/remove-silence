@@ -1,4 +1,5 @@
 import type { FC, RefObject } from "react";
+import PlayheadMarker from "@/components/player/PlayheadMarker";
 import useCurrentTime from "@/components/player/useCurrentTime";
 
 type TimelinePlayheadProps = {
@@ -8,7 +9,6 @@ type TimelinePlayheadProps = {
 };
 
 const lineClassName = "pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-playhead";
-const headClassName = "absolute -top-0.5 left-1/2 size-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-playhead";
 
 // Only this line re-renders each frame while playing.
 const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
@@ -25,7 +25,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
       className={lineClassName}
       style={{ left: `${fraction * 100}%` }}
     >
-      <span className={headClassName} />
+      <PlayheadMarker />
     </div>
   );
 };
