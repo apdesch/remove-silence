@@ -154,7 +154,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/findSilenceStep.ts` — The stepper's number and where its arrows go.
 - `lib/timeline/describeRemoval.ts` — The stats line: "Removes 0:12 of 1:40 (12%) · 9 cuts".
 - `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
-- `lib/timeline/timelineReducer.ts` — Every edit as a pure action: replace, trim, keep, delete, remove clip, ripple, and clip trims and deletes after a cut.
+- `lib/timeline/timelineReducer.ts` — Every edit as a pure action; dispatches to the edits below.
+- `lib/timeline/edits/createRegion.ts` — A detected silence as a region marked for removal.
+- `lib/timeline/edits/replaceRegions.ts` — New detection results: fresh regions, and any cut is dropped.
+- `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
+- `lib/timeline/edits/editRegion.ts` — Keep, delete or trim one silence; locked after a cut.
+- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal.
+- `lib/timeline/edits/editCut.ts` — Trim or delete one clip after a cut; never the last one.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.

@@ -180,7 +180,7 @@ flowchart LR
   Delete["Delete marker"] --> Reducer
   DeleteClip["Delete clip<br/>(range becomes a remove region)"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
-  Reducer["timelineReducer<br/>trimRegion · toggleKeep · deleteRegion · removeClip · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
+  Reducer["timelineReducer → edits/<br/>editRegion · removeClip · replaceRegions ·<br/>rippleDelete · editCut"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
   Commit --> Undo["Undo / Redo<br/>move between snapshots"]
 ```
 
@@ -314,7 +314,8 @@ The canvas never exceeds the viewport, so a two-hour file costs the same to draw
 In this order; each file is short.
 
 1. **`lib/timecode/getPlaybackTimebase.ts`**: the rate and start frame everything else uses.
-2. **`lib/timeline/createTimelineDocument.ts`** and **`timelineReducer.ts`**: the regions and every edit.
+2. **`lib/timeline/createTimelineDocument.ts`** and **`timelineReducer.ts`**: the regions, and the switch that sends
+   each action to its edit in `lib/timeline/edits/`.
 3. **`components/player/usePlayback.ts`** and **`useCurrentTime.ts`**: the clock. `useCurrentTime` is the whole of
    §5 in about forty lines: event listeners for paused changes, an animation-frame loop while playing.
 4. **`lib/timeline/getTimelineView.ts`**, **`getZoomedScroll.ts`**, **`getMaxZoom.ts`**: the arithmetic of §6 and §7,
