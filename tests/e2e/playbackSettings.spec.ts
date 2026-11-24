@@ -80,3 +80,21 @@ test("snapping and zoom controls show on a phone", async ({ page }) => {
   const button = (name: string) => page.getByRole("button", { name });
   for (const label of labels) await expect(button(label)).toBeVisible();
 });
+
+test("the snapping toggle looks pressed while snapping is on", async ({
+  page,
+}) => {
+  await openFixture(page);
+  const snapping = page.getByRole("button", { name: "Snapping" });
+  const background = () => {
+    return snapping.evaluate((button) => {
+      return getComputedStyle(button).backgroundColor;
+    });
+  };
+  await expect(snapping).toHaveAttribute("aria-pressed", "true");
+  const pressed = await background();
+  await snapping.click();
+  await expect(snapping).toHaveAttribute("aria-pressed", "false");
+  await page.mouse.move(0, 0);
+  await expect.poll(background).not.toBe(pressed);
+});

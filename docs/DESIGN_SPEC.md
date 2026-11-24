@@ -149,8 +149,9 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
   during playback pauses following until the next play.
 - **Hover playhead** (off by default): a thin second line that follows the mouse with its timecode, visual only.
   Never on touch.
-- **Snapping** (on by default, toggle beside zoom): dragging the playhead or a trim handle snaps to region edges
-  within 8 px; holding ⇧ ignores snapping for that drag.
+- **Snapping** (on by default; a magnet toggle beside zoom, filled with the primary colour while on, like every
+  pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
+  ignores snapping for that drag.
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
 - Trimming never overlaps: an edge stops at the neighbouring region's (or clip's) edge and at the file's ends.
 - Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
