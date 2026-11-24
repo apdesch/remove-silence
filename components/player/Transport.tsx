@@ -2,14 +2,18 @@ import type { FC, RefObject } from "react";
 import { Pause, Play, StepBack, StepForward } from "lucide-react";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
+import SilenceStepper from "./SilenceStepper";
 import TimecodeDisplay from "./TimecodeDisplay";
 
 type TransportProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   timebase: PlaybackTimebase;
   sequence: Sequence;
+  silences: readonly FrameRange[];
+  onSeek: (seconds: number) => void;
   isPlaying: boolean;
   onTogglePlay: () => void;
   onStepFrames: (count: number) => void;
@@ -39,6 +43,8 @@ const Transport: FC<TransportProps> = ({
   mediaRef,
   timebase,
   sequence,
+  silences,
+  onSeek,
   isPlaying,
   onTogglePlay,
   onStepFrames,
@@ -56,6 +62,15 @@ const Transport: FC<TransportProps> = ({
           <StepForward className="size-4" />
         </IconButton>
         {!sequence.isCut && <SkipSilencesToggle />}
+        {!sequence.isCut && (
+          <SilenceStepper
+            silences={silences}
+            mediaRef={mediaRef}
+            isPlaying={isPlaying}
+            rate={timebase.rate}
+            onSeek={onSeek}
+          />
+        )}
       </div>
       <TimecodeDisplay
         mediaRef={mediaRef}

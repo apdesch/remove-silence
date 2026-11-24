@@ -130,3 +130,18 @@ test("skip silences plays past silences marked for removal", async ({
   expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
   expect(inside).toEqual([]);
 });
+
+test("the silence stepper jumps between silences", async ({ page }) => {
+  await openFixture(page);
+  const second = silences(page).nth(1);
+  const name = (await second.getAttribute("aria-label")) ?? "";
+  const start = name.match(/\d\d:\d\d:\d\d:\d\d/)?.[0] ?? "missing";
+  await expect(page.getByText("Silence 1 of 3")).toBeVisible();
+  const next = page.getByRole("button", { name: "Next silence" });
+  await next.click();
+  await next.click();
+  await expect(page.getByLabel("Current timecode")).toHaveText(start);
+  await expect(page.getByText("Silence 2 of 3")).toBeVisible();
+  await page.getByRole("button", { name: "Previous silence" }).click();
+  await expect(page.getByText("Silence 1 of 3")).toBeVisible();
+});

@@ -140,6 +140,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             mediaRef={mediaRef}
             playback={playback}
             sequence={sequence}
+            silences={shownRanges ?? []}
           />
         }
         detection={panel}
