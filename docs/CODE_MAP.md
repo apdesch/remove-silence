@@ -118,8 +118,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
 
 **Timeline and history** (`lib/timeline`, `lib/history`)
+- `lib/timeline/buildSequence.ts` — The timeline's clock: the file before a cut, clips back to back (ripple) or in place (gaps) after.
+- `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
+- `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
+- `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
+- `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
-- `lib/timeline/timelineReducer.ts` — Every edit as a pure action: replace, trim, keep, delete, remove clip, ripple.
+- `lib/timeline/timelineReducer.ts` — Every edit as a pure action: replace, trim, keep, delete, remove clip, ripple, and clip trims and deletes after a cut.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.

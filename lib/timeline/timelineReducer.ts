@@ -1,6 +1,7 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import computeKeptRanges from "./computeKeptRanges";
 import findClips from "./findClips";
+import trimCut from "./trimCut";
 import trimRegion, { type RegionEdge } from "./trimRegion";
 import type { Region, TimelineDocument } from "./createTimelineDocument";
 
@@ -22,9 +23,21 @@ type RemoveClipAction = Readonly<{
   end: number;
 }>;
 
+// After a cut: clips are addressed by their place in the cut list, and
+// frames are file frames.
+type CutAction =
+  | Readonly<{
+      type: "trimCut";
+      index: number;
+      edge: RegionEdge;
+      frame: number;
+    }>
+  | Readonly<{ type: "removeCut"; index: number }>;
+
 type TimelineAction =
   | RegionAction
   | RemoveClipAction
+  | CutAction
   | Readonly<{ type: "replaceRegions"; ranges: readonly FrameRange[] }>
   | Readonly<{ type: "rippleDelete" }>;
 
@@ -122,6 +135,29 @@ const removeClip = (
   return { ...document, regions: sorted };
 };
 
+const removeCut = (
+  document: TimelineDocument,
+  cuts: readonly FrameRange[],
+  removed: number,
+): TimelineDocument => ({
+  ...document,
+  cuts: cuts.filter((_cut, index) => index !== removed),
+});
+
+const editCut = (
+  document: TimelineDocument,
+  action: CutAction,
+): TimelineDocument => {
+  const { cuts, totalFrames } = document;
+  if (!cuts || !cuts[action.index]) return document;
+  const { index } = action;
+  if (action.type === "removeCut") return removeCut(document, cuts, index);
+  const { edge, frame } = action;
+  const trimmed = trimCut(cuts, index, edge, frame, totalFrames);
+  if (trimmed === cuts) return document;
+  return { ...document, cuts: trimmed };
+};
+
 const timelineReducer = (
   document: TimelineDocument,
   action: TimelineAction,
@@ -133,6 +169,9 @@ const timelineReducer = (
       return rippleDelete(document);
     case "removeClip":
       return removeClip(document, action);
+    case "trimCut":
+    case "removeCut":
+      return editCut(document, action);
     default:
       return editRegion(document, action);
   }
