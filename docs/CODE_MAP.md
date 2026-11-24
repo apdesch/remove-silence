@@ -69,7 +69,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
-- `components/timeline/TimelineTrack.tsx` — The layer stack: canvas, regions, clips, ruler, playhead, selection and zoom.
+- `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
+- `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
+- `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
+- `components/timeline/EditControls.tsx` — Ripple delete and the Leave gaps checkbox.
+- `components/timeline/SnappingToggle.tsx` — The magnet toggle.
+- `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit.
+- `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
 - `components/timeline/TimelineCanvas.tsx` — Draws the ruler and waveform lanes for the frames in view.
 - `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
 - `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
@@ -81,6 +87,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it; scrubbing keeps it.
 - `components/timeline/useFollowPlayhead.ts` — Scrolls the zoomed timeline to keep the playing playhead in view.
 - `components/timeline/HoverPlayhead.tsx` — The optional line that follows the mouse with its timecode; visual only.
+- `components/timeline/useTimelineSelection.ts` — What's selected on the track; a press outside clears it.
+- `components/timeline/useSelectionActions.ts` — Keep, Delete and the timeline's own keys for the selection.
+- `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
+- `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
+- `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll: buttons, Ctrl+wheel, pinch, keeping the anchor in place.
 
 **Settings and theme**
@@ -127,6 +138,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
 - `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
+- `lib/timeline/sequenceRange.ts` — Where a clip sits on the timeline, in sequence frames.
+- `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
+- `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
@@ -174,6 +188,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Formatting and errors** (`lib/format`, `lib/errors`)
 - `lib/format/formatTimecode.ts` — Safe timecode: a placeholder instead of NaN or garbage.
 - `lib/format/formatPlaybackTime.ts` — The media clock's seconds as the frame on screen, with the start timecode.
+- `lib/format/formatTimelineFrame.ts` — A timeline frame as timecode, with the start timecode and drop-frame.
+- `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
 - `lib/format/formatDecibels.ts` — Safe decibel values.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.

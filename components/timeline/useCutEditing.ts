@@ -28,6 +28,14 @@ const edgeFrame = (clip: SequenceClip, edge: RegionEdge) => {
 };
 
 type Edit = (action: TimelineAction) => void;
+type TrimCut = (index: number, edge: RegionEdge, frame: number) => void;
+type CutEditingState = {
+  sequence: Sequence;
+  draft: CutDraft;
+  preview: TrimCut;
+  commit: () => void;
+  step: TrimCut;
+};
 type SetDraft = (draft: CutDraft) => void;
 
 const createPreview = (committed: Sequence, setDraft: SetDraft) => {
@@ -60,7 +68,8 @@ type CutEditing = {
   onEdit: Edit;
 };
 
-const useCutEditing = ({ cuts, mode, totalFrames, onEdit }: CutEditing) => {
+const useCutEditing = (editing: CutEditing): CutEditingState => {
+  const { cuts, mode, totalFrames, onEdit } = editing;
   const [draft, setDraft] = useState<CutDraft>(null);
   const committed = buildSequence(cuts, totalFrames, mode);
   const commit = () => {
@@ -77,4 +86,5 @@ const useCutEditing = ({ cuts, mode, totalFrames, onEdit }: CutEditing) => {
   };
 };
 
+export type { CutEditingState };
 export default useCutEditing;

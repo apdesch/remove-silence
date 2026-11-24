@@ -65,9 +65,11 @@ flowchart TB
 flowchart TD
   Workspace["MediaWorkspace<br/>owns: analysis worker, detection settings,<br/>timeline document, media element, playback"]
   Workspace --> Timeline["Timeline<br/>loading and error states"]
-  Timeline --> TrackC["TimelineTrack<br/>owns: selection, scrubbing, zoom (useTimelineZoom)"]
+  Timeline --> TrackC["TimelineTrack<br/>wires hooks and parts together"]
+  TrackC --> Hooks["hooks: useTimelineSelection, useSelectionActions,<br/>useRegionTrimDraft, useCutEditing, useRulerScrub,<br/>useSnapping, useTimelineZoom"]
+  TrackC --> ToolbarC["TimelineToolbar<br/>TrackSelectionBar · EditControls ·<br/>SnappingToggle · ZoomControls"]
   TrackC --> CanvasC["TimelineCanvas<br/>paints the view"]
-  TrackC --> RegionC["RegionOverlay × n"]
+  TrackC --> OverlaysC["TrackOverlays<br/>RegionOverlay, ClipOverlay or CutClipOverlay × n"]
   TrackC --> PlayheadC["TimelinePlayhead<br/>reads the clock (useCurrentTime)"]
 ```
 
@@ -77,7 +79,9 @@ flowchart TD
 | Detection runs | `useDetectionRuns` | Asks the worker when settings change; records each reply |
 | Detection result | `useAnalysis` | Comes from the worker; becomes regions via `replaceRegions` |
 | Media element + playback | `MediaWorkspace` (`usePlayback`) | The stage and the timeline share one clock |
-| Selection (a silence or a clip), trim draft, scrubbing | `TimelineTrack` | Only the timeline cares |
+| Selection (a silence, a clip, or a clip after a cut) | `useTimelineSelection` in `TimelineTrack` | Only the timeline cares |
+| Trim drafts | `useRegionTrimDraft`, `useCutEditing` | Drawn through the same clamp the commit uses |
+| Scrubbing and snapping | `useRulerScrub`, `useSnapping` | Only the timeline cares |
 | Zoom and scroll | `useTimelineZoom` inside `TimelineTrack` | Only the timeline cares |
 | Current time | `useCurrentTime`, used by the playhead alone | So only the playhead re-renders each frame |
 
@@ -320,7 +324,8 @@ In this order; each file is short.
 6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
 7. **`components/timeline/TimelineCanvas.tsx`**: `paintRuler` and `paintWaveform`, then the effect that resizes and
    repaints.
-8. **`components/timeline/TimelineTrack.tsx`**: the layer stack of §3 in JSX, from canvas to playhead.
+8. **`components/timeline/TimelineTrack.tsx`**: wires the hooks above to the layer stack of §3; then read its parts
+   (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with
    its handles (dragging previews through `trimRegion`, committing on release), and the only per-frame render.
 10. **`lib/timeline/findClips.ts`**, **`ClipOverlay.tsx`** and **`SelectionBar.tsx`**: clips and the actions bar.

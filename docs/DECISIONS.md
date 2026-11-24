@@ -306,3 +306,12 @@ small, one-concern commits, each shown and approved before the next, instead of 
 string); a Tailwind `@utility`; one big review per day to save usage.
 **Why:** a file per string is bloat, and a component is the natural unit of shared UI. A whole day in one diff (68
 files) was too much to review well; small commits are easier to read and to trust.
+
+## 40. Split big components by job
+**Chose:** `TimelineTrack.tsx` (432 lines, 22 functions) is split like `lib/`: hooks for selection, actions, trim
+drafts, ruler scrubbing and snapping; small components for the toolbar, its controls, the selection bar and the
+overlay layer; pure helpers in `lib/`. The track now only wires them together. The rule in `CLAUDE.md` applies to any
+component that starts collecting jobs.
+**Considered:** leaving it (lint caps only `.ts` files, so components could grow unchecked); a line limit for `.tsx`.
+**Why:** one job per file is easier to read, review and test, and matches how `lib/` already reads. A hard line limit
+would split by count rather than meaning.

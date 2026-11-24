@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import formatTimecode from "@/lib/format/formatTimecode";
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
@@ -26,18 +26,13 @@ const keepClassName = "border-2 border-dashed border-kept-border hover:bg-muted/
 const stateClassNames = { remove: removeClassName, keep: keepClassName };
 const outcomes = { remove: "will be removed", keep: "will be kept" };
 
-const formatFrame = (frame: number, timebase: PlaybackTimebase) => {
-  const options = { dropFrame: timebase.isDropFrame };
-  return formatTimecode(timebase.startFrame + frame, timebase.rate, options);
-};
-
 const describeRegion = (
   region: Region,
   index: number,
   timebase: PlaybackTimebase,
 ) => {
-  const start = formatFrame(region.start, timebase);
-  const end = formatFrame(region.end, timebase);
+  const start = formatTimelineFrame(region.start, timebase);
+  const end = formatTimelineFrame(region.end, timebase);
   return `Silence ${index + 1}, ${start} to ${end}, ${outcomes[region.state]}`;
 };
 
@@ -78,7 +73,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
         edge={edge}
         frame={frame}
         label={`Trim the ${edge} of silence ${index + 1}`}
-        timecode={formatFrame(frame, timebase)}
+        timecode={formatTimelineFrame(frame, timebase)}
         isDragging={draggingEdge === edge}
         onDrag={preview}
         onRelease={onTrimRelease}

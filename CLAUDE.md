@@ -36,6 +36,9 @@
   - `readonly` types for domain data in `lib/`; plain types for component props and state.
   - Short, rare comments that explain why. No JSDoc. Every file gets one plain line in `docs/CODE_MAP.md`, added,
     changed or removed in the same commit as the file (a unit test checks it).
+  - Files stay small and do one job, like `lib/`. When a component starts collecting several independent jobs (state,
+    handlers, sub-sections of UI), split it by job: state and handlers into `use*.ts` hooks, UI sections into small
+    components, pure logic into `lib/`. The component that's left wires them together (`TimelineTrack.tsx`).
   - Functions do one job. A coordinator's job is running named steps in order (see `storeUpload`). Lint caps logic
     (`.ts`) at 20 lines, 8 statements and complexity 8; components (`.tsx`) and tests are exempt and are split by
     meaning, not to satisfy a counter.

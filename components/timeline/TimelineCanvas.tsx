@@ -3,7 +3,7 @@
 import { useEffect, useRef, type FC } from "react";
 import type { Ranges } from "@/components/analysis/useAnalysis";
 import useTheme from "@/components/theme/useTheme";
-import formatTimecode from "@/lib/format/formatTimecode";
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import getRulerTicks from "@/lib/timeline/getRulerTicks";
@@ -72,9 +72,7 @@ const paintRuler = (
     context.fillStyle = colors.line;
     context.fillRect(x, rulerHeight * ratio - tickHeight, ratio, tickHeight);
     if (!tick.isMajor) continue;
-    const frame = timebase.startFrame + tick.frame;
-    const options = { dropFrame: timebase.isDropFrame };
-    const label = formatTimecode(frame, timebase.rate, options);
+    const label = formatTimelineFrame(tick.frame, timebase);
     context.fillStyle = colors.label;
     context.fillText(label, x + 3 * ratio, 11 * ratio);
   }
