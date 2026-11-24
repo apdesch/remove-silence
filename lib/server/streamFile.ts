@@ -1,4 +1,5 @@
-import { createReadStream } from "node:fs";
+import { open } from "node:fs/promises";
+import errorResponse from "@/lib/errors/errorResponse";
 import type { StreamableRange } from "@/lib/media/parseByteRange";
 import toResponseBody from "./toResponseBody";
 
@@ -30,9 +31,20 @@ const buildHeaders = (file: StreamedFile, range: StreamableRange) => {
   });
 };
 
-const streamFile = (file: StreamedFile, range: StreamableRange) => {
-  const bounds = toBounds(range, file.sizeBytes);
-  const stream = createReadStream(file.path, bounds);
+const openFile = async (path: string) => {
+  return open(path).catch(() => null);
+};
+
+// The file is opened before the response starts: if it was deleted first the
+// answer is a clean 404, and once open, a delete can't cut the stream off.
+const streamFile = async (file: StreamedFile, range: StreamableRange) => {
+  const handle = await openFile(file.path);
+  if (!handle) return errorResponse("not-found", 404);
+
+  const stream = handle.createReadStream(toBounds(range, file.sizeBytes));
+  // A request the browser abandons (seeking does) never reaches the end, so
+  // the file is closed when the stream closes for any reason.
+  stream.once("close", () => handle.close().catch(() => undefined));
   return new Response(toResponseBody(stream), {
     status: range.kind === "partial" ? 206 : 200,
     headers: buildHeaders(file, range),

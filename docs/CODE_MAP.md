@@ -188,7 +188,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/resolveMediaRoot.ts` — Works out that folder from the environment and user id.
 - `lib/server/ensureMediaRoot.ts` — Creates the folder safely (owned by us, private, not a symlink).
 - `lib/server/readUploadLimit.ts` — The upload size limit (64 GiB unless configured).
-- `lib/server/streamFile.ts` — Streams a file with byte-range support.
+- `lib/server/streamFile.ts` — Streams a file with byte ranges; opens it first, so a deleted file is a clean 404.
 - `lib/server/streamSource.ts` — Streams an upload's original file.
 - `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
 - `lib/server/streamTool.ts` — Streams a command's output without a shell.
