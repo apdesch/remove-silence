@@ -68,6 +68,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
 - `components/timeline/TimelineTrack.tsx` — The layer stack: canvas, regions, clips, ruler, playhead, selection and zoom.
 - `components/timeline/TimelineCanvas.tsx` — Draws the ruler and waveform lanes for the frames in view.
+- `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
+- `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
 - `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.

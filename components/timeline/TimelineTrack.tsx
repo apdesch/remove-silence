@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Magnet, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Magnet, Maximize2, Scissors, ZoomIn, ZoomOut } from "lucide-react";
 import type { Ranges } from "@/components/analysis/useAnalysis";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import getPointerFraction from "@/components/ui/getPointerFraction";
@@ -18,29 +18,40 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import formatTimecode from "@/lib/format/formatTimecode";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type {
+  SequenceClip,
+  SequenceMode,
+} from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import findClips from "@/lib/timeline/findClips";
+import sequenceToSource from "@/lib/timeline/sequenceToSource";
 import snapFrame from "@/lib/timeline/snapFrame";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import trimRegion from "@/lib/timeline/trimRegion";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import ClipOverlay from "./ClipOverlay";
+import CutClipOverlay from "./CutClipOverlay";
 import HoverPlayhead from "./HoverPlayhead";
 import RegionOverlay, { type TrimRequest } from "./RegionOverlay";
 import SelectionBar from "./SelectionBar";
 import TimelineCanvas from "./TimelineCanvas";
 import TimelinePlayhead from "./TimelinePlayhead";
 import useClearOnOutsidePress from "./useClearOnOutsidePress";
+import useCutEditing from "./useCutEditing";
 import useTimelineZoom from "./useTimelineZoom";
 
 type Selection =
   | { kind: "silence"; id: string }
   | { kind: "clip"; start: number; end: number }
+  | { kind: "cut"; index: number }
   | null;
 type TimelineTrackProps = {
   lanes: readonly (readonly PeakLevel[])[];
   ranges: Ranges;
   regions: readonly Region[];
+  cuts: readonly FrameRange[] | null;
+  sequenceMode: SequenceMode;
+  onSequenceModeChange: (mode: SequenceMode) => void;
   timebase: PlaybackTimebase;
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
@@ -67,10 +78,31 @@ const formatRange = (range: FrameRange, timebase: PlaybackTimebase) => {
   return `${format(range.start)} – ${format(range.end)}`;
 };
 
+const sequenceRange = (clip: SequenceClip): FrameRange => {
+  const length = clip.sourceEnd - clip.sourceStart;
+  return { start: clip.sequenceStart, end: clip.sequenceStart + length };
+};
+
+const formatSequenceClip = (clip: SequenceClip, timebase: PlaybackTimebase) => {
+  return formatRange(sequenceRange(clip), timebase);
+};
+
+const clipEdgeTimecodes = (clip: SequenceClip, timebase: PlaybackTimebase) => {
+  const { start, end } = sequenceRange(clip);
+  const options = { dropFrame: timebase.isDropFrame };
+  const format = (frame: number) => {
+    return formatTimecode(timebase.startFrame + frame, timebase.rate, options);
+  };
+  return { start: format(start), end: format(end) };
+};
+
 const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
   ranges,
   regions,
+  cuts,
+  sequenceMode,
+  onSequenceModeChange,
   timebase,
   totalFrames,
   mediaRef,
@@ -83,9 +115,17 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [trimDraft, setTrimDraft] = useState<TrimRequest | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const zoom = useTimelineZoom(scrollRef, totalFrames);
+  const mode = sequenceMode;
+  const cutEditing = useCutEditing({
+    cuts,
+    mode,
+    totalFrames,
+    onEdit,
+  });
+  const { sequence } = cutEditing;
+  const timelineFrames = sequence.totalFrames;
+  const zoom = useTimelineZoom(scrollRef, timelineFrames);
   const framesPerSecond = timebase.rate.numerator / timebase.rate.denominator;
-  const durationSeconds = totalFrames / framesPerSecond;
   const { settings, saveSettings } = usePlaybackSettings();
 
   // While a handle is dragged, the regions are drawn with the trim applied
@@ -104,12 +144,17 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     return selection?.kind === "silence" && region.id === selection.id;
   });
   const selectedClip = selection?.kind === "clip" ? selection : null;
+  const selectedCut = selection?.kind === "cut" ? selection.index : null;
+  const selectedCutClip = sequence.clips[selectedCut ?? -1];
+  const canRipple = !sequence.isCut && regions.some((region) => {
+    return region.state === "remove";
+  });
   useClearOnOutsidePress(selection !== null, () => setSelection(null));
 
   const snapTolerance = () => {
     const contentWidth = scrollRef.current?.scrollWidth ?? 0;
     if (contentWidth <= 0) return 0;
-    return snapPixels / (contentWidth / totalFrames);
+    return snapPixels / (contentWidth / timelineFrames);
   };
 
   const snapTo = (frame: number, targets: number[], isSnapOff: boolean) => {
@@ -137,15 +182,27 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const deleteSelected = () => {
     if (selectedRegion) onEdit({ type: "deleteRegion", id: selectedRegion.id });
     if (selectedClip) onEdit({ type: "removeClip", ...selectedClip });
+    if (selectedCut !== null) onEdit({ type: "removeCut", index: selectedCut });
     setSelection(null);
   };
 
-  // The playhead snaps to silence edges; ⇧ ignores snapping for the drag.
+  // Snap targets in sequence frames: silence edges, or clip edges after a
+  // cut.
+  const snapEdges = () => {
+    const regionEdges = (region: Region) => [region.start, region.end];
+    if (!sequence.isCut) return shownRegions.flatMap(regionEdges);
+    return sequence.clips.flatMap((clip) => {
+      const range = sequenceRange(clip);
+      return [range.start, range.end];
+    });
+  };
+
+  // The playhead snaps to edges; ⇧ ignores snapping for the drag.
   const seekToPointer = (event: PointerEvent<HTMLDivElement>) => {
-    const frame = getPointerFraction(event) * totalFrames;
-    const edges = shownRegions.flatMap((region) => [region.start, region.end]);
-    const snapped = snapTo(frame, edges, event.shiftKey);
-    onSeek(frameMiddleSeconds(Math.floor(snapped), timebase.rate));
+    const frame = getPointerFraction(event) * timelineFrames;
+    const snapped = snapTo(frame, snapEdges(), event.shiftKey);
+    const source = sequenceToSource(sequence, Math.floor(snapped));
+    onSeek(frameMiddleSeconds(source, timebase.rate));
   };
 
   const handleRulerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -162,6 +219,17 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     if (isDelete && selection) return deleteSelected();
     if (event.key.toLowerCase() === "t") toggleKeep();
   };
+
+  const cutBar = selectedCutClip && selectedCut !== null && (
+    <SelectionBar
+      name={`Clip ${selectedCut + 1}`}
+      range={formatSequenceClip(selectedCutClip, timebase)}
+      keepState={null}
+      onToggleKeep={toggleKeep}
+      onDelete={deleteSelected}
+      deleteLabel="Delete clip"
+    />
+  );
 
   const selectionBar = selectedRegion ? (
     <SelectionBar
@@ -194,12 +262,30 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         {trackLabel}
         <span data-keeps-selection className="contents">
           {selectionBar}
+          {cutBar}
         </span>
         <span className="flex-1" />
         <span
           data-keeps-selection
           className="flex items-center gap-1"
         >
+          <IconButton
+            label="Ripple delete"
+            onClick={() => onEdit({ type: "rippleDelete" })}
+            disabled={!canRipple}
+          >
+            <Scissors className="size-4" />
+          </IconButton>
+          <label className="flex items-center gap-1 px-1 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={sequenceMode === "gaps"}
+              onChange={(event) => {
+                onSequenceModeChange(event.target.checked ? "gaps" : "ripple");
+              }}
+            />
+            Leave gaps
+          </label>
           <IconButton
             label="Snapping"
             aria-pressed={settings.snapping}
@@ -237,7 +323,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           lanes={lanes}
           ranges={ranges}
           timebase={timebase}
-          totalFrames={totalFrames}
+          sequence={sequence}
+          sourceFrames={totalFrames}
           view={zoom.view}
         />
         <div
@@ -250,7 +337,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
             className="relative h-full"
             style={{ width: `${zoom.zoom * 100}%` }}
           >
-            {clips.map((clip, index) => (
+            {!sequence.isCut && clips.map((clip, index) => (
               <ClipOverlay
                 key={clip.start}
                 clip={clip}
@@ -261,7 +348,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 onSelect={(picked) => setSelection({ kind: "clip", ...picked })}
               />
             ))}
-            {shownRegions.map((region, index) => (
+            {!sequence.isCut && shownRegions.map((region, index) => (
               <RegionOverlay
                 key={region.id}
                 region={region}
@@ -278,6 +365,26 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 onTrim={(request) => onEdit({ type: "trimRegion", ...request })}
               />
             ))}
+            {sequence.isCut && sequence.clips.map((clip, index) => (
+              <CutClipOverlay
+                key={index}
+                clip={clip}
+                index={index}
+                timelineFrames={timelineFrames}
+                label={formatSequenceClip(clip, timebase)}
+                edgeTimecodes={clipEdgeTimecodes(clip, timebase)}
+                isSelected={selectedCut === index}
+                draggingEdge={
+                  cutEditing.draft?.index === index
+                    ? cutEditing.draft.edge
+                    : null
+                }
+                onSelect={(index) => setSelection({ kind: "cut", index })}
+                onTrimPreview={cutEditing.preview}
+                onTrimRelease={cutEditing.commit}
+                onTrimStep={cutEditing.step}
+              />
+            ))}
             <div
               aria-hidden
               className={rulerClassName}
@@ -290,14 +397,15 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               {settings.hoverPlayhead && (
                 <HoverPlayhead
                   scrollRef={scrollRef}
-                  totalFrames={totalFrames}
+                  totalFrames={timelineFrames}
                   timebase={timebase}
                 />
               )}
               <TimelinePlayhead
                 mediaRef={mediaRef}
                 isPlaying={isPlaying}
-                durationSeconds={durationSeconds}
+                sequence={sequence}
+                framesPerSecond={framesPerSecond}
                 scrollRef={scrollRef}
                 followMode={settings.follow}
               />

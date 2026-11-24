@@ -51,5 +51,5 @@ const buildSequence = (
   };
 };
 
-export type { Sequence };
+export type { Sequence, SequenceClip, SequenceMode };
 export default buildSequence;

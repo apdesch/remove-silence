@@ -2,12 +2,15 @@ import type { FC, RefObject } from "react";
 import PlayheadMarker from "@/components/player/PlayheadMarker";
 import useCurrentTime from "@/components/player/useCurrentTime";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+import type { Sequence } from "@/lib/timeline/buildSequence";
+import sourceToSequence from "@/lib/timeline/sourceToSequence";
 import useFollowPlayhead from "./useFollowPlayhead";
 
 type TimelinePlayheadProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
-  durationSeconds: number;
+  sequence: Sequence;
+  framesPerSecond: number;
   scrollRef: RefObject<HTMLDivElement | null>;
   followMode: FollowMode;
 };
@@ -18,13 +21,16 @@ const lineClassName = "pointer-events-none absolute inset-y-0 w-0.5 -translate-x
 const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   mediaRef,
   isPlaying,
-  durationSeconds,
+  sequence,
+  framesPerSecond,
   scrollRef,
   followMode,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
-  const isPlaceable = durationSeconds > 0 && Number.isFinite(currentTime);
-  const fraction = isPlaceable ? Math.min(currentTime / durationSeconds, 1) : 0;
+  const frame = sourceToSequence(sequence, currentTime * framesPerSecond);
+  const isPlaceable = sequence.totalFrames > 0 && Number.isFinite(frame);
+  const share = isPlaceable ? frame / sequence.totalFrames : 0;
+  const fraction = Math.min(Math.max(share, 0), 1);
   useFollowPlayhead(scrollRef, fraction, isPlaying, followMode);
   return (
     <div

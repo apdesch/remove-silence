@@ -5,6 +5,7 @@ import type { Ranges } from "@/components/analysis/useAnalysis";
 import useTheme from "@/components/theme/useTheme";
 import formatTimecode from "@/lib/format/formatTimecode";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import getRulerTicks from "@/lib/timeline/getRulerTicks";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
@@ -14,7 +15,8 @@ type TimelineCanvasProps = {
   lanes: readonly (readonly PeakLevel[])[];
   ranges: Ranges;
   timebase: PlaybackTimebase;
-  totalFrames: number;
+  sequence: Sequence;
+  sourceFrames: number;
   view: TimelineView;
 };
 type Painter = {
@@ -79,32 +81,61 @@ const paintRuler = (
 };
 
 type Lane = { peaks: readonly PeakLevel[]; top: number; height: number };
+type Slice = { firstFrame: number; lastFrame: number; sourceStart: number };
 
-// Mirrored bars for one lane; bars inside a silence are paler.
+// The part of a clip inside the view, in sequence frames, and the file
+// frame its first visible frame shows.
+const visibleSlice = (clip: SequenceClip, view: TimelineView) => {
+  const length = clip.sourceEnd - clip.sourceStart;
+  const firstFrame = Math.max(clip.sequenceStart, view.firstFrame);
+  const lastFrame = Math.min(clip.sequenceStart + length, view.lastFrame);
+  if (lastFrame <= firstFrame) return null;
+  const sourceStart = clip.sourceStart + firstFrame - clip.sequenceStart;
+  return { firstFrame, lastFrame, sourceStart };
+};
+
+// Mirrored bars for one clip's slice of one lane; bars inside a silence
+// are paler. A cut sequence draws each clip's slice at its own position.
+const paintSlice = (
+  painter: Painter,
+  props: TimelineCanvasProps,
+  lane: Lane,
+  slice: Slice,
+  pixelsPerFrame: number,
+) => {
+  const { context, ratio, colors } = painter;
+  const { ranges, sourceFrames, view } = props;
+  const step = (barWidth + barGap) * ratio;
+  const frames = slice.lastFrame - slice.firstFrame;
+  const left = (slice.firstFrame - view.firstFrame) * pixelsPerFrame * ratio;
+  const count = Math.floor((frames * pixelsPerFrame * ratio) / step);
+  const columns = getWaveformColumns(lane.peaks, count, {
+    start: slice.sourceStart / sourceFrames,
+    end: (slice.sourceStart + frames) / sourceFrames,
+  });
+  const middle = lane.top + lane.height / 2;
+  const halfHeight = lane.height / 2 - 3 * ratio;
+  columns.maximums.forEach((maximum, column) => {
+    const minimum = columns.minimums[column] ?? 0;
+    const offset = (column * step) / ratio / pixelsPerFrame;
+    const isSilent = isSilentFrame(ranges, slice.sourceStart + offset);
+    context.fillStyle = isSilent ? colors.silent : colors.wave;
+    const barTop = middle - maximum * halfHeight;
+    const barHeight = Math.max(ratio, (maximum - minimum) * halfHeight);
+    context.fillRect(left + column * step, barTop, barWidth * ratio, barHeight);
+  });
+};
+
 const paintLane = (
   painter: Painter,
   props: TimelineCanvasProps,
   lane: Lane,
   pixelsPerFrame: number,
 ) => {
-  const { context, ratio, width, colors } = painter;
-  const { ranges, totalFrames, view } = props;
-  const step = (barWidth + barGap) * ratio;
-  const columns = getWaveformColumns(lane.peaks, Math.floor(width / step), {
-    start: view.firstFrame / totalFrames,
-    end: view.lastFrame / totalFrames,
-  });
-  const middle = lane.top + lane.height / 2;
-  const halfHeight = lane.height / 2 - 3 * ratio;
-  columns.maximums.forEach((maximum, column) => {
-    const minimum = columns.minimums[column] ?? 0;
-    const frame = view.firstFrame + (column * step) / ratio / pixelsPerFrame;
-    const isSilent = isSilentFrame(ranges, frame);
-    context.fillStyle = isSilent ? colors.silent : colors.wave;
-    const barTop = middle - maximum * halfHeight;
-    const barHeight = Math.max(ratio, (maximum - minimum) * halfHeight);
-    context.fillRect(column * step, barTop, barWidth * ratio, barHeight);
-  });
+  for (const clip of props.sequence.clips) {
+    const slice = visibleSlice(clip, props.view);
+    if (slice) paintSlice(painter, props, lane, slice, pixelsPerFrame);
+  }
 };
 
 // The band under the ruler is split into one lane per channel shown (one,

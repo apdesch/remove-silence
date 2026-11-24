@@ -14,6 +14,7 @@ import Timeline from "@/components/timeline/Timeline";
 import describeChannels from "@/lib/media/describeChannels";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useEditorHistory from "./useEditorHistory";
@@ -46,6 +47,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const mediaRef = useRef<HTMLVideoElement>(null);
   const playback = usePlayback(mediaRef, rate);
   const [pendingDiscard, setPendingDiscard] = useState<PendingDiscard>(null);
+  const [sequenceMode, setSequenceMode] = useState<SequenceMode>("ripple");
 
   useDetectionRuns({
     isReady: analysis.status === "ready",
@@ -57,7 +59,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     record: editor.recordDetection,
   });
 
-  const { regions } = editor.document;
+  const { regions, cuts } = editor.document;
   const shownRanges = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
 
@@ -124,6 +126,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             analysis={analysis}
             ranges={shownRanges}
             regions={regions}
+            cuts={cuts}
+            sequenceMode={sequenceMode}
+            onSequenceModeChange={setSequenceMode}
             timebase={timebase}
             totalFrames={totalFrames}
             mediaRef={mediaRef}
