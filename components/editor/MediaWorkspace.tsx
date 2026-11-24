@@ -6,10 +6,9 @@ import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
-import usePlaybackJumps, {
-  type PlaybackJumps,
-} from "@/components/player/usePlaybackJumps";
+import usePlaybackJumps from "@/components/player/usePlaybackJumps";
 import VideoStage from "@/components/player/VideoStage";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import AppHeader from "@/components/shell/AppHeader";
 import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
 import WorkspaceLayout from "@/components/shell/WorkspaceLayout";
@@ -21,6 +20,7 @@ import buildSequence, {
   type SequenceMode,
 } from "@/lib/timeline/buildSequence";
 import describeRemoval from "@/lib/timeline/describeRemoval";
+import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useEditorHistory from "./useEditorHistory";
@@ -69,11 +69,16 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const { regions, cuts } = editor.document;
   const sequence = buildSequence(cuts, totalFrames, sequenceMode);
   // After a cut, playback plays only the clips: it jumps over what was
-  // removed with ripple, and stays silent there with gaps.
-  const jumps: PlaybackJumps = cuts && {
-    ranges: cuts,
-    mode: sequenceMode === "gaps" ? "mute" : "jump",
-  };
+  // removed with ripple, and stays silent there with gaps. Before one,
+  // Skip silences previews the edit by jumping over marked silences.
+  const { settings } = usePlaybackSettings();
+  const jumps = findPlayedRanges({
+    cuts,
+    sequenceMode,
+    isSkipping: settings.skipSilences,
+    regions,
+    totalFrames,
+  });
   usePlaybackJumps(mediaRef, playback.isPlaying, jumps, rate);
   const shownRanges = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;

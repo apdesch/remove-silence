@@ -63,5 +63,4 @@ const usePlaybackJumps = (
   useUnmuteWhenDone(mediaRef, isPlaying && jumps?.mode === "mute");
 };
 
-export type { PlaybackJumps };
 export default usePlaybackJumps;

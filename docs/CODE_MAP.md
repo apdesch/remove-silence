@@ -51,7 +51,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Player**
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
-- `components/player/Transport.tsx` — Play/pause and frame-step buttons beside the timecode.
+- `components/player/Transport.tsx` — Play/pause, frame steps and the Skip silences toggle, beside the timecode.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
@@ -128,6 +128,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
+- `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
 - `lib/timeline/describeRemoval.ts` — The stats line: "Removes 0:12 of 1:40 (12%) · 9 cuts".
 - `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
 - `lib/timeline/timelineReducer.ts` — Every edit as a pure action: replace, trim, keep, delete, remove clip, ripple, and clip trims and deletes after a cut.
@@ -249,7 +250,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)
-- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on.
+- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping.
 - `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
 - `lib/settings/playbackSettingsKey.ts` — Where the playback settings are saved.
 

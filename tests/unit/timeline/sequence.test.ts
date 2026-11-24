@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import buildSequence from "@/lib/timeline/buildSequence";
+import buildSequence, {
+  type SequenceMode,
+} from "@/lib/timeline/buildSequence";
 import findPlaybackJump from "@/lib/timeline/findPlaybackJump";
+import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
 import findPlayStart from "@/lib/timeline/findPlayStart";
 import sequenceToSource from "@/lib/timeline/sequenceToSource";
 import sourceToSequence from "@/lib/timeline/sourceToSequence";
-import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+import type {
+  Region,
+  TimelineDocument,
+} from "@/lib/timeline/createTimelineDocument";
 import timelineReducer, {
   type TimelineAction,
 } from "@/lib/timeline/timelineReducer";
@@ -133,5 +139,42 @@ describe("findPlayStart", () => {
     expect(findPlayStart(cuts, 1000)).toBe(0);
     expect(findPlayStart([{ start: 50, end: 90 }], 95)).toBe(50);
     expect(findPlayStart([], 10)).toBeNull();
+  });
+});
+
+describe("findPlayedRanges", () => {
+  const region = (start: number, end: number, isKept = false): Region => ({
+    id: `region-${start}`,
+    start,
+    end,
+    state: isKept ? "keep" : "remove",
+  });
+  const ripple: SequenceMode = "ripple";
+  const base = {
+    cuts: null,
+    sequenceMode: ripple,
+    isSkipping: false,
+    regions: [region(200, 350), region(600, 700, true)],
+    totalFrames: 1000,
+  };
+
+  it("plays everything unless skipping or cut", () => {
+    expect(findPlayedRanges(base)).toBeNull();
+  });
+
+  it("skips only silences marked for removal", () => {
+    expect(findPlayedRanges({ ...base, isSkipping: true })).toEqual({
+      ranges: [
+        { start: 0, end: 200 },
+        { start: 350, end: 1000 },
+      ],
+      mode: "jump",
+    });
+  });
+
+  it("plays the clips after a cut, muting gaps", () => {
+    const gaps: SequenceMode = "gaps";
+    const cut = { ...base, cuts, sequenceMode: gaps };
+    expect(findPlayedRanges(cut)).toEqual({ ranges: cuts, mode: "mute" });
   });
 });

@@ -1,5 +1,6 @@
 import type { FC, RefObject } from "react";
 import { Pause, Play, StepBack, StepForward } from "lucide-react";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
@@ -12,6 +13,26 @@ type TransportProps = {
   isPlaying: boolean;
   onTogglePlay: () => void;
   onStepFrames: (count: number) => void;
+};
+
+const skipClassName = "rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground pointer-coarse:py-2.5";
+
+// Plays past the silences marked for removal, to hear the edit before
+// cutting. After a cut the clips already play this way, so it hides.
+const SkipSilencesToggle: FC = () => {
+  const { settings, saveSettings } = usePlaybackSettings();
+  return (
+    <button
+      type="button"
+      aria-pressed={settings.skipSilences}
+      onClick={() => {
+        saveSettings({ ...settings, skipSilences: !settings.skipSilences });
+      }}
+      className={skipClassName}
+    >
+      Skip silences
+    </button>
+  );
 };
 
 const Transport: FC<TransportProps> = ({
@@ -34,6 +55,7 @@ const Transport: FC<TransportProps> = ({
         <IconButton label="Forward one frame" onClick={() => onStepFrames(1)}>
           <StepForward className="size-4" />
         </IconButton>
+        {!sequence.isCut && <SkipSilencesToggle />}
       </div>
       <TimecodeDisplay
         mediaRef={mediaRef}

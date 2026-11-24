@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import parsePlaybackSettings from "@/lib/settings/parsePlaybackSettings";
 
-const defaults = { follow: "scroll", hoverPlayhead: false, snapping: true };
+const defaults = {
+  follow: "scroll",
+  hoverPlayhead: false,
+  snapping: true,
+  skipSilences: false,
+};
 
 describe("parsePlaybackSettings", () => {
   it("returns the defaults when nothing is stored", () => {
@@ -9,12 +14,14 @@ describe("parsePlaybackSettings", () => {
   });
 
   it("reads stored settings", () => {
-    const stored = '{"follow":"fixed","hoverPlayhead":true,"snapping":false}';
-    expect(parsePlaybackSettings(stored)).toEqual({
+    const settings = {
       follow: "fixed",
       hoverPlayhead: true,
       snapping: false,
-    });
+      skipSilences: true,
+    };
+    const stored = JSON.stringify(settings);
+    expect(parsePlaybackSettings(stored)).toEqual(settings);
   });
 
   it("falls back per field and on broken JSON", () => {

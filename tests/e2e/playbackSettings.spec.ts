@@ -98,3 +98,35 @@ test("the snapping toggle looks pressed while snapping is on", async ({
   await page.mouse.move(0, 0);
   await expect.poll(background).not.toBe(pressed);
 });
+
+test("skip silences plays past silences marked for removal", async ({
+  page,
+}) => {
+  await openFixture(page);
+  const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
+  const [start = "", end = ""] = name.match(/\d\d:\d\d:\d\d:\d\d/g) ?? [];
+  const toSeconds = (timecode: string) => {
+    const [, , seconds = 0, frames = 0] = timecode.split(":").map(Number);
+    return seconds + frames / 100;
+  };
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.click();
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Play" }).click();
+  const samples = await page.evaluate(async () => {
+    const media = document.querySelector("audio, video");
+    const times: number[] = [];
+    if (!(media instanceof HTMLMediaElement)) return times;
+    for (let index = 0; index < 60; index += 1) {
+      times.push(media.currentTime);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    return times;
+  });
+  const [silenceStart, silenceEnd] = [toSeconds(start), toSeconds(end)];
+  const inside = samples.filter((time) => {
+    return time > silenceStart + 0.1 && time < silenceEnd - 0.1;
+  });
+  expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
+  expect(inside).toEqual([]);
+});

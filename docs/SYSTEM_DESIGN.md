@@ -193,7 +193,7 @@ flowchart LR
   Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
   Timebase --> Format
   Format --> Display["TimecodeDisplay<br/>sequence time"]
-  Element -- "every frame while playing,<br/>after a cut" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
+  Element -- "every frame while playing,<br/>after a cut or with Skip silences" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
   Jumps --> Element
   Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
