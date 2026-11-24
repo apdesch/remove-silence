@@ -38,8 +38,7 @@ const useSequencePlayback = (playback: SequencePlayback): SequenceState => {
     regions,
     totalFrames,
   });
-  const { mediaRef, isPlaying, rate } = playback;
-  usePlaybackJumps(mediaRef, isPlaying, jumps, rate, settings.loop);
+  usePlaybackJumps({ ...playback, jumps, isLooping: settings.loop });
   return {
     sequence: buildSequence(cuts, totalFrames, sequenceMode),
     sequenceMode,

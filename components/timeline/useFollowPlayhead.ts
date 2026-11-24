@@ -39,12 +39,15 @@ const usePauseOnManualScroll = (scrollRef: ScrollRef, isPlaying: boolean) => {
   return isPaused;
 };
 
-const useFollowPlayhead = (
-  scrollRef: ScrollRef,
-  fraction: number,
-  isPlaying: boolean,
-  mode: FollowMode,
-) => {
+type FollowPlayhead = Readonly<{
+  scrollRef: ScrollRef;
+  fraction: number;
+  isPlaying: boolean;
+  mode: FollowMode;
+}>;
+
+const useFollowPlayhead = (follow: FollowPlayhead) => {
+  const { scrollRef, fraction, isPlaying, mode } = follow;
   const isPaused = usePauseOnManualScroll(scrollRef, isPlaying);
   useLayoutEffect(() => {
     const element = scrollRef.current;

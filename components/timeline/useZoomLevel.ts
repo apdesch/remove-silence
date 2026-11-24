@@ -4,13 +4,16 @@ import getZoomedScroll from "@/lib/timeline/getZoomedScroll";
 type ScrollRef = RefObject<HTMLDivElement | null>;
 type ZoomBy = (factor: number, anchorX: number) => void;
 
+type ZoomLevel = Readonly<{ zoom: number; maxZoom: number }>;
+type ZoomStep = Readonly<{ factor: number; anchorX: number }>;
+
 const computeZoom = (
   element: HTMLDivElement,
-  zoom: number,
-  factor: number,
-  anchorX: number,
-  maxZoom: number,
+  level: ZoomLevel,
+  step: ZoomStep,
 ) => {
+  const { zoom, maxZoom } = level;
+  const { factor, anchorX } = step;
   const next = Math.min(Math.max(zoom * factor, 1), maxZoom);
   const change = {
     scrollLeft: element.scrollLeft,
@@ -38,7 +41,7 @@ const useZoomLevel = (scrollRef: ScrollRef, maxZoom: number) => {
   const zoomBy: ZoomBy = (factor, anchorX) => {
     const element = scrollRef.current;
     if (!element) return;
-    const zoomed = computeZoom(element, zoom, factor, anchorX, maxZoom);
+    const zoomed = computeZoom(element, { zoom, maxZoom }, { factor, anchorX });
     pendingScroll.current = zoomed.scrollLeft;
     setZoom(zoomed.next);
   };

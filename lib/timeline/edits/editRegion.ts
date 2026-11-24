@@ -38,7 +38,7 @@ const applyRegionAction = (
   }
   const isOther = (region: Region) => region.id !== id;
   if (action.type === "deleteRegion") return regions.filter(isOther);
-  return trimRegion(regions, id, action.edge, action.frame, totalFrames);
+  return trimRegion(regions, action, totalFrames);
 };
 
 // Keep, delete or trim one silence. Locked after a cut, and a no-op for an

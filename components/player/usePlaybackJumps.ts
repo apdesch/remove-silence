@@ -13,6 +13,13 @@ type MediaRef = RefObject<HTMLMediaElement | null>;
 type JumpMode = "jump" | "mute";
 type Jumps = Readonly<{ ranges: readonly FrameRange[]; mode: JumpMode }>;
 type PlaybackJumps = Jumps | null;
+type JumpPlayback = Readonly<{
+  mediaRef: MediaRef;
+  isPlaying: boolean;
+  jumps: PlaybackJumps;
+  rate: FrameRate;
+  isLooping: boolean;
+}>;
 
 const useUnmuteWhenDone = (mediaRef: MediaRef, isMuting: boolean) => {
   useEffect(() => {
@@ -39,12 +46,8 @@ const useNativeLoop = (mediaRef: MediaRef, isLooping: boolean) => {
 
 // One check against the media clock: mute between ranges, stop at the end,
 // or seek to where playback goes next.
-const createCheck = (
-  mediaRef: MediaRef,
-  jumps: PlaybackJumps,
-  rate: FrameRate,
-  isLooping: boolean,
-) => {
+const createCheck = (playback: JumpPlayback) => {
+  const { mediaRef, jumps, rate, isLooping } = playback;
   return (isFirst: boolean) => {
     const media = mediaRef.current;
     if (!media || !jumps) return;
@@ -77,15 +80,10 @@ const useHiddenTabCheck = (
 
 // Checked every animation frame while playing (and on time updates in a
 // hidden tab), against the media clock.
-const usePlaybackJumps = (
-  mediaRef: MediaRef,
-  isPlaying: boolean,
-  jumps: PlaybackJumps,
-  rate: FrameRate,
-  isLooping: boolean,
-) => {
+const usePlaybackJumps = (playback: JumpPlayback) => {
+  const { mediaRef, isPlaying, jumps, isLooping } = playback;
   useNativeLoop(mediaRef, isLooping);
-  const check = createCheck(mediaRef, jumps, rate, isLooping);
+  const check = createCheck(playback);
   const isActive = isPlaying && jumps !== null;
   useAnimationLoop(isActive, check);
   useHiddenTabCheck(mediaRef, isActive, () => check(false));

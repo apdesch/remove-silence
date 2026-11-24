@@ -40,7 +40,8 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
       const pixelsPerFrame =
         canvas.clientWidth / Math.max(1, lastFrame - firstFrame);
       const painter = createPainter(canvas, context, ratio);
-      paintRuler(painter, props.timebase, props.view, pixelsPerFrame);
+      const { timebase, view } = props;
+      paintRuler(painter, { timebase, view, pixelsPerFrame });
       paintWaveform(painter, {
         lanes: props.lanes,
         silences: props.silences,

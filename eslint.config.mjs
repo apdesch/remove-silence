@@ -92,6 +92,7 @@ const eslintConfig = defineConfig([
           ignorePattern: '^\\s*// eslint-disable|className="|ClassName = "'
         }
       ],
+      "max-params": ["error", 3],
       curly: ["error", "multi-or-nest", "consistent"],
       "nonblock-statement-body-position": ["error", "beside"],
       "implicit-arrow-linebreak": ["error", "beside"],

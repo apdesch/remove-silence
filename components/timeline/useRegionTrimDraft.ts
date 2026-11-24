@@ -26,7 +26,7 @@ const applyDraft = (
   totalFrames: number,
 ) => {
   if (!draft) return regions;
-  return trimRegion(regions, draft.id, draft.edge, draft.frame, totalFrames);
+  return trimRegion(regions, draft, totalFrames);
 };
 
 const createPreview = (

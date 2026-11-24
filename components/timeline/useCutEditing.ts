@@ -14,7 +14,7 @@ type Cuts = readonly FrameRange[] | null;
 
 const applyDraft = (cuts: Cuts, draft: CutDraft, totalFrames: number) => {
   if (!cuts || !draft) return cuts;
-  return trimCut(cuts, draft.index, draft.edge, draft.frame, totalFrames);
+  return trimCut(cuts, draft, totalFrames);
 };
 
 // Handles hand over sequence frames; the cut list holds file frames. The

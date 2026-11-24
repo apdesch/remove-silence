@@ -1,6 +1,8 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { RegionEdge } from "./trimRegion";
 
+type CutEdgeMove = Readonly<{ index: number; edge: RegionEdge; frame: number }>;
+
 // A clip edge after a cut, in file frames. It can grow only into material no
 // other clip uses (the removed silence beside it) and keeps at least a frame.
 const findCutLimits = (
@@ -32,11 +34,10 @@ const moveCutEdge = (
 
 const trimCut = (
   cuts: readonly FrameRange[],
-  index: number,
-  edge: RegionEdge,
-  frame: number,
+  move: CutEdgeMove,
   totalFrames: number,
 ): readonly FrameRange[] => {
+  const { index, edge, frame } = move;
   const limits = findCutLimits(cuts, index, totalFrames);
   if (!limits) return cuts;
   const moved = moveCutEdge(limits, edge, frame);

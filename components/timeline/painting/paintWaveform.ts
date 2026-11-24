@@ -6,7 +6,7 @@ import rulerHeight from "./rulerHeight";
 const paintLane = (painter: Painter, scene: WaveformScene, lane: Lane) => {
   for (const clip of scene.sequence.clips) {
     const slice = visibleSlice(clip, scene.view);
-    if (slice) paintSlice(painter, scene, lane, slice);
+    if (slice) paintSlice(painter, scene, { lane, slice });
   }
 };
 

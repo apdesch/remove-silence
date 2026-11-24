@@ -6,6 +6,13 @@ import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { Painter } from "./createPainter";
 import rulerHeight from "./rulerHeight";
 
+type RulerScene = Readonly<{
+  timebase: PlaybackTimebase;
+  view: TimelineView;
+  pixelsPerFrame: number;
+}>;
+type PlacedTick = RulerTick & Readonly<{ x: number }>;
+
 const paintBaseline = (painter: Painter) => {
   const { context, ratio, width, colors } = painter;
   context.fillStyle = colors.line;
@@ -15,25 +22,21 @@ const paintBaseline = (painter: Painter) => {
 // A tick at its frame; major ticks also get their timecode.
 const paintTick = (
   painter: Painter,
-  tick: RulerTick,
-  x: number,
+  tick: PlacedTick,
   timebase: PlaybackTimebase,
 ) => {
   const { context, ratio, colors } = painter;
   const tickHeight = (tick.isMajor ? 8 : 4) * ratio;
   context.fillStyle = colors.line;
-  context.fillRect(x, rulerHeight * ratio - tickHeight, ratio, tickHeight);
+  context.fillRect(tick.x, rulerHeight * ratio - tickHeight, ratio, tickHeight);
   if (!tick.isMajor) return;
   const label = formatTimelineFrame(tick.frame, timebase);
   context.fillStyle = colors.label;
-  context.fillText(label, x + 3 * ratio, 11 * ratio);
+  context.fillText(label, tick.x + 3 * ratio, 11 * ratio);
 };
 
-const ticksInView = (
-  timebase: PlaybackTimebase,
-  view: TimelineView,
-  pixelsPerFrame: number,
-) => {
+const ticksInView = (ruler: RulerScene) => {
+  const { timebase, view, pixelsPerFrame } = ruler;
   return getRulerTicks({
     timebase: getTimebase(timebase.rate),
     pixelsPerFrame,
@@ -43,19 +46,15 @@ const ticksInView = (
 };
 
 // Ticks and timecode labels across the top, at exact frames.
-const paintRuler = (
-  painter: Painter,
-  timebase: PlaybackTimebase,
-  view: TimelineView,
-  pixelsPerFrame: number,
-) => {
+const paintRuler = (painter: Painter, ruler: RulerScene) => {
   const { context, ratio } = painter;
-  const ticks = ticksInView(timebase, view, pixelsPerFrame);
+  const { timebase, view, pixelsPerFrame } = ruler;
+  const ticks = ticksInView(ruler);
   paintBaseline(painter);
   context.font = `${10 * ratio}px var(--font-mono), monospace`;
   for (const tick of ticks) {
     const offset = (tick.frame - view.firstFrame) * pixelsPerFrame;
-    paintTick(painter, tick, Math.round(offset * ratio), timebase);
+    paintTick(painter, { ...tick, x: Math.round(offset * ratio) }, timebase);
   }
 };
 

@@ -30,6 +30,8 @@
   - Trailing commas on every multi-line object, array, import, parameter list and call (Prettier's default).
   - An arrow function whose body doesn't fit beside the `=>` gets braces and `return`, never a
     bare expression on the next line.
+  - At most three parameters (lint enforces it). More inputs go in one object with a named type:
+    `useSequencePlayback({ mediaRef, isPlaying, regions, cuts, totalFrames, rate })`.
   - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.
   - Prefer `map`/`filter` for simple transforms. Use `for...of` when a loop reads clearer than `reduce` or index
     tricks, or on hot paths. Mutating local variables inside a function is fine (`let`, `push` onto a local result);

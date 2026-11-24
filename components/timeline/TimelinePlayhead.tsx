@@ -31,7 +31,12 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   const isPlaceable = sequence.totalFrames > 0 && Number.isFinite(frame);
   const share = isPlaceable ? frame / sequence.totalFrames : 0;
   const fraction = Math.min(Math.max(share, 0), 1);
-  useFollowPlayhead(scrollRef, fraction, isPlaying, followMode);
+  useFollowPlayhead({
+    scrollRef,
+    fraction,
+    isPlaying,
+    mode: followMode,
+  });
   return (
     <div
       data-testid="timeline-playhead"

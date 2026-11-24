@@ -26,8 +26,7 @@ const applyCutAction = (
   totalFrames: number,
 ) => {
   if (action.type === "removeCut") return removeCut(cuts, action.index);
-  const { index, edge, frame } = action;
-  return trimCut(cuts, index, edge, frame, totalFrames);
+  return trimCut(cuts, action, totalFrames);
 };
 
 // Trim or delete one clip of the cut sequence; a no-op before a cut.
