@@ -110,8 +110,8 @@ sequenceDiagram
   display), not in the track. The track, canvas and regions don't re-render during playback.
 - **Clipped at the ends:** the playhead sits in an `overflow-hidden` layer the size of the content. At the last frame
   its line and triangle would otherwise poke past the content and give the scroll box a scrollbar.
-- **Seeking:** clicking or dragging the ruler converts the pointer to a fraction of the content width, then to
-  seconds, and calls `seekTo`. The media element seeks; its `seeked` event updates the playhead. One path, no special
+- **Seeking:** clicking or dragging the ruler converts the pointer to a frame, snaps it (§15), and calls `seekTo`
+  with the middle of that frame. The media element seeks; its `seeked` event updates the playhead. One path, no special
   case for scrubbing.
 - **Exactness:** audio-only files play ffmpeg's decoded WAV and video uses the file's own frame timestamps, so the
   position the clock reports is the position detection and export use (decision #33).

@@ -50,3 +50,22 @@ test("the hover playhead appears only when turned on", async ({ page }) => {
   await expect(hover).toBeVisible();
   await expect(hover).toHaveText(/^00:00:\d\d:\d\d$/);
 });
+
+test("the playhead snaps to a silence edge unless ⇧ is held", async ({
+  page,
+}) => {
+  await openFixture(page);
+  const first = silences(page).first();
+  const name = (await first.getAttribute("aria-label")) ?? "";
+  const start = name.match(/\d\d:\d\d:\d\d:\d\d/)?.[0] ?? "missing";
+  const box = await first.boundingBox();
+  if (!box) throw new Error("silence is not visible");
+  const y = await rulerY(page);
+  const current = page.getByLabel("Current timecode");
+  await page.mouse.click(box.x + 4, y);
+  await expect(current).toHaveText(start);
+  await page.keyboard.down("Shift");
+  await page.mouse.click(box.x + 4, y);
+  await page.keyboard.up("Shift");
+  await expect(current).not.toHaveText(start);
+});

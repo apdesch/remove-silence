@@ -9,16 +9,18 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Magnet, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import type { Ranges } from "@/components/analysis/useAnalysis";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import getPointerFraction from "@/components/ui/getPointerFraction";
 import IconButton from "@/components/ui/IconButton";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import formatTimecode from "@/lib/format/formatTimecode";
+import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import findClips from "@/lib/timeline/findClips";
+import snapFrame from "@/lib/timeline/snapFrame";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import trimRegion from "@/lib/timeline/trimRegion";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
@@ -54,6 +56,9 @@ const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y
 // they can't widen the scroll area and add a scrollbar.
 const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
 
+// Snapping reaches this far at every zoom level.
+const snapPixels = 8;
+
 const formatRange = (range: FrameRange, timebase: PlaybackTimebase) => {
   const options = { dropFrame: timebase.isDropFrame };
   const format = (frame: number) => {
@@ -81,7 +86,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const zoom = useTimelineZoom(scrollRef, totalFrames);
   const framesPerSecond = timebase.rate.numerator / timebase.rate.denominator;
   const durationSeconds = totalFrames / framesPerSecond;
-  const { settings } = usePlaybackSettings();
+  const { settings, saveSettings } = usePlaybackSettings();
 
   // While a handle is dragged, the regions are drawn with the trim applied
   // through the same clamp the commit uses, so the preview never overlaps.
@@ -101,6 +106,25 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const selectedClip = selection?.kind === "clip" ? selection : null;
   useClearOnOutsidePress(selection !== null, () => setSelection(null));
 
+  const snapTolerance = () => {
+    const contentWidth = scrollRef.current?.scrollWidth ?? 0;
+    if (contentWidth <= 0) return 0;
+    return snapPixels / (contentWidth / totalFrames);
+  };
+
+  const snapTo = (frame: number, targets: number[], isSnapOff: boolean) => {
+    if (!settings.snapping || isSnapOff) return frame;
+    return snapFrame(frame, targets, snapTolerance());
+  };
+
+  // A trim handle snaps to the playhead; its neighbours are hard stops.
+  const previewTrim = (request: TrimRequest, isSnapOff: boolean) => {
+    const playheadSeconds = mediaRef.current?.currentTime ?? 0;
+    const playheadFrame = Math.round(playheadSeconds * framesPerSecond);
+    const frame = snapTo(request.frame, [playheadFrame], isSnapOff);
+    setTrimDraft({ ...request, frame });
+  };
+
   const commitTrim = () => {
     if (trimDraft) onEdit({ type: "trimRegion", ...trimDraft });
     setTrimDraft(null);
@@ -116,8 +140,12 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     setSelection(null);
   };
 
+  // The playhead snaps to silence edges; ⇧ ignores snapping for the drag.
   const seekToPointer = (event: PointerEvent<HTMLDivElement>) => {
-    onSeek(getPointerFraction(event) * durationSeconds);
+    const frame = getPointerFraction(event) * totalFrames;
+    const edges = shownRegions.flatMap((region) => [region.start, region.end]);
+    const snapped = snapTo(frame, edges, event.shiftKey);
+    onSeek(frameMiddleSeconds(Math.floor(snapped), timebase.rate));
   };
 
   const handleRulerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -172,6 +200,15 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           data-keeps-selection
           className="flex items-center gap-1 max-sm:hidden"
         >
+          <IconButton
+            label="Snapping"
+            aria-pressed={settings.snapping}
+            onClick={() => {
+              saveSettings({ ...settings, snapping: !settings.snapping });
+            }}
+          >
+            <Magnet className="size-4" />
+          </IconButton>
           <IconButton
             label="Zoom out"
             onClick={zoom.zoomOut}
@@ -236,7 +273,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                   trimDraft?.id === region.id ? trimDraft.edge : null
                 }
                 onSelect={(id) => setSelection({ kind: "silence", id })}
-                onTrimPreview={setTrimDraft}
+                onTrimPreview={previewTrim}
                 onTrimRelease={commitTrim}
                 onTrim={(request) => onEdit({ type: "trimRegion", ...request })}
               />

@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
@@ -40,8 +41,6 @@ const clampToMedia = (media: HTMLMediaElement, seconds: number) => {
   return Math.min(Math.max(seconds, 0), end);
 };
 
-// Aims at the middle of the target frame, so rounding can't land on its
-// neighbour.
 const getFrameStepTarget = (
   media: HTMLMediaElement,
   rate: FrameRate,
@@ -49,8 +48,7 @@ const getFrameStepTarget = (
 ) => {
   const frameSeconds = rate.denominator / rate.numerator;
   const frame = Math.floor(media.currentTime / frameSeconds + 1e-6);
-  const target = (frame + count + 0.5) * frameSeconds;
-  return clampToMedia(media, target);
+  return clampToMedia(media, frameMiddleSeconds(frame + count, rate));
 };
 
 const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {

@@ -127,6 +127,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
 - `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
 - `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.
+- `lib/timeline/snapFrame.ts` — The nearest target within the tolerance, else the frame itself.
 - `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
 - `lib/history/createHistory.ts` — An empty undo history around a first snapshot.
 - `lib/history/commit.ts` — Adds a snapshot as a new undo step (keeps the last 200).
@@ -150,6 +151,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timecode/isDropFrameRate.ts` — Whether a rate is 29.97 or 59.94, where drop-frame applies.
 - `lib/timecode/getTimebase.ts` — The nominal frames per second (30 for 29.97).
 - `lib/timecode/getDroppedPerMinute.ts` — Labels dropped each minute in drop-frame (2 at 29.97, 4 at 59.94).
+- `lib/timecode/frameMiddleSeconds.ts` — The time halfway through a frame, so a seek shows exactly that frame.
 - `lib/timecode/framesToSeconds.ts` — Frames to seconds at a rate.
 - `lib/timecode/secondsToFrames.ts` — Seconds to the nearest frame at a rate.
 - `lib/timecode/secondsPerHour.ts` — 3,600.

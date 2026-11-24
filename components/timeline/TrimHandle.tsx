@@ -7,7 +7,7 @@ type TrimHandleProps = {
   label: string;
   timecode: string;
   isDragging: boolean;
-  onDrag: (fraction: number) => void;
+  onDrag: (fraction: number, isSnapOff: boolean) => void;
   onRelease: () => void;
   onStep: (frames: number) => void;
 };
@@ -42,12 +42,12 @@ const TrimHandle: FC<TrimHandleProps> = ({
   const handlePointerDown = (event: PointerEvent<HTMLSpanElement>) => {
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    onDrag(readTrackFraction(event));
+    onDrag(readTrackFraction(event), event.shiftKey);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLSpanElement>) => {
     const isHeld = event.currentTarget.hasPointerCapture(event.pointerId);
-    if (isHeld) onDrag(readTrackFraction(event));
+    if (isHeld) onDrag(readTrackFraction(event), event.shiftKey);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {

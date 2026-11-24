@@ -14,7 +14,7 @@ type RegionOverlayProps = {
   isSelected: boolean;
   draggingEdge: RegionEdge | null;
   onSelect: (id: string) => void;
-  onTrimPreview: (request: TrimRequest) => void;
+  onTrimPreview: (request: TrimRequest, isSnapOff: boolean) => void;
   onTrimRelease: () => void;
   onTrim: (request: TrimRequest) => void;
 };
@@ -66,8 +66,9 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
 
   const handleFor = (edge: RegionEdge) => {
     const frame = edge === "start" ? region.start : region.end;
-    const preview = (fraction: number) => {
-      onTrimPreview({ id: region.id, edge, frame: fraction * totalFrames });
+    const preview = (fraction: number, isSnapOff: boolean) => {
+      const request = { id: region.id, edge, frame: fraction * totalFrames };
+      onTrimPreview(request, isSnapOff);
     };
     const step = (frames: number) => {
       onTrim({ id: region.id, edge, frame: frame + frames });
