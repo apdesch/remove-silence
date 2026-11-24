@@ -2,12 +2,14 @@ import getTimebase from "./getTimebase";
 import isDropFrameRate from "./isDropFrameRate";
 import isValidFrameRate from "./isValidFrameRate";
 import type { FrameRate } from "./isValidFrameRate";
-import secondsPerHour from "./secondsPerHour";
 import getDroppedPerMinute from "./getDroppedPerMinute";
-import hoursPerDay from "./hoursPerDay";
 import type { TimecodeParts } from "./framesToTimecode";
 
 type ParsedTimecode = Readonly<{ parts: TimecodeParts; dropFrame: boolean }>;
+
+const secondsPerHour = 3600;
+// Timecode wraps after a day.
+const hoursPerDay = 24;
 
 const timecodePattern = /^(\d{2}):(\d{2}):(\d{2})([:;])(\d{2,3})$/;
 

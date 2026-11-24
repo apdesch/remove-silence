@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import framesToSeconds from "@/lib/timecode/framesToSeconds";
-import secondsToFrames from "@/lib/timecode/secondsToFrames";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
 import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
@@ -56,13 +54,5 @@ describe("timecodeToFrames (non-drop-frame)", () => {
     expect(timecodeToFrames("24:00:00:00", fps24)).toBeNull();
     expect(timecodeToFrames("1:00:00:00", fps24)).toBeNull();
     expect(timecodeToFrames("not timecode", fps24)).toBeNull();
-  });
-});
-
-describe("seconds and frames", () => {
-  it("converts using the exact rate", () => {
-    expect(secondsToFrames(1, fps23976)).toBe(24);
-    expect(framesToSeconds(24, fps23976)).toBeCloseTo(1.001, 6);
-    expect(secondsToFrames(2, fps25)).toBe(50);
   });
 });

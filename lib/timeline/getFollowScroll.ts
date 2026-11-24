@@ -31,5 +31,4 @@ const getFollowScroll = (state: FollowState) => {
   return next === Math.round(state.scrollLeft) ? null : next;
 };
 
-export type { FollowState };
 export default getFollowScroll;

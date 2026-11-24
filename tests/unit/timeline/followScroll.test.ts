@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import getFollowScroll, {
-  type FollowState,
-} from "@/lib/timeline/getFollowScroll";
+import getFollowScroll from "@/lib/timeline/getFollowScroll";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 
-const base: FollowState = {
-  mode: "scroll",
+const scrollMode: FollowMode = "scroll";
+const base = {
+  mode: scrollMode,
   playheadX: 0,
   scrollLeft: 0,
   viewWidth: 1000,

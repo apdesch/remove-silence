@@ -1,7 +1,6 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
-import isInRanges from "@/lib/timeline/isInRanges";
 import type { Slice } from "@/lib/timeline/visibleSlice";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
@@ -20,6 +19,12 @@ type Lane = Readonly<{
   top: number;
   height: number;
 }>;
+
+const isInRanges = (ranges: readonly FrameRange[] | null, frame: number) => {
+  return (ranges ?? []).some((range) => {
+    return frame >= range.start && frame < range.end;
+  });
+};
 
 const barWidth = 2;
 // A bar and the gap after it, in CSS px.

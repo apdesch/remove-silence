@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { PlaybackSettings } from "@/lib/settings/defaultPlaybackSettings";
 import parsePlaybackSettings from "@/lib/settings/parsePlaybackSettings";
-import playbackSettingsKey from "@/lib/settings/playbackSettingsKey";
 
+const playbackSettingsKey = "playbackSettings";
 const changeEvent = "playbacksettingschange";
 
 const subscribe = (onChange: () => void) => {

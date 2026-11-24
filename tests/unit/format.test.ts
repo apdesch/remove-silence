@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import emptyValue from "@/lib/format/emptyValue";
-import timecodePlaceholder from "@/lib/format/timecodePlaceholder";
-import formatDecibels from "@/lib/format/formatDecibels";
 import formatDuration from "@/lib/format/formatDuration";
 import formatTimecode from "@/lib/format/formatTimecode";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
+const timecodePlaceholder = "--:--:--:--";
 const fps24: FrameRate = { numerator: 24, denominator: 1 };
 const fps2997: FrameRate = { numerator: 30000, denominator: 1001 };
 const dropFrame = { dropFrame: true };
@@ -49,19 +48,3 @@ describe("formatDuration", () => {
   });
 });
 
-describe("formatDecibels", () => {
-  it("formats to one decimal", () => {
-    expect(formatDecibels(-38)).toBe("-38.0 dB");
-    expect(formatDecibels(-35.64)).toBe("-35.6 dB");
-  });
-
-  it("never shows negative zero", () => {
-    expect(formatDecibels(-0.04)).toBe("0.0 dB");
-  });
-
-  it("shows the empty value for anything invalid", () => {
-    brokenNumbers.forEach((value) => {
-      expect(formatDecibels(value)).toBe(emptyValue);
-    });
-  });
-});

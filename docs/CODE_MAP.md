@@ -130,7 +130,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/detect/defaultDetectionValues.ts` — The sliders' starting values.
 - `lib/detect/describeDetectionResult.ts` — The result sentence ("3 silences found", or the empty-state messages).
 - `lib/detect/defaultWindowSeconds.ts` — The loudness window length (10 ms).
-- `lib/detect/silenceFloorDb.ts` — The level that stands in for digital silence (−120 dBFS).
 
 **Analysis worker** (`lib/analysis`, `workers/`)
 - `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
@@ -147,7 +146,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
 - `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
 - `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
-- `lib/timeline/isInRanges.ts` — Whether a frame falls inside one of the ranges.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
@@ -187,16 +185,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.
 - `lib/timecode/timecodeToFrames.ts` — Timecode text back to a frame count.
 - `lib/timecode/getPlaybackTimebase.ts` — The rate, drop-frame flag and start frame a file's timecode uses.
-- `lib/timecode/audioOnlyFrameRate.ts` — Audio-only files count hundredths of a second.
 - `lib/timecode/isValidFrameRate.ts` — Whether a rate is usable (whole, positive numbers).
 - `lib/timecode/isDropFrameRate.ts` — Whether a rate is 29.97 or 59.94, where drop-frame applies.
 - `lib/timecode/getTimebase.ts` — The nominal frames per second (30 for 29.97).
 - `lib/timecode/getDroppedPerMinute.ts` — Labels dropped each minute in drop-frame (2 at 29.97, 4 at 59.94).
 - `lib/timecode/frameMiddleSeconds.ts` — The time halfway through a frame, so a seek shows exactly that frame.
-- `lib/timecode/framesToSeconds.ts` — Frames to seconds at a rate.
-- `lib/timecode/secondsToFrames.ts` — Seconds to the nearest frame at a rate.
-- `lib/timecode/secondsPerHour.ts` — 3,600.
-- `lib/timecode/hoursPerDay.ts` — 24, where timecode wraps.
 
 **Formatting and errors** (`lib/format`, `lib/errors`)
 - `lib/format/formatTimecode.ts` — Safe timecode: a placeholder instead of NaN or garbage.
@@ -204,11 +197,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/format/formatTimelineFrame.ts` — A timeline frame as timecode, with the start timecode and drop-frame.
 - `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
-- `lib/format/formatDecibels.ts` — Safe decibel values.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
 - `lib/padTwo.ts` — Pads a number to two digits for timecode.
 - `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
-- `lib/format/timecodePlaceholder.ts` — `--:--:--:--`, shown for timecode that can't be computed.
 - `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
 - `lib/errors/errorMessages.ts` — Every short, user-facing error message by code.
 - `lib/errors/getErrorMessage.ts` — The message for a code; anything unknown gets the generic one.
@@ -270,7 +261,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/theme/themes.ts` — The ten themes' colour tokens for light and dark.
 - `lib/theme/buildThemeCss.ts` — Turns the theme data into CSS variables.
 - `lib/theme/buildThemeScript.ts` — The inline script that applies the saved theme before first paint.
-- `lib/theme/contrastRatio.ts` — WCAG contrast between two colours (used by the theme tests).
 - `lib/theme/parseThemeId.ts` — A known theme id, or the default.
 - `lib/theme/parseAppearance.ts` — A known appearance, or System.
 - `lib/theme/appearances.ts` — System, light and dark.
@@ -293,7 +283,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Settings** (`lib/settings`)
 - `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop.
 - `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
-- `lib/settings/playbackSettingsKey.ts` — Where the playback settings are saved.
 
 ## `scripts/` — command-line helpers
 

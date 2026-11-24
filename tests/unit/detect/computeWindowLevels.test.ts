@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import silenceFloorDb from "@/lib/detect/silenceFloorDb";
 import computeWindowLevels from "@/lib/detect/computeWindowLevels";
 
 const sampleRate = 16_000;
 const windowSize = 160;
-const floor = silenceFloorDb;
+// Digital silence reads as the -120 dBFS floor.
+const floor = -120;
 
 const squareWave = (length: number, amplitude: number) => {
   return Float32Array.from({ length }, (_, index) => {
