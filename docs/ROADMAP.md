@@ -249,6 +249,12 @@ every change merged through a reviewed pull request.
 - Feature to discuss (not planned): a transcript view with timestamps and markers at every pause, plus SRT export.
   It's close to a separate app, so the discussion covers whether it belongs here, how it would reuse detection
   (pauses already are the silences), and what it needs (speech-to-text such as Whisper, running locally).
+- How commits and PRs work in the real world, compared with ours. Ours: a branch per day, small commits approved in
+  chat, git hooks in place of CI, a `--no-ff` merge to `main`, and GitHub used only as a backup, with no PRs. Typical
+  startups: a branch and PR per feature or fix, CI and preview deploys on the PR, line-by-line review, branch
+  protection, squash or rebase merges, and feature flags for unfinished work. Questions: should each roadmap item be
+  its own PR, should the hooks move to GitHub Actions, squash or merge commits, and what PRs give a solo developer
+  (a record of each change, CI history, practice for working in a team).
 - Next time, planning runs like an early-stage startup of two to five people: features, user flows, architecture
   diagrams and flow charts are drawn and agreed before any code is written.
 
@@ -260,3 +266,9 @@ Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit
 cap simultaneous ffmpeg processes (Sprint 2 security review, low) · **proxies for files the browser can't play**
 (ProRes, DNxHR, MXF…; frame-exact H.264 playback copy, originals still used for detection and export; clear message
 for BRAW/R3D, which ffmpeg can't read). Design in PLAN.md §5, copy in DESIGN_SPEC.md §10.
+
+**Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): resize the canvas only
+when its size changes · one path per colour instead of a fill per bar, and one pass over the sorted silences ·
+reuse bars between frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on
+scroll · skip repaints when the view's frames haven't changed. Not planned: painting in a worker (brings back the
+scroll lag) or WebGL.
