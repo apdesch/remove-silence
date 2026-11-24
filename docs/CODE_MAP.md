@@ -194,6 +194,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/history/canRedo.ts` — Whether there's a step to redo.
 
 **Waveform** (`lib/waveform`)
+- `lib/tape/readSample.ts` — A sample between two stored ones, by linear interpolation.
+- `lib/tape/smoothRate.ts` — Eases the tape's rate towards a target with a 30 ms time constant.
+- `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
+- `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number maths.
+- `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number maths.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
