@@ -1,22 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import fixturePath from "../../scripts/fixturePath";
+import openFixture from "./openFixture";
 
-const openAt = async (page: Page, width: number) => {
-  await page.setViewportSize({ width, height: 900 });
-  await page.goto("/");
-  const chooser = page.getByLabel("Choose file");
-  await chooser.setInputFiles(fixturePath("tone-silence.wav"));
-  await expect(page.getByText("Audio only").or(page.getByRole("slider", {
-    name: "Playhead position",
-  }))).toBeVisible();
-};
 
 const toggleFor = (page: Page) => {
   return page.getByRole("button", { name: /detection settings$/ });
 };
 
 test("large screens collapse the Detection column", async ({ page }) => {
-  await openAt(page, 1280);
+  await openFixture(page, { width: 1280, height: 900 });
   const detection = page.getByRole("region", { name: "Detection" });
   const video = page.getByRole("region", { name: "Video" });
   await expect(detection).toBeVisible();
@@ -30,7 +21,10 @@ test("large screens collapse the Detection column", async ({ page }) => {
 
 for (const width of [375, 800]) {
   test(`at ${width}px Detection opens over the viewer`, async ({ page }) => {
-    await openAt(page, width);
+    await openFixture(page, { width, height: 900 });
+    // Measure once the stage has settled: the waveform is drawn.
+    const stage = page.getByRole("slider", { name: "Playhead position" });
+    await expect(stage).toBeVisible();
     const detection = page.getByRole("region", { name: "Detection" });
     const video = page.getByRole("region", { name: "Video" });
     await expect(detection).toBeHidden();
