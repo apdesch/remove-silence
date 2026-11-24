@@ -380,6 +380,9 @@ the visible width. One pure function, `getFollowScroll`, returns the new `s` or 
   pixel instead of wobbling by rounding.
 - Off: always `null`.
 
+While a pointer is held on the timeline (dragging the playhead or a trim handle), following waits and picks up again
+on release. Scrolling under a held pointer moves it to a new time, which would scroll again and run the playhead off.
+
 It runs only while playing and zoomed in, inside the playhead's animation frame, and writes `scrollLeft` directly
 (no React state). The canvas then redraws the visible window each frame, which §13's budget already allows. Wheel,
 touch or a scrollbar drag during playback (real input events, not our own `scroll` events) pauses following until

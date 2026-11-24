@@ -20,6 +20,36 @@ const listenForManualScroll = (element: HTMLElement, pause: () => void) => {
   };
 };
 
+// While a pointer is held on the timeline (dragging the playhead or a trim
+// handle) following waits: scrolling under a held pointer would move it to
+// a new time, which would scroll again, running the playhead off.
+type HeldChange = (isHeld: boolean) => void;
+
+const watchHeldPointer = (element: HTMLElement, onChange: HeldChange) => {
+  const press = () => onChange(true);
+  const release = () => onChange(false);
+  element.addEventListener("pointerdown", press);
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  return () => {
+    element.removeEventListener("pointerdown", press);
+    window.removeEventListener("pointerup", release);
+    window.removeEventListener("pointercancel", release);
+  };
+};
+
+const useHeldPointer = (scrollRef: ScrollRef) => {
+  const isHeld = useRef(false);
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    return watchHeldPointer(element, (held) => {
+      isHeld.current = held;
+    });
+  }, [scrollRef]);
+  return isHeld;
+};
+
 // Scrolling by hand while playing stops following until the next play, so
 // the view doesn't snap back.
 const usePauseOnManualScroll = (scrollRef: ScrollRef, isPlaying: boolean) => {
@@ -47,9 +77,11 @@ type FollowPlayhead = Readonly<{
 const useFollowPlayhead = (follow: FollowPlayhead) => {
   const { scrollRef, playheadX, isPlaying, mode } = follow;
   const isPaused = usePauseOnManualScroll(scrollRef, isPlaying);
+  const isHeld = useHeldPointer(scrollRef);
   useLayoutEffect(() => {
     const element = scrollRef.current;
-    if (!element || !isPlaying || isPaused.current) return;
+    const isWaiting = isPaused.current || isHeld.current;
+    if (!element || !isPlaying || isWaiting) return;
     const next = getFollowScroll({
       mode,
       playheadX,
@@ -58,7 +90,7 @@ const useFollowPlayhead = (follow: FollowPlayhead) => {
       contentWidth: element.scrollWidth,
     });
     if (next !== null) element.scrollLeft = next;
-  }, [scrollRef, playheadX, isPlaying, mode, isPaused]);
+  }, [scrollRef, playheadX, isPlaying, mode, isPaused, isHeld]);
 };
 
 export default useFollowPlayhead;

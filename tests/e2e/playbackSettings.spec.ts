@@ -164,3 +164,29 @@ test("skipping keeps working in a hidden tab", async ({ page }) => {
   expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
   expect(inside).toEqual([]);
 });
+
+test("holding a drag past the left edge doesn't run the playhead off", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "Fixed playhead" }).click();
+  await page.keyboard.press("Escape");
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  for (let index = 0; index < 3; index += 1) await zoomIn.click();
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  await page.mouse.click(canvas.x + canvas.width / 2, canvas.y + 10);
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect.poll(() => readMediaTime(page)).toBeGreaterThan(3.5);
+  const before = await readMediaTime(page);
+  const y = canvas.y + 10;
+  await page.mouse.move(canvas.x + canvas.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + 4, y, { steps: 5 });
+  await page.waitForTimeout(400);
+  // Half the zoomed view is about 1.6 s back. Following under the held
+  // pointer used to run the playhead all the way to 0.
+  expect(await readMediaTime(page)).toBeGreaterThan(before - 2.5);
+  await page.mouse.up();
+});
