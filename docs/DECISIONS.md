@@ -350,3 +350,12 @@ the index isn't available. The user asked for WebCodecs now rather than later.
 **Considered:** stepping only, WebCodecs later (the first draft); mp4box.js to demux in the browser.
 **Why:** stepping long-GOP video backwards is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
 which mp4box.js doesn't.
+
+## 45. Scrub audio as raw 48 kHz stereo, decoded on first use
+
+**Chose:** `scrub.pcm`, raw 16-bit 48 kHz stereo with no header, decoded by the first request to
+`/api/media/:id/scrub` and cached next to the upload.
+**Considered:** a WAV (the spec's first draft); keeping the file's own channel count; decoding at upload; ffmpeg
+`-ss` per chunk.
+**Why:** with no header, sample *n* is always at byte *n* × 4; fixed stereo means the browser needs no channel count;
+decoding at upload would slow every upload for a feature not every session uses; `-ss` seeks to packets, not samples.

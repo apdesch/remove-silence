@@ -53,16 +53,17 @@ flowchart TB
     Stream["GET /api/media/:id<br/>range streaming"]
     Pcm["GET /api/media/:id/pcm<br/>16 kHz f32, mono or ?channels=2"]
     Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
+    Scrub["GET /api/media/:id/scrub<br/>48 kHz s16 stereo, decoded on first use"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/export"]:::planned
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only)")]
+    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub)")]
   end
 
   UI -- "fetch" --> Guard

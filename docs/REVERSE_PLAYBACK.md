@@ -67,9 +67,10 @@ seconds in the direction it's moving:
 - **Chunks of 2 s** (96,000 frames) are fetched by sample range. Ahead of the playhead in the playing direction the
   loader keeps 3 chunks; behind it 1. At most 10 are held (about 7.7 MB for stereo), the farthest dropped first.
 - **Chunks are transferred**, not copied, into the worklet (`postMessage(buffer, [buffer])`).
-- **Sample-exact addressing.** The server decodes the file's audio once into a 48 kHz 16-bit WAV and serves byte
-  ranges of it: sample *n* is at `headerBytes + n × blockAlign`. No time-based seeking is involved, so a chunk starts
-  exactly where it says it does. (ffmpeg's `-ss` seeks to the nearest packet, which can be several ms off.)
+- **Sample-exact addressing.** The server decodes the file's audio once into raw 48 kHz 16-bit stereo samples with
+  no header and serves byte ranges of them: sample *n* is at byte *n* × 4. No header to skip and no time-based
+  seeking, so a chunk starts exactly where it says it does. Mono is doubled and surround folded down, so the browser
+  never needs a channel count (two hours take about 1.4 GB on disk, removed with the upload). (ffmpeg's `-ss` seeks to the nearest packet, which can be several ms off.)
 
 ## 5. Scrubbing: turning a drag into a rate
 
@@ -194,7 +195,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 
 | Piece | Where |
 |---|---|
-| Scrub WAV: decoded once (48 kHz, 16-bit, the file's channels), cached next to the upload; byte-range route `GET /api/media/:id/scrub` | `lib/server/decodeScrubAudio.ts`, `app/api/media/[id]/scrub/route.ts` |
+| Scrub audio: decoded once on first request (raw 48 kHz 16-bit stereo, `scrub.pcm`), cached next to the upload; byte-range route `GET /api/media/:id/scrub` | `lib/server/decodeScrubAudio.ts`, `app/api/media/[id]/scrub/route.ts` |
 | Pure tape maths: `readSample`, `smooth`, `planChunks`, reverse jumps | `lib/tape/*` |
 | The worklet, wrapping the pure tape | `workers/tape.worklet.ts` |
 | Audio graph, chunk loader, handover and fades | `components/player/useTape.ts` |
@@ -207,7 +208,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | The stepping fallback | `components/player/useSteppedReverse.ts` |
 
 **Build order**, one reviewed commit each:
-1. The scrub WAV and its byte-range route (with exact-sample tests).
+1. The scrub audio and its byte-range route (with exact-sample tests).
 2. `lib/tape` pure maths and its tests.
 3. The worklet and `useTape`: J plays genuinely backwards, K stops; offline render test.
 4. The playback clock, so timecode and playheads follow the tape.
@@ -224,5 +225,5 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
-3. **The scrub WAV is decoded on first use**, not at upload, so uploads stay as fast as now. The first J or drag on a
+3. **The scrub audio is decoded on first use**, not at upload, so uploads stay as fast as now. The first J or drag on a
    long video waits a few seconds while it's decoded (with a short "Preparing audio…" status).

@@ -20,6 +20,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload.
+- `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
 - `instrumentation.ts` — Runs the startup tasks once when the server starts.
@@ -251,6 +252,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/writeMetadata.ts` — Saves an upload's details as `metadata.json`.
+- `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
 - `lib/server/removeMedia.ts` — Deletes an upload's folder.
