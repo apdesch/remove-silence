@@ -44,4 +44,5 @@ const getRulerTicks = (view: RulerView): readonly RulerTick[] => {
   });
 };
 
+export type { RulerTick };
 export default getRulerTicks;

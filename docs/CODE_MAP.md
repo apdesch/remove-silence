@@ -76,9 +76,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/SnappingToggle.tsx` — The magnet toggle.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
-- `components/timeline/TimelineCanvas.tsx` — Draws the ruler and waveform lanes for the frames in view.
+- `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
 - `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
 - `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
+- `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colours.
+- `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
+- `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
+- `components/timeline/painting/paintSlice.ts` — Mirrored bars for one slice of one lane; paler inside silences.
+- `components/timeline/painting/rulerHeight.ts` — The ruler band's height (22 px); overlays start below it.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
 - `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
@@ -141,6 +146,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/sequenceRange.ts` — Where a clip sits on the timeline, in sequence frames.
 - `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
 - `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
+- `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
+- `lib/timeline/isInRanges.ts` — Whether a frame falls inside one of the ranges.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
