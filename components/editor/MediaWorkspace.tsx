@@ -21,6 +21,7 @@ import useDetectionRuns from "./useDetectionRuns";
 import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
 import useSequencePlayback from "./useSequencePlayback";
+import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
@@ -75,6 +76,17 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
+  useWorkspaceShortcuts({
+    mediaRef,
+    playback,
+    rate,
+    totalFrames,
+    silences: silences ?? [],
+    isCut: sequence.isCut,
+    onUndo: editor.undo,
+    onRedo: editor.redo,
+    onRippleDelete: () => editor.edit({ type: "rippleDelete" }),
+  });
 
   const panel = (
     <DetectionPanel

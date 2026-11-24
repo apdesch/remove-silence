@@ -30,11 +30,9 @@ const useSelectionActions = (
     if (region) onEdit({ type: "toggleKeep", id: region.id });
   };
   const deleteSelected = createDelete(selection, onEdit);
+  // Delete and T come from the shortcut table (useTimelineShortcuts).
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const isDelete = event.key === "Delete" || event.key === "Backspace";
-    if (event.key === "Escape") return selection.select(null);
-    if (isDelete && !selection.isEmpty) return deleteSelected();
-    if (event.key.toLowerCase() === "t") toggleKeep();
+    if (event.key === "Escape") selection.select(null);
   };
   return { toggleKeep, deleteSelected, handleKeyDown };
 };

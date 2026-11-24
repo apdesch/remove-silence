@@ -107,6 +107,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useWheelZoom.ts` — Ctrl+wheel and trackpad pinch zoom around the pointer.
 - `components/timeline/usePinchZoom.ts` — Two-finger touch pinch.
 
+**Shortcuts**
+- `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
+- `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
+- `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
+- `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
+
 **Settings and theme**
 - `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
@@ -280,7 +286,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/theme/themeStorageKey.ts` — Where the chosen theme is saved.
 - `lib/theme/appearanceStorageKey.ts` — Where the chosen appearance is saved.
 
-**Shortcuts** (`lib/shortcuts`, used from Sprint 4)
+**Shortcut table** (`lib/shortcuts`)
+- `lib/shortcuts/findAction.ts` — The action bound to a combo; Alt with a binding means the same action, ten times larger.
+- `lib/shortcuts/detectPlatform.ts` — macOS and iOS use ⌘, everyone else Ctrl.
 - `lib/shortcuts/defaultKeymap.ts` — Every action's default keys.
 - `lib/shortcuts/actionIds.ts` — The list of every action.
 - `lib/shortcuts/resolveKeymap.ts` — Merges saved overrides with the defaults, per platform, without conflicts.

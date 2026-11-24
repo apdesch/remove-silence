@@ -12,7 +12,6 @@ type TimelineSelection = {
   clip: FrameRange | null;
   cutIndex: number | null;
   cutClip: SequenceClip | undefined;
-  isEmpty: boolean;
   key: string | null;
 };
 
@@ -39,7 +38,6 @@ const useTimelineSelection = (
     clip: selection?.kind === "clip" ? selection : null,
     cutIndex,
     cutClip: sequence.clips[cutIndex ?? -1],
-    isEmpty: selection === null,
     key: keyOf(selection),
   };
 };

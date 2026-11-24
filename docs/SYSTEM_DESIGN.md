@@ -339,6 +339,18 @@ flowchart TD
   Platform --> Keymap([Final keymap: no combo bound twice])
 ```
 
+A key press reaches the keymap through `useShortcuts`, one window listener per part of the app:
+
+```mermaid
+flowchart LR
+  Press[keydown] --> Typing{"Typing in a field, a slider's own key,<br/>or Space / Enter on a button?"}
+  Typing -- Yes --> Leave[Leave it to the browser]
+  Typing -- No --> Find["comboFromPress → findAction<br/>(Alt + a binding = same action ×10)"]
+  Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, ripple, open"]
+  Find --> TimelineKeys["useTimelineShortcuts<br/>keep, delete, nudges, zoom"]
+  Workspace & TimelineKeys -- handled --> Prevent[preventDefault]
+```
+
 ## Localhost guard
 
 Every API route is wrapped in `withLocalGuard`, and a unit test fails if any route forgets it. It's a wrapper rather

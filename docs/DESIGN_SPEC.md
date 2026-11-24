@@ -232,6 +232,9 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Shift+Z | Zoom to fit the whole clip |
 | Help | ? | Open the shortcut editor |
 
+Live now: everything above except J (reverse shuttle, with reverse playback), Ctrl+E (with the export menu) and `?`
+(with the shortcut editor), which arrive with their features.
+
 ## 12. Shortcut editor
 
 Opened from **Settings → Keyboard shortcuts…** or with `?`. A shadcn `Dialog` (full-screen sheet below 640 px).

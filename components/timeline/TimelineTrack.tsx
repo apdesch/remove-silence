@@ -26,6 +26,7 @@ import useRulerScrub from "./useRulerScrub";
 import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
 import useTimelineSelection from "./useTimelineSelection";
+import useTimelineShortcuts from "./useTimelineShortcuts";
 import useTimelineZoom from "./useTimelineZoom";
 import useTrackTabbing from "./useTrackTabbing";
 import ZoomControls from "./ZoomControls";
@@ -93,6 +94,14 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const { shownRegions } = regionTrim;
   const selection = useTimelineSelection(shownRegions, sequence);
   const actions = useSelectionActions(selection, onEdit);
+  useTimelineShortcuts({
+    selection,
+    cutEditing,
+    onEdit,
+    toggleKeep: actions.toggleKeep,
+    deleteSelected: actions.deleteSelected,
+    zoom,
+  });
   const items = listTrackItems(sequence, shownRegions, totalFrames);
   const firstInView = items.find((item) => item.end >= zoom.view.firstFrame);
   const handleTab = useTrackTabbing({
