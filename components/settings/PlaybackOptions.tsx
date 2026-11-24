@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import DropdownMenuCheckboxItem from "@/components/ui/DropdownMenuCheckboxItem";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
 import keepMenuOpen from "@/components/ui/keepMenuOpen";
@@ -40,6 +41,15 @@ const PlaybackOptions: FC = () => {
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenu.RadioGroup>
+      <DropdownMenuCheckboxItem
+        checked={settings.hoverPlayhead}
+        onCheckedChange={(checked) => {
+          saveSettings({ ...settings, hoverPlayhead: checked });
+        }}
+        onSelect={keepMenuOpen}
+      >
+        Hover playhead
+      </DropdownMenuCheckboxItem>
     </>
   );
 };

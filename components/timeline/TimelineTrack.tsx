@@ -23,6 +23,7 @@ import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import trimRegion from "@/lib/timeline/trimRegion";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import ClipOverlay from "./ClipOverlay";
+import HoverPlayhead from "./HoverPlayhead";
 import RegionOverlay, { type TrimRequest } from "./RegionOverlay";
 import SelectionBar from "./SelectionBar";
 import TimelineCanvas from "./TimelineCanvas";
@@ -249,6 +250,13 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               onPointerCancel={() => setIsScrubbing(false)}
             />
             <div className={playheadClipClassName}>
+              {settings.hoverPlayhead && (
+                <HoverPlayhead
+                  scrollRef={scrollRef}
+                  totalFrames={totalFrames}
+                  timebase={timebase}
+                />
+              )}
               <TimelinePlayhead
                 mediaRef={mediaRef}
                 isPlaying={isPlaying}

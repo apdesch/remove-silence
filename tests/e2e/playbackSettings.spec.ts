@@ -15,6 +15,12 @@ const silences = (page: Page) => {
   return timeline(page).getByRole("button", { name: /^Silence \d/ });
 };
 
+const rulerY = async (page: Page) => {
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  return canvas.y + 10;
+};
+
 test("zoomed-in playback keeps the playhead in view", async ({ page }) => {
   await openFixture(page);
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
@@ -28,4 +34,19 @@ test("zoomed-in playback keeps the playhead in view", async ({ page }) => {
   await expect.poll(() => scroller.evaluate((element) => element.scrollLeft))
     .toBeGreaterThan(0);
   await expect(playhead).toBeInViewport();
+});
+
+test("the hover playhead appears only when turned on", async ({ page }) => {
+  await openFixture(page);
+  const y = await rulerY(page);
+  await page.mouse.move(640, y + 60);
+  await expect(page.getByTestId("hover-playhead")).toHaveCount(0);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Hover playhead" }).click();
+  await page.keyboard.press("Escape");
+  await page.mouse.move(600, y + 60);
+  await page.mouse.move(640, y + 60);
+  const hover = page.getByTestId("hover-playhead");
+  await expect(hover).toBeVisible();
+  await expect(hover).toHaveText(/^00:00:\d\d:\d\d$/);
 });

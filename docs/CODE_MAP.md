@@ -75,6 +75,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
 - `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it; scrubbing keeps it.
 - `components/timeline/useFollowPlayhead.ts` — Scrolls the zoomed timeline to keep the playing playhead in view.
+- `components/timeline/HoverPlayhead.tsx` — The optional line that follows the mouse with its timecode; visual only.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll: buttons, Ctrl+wheel, pinch, keeping the anchor in place.
 
 **Settings and theme**
@@ -90,6 +91,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
+- `components/ui/DropdownMenuCheckboxItem.tsx` — A checkbox choice inside a dropdown menu.
 - `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.
 - `components/ui/DropdownMenuRadioItem.tsx` — A radio choice inside a dropdown menu.
 - `components/ui/DropdownMenuSeparator.tsx` — A divider inside a dropdown menu.
