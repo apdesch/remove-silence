@@ -1,0 +1,240 @@
+# Code map
+
+Every source file in one line: what it's for and where it fits. The code has almost no comments by design: names say
+what a function does, and this map says why it exists. A unit test fails if a file is missing from this list.
+For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
+
+## The main flows
+
+- **Upload:** `DropZone` → `useMediaUpload` → `uploadMedia` → `POST /api/media` → `storeUpload` (save, probe, decode
+  audio-only to WAV, record) → the workspace opens.
+- **Analysis:** `useAnalysis` fetches PCM from `/api/media/:id/pcm` → the worker (`handleAnalysisRequest`) builds
+  loudness levels and waveform peaks → `useDetectionRuns` asks for detection whenever settings change → regions.
+- **Editing:** timeline actions → `useEditorHistory` (`timelineReducer` + undo snapshots) → the timeline redraws.
+- **Playback:** `<video>` is the clock → `useCurrentTime` → timecode display, playhead and waveform scrubber.
+
+## `app/` — Next.js pages and API routes
+
+- `app/layout.tsx` — The page shell: fonts, theme CSS and the script that applies the saved theme before first paint.
+- `app/page.tsx` — The one page: renders the app shell.
+- `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
+- `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
+- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload.
+- `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
+- `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
+- `instrumentation.ts` — Runs the startup tasks once when the server starts.
+
+## `components/` — the interface
+
+**Shell**
+- `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
+- `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
+- `components/shell/WorkspaceLayout.tsx` — Lays out the video, detection and timeline sections for each screen size.
+- `components/shell/SectionBoundary.tsx` — Catches a crash in one section and offers Try again, so the rest keeps working.
+- `components/shell/useScreenSize.ts` — Says whether the screen is a phone, tablet or desktop, matching the CSS breakpoints.
+- `components/shell/AppearanceToggle.tsx` — The header's light/dark switch.
+- `components/shell/MoreMenu.tsx` — Phones only: Redo and the light/dark switch that don't fit in the header.
+
+**Editor**
+- `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
+- `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
+- `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
+- `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
+
+**Media and analysis**
+- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress and errors.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed); replacing or closing cleans up.
+- `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
+- `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
+
+**Player**
+- `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
+- `components/player/Transport.tsx` — Play/pause and frame-step buttons beside the timecode.
+- `components/player/TimecodeDisplay.tsx` — The current and total timecode; the only part that re-renders while playing.
+- `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
+- `components/player/useCurrentTime.ts` — Reads the media clock on every animation frame while playing.
+- `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
+- `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text colour.
+- `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
+
+**Detection**
+- `components/detection/DetectionPanel.tsx` — The four sliders and the result line.
+- `components/detection/DetectionSideSheet.tsx` — Tablets: the panel as a sheet from the right.
+- `components/detection/DetectionBottomSheet.tsx` — Phones: the panel as a bottom sheet that peeks with the result.
+
+**Timeline** (in depth: `TIMELINE.md`)
+- `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
+- `components/timeline/TimelineTrack.tsx` — The layer stack: canvas, regions, clips, ruler, playhead, selection and zoom.
+- `components/timeline/TimelineCanvas.tsx` — Draws the ruler and waveform lanes for the frames in view.
+- `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
+- `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
+- `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
+- `components/timeline/SelectionBar.tsx` — What's selected and its actions (Keep, Delete marker, Delete clip).
+- `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
+- `components/timeline/useTimelineZoom.ts` — Zoom and scroll: buttons, Ctrl+wheel, pinch, keeping the anchor in place.
+
+**Settings and theme**
+- `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
+- `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
+- `components/settings/ThemeOptions.tsx` — The theme list with colour swatches.
+- `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
+
+**UI building blocks**
+- `components/ui/IconButton.tsx` — An icon button with a label and tooltip.
+- `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
+- `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
+- `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
+- `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.
+- `components/ui/DropdownMenuRadioItem.tsx` — A radio choice inside a dropdown menu.
+- `components/ui/DropdownMenuSeparator.tsx` — A divider inside a dropdown menu.
+- `components/ui/keepMenuOpen.ts` — Stops a menu closing when an item is picked, so themes can be compared.
+- `components/ui/getPointerFraction.ts` — Where the pointer is across an element, from 0 to 1.
+
+## `lib/` — logic, mostly pure
+
+**Detection** (`lib/detect`)
+- `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: runs `findSilentRuns` then `toFrameRegions`.
+- `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS.
+- `lib/detect/findSilentRuns.ts` — Runs of quiet windows at least the minimum length.
+- `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
+- `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
+- `lib/detect/defaultDetectionValues.ts` — The sliders' starting values.
+- `lib/detect/describeDetectionResult.ts` — The result sentence ("3 silences found", or the empty-state messages).
+- `lib/detect/defaultWindowSeconds.ts` — The loudness window length (10 ms).
+- `lib/detect/silenceFloorDb.ts` — The level that stands in for digital silence (−120 dBFS).
+
+**Analysis worker** (`lib/analysis`, `workers/`)
+- `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
+- `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
+- `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
+- `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
+
+**Timeline and history** (`lib/timeline`, `lib/history`)
+- `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
+- `lib/timeline/timelineReducer.ts` — Every edit as a pure action: replace, trim, keep, delete, remove clip, ripple.
+- `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.
+- `lib/timeline/findClips.ts` — The audio between regions.
+- `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
+- `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
+- `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
+- `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
+- `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
+- `lib/history/createHistory.ts` — An empty undo history around a first snapshot.
+- `lib/history/commit.ts` — Adds a snapshot as a new undo step (keeps the last 200).
+- `lib/history/replacePresent.ts` — Updates the current snapshot without adding a step.
+- `lib/history/undo.ts` — Steps back one snapshot.
+- `lib/history/redo.ts` — Steps forward one snapshot.
+- `lib/history/canUndo.ts` — Whether there's a step to undo.
+- `lib/history/canRedo.ts` — Whether there's a step to redo.
+
+**Waveform** (`lib/waveform`)
+- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
+- `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
+- `lib/waveform/getWaveformColumns.ts` — One min/max pair per pixel column for the part of the file in view.
+
+**Timecode** (`lib/timecode`)
+- `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.
+- `lib/timecode/timecodeToFrames.ts` — Timecode text back to a frame count.
+- `lib/timecode/getPlaybackTimebase.ts` — The rate, drop-frame flag and start frame a file's timecode uses.
+- `lib/timecode/audioOnlyFrameRate.ts` — Audio-only files count hundredths of a second.
+- `lib/timecode/isValidFrameRate.ts` — Whether a rate is usable (whole, positive numbers).
+- `lib/timecode/isDropFrameRate.ts` — Whether a rate is 29.97 or 59.94, where drop-frame applies.
+- `lib/timecode/getTimebase.ts` — The nominal frames per second (30 for 29.97).
+- `lib/timecode/getDroppedPerMinute.ts` — Labels dropped each minute in drop-frame (2 at 29.97, 4 at 59.94).
+- `lib/timecode/framesToSeconds.ts` — Frames to seconds at a rate.
+- `lib/timecode/secondsToFrames.ts` — Seconds to the nearest frame at a rate.
+- `lib/timecode/secondsPerHour.ts` — 3,600.
+- `lib/timecode/hoursPerDay.ts` — 24, where timecode wraps.
+
+**Formatting and errors** (`lib/format`, `lib/errors`)
+- `lib/format/formatTimecode.ts` — Safe timecode: a placeholder instead of NaN or garbage.
+- `lib/format/formatPlaybackTime.ts` — The media clock's seconds as the frame on screen, with the start timecode.
+- `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
+- `lib/format/formatDecibels.ts` — Safe decibel values.
+- `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
+- `lib/padTwo.ts` — Pads a number to two digits for timecode.
+- `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
+- `lib/format/timecodePlaceholder.ts` — `--:--:--:--`, shown for timecode that can't be computed.
+- `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
+- `lib/errors/errorMessages.ts` — Every short, user-facing error message by code.
+- `lib/errors/getErrorMessage.ts` — The message for a code; anything unknown gets the generic one.
+- `lib/errors/errorResponse.ts` — A JSON error response with code and message.
+
+**Media** (`lib/media`)
+- `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress and validates the reply.
+- `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
+- `lib/media/parseProbeOutput.ts` — Validates ffprobe's JSON into media info; video length from counted frames.
+- `lib/media/readWavDuration.ts` — A WAV's exact length from its header.
+- `lib/media/parseByteRange.ts` — Parses a `Range` header for seeking.
+- `lib/media/mimeTypeFor.ts` — The right content type for a container.
+- `lib/media/sanitizeFileName.ts` — Makes an uploaded file name safe to show and store.
+- `lib/media/describeChannels.ts` — The track badge: Mono, Stereo, or "6 ch · shown mixed".
+
+**Server** (`lib/server`, side effects)
+- `lib/server/storeUpload.ts` — The upload coordinator: check, save, inspect (probe and decode), record.
+- `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
+- `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
+- `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
+- `lib/server/writeMetadata.ts` — Saves an upload's details as `metadata.json`.
+- `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
+- `lib/server/removeMedia.ts` — Deletes an upload's folder.
+- `lib/server/createMediaId.ts` — Creates a new upload folder with a random id.
+- `lib/server/isMediaId.ts` — Whether a string is a valid upload id (guards file paths).
+- `lib/server/getMediaPaths.ts` — Where an upload's source, metadata and WAV live.
+- `lib/server/mediaRoot.ts` — The per-user temp folder for uploads.
+- `lib/server/resolveMediaRoot.ts` — Works out that folder from the environment and user id.
+- `lib/server/ensureMediaRoot.ts` — Creates the folder safely (owned by us, private, not a symlink).
+- `lib/server/readUploadLimit.ts` — The upload size limit (64 GiB unless configured).
+- `lib/server/streamFile.ts` — Streams a file with byte-range support.
+- `lib/server/streamSource.ts` — Streams an upload's original file.
+- `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
+- `lib/server/streamTool.ts` — Streams a command's output without a shell.
+- `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell.
+- `lib/server/toResponseBody.ts` — Converts a Node stream into a web response body.
+- `lib/server/rangeNotSatisfiable.ts` — The 416 response for a range past the end.
+- `lib/server/withLocalGuard.ts` — Wraps every API route so only requests from this computer are answered.
+- `lib/server/checkFfmpeg.ts` — Finds ffmpeg and ffprobe and reads their versions.
+- `lib/server/parseVersion.ts` — Reads a version number from a tool's output.
+- `lib/server/runStartupTasks.ts` — On start: check ffmpeg, prepare the media folder, sweep old uploads.
+- `lib/server/sweepStaleMedia.ts` — Deletes upload folders untouched for a day, so files left by a crash don't pile up.
+
+**Security** (`lib/security`)
+- `lib/security/isLocalRequest.ts` — Whether a request's host, origin and fetch site all point at this computer.
+- `lib/security/buildSecurityHeaders.ts` — The CSP and other security headers sent with every page.
+
+**Theme** (`lib/theme`)
+- `lib/theme/themes.ts` — The ten themes' colour tokens for light and dark.
+- `lib/theme/buildThemeCss.ts` — Turns the theme data into CSS variables.
+- `lib/theme/buildThemeScript.ts` — The inline script that applies the saved theme before first paint.
+- `lib/theme/contrastRatio.ts` — WCAG contrast between two colours (used by the theme tests).
+- `lib/theme/parseThemeId.ts` — A known theme id, or the default.
+- `lib/theme/parseAppearance.ts` — A known appearance, or System.
+- `lib/theme/appearances.ts` — System, light and dark.
+- `lib/theme/defaultThemeId.ts` — The theme used until one is chosen.
+- `lib/theme/themeStorageKey.ts` — Where the chosen theme is saved.
+- `lib/theme/appearanceStorageKey.ts` — Where the chosen appearance is saved.
+
+**Shortcuts** (`lib/shortcuts`, used from Sprint 4)
+- `lib/shortcuts/defaultKeymap.ts` — Every action's default keys.
+- `lib/shortcuts/actionIds.ts` — The list of every action.
+- `lib/shortcuts/resolveKeymap.ts` — Merges saved overrides with the defaults, per platform, without conflicts.
+- `lib/shortcuts/normalizeCombo.ts` — Writes a key combo in one fixed form, so combos compare reliably.
+- `lib/shortcuts/comboFromPress.ts` — The combo a key press stands for.
+- `lib/shortcuts/getComboLabelParts.ts` — A combo as display labels (⌘ on Mac, Ctrl elsewhere).
+- `lib/shortcuts/findConflict.ts` — Which other action already uses a combo.
+- `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
+- `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
+- `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
+
+**Settings** (`lib/settings`)
+
+## `scripts/` — command-line helpers
+
+- `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
+- `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.
+- `scripts/silenceRanges.ts` — Where those silences fall, for tests to compare against.
+- `scripts/totalSeconds.ts` — The fixture's length.
+- `scripts/fixtureDirectory.ts` — Where generated fixtures are written.
+- `scripts/fixturePath.ts` — The path to one fixture.
+- `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
+- `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.

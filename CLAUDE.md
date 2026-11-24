@@ -31,7 +31,8 @@
     tricks, or on hot paths. Mutating local variables inside a function is fine (`let`, `push` onto a local result);
     never mutate arguments or shared data. Module-level `let` stays banned. Don't force a `while` loop.
   - `readonly` types for domain data in `lib/`; plain types for component props and state.
-  - Short, rare comments that explain why. No JSDoc.
+  - Short, rare comments that explain why. No JSDoc. Every file gets one plain line in `docs/CODE_MAP.md`, added,
+    changed or removed in the same commit as the file (a unit test checks it).
   - Functions do one job. A coordinator's job is running named steps in order (see `storeUpload`). Lint caps logic
     (`.ts`) at 20 lines, 8 statements and complexity 8; components (`.tsx`) and tests are exempt and are split by
     meaning, not to satisfy a counter.

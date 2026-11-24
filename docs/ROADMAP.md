@@ -210,23 +210,16 @@ every change merged through a reviewed pull request.
 
 ---
 
-## Sprint 6 — Hover docs, final audit and release
+## Sprint 6 — Code map review, final audit and release
 
-**Goal:** the code explains itself in VS Code hovers, carries no bloat, and ships as v1.0.0.
+**Goal:** anyone can find and explain any part of the code, it carries no bloat, and it ships as v1.0.0.
 
-### Mon — Hover documentation
-- `docs: add hover documentation for timecode and detection`
-- `docs: add hover documentation for media, ffmpeg and timeline`
-  - Every **public** function of a module gets a short description and an `@example` that shows real input and
-    output (e.g. frame 1800 at 29.97 DF → `00:01:00;02`). Math-heavy code (drop-frame, RMS/dBFS, snapping, ranges,
-    ffmpeg arguments) also gets a line on *why* it works that way.
-  - Small internal helpers stay undocumented; their names already say what they do.
-  - **Where:** one documented entry file per area (`lib/timecode/index.ts`, `lib/detect/index.ts`,
-    `lib/media/index.ts`, `lib/timeline/index.ts`, `lib/server/index.ts`). Each re-exports the area's public
-    functions as `const` aliases with the docs attached, so VS Code shows them on hover wherever they're used.
-    Implementation files stay comment-free.
-  - A `no-restricted-imports` rule makes code outside an area import through its entry file, so hovers always come
-    from the documented version. Unit tests may still import internals directly.
+### Mon — Code map review
+- `docs: review the code map against the finished code`
+  - Read `docs/CODE_MAP.md` top to bottom: every line still true, the main flows still match the code, and each
+    area's lines read as one story. `tests/unit/codeMap.test.ts` already guarantees every file is listed.
+  - Math-heavy areas (drop-frame, RMS/dBFS, snapping, ffmpeg arguments) get a worked example in `SYSTEM_DESIGN.md`
+    if their one line isn't enough, e.g. frame 1800 at 29.97 DF → `00:01:00;02`.
 
 ### Tue — Final audit
 - `chore: audit report` (posted for review, not committed)

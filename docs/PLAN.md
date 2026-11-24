@@ -100,6 +100,8 @@ NLE timeline. Think of it as DaVinci Resolve's *Remove Silence* as a standalone 
   clock are estimates and are never the source of a length. Audio-only playback streams ffmpeg's decoded WAV, so
   playback, detection and export agree to the sample. Timing changes ship with tests that pin exact values.
 - **Comments: short and rare.** No JSDoc, no comment blocks. A comment only explains a non-obvious *why*, in one line.
+  What each file is for lives in `docs/CODE_MAP.md`, one line per file, updated in the same commit as the file; a
+  unit test fails if a file is missing.
 - **Performance.** Think about cost: memoise derived data, keep hot paths allocation-light, and draw the waveform on canvas.
   React Compiler (`reactCompiler: true`) is enabled with the first components (milestone 4) to remove needless re-renders.
   Any component found re-rendering for no reason is a bug to fix (checked with React DevTools Profiler).

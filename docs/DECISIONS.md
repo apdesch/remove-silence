@@ -109,7 +109,7 @@ shared data, no module-level `let`. Arguments are protected by `readonly` types 
 local array from shared data.
 **Supersedes:** the original "no loops, no mutation" rule.
 
-## 18. Hover docs in documented entry files
+## 18. Hover docs in documented entry files (superseded by #35)
 **Chose:** one `index.ts` per area that re-exports its public functions with descriptions and `@example`s; a lint rule
 makes other code import through it.
 **Considered:** a separate `.d.ts`; JSDoc directly on each function.
@@ -255,3 +255,13 @@ without covering its neighbours.
 **Why:** dragging one edge silently changing another region is the kind of surprise an editor never expects. Gaps
 let editors tighten by hand in their NLE. Two lanes show who is talking on a two-mic interview, while more than two
 lanes become unreadably thin.
+
+## 35. A code map instead of doc comments
+**Chose:** no JSDoc and no header comments. `docs/CODE_MAP.md` gives every source file one plain line (what it's for,
+where it fits), opens with the main flows, and is updated in the same commit as the file. A unit test fails if a file
+is missing or a listed file no longer exists. Sprint 6's hover-documentation plan is replaced by a code-map review.
+**Considered:** JSDoc on every function; one-line comments above functions; `.d.ts` files beside each module;
+documented barrel `index.ts` files per area (the old Sprint 6 plan).
+**Why:** the user finds comment blocks noisy and wants code that reads like theirs. `.d.ts` files are ignored when a
+`.ts` file of the same name exists, and barrel files break the one-default-export rule. A single map is easy to read
+before an interview, and the test keeps it from going stale.
