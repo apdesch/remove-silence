@@ -20,6 +20,7 @@ import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import buildSequence, {
   type SequenceMode,
 } from "@/lib/timeline/buildSequence";
+import describeRemoval from "@/lib/timeline/describeRemoval";
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useEditorHistory from "./useEditorHistory";
@@ -45,6 +46,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const { analysis, ranges, detect } = useAnalysis(media.id, laneChannels);
   const timebase = getPlaybackTimebase(media.info);
   const { rate } = timebase;
+  const framesPerSecond = rate.numerator / rate.denominator;
   const totalFrames = Math.round(
     (media.info.durationSeconds * rate.numerator) / rate.denominator,
   );
@@ -98,6 +100,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       ranges={shownRanges}
       totalFrames={totalFrames}
       keptCount={keptCount}
+      removal={describeRemoval(shownRanges, totalFrames, framesPerSecond)}
+      isCut={sequence.isCut}
     />
   );
   const discardTitle = pendingDiscard?.kind === "open"

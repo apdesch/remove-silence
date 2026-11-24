@@ -11,6 +11,8 @@ type DetectionPanelProps = {
   ranges: Ranges;
   totalFrames: number;
   keptCount: number;
+  removal: string;
+  isCut: boolean;
 };
 
 type FieldConfig = StepRange & {
@@ -65,6 +67,8 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
   ranges,
   totalFrames,
   keptCount,
+  removal,
+  isCut,
 }) => (
   <div className="grid w-full content-start gap-4 self-stretch">
     <h2 className="text-sm font-semibold text-foreground">Detection</h2>
@@ -81,6 +85,15 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
       {describeDetectionResult(ranges, totalFrames)}
       {keptCount > 0 && ` · ${keptCount} kept`}
     </p>
+    <p aria-live="polite" className="text-sm text-muted-foreground">
+      {removal}
+    </p>
+    {isCut && (
+      <p className="text-xs text-muted-foreground">
+        Changing these starts over from the detected silences. Undo brings the
+        cut back.
+      </p>
+    )}
   </div>
 );
 

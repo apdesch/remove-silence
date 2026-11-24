@@ -127,6 +127,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
 - `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
+- `lib/timeline/describeRemoval.ts` — The stats line: "Removes 0:12 of 1:40 (12%) · 9 cuts".
 - `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
 - `lib/timeline/timelineReducer.ts` — Every edit as a pure action: replace, trim, keep, delete, remove clip, ripple, and clip trims and deletes after a cut.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.

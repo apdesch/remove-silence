@@ -41,6 +41,7 @@ test("ripple delete shortens the sequence and undo restores", async ({
 }) => {
   await openFixture(page);
   const before = (await totalTimecode(page).textContent()) ?? "";
+  await expect(page.getByText(/^Removes \d+:\d\d of/)).toBeVisible();
   await rippleDelete(page);
   await expect(silences(page)).toHaveCount(0);
   await expect(totalTimecode(page)).not.toHaveText(before);
