@@ -156,7 +156,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
     test it. Code samples in plain TypeScript and Web Audio, then a short section on how it maps onto this repo.
 - `feat(playback): add real reverse playback and tape-style scrub audio`
   - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing behind the
-    **Scrub audio** setting, on by default), with a chunked 48 kHz stream and frame-stepped reverse video.
+    **Scrub audio** setting, on by default), with a chunked 48 kHz stream and WebCodecs reverse video (frame stepping as the fallback).
     See PLAN.md §4.
 
 ### Tue — Shortcut editor and presets

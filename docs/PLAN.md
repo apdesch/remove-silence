@@ -143,9 +143,9 @@ through `<video>`:
    reverse, 2×/4× shuttle and drag-scrubbing all come out as continuous, genuinely reversed sound. It listens to a
    48 kHz stream fetched in chunks around the playhead (the 16 kHz detection PCM is too dull to listen to, and a
    two-hour file shouldn't sit in memory whole).
-2. **Video:** while the worklet plays in reverse, the picture steps backwards frame by frame on a timer, kept in step
-   with the worklet's position. Smooth reverse video through WebCodecs (decode a run of frames forwards, show them
-   backwards) is a later upgrade.
+2. **Video:** while the worklet plays in reverse, WebCodecs decodes a run of frames forwards and shows them backwards
+   on a canvas, kept in step with the worklet's position. Packets come from an ffprobe index and byte ranges of the
+   original file. Where WebCodecs or the codec isn't supported, the element steps backwards frame by frame instead.
 3. **Handover:** forward playback at 1× stays on `<video>`. Pressing `J`, shuttling past 1× or grabbing the playhead
    hands control to the worklet at the same sample; letting go hands it back. Short fades on each side keep the
    switch click-free.

@@ -341,3 +341,12 @@ the same whole pixel the follow scroll uses.
 **Why:** binning from the view's edge changed every bar on each scroll or trim, so the waveform boiled; a fractional
 playhead against a rounded scroll position wobbled by a pixel in Fixed mode. A canvas inside the scroll content would
 need to be as wide as the zoomed file.
+
+## 44. Reverse video through WebCodecs now, stepping as the fallback
+
+**Chose:** WebCodecs decodes a run of frames forwards and shows it backwards on a canvas, fed by an ffprobe packet
+index and byte ranges of the original file; stepping the media element is the fallback when WebCodecs, the codec or
+the index isn't available. The user asked for WebCodecs now rather than later.
+**Considered:** stepping only, WebCodecs later (the first draft); mp4box.js to demux in the browser.
+**Why:** stepping long-GOP video backwards is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
+which mp4box.js doesn't.

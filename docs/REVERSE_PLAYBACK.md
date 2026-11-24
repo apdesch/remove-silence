@@ -3,7 +3,7 @@
 How to play audio backwards, at shuttle speeds, and under a dragged playhead in a browser, with the position exact
 to the sample. The first part is general and can be read on its own; the last part maps it onto this app.
 
-*Status: proposed. Nothing here is built until it's approved.*
+*Status: approved, with WebCodecs reverse video built now and stepping as its fallback.*
 
 ## 1. Why the media element can't do it
 
@@ -107,15 +107,58 @@ timecode never jumps by a frame at a handover.
 
 ## 7. Reverse video
 
-The tape plays the sound; the picture has to follow. Until a later upgrade, the element shows it:
+The tape plays the sound; the picture has to follow. A media element can only seek, and seeking backwards in
+long-GOP video (most phone and camera H.264) decodes from the last keyframe every time, so stepping it backwards is
+choppy. **WebCodecs** decodes frames ourselves, so reverse is smooth at any speed. Where WebCodecs can't be used, the
+app falls back to stepping the element.
 
-- **Frame stepping**: every frame-duration ÷ |rate|, the element seeks to the frame-middle time of the tape's frame.
-  `requestVideoFrameCallback` reports when a frame is actually shown; if seeking falls behind (backwards seeking in
-  long-GOP H.264 decodes from the last keyframe), frames are skipped rather than queued, so the picture stays in step
-  with the sound.
-- **Upgrade (later): WebCodecs.** Decode a run of frames forwards into `VideoFrame`s and draw them backwards on a
-  canvas over the video. Smooth reverse at any speed, at the cost of memory for the decoded run.
-- **Audio-only files** have no picture; the stage waveform's playhead follows the tape.
+### 7a. WebCodecs (the main path)
+
+```mermaid
+flowchart LR
+  Index["Packet index<br/>(server, ffprobe)"] --> Plan["Plan a run<br/>keyframe … current frame"]
+  Plan -->|one byte-range fetch| Bytes["Encoded packets<br/>from the original file"]
+  Bytes --> Decoder["VideoDecoder<br/>decodes forwards"]
+  Decoder -->|scaled to the stage, then closed| Bitmaps["ImageBitmaps<br/>held for the run"]
+  Bitmaps -->|drawn newest first| Canvas["Canvas over the video"]
+```
+
+- **Packets without a demuxer library.** WebCodecs decodes encoded packets but can't read a container. The server
+  already probes every file with ffprobe; it also lists each video packet's presentation time, keyframe flag, byte
+  position and size (`-show_entries packet=pts,flags,pos,size`), plus the codec string and its configuration bytes
+  (`avcC` for H.264). The browser then fetches packets straight from the original file by byte range. This works for
+  MP4, MOV, MKV and WebM alike, and needs no new dependency.
+- **The index is binary and cached**: four typed arrays (time, flags, position, size) next to the upload, about 2.6 MB
+  for two hours at 30 fps, sent once per file.
+- **A run** is the packets from the keyframe at or before the current frame up to the current frame. They usually sit
+  close together in the file, so one range request fetches them (audio packets in between are skipped when slicing).
+- **Decode forwards, show backwards.** `VideoDecoder` decodes the run in order. Each `VideoFrame` is drawn at stage
+  size into an `ImageBitmap` and closed at once, because a full-size frame holds several MB of decoder memory. The
+  bitmaps are shown newest first, at the frame the playback clock gives.
+- **Ahead of time.** While one run plays, the previous run (the GOP before it) is fetched and decoded, so playback
+  crosses a keyframe without a gap. At most two runs are held. Very long GOPs (screen recordings can be 10 s) keep
+  every *n*th frame to stay within 240 bitmaps, about 300 MB at 720p; the clock's frame then shows the nearest one
+  held.
+- **Never blocks.** If the frame the clock wants isn't decoded yet, the last one stays up; the sound never waits.
+- **Handover.** The canvas covers the video while the tape plays. Back at forward 1×, the element seeks to the
+  frame-middle time of the frame on screen, and the canvas hides once that frame is shown
+  (`requestVideoFrameCallback`), so the picture never jumps.
+
+### 7b. The fallback: stepping the media element
+
+Used when any of these is true: `VideoDecoder` doesn't exist (older Safari, some embedded browsers),
+`VideoDecoder.isConfigSupported` says no for this file's codec, the index can't be built (a stream without byte
+positions), or the decoder reports an error mid-run (the app switches over for the rest of the session and says so
+once, quietly, in the status line).
+
+- Every frame-duration ÷ |rate|, the element seeks to the frame-middle time of the tape's frame.
+  `requestVideoFrameCallback` reports when a frame is actually shown; if seeking falls behind, frames are skipped
+  rather than queued, so the picture stays in step with the sound. It can look choppy on long-GOP video; the sound is
+  smooth either way.
+
+### 7c. Audio-only files
+
+No picture; the stage waveform's playhead follows the tape.
 
 ## 8. One position for everything
 
@@ -139,8 +182,13 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
   48 kHz for 23.976, 25, 29.97 DF and audio-only hundredths).
 - **An offline render test** in the browser: an `OfflineAudioContext` runs the real worklet over a known ramp signal
   at rate −1 and checks the output is the ramp reversed, sample for sample.
+- The run planner (which packets and which byte range for a frame, the bitmap limit and the every-*n*th rule) and
+  the index reader (typed arrays from ffprobe's output) are pure and unit-tested; the server test checks the index of
+  the fixture against its known frame count and keyframes.
 - **Browser tests** check behaviour you can see: J makes the timecode count down, L returns to forward, K stops; a
-  drag moves the position and leaves it on a whole frame; reverse into a removed silence jumps over it.
+  drag moves the position and leaves it on a whole frame; reverse into a removed silence jumps over it;
+  reverse video draws on the canvas with WebCodecs, and with `VideoDecoder` removed from the page the same test passes
+  on the stepping fallback.
 
 ## 11. How it maps onto this app
 
@@ -152,21 +200,29 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Audio graph, chunk loader, handover and fades | `components/player/useTape.ts` |
 | Playback clock replacing direct `currentTime` reads | `components/player/usePlaybackClock.ts` (used by `useCurrentTime`) |
 | J / L shuttle, Scrub audio setting (on by default) | `useWorkspaceShortcuts`, the Playback settings group |
-| Reverse video stepping | `components/player/useReverseVideo.ts` |
+| Video packet index (binary, cached); route `GET /api/media/:id/video-index` | `lib/server/readVideoIndex.ts`, `app/api/media/[id]/video-index/route.ts` |
+| Pure run planning: packets and byte range for a frame, bitmap limit | `lib/reverse/*` |
+| Reverse video: picks WebCodecs or stepping | `components/player/useReverseVideo.ts` |
+| WebCodecs decoding into bitmaps; the canvas over the video | `components/player/useDecodedReverse.ts`, `components/player/ReverseCanvas.tsx` |
+| The stepping fallback | `components/player/useSteppedReverse.ts` |
 
 **Build order**, one reviewed commit each:
 1. The scrub WAV and its byte-range route (with exact-sample tests).
 2. `lib/tape` pure maths and its tests.
 3. The worklet and `useTape`: J plays genuinely backwards, K stops; offline render test.
 4. The playback clock, so timecode and playheads follow the tape.
-5. Shuttle speeds (J/L repeated) and reverse video stepping.
-6. Scrub audio on drag, with the setting.
+5. Shuttle speeds (J/L repeated) and reverse video by stepping (the fallback, first, so reverse always works).
+6. The video packet index and its route (with tests against the fixture's frames and keyframes).
+7. `lib/reverse` run planning and its tests.
+8. WebCodecs reverse video on the canvas, falling back to stepping; browser tests for both paths.
+9. Scrub audio on drag, with the setting.
 
 ## 12. Decisions for you
 
 1. **Forward shuttle (L at 2×, 4×) stays on the media element** with pitch not preserved, so it sounds like fast tape,
    as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
-2. **Reverse video by frame stepping first**, WebCodecs later. Stepping can look choppy on long-GOP phone video in
-   reverse; the sound is always smooth.
+2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
+   file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
+   a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
 3. **The scrub WAV is decoded on first use**, not at upload, so uploads stay as fast as now. The first J or drag on a
    long video waits a few seconds while it's decoded (with a short "Preparing audio…" status).
