@@ -1,4 +1,5 @@
 import type { FC, KeyboardEvent, PointerEvent } from "react";
+import usePointerFraction from "@/components/ui/usePointerFraction";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
 
 type TrimHandleProps = {
@@ -18,15 +19,6 @@ const timecodeClassName = "pointer-events-none absolute -top-6 rounded bg-foregr
 
 const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
-// How far across the whole track the pointer is (the handle sits in the
-// region's box, which sits in the track).
-const readTrackFraction = (event: PointerEvent<HTMLSpanElement>) => {
-  const track = event.currentTarget.parentElement?.parentElement;
-  const bounds = track?.getBoundingClientRect();
-  if (!bounds || bounds.width <= 0) return 0;
-  return (event.clientX - bounds.left) / bounds.width;
-};
-
 const TrimHandle: FC<TrimHandleProps> = ({
   edge,
   frame,
@@ -37,15 +29,24 @@ const TrimHandle: FC<TrimHandleProps> = ({
   onRelease,
   onStep,
 }) => {
+  const toFraction = usePointerFraction();
+  // The fraction is across the whole track: the handle sits in the region's
+  // box, which sits in the track.
+  const dragToPointer = (event: PointerEvent<HTMLSpanElement>) => {
+    const track = event.currentTarget.parentElement?.parentElement;
+    if (!track) return;
+    onDrag(toFraction(track, event.clientX), event.shiftKey);
+  };
+
   const handlePointerDown = (event: PointerEvent<HTMLSpanElement>) => {
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    onDrag(readTrackFraction(event), event.shiftKey);
+    dragToPointer(event);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLSpanElement>) => {
     const isHeld = event.currentTarget.hasPointerCapture(event.pointerId);
-    if (isHeld) onDrag(readTrackFraction(event), event.shiftKey);
+    if (isHeld) dragToPointer(event);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
