@@ -24,6 +24,7 @@ import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useEditorHistory from "./useEditorHistory";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
@@ -46,7 +47,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const { analysis, ranges, detect } = useAnalysis(media.id, laneChannels);
   const timebase = getPlaybackTimebase(media.info);
   const { rate } = timebase;
-  const framesPerSecond = rate.numerator / rate.denominator;
+  const framesPerSecond = toFramesPerSecond(rate);
   const totalFrames = Math.round(
     (media.info.durationSeconds * rate.numerator) / rate.denominator,
   );

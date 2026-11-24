@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
@@ -46,8 +47,7 @@ const getFrameStepTarget = (
   rate: FrameRate,
   count: number,
 ) => {
-  const frameSeconds = rate.denominator / rate.numerator;
-  const frame = Math.floor(media.currentTime / frameSeconds + 1e-6);
+  const frame = frameAtSeconds(media.currentTime, rate);
   return clampToMedia(media, frameMiddleSeconds(frame + count, rate));
 };
 

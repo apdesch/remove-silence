@@ -1,7 +1,8 @@
 import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import type { TimelineView } from "@/lib/timeline/getTimelineView";
+import getTimebase from "@/lib/timecode/getTimebase";
 import getRulerTicks, { type RulerTick } from "@/lib/timeline/getRulerTicks";
+import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { Painter } from "./createPainter";
 import rulerHeight from "./rulerHeight";
 
@@ -33,9 +34,8 @@ const ticksInView = (
   view: TimelineView,
   pixelsPerFrame: number,
 ) => {
-  const { numerator, denominator } = timebase.rate;
   return getRulerTicks({
-    timebase: Math.round(numerator / denominator),
+    timebase: getTimebase(timebase.rate),
     pixelsPerFrame,
     firstFrame: view.firstFrame,
     lastFrame: view.lastFrame,

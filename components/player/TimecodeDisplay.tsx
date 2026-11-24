@@ -1,5 +1,6 @@
 import type { FC, RefObject } from "react";
 import formatTimecode from "@/lib/format/formatTimecode";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import sourceToSequence from "@/lib/timeline/sourceToSequence";
@@ -12,10 +13,6 @@ type TimecodeDisplayProps = {
   sequence: Sequence;
 };
 
-// A frame is on screen from its start until the next one, so round down.
-// The small nudge keeps 0.04 s at 25 fps from landing on frame 0.
-const frameNudge = 1e-6;
-
 // Shows sequence time: the file's own time before a cut, the cut
 // sequence's after one, the way an NLE shows its timeline.
 const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
@@ -26,8 +23,7 @@ const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
   const { rate, isDropFrame, startFrame } = timebase;
-  const framesPerSecond = rate.numerator / rate.denominator;
-  const sourceFrame = Math.floor(currentTime * framesPerSecond + frameNudge);
+  const sourceFrame = frameAtSeconds(currentTime, rate);
   const frame = sourceToSequence(sequence, sourceFrame);
   const options = { dropFrame: isDropFrame };
   return (

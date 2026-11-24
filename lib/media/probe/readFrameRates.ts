@@ -1,13 +1,11 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 import parseFrameRate from "./parseFrameRate";
 import type { ProbeStream } from "./probeSchema";
 
 const variableFrameRateTolerance = 0.01;
 
 const ratesDiffer = (first: FrameRate, second: FrameRate) => {
-  const toFramesPerSecond = (rate: FrameRate) => {
-    return rate.numerator / rate.denominator;
-  };
   const difference = toFramesPerSecond(first) - toFramesPerSecond(second);
   return Math.abs(difference) > variableFrameRateTolerance;
 };

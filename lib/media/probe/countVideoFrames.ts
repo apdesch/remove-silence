@@ -1,6 +1,7 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { ProbeStream } from "./probeSchema";
 import readDuration from "./readDuration";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 const readWholeNumber = (text?: string) => {
   const value = Number(text);
@@ -14,7 +15,7 @@ const countVideoFrames = (stream: ProbeStream, rate: FrameRate) => {
   const counted = readWholeNumber(stream.nb_read_packets);
   const stored = readWholeNumber(stream.nb_frames);
   const trackSeconds = readDuration(stream.duration);
-  const framesPerSecond = rate.numerator / rate.denominator;
+  const framesPerSecond = toFramesPerSecond(rate);
   const estimated = trackSeconds && Math.round(trackSeconds * framesPerSecond);
   return counted ?? stored ?? (estimated || null);
 };

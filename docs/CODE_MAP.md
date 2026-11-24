@@ -189,6 +189,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timecode/isDropFrameRate.ts` — Whether a rate is 29.97 or 59.94, where drop-frame applies.
 - `lib/timecode/getTimebase.ts` — The nominal frames per second (30 for 29.97).
 - `lib/timecode/getDroppedPerMinute.ts` — Labels dropped each minute in drop-frame (2 at 29.97, 4 at 59.94).
+- `lib/timecode/frameAtSeconds.ts` — The frame showing at a time: rounded down, with a nudge for floating-point error.
+- `lib/timecode/toFramesPerSecond.ts` — A frame rate as frames per second.
 - `lib/timecode/frameMiddleSeconds.ts` — The time halfway through a frame, so a seek shows exactly that frame.
 
 **Formatting and errors** (`lib/format`, `lib/errors`)

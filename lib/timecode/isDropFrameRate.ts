@@ -1,10 +1,11 @@
 import getTimebase from "./getTimebase";
 import type { FrameRate } from "./isValidFrameRate";
+import toFramesPerSecond from "./toFramesPerSecond";
 
 const isDropFrameRate = (rate: FrameRate) => {
   const timebase = getTimebase(rate);
   const ntscRate = (timebase * 1000) / 1001;
-  const exactRate = rate.numerator / rate.denominator;
+  const exactRate = toFramesPerSecond(rate);
   const isNtsc = Math.abs(exactRate - ntscRate) < 0.001;
   return (timebase === 30 || timebase === 60) && isNtsc;
 };

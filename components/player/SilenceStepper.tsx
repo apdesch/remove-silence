@@ -2,6 +2,7 @@ import type { FC, RefObject } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import IconButton from "@/components/ui/IconButton";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import findSilenceStep from "@/lib/timeline/findSilenceStep";
@@ -29,10 +30,7 @@ const SilenceStepper: FC<SilenceStepperProps> = ({
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
   if (silences.length === 0) return null;
-  const framesPerSecond = rate.numerator / rate.denominator;
-  const toFrame = (seconds: number) => {
-    return Math.floor(seconds * framesPerSecond + 1e-6);
-  };
+  const toFrame = (seconds: number) => frameAtSeconds(seconds, rate);
   const step = findSilenceStep(silences, toFrame(currentTime));
   // Read the media's position at the click, not the last render: quick
   // clicks land before the previous jump has re-rendered.

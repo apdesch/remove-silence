@@ -27,6 +27,7 @@ import useSnapping from "./useSnapping";
 import useTimelineSelection from "./useTimelineSelection";
 import useTimelineZoom from "./useTimelineZoom";
 import ZoomControls from "./ZoomControls";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 type TimelineTrackProps = {
   lanes: readonly (readonly PeakLevel[])[];
@@ -71,7 +72,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const { settings } = usePlaybackSettings();
   const { rate } = timebase;
-  const framesPerSecond = rate.numerator / rate.denominator;
+  const framesPerSecond = toFramesPerSecond(rate);
 
   const cutEditing = useCutEditing({
     cuts,

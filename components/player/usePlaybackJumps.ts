@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import findPlaybackJump from "@/lib/timeline/findPlaybackJump";
@@ -12,11 +13,6 @@ type MediaRef = RefObject<HTMLMediaElement | null>;
 type JumpMode = "jump" | "mute";
 type Jumps = Readonly<{ ranges: readonly FrameRange[]; mode: JumpMode }>;
 type PlaybackJumps = Jumps | null;
-
-const readFrame = (media: HTMLMediaElement, rate: FrameRate) => {
-  const framesPerSecond = rate.numerator / rate.denominator;
-  return Math.floor(media.currentTime * framesPerSecond + 1e-6);
-};
 
 const useUnmuteWhenDone = (mediaRef: MediaRef, isMuting: boolean) => {
   useEffect(() => {
@@ -52,7 +48,7 @@ const createCheck = (
   return (isFirst: boolean) => {
     const media = mediaRef.current;
     if (!media || !jumps) return;
-    const frame = readFrame(media, rate);
+    const frame = frameAtSeconds(media.currentTime, rate);
     const target = findTarget(jumps, frame, isFirst || isLooping);
     const seconds = (to: number) => frameMiddleSeconds(to, rate);
     if (jumps.mode === "mute") media.muted = target !== null;
