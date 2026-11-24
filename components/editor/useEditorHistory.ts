@@ -16,6 +16,7 @@ import createTimelineDocument, {
 import timelineReducer, {
   type TimelineAction,
 } from "@/lib/timeline/timelineReducer";
+import useHistoryLog from "./useHistoryLog";
 
 type EditorSnapshot = {
   document: TimelineDocument;
@@ -100,6 +101,7 @@ const createActions = (
 const useEditorHistory = (totalFrames: number) => {
   const [history, setHistory] = useState(() => startHistory(totalFrames));
   const isSameGesture = useGestureClock();
+  useHistoryLog(history);
   const { present } = history;
   return {
     document: present.document,

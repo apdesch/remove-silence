@@ -39,6 +39,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Editor**
 - `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
+- `components/editor/useHistoryLog.ts` — Development only: logs each undo snapshot, the whole stack and the index.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
