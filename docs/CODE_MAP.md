@@ -132,7 +132,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/ui/DropdownMenuRadioItem.tsx` — A radio choice inside a dropdown menu.
 - `components/ui/DropdownMenuSeparator.tsx` — A divider inside a dropdown menu.
 - `components/ui/keepMenuOpen.ts` — Stops a menu closing when an item is picked, so themes can be compared.
-- `components/ui/usePointerFraction.ts` — Where a held pointer is across an element, from 0 to 1, kept inside the window.
+- `components/ui/getPointerFraction.ts` — Where the pointer is across an element, from 0 to 1.
 
 ## `lib/` — logic, mostly pure
 
@@ -226,7 +226,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
-- `lib/keepPointerInWindow.ts` — Keeps a held pointer that left the window at the edge it left by.
 - `lib/padTwo.ts` — Pads a number to two digits for timecode.
 - `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
 - `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.

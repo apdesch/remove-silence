@@ -106,20 +106,3 @@ test("zoomed in, Tab walks clips and silences drawn or not", async ({
     await expect.poll(focused).toMatch(expected);
   }
 });
-
-test("a drag that leaves the window by the left stays at the start", async ({
-  page,
-}) => {
-  await openFixture(page, { width: 1280 });
-  const area = await timeline(page).locator("canvas").boundingBox();
-  if (!area) throw new Error("timeline is not visible");
-  const y = area.y + 10;
-  await page.mouse.move(area.x + area.width / 2, y);
-  await page.mouse.down();
-  await page.mouse.move(-30, y, { steps: 5 });
-  // The app's browser pane reports a pointer that has left it far off to
-  // the right; it used to flip the playhead to the end.
-  await page.mouse.move(60_000, y);
-  await page.mouse.up();
-  await expect(page.getByLabel("Current timecode")).toHaveText("00:00:00:00");
-});

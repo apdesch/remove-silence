@@ -8,7 +8,7 @@ import {
 } from "react";
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import usePointerFraction from "@/components/ui/usePointerFraction";
+import getPointerFraction from "@/components/ui/getPointerFraction";
 import PlayheadMarker from "./PlayheadMarker";
 import useCurrentTime from "./useCurrentTime";
 
@@ -45,10 +45,8 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
   const [isScrubbing, setIsScrubbing] = useState(false);
   const percent = getProgressPercent(currentTime, durationSeconds);
 
-  const toFraction = usePointerFraction();
   const seekToPointer = (event: PointerEvent<HTMLDivElement>) => {
-    const fraction = toFraction(event.currentTarget, event.clientX);
-    onSeek(fraction * durationSeconds);
+    onSeek(getPointerFraction(event) * durationSeconds);
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
