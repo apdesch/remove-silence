@@ -164,6 +164,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: clips and silences, or cut clips.
 - `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
+- `lib/timeline/findReverseJump.ts` — The same rule played backwards: stay, jump to the previous range's end, or the start.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
 - `lib/timeline/findSilenceStep.ts` — The stepper's number and where its arrows go.
@@ -196,6 +197,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Waveform** (`lib/waveform`)
 - `lib/tape/readSample.ts` — A sample between two stored ones, by linear interpolation.
 - `lib/tape/smoothRate.ts` — Eases the tape's rate towards a target with a 30 ms time constant.
+- `lib/tape/planChunks.ts` — Which 2 s chunks of scrub audio to fetch and drop around the tape's position.
 - `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
 - `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number maths.
 - `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number maths.
