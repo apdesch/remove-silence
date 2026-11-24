@@ -197,7 +197,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 |---|---|
 | Scrub audio: decoded once on first request (raw 48 kHz 16-bit stereo, `scrub.pcm`), cached next to the upload; byte-range route `GET /api/media/:id/scrub` | `lib/server/decodeScrubAudio.ts`, `app/api/media/[id]/scrub/route.ts` |
 | Pure tape maths: `readSample`, `smoothRate`, `planChunks`, sample/frame mapping; the reverse jump rule beside the forward one | `lib/tape/*`, `lib/timeline/findReverseJump.ts` |
-| The worklet, wrapping the pure tape | `workers/tape.worklet.ts` |
+| The worklet, wrapping the pure tape (`handleTapeMessage`, `advanceTape`); bundled by `pnpm worklet` (rolldown) into `public/worklets/tape.js`, since Turbopack doesn't compile worklets and the security policy blocks blob scripts | `workers/tape.worklet.ts`, `scripts/buildWorklet.ts` |
 | Audio graph, chunk loader, handover and fades | `components/player/useTape.ts` |
 | Playback clock replacing direct `currentTime` reads | `components/player/usePlaybackClock.ts` (used by `useCurrentTime`) |
 | J / L shuttle, Scrub audio setting (on by default) | `useWorkspaceShortcuts`, the Playback settings group |

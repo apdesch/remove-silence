@@ -148,6 +148,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Analysis worker** (`lib/analysis`, `workers/`)
 - `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
+- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`.
 - `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
 - `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
@@ -330,3 +331,4 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/fixturePath.ts` — The path to one fixture.
 - `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
 - `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
+- `scripts/buildWorklet.ts` — Bundles the tape worklet into `public/worklets/tape.js`; runs before dev and build.

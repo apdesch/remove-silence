@@ -369,3 +369,15 @@ the running upload, and only the newest upload may set the state. No timeout.
 **Why:** one handler per ending maps each outcome directly; a status field lets the UI tell cancelling from failing
 without comparing messages; a big upload to this computer is slow, not stuck. The server already removes a
 half-written upload when the request is aborted.
+
+## 47. The tape worklet is bundled by a rolldown build step
+
+**Chose:** `scripts/buildWorklet.ts` bundles `workers/tape.worklet.ts`, with the tested `lib/tape` code it imports,
+into `public/worklets/tape.js` using rolldown (already installed for vitest, now a direct dev dependency). It runs
+before `dev` and `build`; the output isn't committed. The processor is the one class in the app, behind a disabled
+lint line, because `registerProcessor` only takes a class.
+**Considered:** TypeScript's transpiler (can't bundle, so `lib/tape` would be copied, untested); no worklet, with
+reversed buffers on `AudioBufferSourceNode` (scrubbing and an exact position get fiddly); a blob URL (blocked by
+`script-src 'self'`, which stays).
+**Why:** Turbopack compiles `new Worker(new URL(…))` but not `audioWorklet.addModule`, so the worklet needs its own
+build; rolldown keeps one tested source for the tape's maths.
