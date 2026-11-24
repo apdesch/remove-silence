@@ -15,6 +15,7 @@ const boxOf = async (page: Page, name: string) => {
 };
 
 test("shows every section with its default state", async ({ page }) => {
+  await page.setViewportSize(desktop);
   await page.goto("/");
   for (const name of sections) await expect(region(page, name)).toBeVisible();
   await expect(page.getByText("No file open")).toBeVisible();
@@ -33,12 +34,15 @@ test("puts detection beside the video on wide screens", async ({ page }) => {
   expect(timeline.width).toBeGreaterThan(video.width);
 });
 
-test("stacks the sections on a phone", async ({ page }) => {
+test("a phone stacks video and timeline, Detection closed", async ({
+  page,
+}) => {
   await page.setViewportSize(phone);
   await page.goto("/");
+  await expect(region(page, "Detection")).toBeHidden();
   const video = await boxOf(page, "Video");
-  const detection = await boxOf(page, "Detection");
-  expect(detection.y).toBeGreaterThan(video.y + video.height - 1);
+  const timeline = await boxOf(page, "Timeline");
+  expect(timeline.y).toBeGreaterThan(video.y + video.height - 1);
 });
 
 test("the header toggle flips between light and dark", async ({ page }) => {

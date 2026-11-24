@@ -2,17 +2,15 @@
 
 import { useRef, useState, type FC } from "react";
 import useAnalysis from "@/components/analysis/useAnalysis";
-import DetectionBottomSheet from "@/components/detection/DetectionBottomSheet";
 import DetectionPanel from "@/components/detection/DetectionPanel";
-import DetectionSideSheet from "@/components/detection/DetectionSideSheet";
+import DetectionToggle from "@/components/detection/DetectionToggle";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
 import AppHeader from "@/components/shell/AppHeader";
-import useScreenSize from "@/components/shell/useScreenSize";
+import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
 import WorkspaceLayout from "@/components/shell/WorkspaceLayout";
 import Timeline from "@/components/timeline/Timeline";
-import describeDetectionResult from "@/lib/detect/describeDetectionResult";
 import describeChannels from "@/lib/media/describeChannels";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
@@ -24,21 +22,21 @@ type MediaWorkspaceProps = {
   media: UploadedMedia;
   onOpenFile: (file: File) => void;
   onCloseFile: () => void;
+  drawer: DetectionDrawer;
 };
 type PendingDiscard = { kind: "close" } | { kind: "open"; file: File } | null;
 
 // Everything for one open file: its analysis worker, the editing history
-// (regions and settings, with undo), playback, and where the Detection
-// panel lives for this screen size.
+// (regions and settings, with undo) and playback.
 const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   media,
   onOpenFile,
   onCloseFile,
+  drawer,
 }) => {
   const { channels } = media.info.audio;
   const laneChannels = channels === 2 ? 2 : 1;
   const { analysis, ranges, detect } = useAnalysis(media.id, laneChannels);
-  const screenSize = useScreenSize();
   const timebase = getPlaybackTimebase(media.info);
   const { rate } = timebase;
   const totalFrames = Math.round(
@@ -85,11 +83,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       ranges={shownRanges}
       totalFrames={totalFrames}
       keptCount={keptCount}
-      showHeading={screenSize === "desktop"}
     />
   );
-  const summary = describeDetectionResult(shownRanges, totalFrames);
-  const sideSheet = <DetectionSideSheet>{panel}</DetectionSideSheet>;
   const discardTitle = pendingDiscard?.kind === "open"
     ? `Open another file instead of ${media.fileName}?`
     : `Close ${media.fileName}?`;
@@ -103,7 +98,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
         fileActions={
           <FileActions onOpenFile={requestOpen} onCloseFile={requestClose} />
         }
-        actions={screenSize === "tablet" && sideSheet}
+        actions={
+          <DetectionToggle isOpen={drawer.isOpen} onToggle={drawer.toggle} />
+        }
         history={{
           canUndo: editor.canUndo,
           canRedo: editor.canRedo,
@@ -120,7 +117,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             playback={playback}
           />
         }
-        detection={screenSize === "desktop" ? panel : null}
+        detection={panel}
+        detectionChoice={drawer.choice}
         timeline={
           <Timeline
             analysis={analysis}
@@ -143,9 +141,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
           />
         }
       />
-      {screenSize === "phone" && (
-        <DetectionBottomSheet summary={summary}>{panel}</DetectionBottomSheet>
-      )}
       <ConfirmDiscardDialog
         title={pendingDiscard ? discardTitle : null}
         confirmLabel={discardLabel}

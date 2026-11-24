@@ -29,7 +29,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Shell**
 - `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
-- `components/shell/WorkspaceLayout.tsx` — Lays out the video, detection and timeline sections for each screen size.
+- `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
+- `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
 - `components/shell/SectionBoundary.tsx` — Catches a crash in one section and offers Try again, so the rest keeps working.
 - `components/shell/useScreenSize.ts` — Says whether the screen is a phone, tablet or desktop, matching the CSS breakpoints.
 - `components/shell/AppearanceToggle.tsx` — The header's light/dark switch.
@@ -60,8 +61,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Detection**
 - `components/detection/DetectionPanel.tsx` — The four sliders and the result line.
-- `components/detection/DetectionSideSheet.tsx` — Tablets: the panel as a sheet from the right.
-- `components/detection/DetectionBottomSheet.tsx` — Phones: the panel as a bottom sheet that peeks with the result.
+- `components/detection/DetectionToggle.tsx` — The header button that shows or hides Detection at every size.
 
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.

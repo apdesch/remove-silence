@@ -11,7 +11,6 @@ type DetectionPanelProps = {
   ranges: Ranges;
   totalFrames: number;
   keptCount: number;
-  showHeading: boolean;
 };
 
 type FieldConfig = StepRange & {
@@ -66,12 +65,9 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
   ranges,
   totalFrames,
   keptCount,
-  showHeading,
 }) => (
   <div className="grid w-full content-start gap-4 self-stretch">
-    {showHeading && (
-      <h2 className="text-sm font-semibold text-foreground">Detection</h2>
-    )}
+    <h2 className="text-sm font-semibold text-foreground">Detection</h2>
     {fields.map(({ key, ...field }) => (
       <SliderField
         key={key}
