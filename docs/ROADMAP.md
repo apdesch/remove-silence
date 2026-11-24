@@ -257,6 +257,10 @@ every change merged through a reviewed pull request.
   (a record of each change, CI history, practice for working in a team).
 - Next time, planning runs like an early-stage startup of two to five people: features, user flows, architecture
   diagrams and flow charts are drawn and agreed before any code is written.
+- Anti-pattern audit, after the end-of-project audit of the app: look for anti-patterns in the code and in the
+  user's own guidelines (CLAUDE.md, PLAN.md §3, the lint rules) that are worth improving or rewriting. The house
+  style is deliberately different from most codebases, so the bar is real harm (bugs it invites, code it makes
+  harder to read or change), not difference from convention. Each finding is discussed before anything changes.
 
 ---
 
