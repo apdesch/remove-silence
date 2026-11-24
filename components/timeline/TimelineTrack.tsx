@@ -125,6 +125,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     >
       <TimelineToolbar
         trackLabel={trackLabel}
+        hasSelection={selection.key !== null}
         selection={
           <TrackSelectionBar
             selection={selection}

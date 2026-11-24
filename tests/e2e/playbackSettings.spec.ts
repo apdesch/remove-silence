@@ -36,14 +36,16 @@ test("zoomed-in playback keeps the playhead in view", async ({ page }) => {
 
 test("the hover playhead appears only when turned on", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  const y = await rulerY(page);
-  await page.mouse.move(640, y + 60);
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  const y = canvas.y + canvas.height / 2;
+  await page.mouse.move(640, y);
   await expect(page.getByTestId("hover-playhead")).toHaveCount(0);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("menuitemcheckbox", { name: "Hover playhead" }).click();
   await page.keyboard.press("Escape");
-  await page.mouse.move(600, y + 60);
-  await page.mouse.move(640, y + 60);
+  await page.mouse.move(600, y);
+  await page.mouse.move(640, y);
   const hover = page.getByTestId("hover-playhead");
   await expect(hover).toBeVisible();
   await expect(hover).toHaveText(/^00:00:\d\d:\d\d$/);

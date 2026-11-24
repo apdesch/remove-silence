@@ -106,3 +106,20 @@ test("zoomed in, Tab walks clips and silences drawn or not", async ({
     await expect.poll(focused).toMatch(expected);
   }
 });
+
+for (const width of [375, 768, 1280]) {
+  test(`selecting doesn't move the track at ${width}px`, async ({ page }) => {
+    await openFixture(page, { width, height: 800, silenceCount: 3 });
+    const canvas = timeline(page).locator("canvas");
+    const top = async () => (await canvas.boundingBox())?.y ?? -1;
+    const before = await top();
+    await timeline(page).getByRole("button", { name: /^Silence 1/ }).click();
+    await expect(page.getByRole("button", { name: "Delete marker" }))
+      .toBeVisible();
+    expect(await top()).toBe(before);
+    await timeline(page).getByRole("button", { name: /^Clip 2/ }).click();
+    expect(await top()).toBe(before);
+    await page.keyboard.press("Escape");
+    expect(await top()).toBe(before);
+  });
+}

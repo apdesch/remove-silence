@@ -22,7 +22,7 @@ const SelectionBar: FC<SelectionBarProps> = ({
   deleteLabel,
   deleteBlockedReason,
 }) => (
-  <div className="flex min-w-0 flex-wrap items-center gap-2">
+  <div className="flex min-w-0 items-center gap-2">
     <span className="text-sm text-foreground">{name}</span>
     <span className="font-mono text-xs text-muted-foreground tabular-nums max-sm:hidden">
       {range}
@@ -50,7 +50,10 @@ const SelectionBar: FC<SelectionBarProps> = ({
       {deleteLabel}
     </button>
     {deleteBlockedReason && (
-      <span id="delete-blocked" className="text-xs text-muted-foreground">
+      <span
+        id="delete-blocked"
+        className="min-w-0 truncate text-xs text-muted-foreground"
+      >
         {deleteBlockedReason}
       </span>
     )}
