@@ -1,11 +1,26 @@
 import { z } from "zod";
 import getErrorMessage from "@/lib/errors/getErrorMessage";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+type UploadedMedia = Readonly<{
+  id: string;
+  fileName: string;
+  info: Readonly<{
+    durationSeconds: number;
+    audio: Readonly<{ channels: number }>;
+    video: Readonly<{ frameRate: FrameRate }> | null;
+    startTimecode: Readonly<{ text: string; dropFrame: boolean }> | null;
+  }>;
+}>;
+type UploadResult =
+  | { ok: true; media: UploadedMedia }
+  | { ok: false; message: string };
 
 const frameRateSchema = z.object({
   numerator: z.number(),
   denominator: z.number(),
 });
-const uploadedMediaSchema = z.object({
+const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
   id: z.string(),
   fileName: z.string(),
   info: z.object({
@@ -18,11 +33,6 @@ const uploadedMediaSchema = z.object({
   }),
 });
 const errorBodySchema = z.object({ error: z.string() });
-
-type UploadedMedia = z.infer<typeof uploadedMediaSchema>;
-type UploadResult =
-  | { ok: true; media: UploadedMedia }
-  | { ok: false; message: string };
 
 const readResult = (request: XMLHttpRequest): UploadResult => {
   const body: unknown = request.response;

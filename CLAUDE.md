@@ -21,7 +21,8 @@
   - Simple `if` on one line: `if (!file) return null;`. If it won't fit, name the condition first
     (`const isLocked = …; if (isLocked) return document;`) instead of breaking the line.
   - Plain types, no TypeScript tricks: no `as const`, `as` assertions, `satisfies`, non-null `!`, or derived types
-    (`Extract`, `ReturnType`, `keyof typeof`). Write a named type and annotate. `readonly` is welcome.
+    (`Extract`, `ReturnType`, `keyof typeof`). Write a named type and annotate (zod schemas are typed `z.ZodType<Named>`). `readonly` is welcome. Lint bans `keyof`,
+    indexed access (`T["a"]`) and `typeof` in types.
   - Few ternaries: prefer early returns, or `&&` in JSX. A ternary only picks between two simple values; never nested.
   - Lines are at most 80 columns (URLs, regexes, class strings and `eslint-disable` comments excepted).
   - Short objects (up to 3 simple properties) stay on one line when they fit; otherwise one property per line.

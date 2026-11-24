@@ -2,7 +2,10 @@ import type { FC } from "react";
 import type { Ranges } from "@/components/analysis/useAnalysis";
 import SliderField from "@/components/ui/SliderField";
 import type { StepRange } from "@/lib/clampToStep";
-import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
+import type {
+  DetectionField,
+  DetectionValues,
+} from "@/lib/detect/defaultDetectionValues";
 import describeDetectionResult from "@/lib/detect/describeDetectionResult";
 
 type DetectionPanelProps = {
@@ -16,7 +19,7 @@ type DetectionPanelProps = {
 };
 
 type FieldConfig = StepRange & {
-  key: keyof DetectionValues;
+  key: DetectionField;
   label: string;
   unit: string;
   hint: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import themes, { type ThemeColors } from "@/lib/theme/themes";
+import themes from "@/lib/theme/themes";
 
 // WCAG contrast between two hex colours; only these tests need it.
 const hexPattern = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
@@ -30,9 +30,18 @@ const contrastRatio = (first: string, second: string) => {
 
 const modes: readonly ("light" | "dark")[] = ["light", "dark"];
 
+type ColorName =
+  | "background"
+  | "card"
+  | "foreground"
+  | "mutedForeground"
+  | "primary"
+  | "primaryForeground"
+  | "wave"
+  | "silence";
 type Pair = Readonly<{
-  text: keyof ThemeColors;
-  surface: keyof ThemeColors;
+  text: ColorName;
+  surface: ColorName;
   minimum: number;
 }>;
 

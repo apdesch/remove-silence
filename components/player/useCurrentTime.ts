@@ -3,7 +3,7 @@ import { useEffect, useState, type RefObject } from "react";
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type TimeSetter = (seconds: number) => void;
 
-const timeEvents: readonly (keyof HTMLMediaElementEventMap)[] = [
+const timeEvents: readonly string[] = [
   "seeked",
   "timeupdate",
   "loadedmetadata",

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
+import createTimelineDocument, {
+  type TimelineDocument,
+} from "@/lib/timeline/createTimelineDocument";
 import timelineReducer from "@/lib/timeline/timelineReducer";
 
 const detected = timelineReducer(createTimelineDocument(1000), {
@@ -33,7 +35,7 @@ const firstRegion = (edge: "start" | "end", frame: number) => {
   return trim("region-100", edge, frame).regions[0];
 };
 
-const ranges = (document: typeof detected) => {
+const ranges = (document: TimelineDocument) => {
   return document.regions.map(({ id, start, end }) => ({ id, start, end }));
 };
 

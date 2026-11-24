@@ -17,6 +17,18 @@ const restrictedSyntax = [
     message: "Use functions and plain data, not classes."
   },
   {
+    selector: "TSTypeOperator[operator='keyof']",
+    message: "Plain types: write the union of keys as a named type."
+  },
+  {
+    selector: "TSIndexedAccessType",
+    message: "Plain types: give the part its own named type."
+  },
+  {
+    selector: "TSTypeQuery",
+    message: "Plain types: write the type out instead of typeof."
+  },
+  {
     selector:
       "ExportNamedDeclaration" +
       "[declaration.type=/^(VariableDeclaration|FunctionDeclaration)$/]",

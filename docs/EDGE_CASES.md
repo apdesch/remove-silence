@@ -46,8 +46,4 @@ each with a test, and the row moves to "Handled".
 
 ## Code rule findings
 
-Derived types the rules ban that slipped in before the rule existed; each gets a named type:
-- `lib/server/readMedia.ts` and `lib/media/uploadMedia.ts`: `z.infer<typeof …>` (write the type, check the schema
-  against it, as `probeSchema.ts` does).
-- `components/detection/DetectionPanel.tsx`: `keyof DetectionValues`.
-- `components/player/useCurrentTime.ts`: `keyof HTMLMediaElementEventMap`.
+All fixed: derived types are gone, and lint now bans `keyof`, indexed access and `typeof` in types.

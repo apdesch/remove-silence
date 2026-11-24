@@ -2,7 +2,15 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import getMediaPaths from "./getMediaPaths";
 
-const mediaRecordSchema = z.object({
+type MediaRecord = Readonly<{
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  info: Readonly<{ formatName: string; video: object | null }>;
+}>;
+
+// The parts of metadata.json the server reads back; the rest is kept as is.
+const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
   id: z.string(),
   fileName: z.string(),
   sizeBytes: z.number().int().nonnegative(),
@@ -11,8 +19,6 @@ const mediaRecordSchema = z.object({
     video: z.looseObject({}).nullable(),
   }),
 });
-
-type MediaRecord = z.infer<typeof mediaRecordSchema>;
 
 const readJsonFile = async (path: string): Promise<unknown> => {
   try {
