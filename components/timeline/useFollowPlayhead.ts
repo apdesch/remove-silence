@@ -6,8 +6,6 @@ type ScrollRef = RefObject<HTMLDivElement | null>;
 
 const manualEvents = ["wheel", "touchmove"];
 
-// Wheel, touch, or a press on the scrollbar itself (the scroll box is the
-// target only there) is the user scrolling by hand.
 const listenForManualScroll = (element: HTMLElement, pause: () => void) => {
   const handlePress = (event: PointerEvent) => {
     if (event.target === element) pause();

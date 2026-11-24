@@ -34,8 +34,6 @@ const wholeFile = (sourceFrames: number, mode: SequenceMode): Sequence => {
   };
 };
 
-// The timeline's own clock. Before a cut it's the file itself, one clip.
-// After one, ripple places clips back to back; gaps keeps their times.
 const buildSequence = (
   cuts: readonly FrameRange[] | null,
   sourceFrames: number,

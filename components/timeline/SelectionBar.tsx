@@ -13,8 +13,6 @@ type SelectionBarProps = {
 
 const actionClassName = "inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11";
 
-// The middle of the timeline bar: what's selected and what can be done to
-// it. Empty when nothing is selected.
 const SelectionBar: FC<SelectionBarProps> = ({
   name,
   range,

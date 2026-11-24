@@ -29,8 +29,6 @@ type MediaWorkspaceProps = {
   drawer: DetectionDrawer;
 };
 
-// Everything for one open file: its analysis worker, the editing history
-// (regions and settings, with undo) and playback.
 const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   media,
   onOpenFile,
@@ -75,7 +73,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     onOpenFile,
     onCloseFile,
   });
-  // The silences on screen: none until the first detection is back.
   const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
 

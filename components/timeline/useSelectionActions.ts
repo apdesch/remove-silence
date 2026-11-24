@@ -21,9 +21,6 @@ const createDelete = (
   };
 };
 
-// Keep and Delete for whatever is selected, and the timeline's own keys
-// while it has focus (the app-wide shortcut handler comes later): Delete or
-// Backspace, T for keep, Esc to clear.
 const useSelectionActions = (
   selection: TimelineSelection,
   onEdit: (action: TimelineAction) => void,

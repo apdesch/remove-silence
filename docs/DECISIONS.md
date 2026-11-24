@@ -323,3 +323,11 @@ inputs for the canvas.
 **Why:** measured in the browser, selecting a silence repaints the canvas zero times and a second of playback twice:
 the React Compiler already skips unchanged children. A shared clock would still re-render every component that shows
 the time each frame, so it would only save three cheap frame callbacks. Revisit with a profile if playback stutters.
+
+## 42. Comments state a why, never a what
+**Chose:** comments only record what the code can't say: browser and ffmpeg quirks, floating-point traps, the
+platform type bridges and decided trade-offs (why undo never re-detects, why a file is opened before answering).
+Ninety-three comments that restated a name were removed (314 comment lines to 149). The code map explains each file.
+**Considered:** removing every comment; keeping a comment above every function.
+**Why:** a "what" comment repeats the name and drifts from the code; a "why" comment stops someone "simplifying"
+code that looks wrong but isn't, such as the frame-middle seek or the 1e-6 nudge.

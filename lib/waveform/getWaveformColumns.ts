@@ -51,9 +51,6 @@ type WaveformWindow = { start: number; end: number };
 
 const wholeFile: WaveformWindow = { start: 0, end: 1 };
 
-// One min/max pair per pixel column for the part of the file the window
-// covers (as fractions of its length), read from the coarsest peak level
-// that still has at least one peak per column.
 const getWaveformColumns = (
   levels: readonly PeakLevel[],
   columnCount: number,

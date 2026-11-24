@@ -19,8 +19,6 @@ const readScreenSize = (): ScreenSize => {
   return "phone";
 };
 
-// Matches the layout's lg and sm breakpoints, so each control is rendered
-// in exactly one place for the current screen.
 const useScreenSize = () => {
   return useSyncExternalStore(subscribe, readScreenSize, () => "desktop");
 };

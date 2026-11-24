@@ -38,7 +38,8 @@
     tricks, or on hot paths. Mutating local variables inside a function is fine (`let`, `push` onto a local result);
     never mutate arguments or shared data. Module-level `let` stays banned. Don't force a `while` loop.
   - `readonly` types for domain data in `lib/`; plain types for component props and state.
-  - Short, rare comments that explain why. No JSDoc. Every file gets one plain line in `docs/CODE_MAP.md`, added,
+  - A comment only states a *why* the code can't show: a browser or ffmpeg quirk, a floating-point trap, a platform
+    bridge, or a decided trade-off. Never a *what*: that's the name's job. No JSDoc. Every file gets one plain line in `docs/CODE_MAP.md`, added,
     changed or removed in the same commit as the file (a unit test checks it).
   - Files stay small and do one job, like `lib/`. When a component starts collecting several independent jobs (state,
     handlers, sub-sections of UI), split it by job: state and handlers into `use*.ts` hooks, UI sections into small

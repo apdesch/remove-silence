@@ -2,8 +2,6 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
 type PlaybackJump = number | "end" | null;
 
-// While playing only the given ranges: null inside one, the next range's
-// start when between them, or "end" after the last.
 const findPlaybackJump = (
   ranges: readonly FrameRange[],
   frame: number,

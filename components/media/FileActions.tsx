@@ -9,9 +9,6 @@ type FileActionsProps = {
   onCloseFile: () => void;
 };
 
-// Beside the file name: pick a different file, which replaces this one, or
-// close it and go back to the drop zone. The original file is never
-// touched; only the app's temporary copy is removed.
 const FileActions: FC<FileActionsProps> = ({ onOpenFile, onCloseFile }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 

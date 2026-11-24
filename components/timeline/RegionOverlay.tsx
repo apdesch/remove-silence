@@ -36,8 +36,6 @@ const describeRegion = (
   return `Silence ${index + 1}, ${start} to ${end}, ${outcomes[region.state]}`;
 };
 
-// One silence: a real button (Tab reaches it, screen readers announce it)
-// and, when selected, a trim handle on each edge.
 const RegionOverlay: FC<RegionOverlayProps> = ({
   region,
   index,

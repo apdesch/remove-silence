@@ -42,8 +42,6 @@ const streamSchema = z.object({
   tags: tagsSchema,
 });
 
-// The parts of ffprobe's JSON the app reads; anything else is ignored. The
-// named types above are what the rest of the code sees.
 const probeSchema: z.ZodType<ProbeData> = z.object({
   streams: z.array(streamSchema).default([]),
   format: z

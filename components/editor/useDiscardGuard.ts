@@ -42,7 +42,6 @@ const createDialog = (
   };
 };
 
-// Closing or replacing the file asks first when there are edits to lose.
 const useDiscardGuard = (guard: DiscardGuard) => {
   const { hasEdits, onOpenFile, onCloseFile } = guard;
   const [pending, setPending] = useState<PendingDiscard>(null);

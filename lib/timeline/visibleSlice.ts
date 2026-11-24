@@ -7,8 +7,6 @@ type Slice = Readonly<{
   sourceStart: number;
 }>;
 
-// The part of a clip inside the view, in sequence frames, and the file
-// frame its first visible frame shows. Null when the clip is out of view.
 const visibleSlice = (clip: SequenceClip, view: TimelineView): Slice | null => {
   const length = clip.sourceEnd - clip.sourceStart;
   const firstFrame = Math.max(clip.sequenceStart, view.firstFrame);

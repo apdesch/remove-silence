@@ -32,9 +32,6 @@ const getProgressPercent = (seconds: number, durationSeconds: number) => {
   return Math.min(Math.max(seconds / durationSeconds, 0), 1) * 100;
 };
 
-// The waveform is the seek bar: click or tap to jump, drag to scrub, arrow
-// keys for a second at a time. Playback carries on if it was running. Only
-// this component re-renders each frame; the canvases arrive as layers.
 const WaveformScrubber: FC<WaveformScrubberProps> = ({
   mediaRef,
   isPlaying,

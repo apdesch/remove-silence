@@ -1,4 +1,3 @@
-// The nearest target within the tolerance, or the frame itself.
 const snapFrame = (
   frame: number,
   targets: readonly number[],

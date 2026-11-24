@@ -15,10 +15,6 @@ type PlaybackState = Readonly<{
   totalFrames: number;
 }>;
 
-// What playback plays: after a cut only the clips (skipped over with
-// ripple, muted between with gaps); before one, with Skip silences on,
-// everything but the silences marked for removal (all of it when that
-// leaves nothing to play); otherwise all of it.
 const findPlayedRanges = (state: PlaybackState): PlayedRanges => {
   const { cuts, sequenceMode, isSkipping, regions, totalFrames } = state;
   const cutMode = sequenceMode === "gaps" ? "mute" : "jump";

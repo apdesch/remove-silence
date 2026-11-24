@@ -18,8 +18,6 @@ type TrackSelectionBarProps = {
 
 const lastClipReason = "A cut keeps at least one clip.";
 
-// The bar for whatever is selected: a silence, a clip between silences, or
-// a clip of the cut sequence. Nothing when nothing is selected.
 const TrackSelectionBar: FC<TrackSelectionBarProps> = ({
   selection,
   regions,

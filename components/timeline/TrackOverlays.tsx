@@ -28,9 +28,6 @@ const edgeTimecodes = (clip: SequenceClip, timebase: PlaybackTimebase) => {
   return { start: format(start), end: format(end) };
 };
 
-// The focusable layer over the waveform. Before a cut: the clips between
-// silences and the silences themselves. After one: the cut sequence's
-// clips, at their sequence positions.
 const TrackOverlays: FC<TrackOverlaysProps> = ({
   totalFrames,
   timebase,

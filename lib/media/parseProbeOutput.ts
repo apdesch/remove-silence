@@ -20,8 +20,6 @@ const fail = (error: ProbeError): ProbeResult => {
   return { ok: false, error };
 };
 
-// ffprobe's JSON to the upload's details, or the reason it can't be used.
-// The steps live in ./probe.
 const parseProbeOutput = (output: string): ProbeResult => {
   const parsed = probeSchema.safeParse(parseJson(output));
   if (!parsed.success) return fail("unreadable");

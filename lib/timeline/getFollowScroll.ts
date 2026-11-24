@@ -20,8 +20,6 @@ const findTarget = (state: FollowState) => {
   return null;
 };
 
-// The scroll position that keeps the playing playhead in view, or null when
-// the view should stay where it is. Always within the content's bounds.
 const getFollowScroll = (state: FollowState) => {
   if (state.mode === "off") return null;
   const target = findTarget(state);

@@ -15,9 +15,6 @@ type RulerScrub = {
 };
 type RulerEvent = PointerEvent<HTMLDivElement>;
 
-// Clicking or dragging the ruler moves the playhead: the pointer becomes a
-// sequence frame, snaps to an edge (⇧ skips it), maps to the file and seeks
-// to the middle of that frame.
 const useRulerScrub = (ruler: RulerScrub) => {
   const { sequence, snapEdges, snapTo, rate, onSeek } = ruler;
   const [isScrubbing, setIsScrubbing] = useState(false);

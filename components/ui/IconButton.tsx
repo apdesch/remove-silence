@@ -3,8 +3,6 @@
 import type { ComponentProps, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 
-// Small sits inside a bordered group (the silence stepper), so its hover
-// background stays clear of the group's edge.
 type IconButtonSize = "default" | "small";
 type IconButtonProps = ComponentProps<"button"> & {
   label: string;

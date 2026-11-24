@@ -50,9 +50,6 @@ const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y
 // they can't widen the scroll area and add a scrollbar.
 const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
 
-// The timeline: a toolbar above layers drawn over each other (canvas,
-// focusable overlays, ruler hit area, playheads). Each job lives in its own
-// hook or component; this wires them together. See TIMELINE.md §3–4.
 const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
   silences,

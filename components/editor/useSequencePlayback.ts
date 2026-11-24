@@ -24,9 +24,6 @@ type SequenceState = {
   setSequenceMode: (mode: SequenceMode) => void;
 };
 
-// The timeline's sequence (ripple or gaps) and what playback plays: after
-// a cut only the clips, before one with Skip silences everything but the
-// marked silences, looping when Loop is on.
 const useSequencePlayback = (playback: SequencePlayback): SequenceState => {
   const { regions, cuts, totalFrames } = playback;
   const [sequenceMode, setSequenceMode] = useState<SequenceMode>("ripple");

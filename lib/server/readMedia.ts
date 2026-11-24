@@ -9,7 +9,6 @@ type MediaRecord = Readonly<{
   info: Readonly<{ formatName: string; video: object | null }>;
 }>;
 
-// The parts of metadata.json the server reads back; the rest is kept as is.
 const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
   id: z.string(),
   fileName: z.string(),

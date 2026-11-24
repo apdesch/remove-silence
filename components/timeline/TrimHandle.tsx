@@ -27,8 +27,6 @@ const readTrackFraction = (event: PointerEvent<HTMLSpanElement>) => {
   return (event.clientX - bounds.left) / bounds.width;
 };
 
-// A grip on one edge of the selected region: drag it, or focus it and use
-// ←/→ (⇧ for ten frames). The parent clamps every move.
 const TrimHandle: FC<TrimHandleProps> = ({
   edge,
   frame,

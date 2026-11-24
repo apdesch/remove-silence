@@ -7,8 +7,6 @@ type AudioInfo = Readonly<{
   streamCount: number;
 }>;
 
-// The first audio stream, which detection and playback use, and how many
-// audio streams there are. Null when there's no audio.
 const readAudio = (streams: readonly ProbeStream[]): AudioInfo | null => {
   const audioStreams = streams.filter((stream) => {
     return stream.codec_type === "audio";

@@ -13,8 +13,6 @@ type TimecodeDisplayProps = {
   sequence: Sequence;
 };
 
-// Shows sequence time: the file's own time before a cut, the cut
-// sequence's after one, the way an NLE shows its timeline.
 const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
   mediaRef,
   isPlaying,

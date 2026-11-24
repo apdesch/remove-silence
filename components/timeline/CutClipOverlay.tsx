@@ -20,8 +20,6 @@ type CutClipOverlayProps = {
 const boxClassName = "absolute top-[22px] bottom-0";
 const clipClassName = "absolute inset-0 rounded-sm border-x border-border outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-// One clip of the cut sequence, at its sequence position. Selected, it gets
-// a trim handle on each edge; frames passed up are sequence frames.
 const CutClipOverlay: FC<CutClipOverlayProps> = ({
   clip,
   index,

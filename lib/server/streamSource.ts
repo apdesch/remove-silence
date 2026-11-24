@@ -8,8 +8,6 @@ type SourceRequest = Readonly<{
   signal: AbortSignal;
 }>;
 
-// The original upload, with the content type its container and tracks call
-// for.
 const streamSource = (
   record: MediaRecord,
   sourcePath: string,

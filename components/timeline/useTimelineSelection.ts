@@ -18,8 +18,6 @@ type TimelineSelection = {
   isEmpty: boolean;
 };
 
-// What's selected on the track: a silence, a clip between silences, or a
-// clip after a cut. A press outside the timeline clears it.
 const useTimelineSelection = (
   regions: readonly Region[],
   sequence: Sequence,

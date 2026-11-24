@@ -8,8 +8,6 @@ import findPlayStart from "@/lib/timeline/findPlayStart";
 import useAnimationLoop from "./useAnimationLoop";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
-// Jump plays only the ranges, skipping what's between; mute plays straight
-// through (gaps keep their time) and silences what's between.
 type JumpMode = "jump" | "mute";
 type Jumps = Readonly<{ ranges: readonly FrameRange[]; mode: JumpMode }>;
 type PlaybackJumps = Jumps | null;
@@ -36,7 +34,6 @@ const findTarget = (jumps: Jumps, frame: number, mayStartOver: boolean) => {
   return findPlaybackJump(jumps.ranges, frame);
 };
 
-// Without ranges to play, the media element loops by itself.
 const useNativeLoop = (mediaRef: MediaRef, isLooping: boolean) => {
   useEffect(() => {
     const media = mediaRef.current;
@@ -44,8 +41,6 @@ const useNativeLoop = (mediaRef: MediaRef, isLooping: boolean) => {
   }, [mediaRef, isLooping]);
 };
 
-// One check against the media clock: mute between ranges, stop at the end,
-// or seek to where playback goes next.
 const createCheck = (playback: JumpPlayback) => {
   const { mediaRef, jumps, rate, isLooping } = playback;
   return (isFirst: boolean) => {
@@ -78,8 +73,6 @@ const useHiddenTabCheck = (
   }, [mediaRef, isActive, onCheck]);
 };
 
-// Checked every animation frame while playing (and on time updates in a
-// hidden tab), against the media clock.
 const usePlaybackJumps = (playback: JumpPlayback) => {
   const { mediaRef, isPlaying, jumps, isLooping } = playback;
   useNativeLoop(mediaRef, isLooping);

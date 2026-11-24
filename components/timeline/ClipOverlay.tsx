@@ -12,8 +12,6 @@ type ClipOverlayProps = {
 
 const clipClassName = "absolute top-[22px] bottom-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-// The audio between silences, selectable so it can be deleted when
-// detection kept a pop or a burst of noise.
 const ClipOverlay: FC<ClipOverlayProps> = ({
   clip,
   index,

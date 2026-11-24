@@ -19,7 +19,6 @@ const paintBaseline = (painter: Painter) => {
   context.fillRect(0, rulerHeight * ratio - ratio, width, ratio);
 };
 
-// A tick at its frame; major ticks also get their timecode.
 const paintTick = (
   painter: Painter,
   tick: PlacedTick,
@@ -45,7 +44,6 @@ const ticksInView = (ruler: RulerScene) => {
   });
 };
 
-// Ticks and timecode labels across the top, at exact frames.
 const paintRuler = (painter: Painter, ruler: RulerScene) => {
   const { context, ratio } = painter;
   const { timebase, view, pixelsPerFrame } = ruler;

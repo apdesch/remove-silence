@@ -6,7 +6,6 @@ import type { FrameRate } from "./isValidFrameRate";
 // from landing on the frame before.
 const frameNudge = 1e-6;
 
-// The frame showing at a time.
 const frameAtSeconds = (seconds: number, rate: FrameRate) => {
   return Math.floor(seconds * toFramesPerSecond(rate) + frameNudge);
 };

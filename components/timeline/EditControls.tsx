@@ -13,7 +13,6 @@ type EditControlsProps = {
 
 const leaveGapsClassName = "flex h-8 items-center gap-2 px-2 text-sm whitespace-nowrap text-muted-foreground pointer-coarse:h-11";
 
-// Ripple delete and whether a cut closes the gaps or leaves them.
 const EditControls: FC<EditControlsProps> = ({
   ripple,
   onRipple,

@@ -10,8 +10,6 @@ type ScrollRef = RefObject<HTMLDivElement | null>;
 
 const zoomStep = 1.5;
 
-// Zoom and scroll for the timeline: buttons, Ctrl+wheel and pinch, each
-// keeping the point under the pointer still, and the frames now in view.
 const useTimelineZoom = (scrollRef: ScrollRef, totalFrames: number) => {
   const scroll = useScrollTracking(scrollRef);
   const maxZoom = getMaxZoom(totalFrames, scroll.viewportWidth);

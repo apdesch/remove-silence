@@ -23,8 +23,6 @@ const readColors = (canvas: HTMLCanvasElement): PainterColors => {
   };
 };
 
-// What every painter needs: the context, the pixel ratio the canvas was
-// sized at, its size in device pixels and the theme's colours.
 const createPainter = (
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,

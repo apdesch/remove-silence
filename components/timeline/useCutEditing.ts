@@ -59,8 +59,6 @@ const createStep = (committed: Sequence, onEdit: Edit) => {
   };
 };
 
-// Trimming clips after a cut: a draft while dragging (drawn through the
-// same clamp as the commit), one undo step on release or per arrow key.
 type CutEditing = {
   cuts: Cuts;
   mode: SequenceMode;

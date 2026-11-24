@@ -8,8 +8,6 @@ const isWholeFile = (cuts: readonly FrameRange[], totalFrames: number) => {
   return onlyCut.start === 0 && onlyCut.end === totalFrames;
 };
 
-// Cuts out every region marked for removal. Nothing happens when already
-// cut, when nothing would be left, or when nothing would be removed.
 const rippleDelete = (document: TimelineDocument): TimelineDocument => {
   const cuts = computeKeptRanges(document.regions, document.totalFrames);
   const removesNothing = isWholeFile(cuts, document.totalFrames);

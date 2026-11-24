@@ -6,7 +6,6 @@ type SilenceStep = Readonly<{
   next: number | null;
 }>;
 
-// The silence under the frame, else the next one ahead, else the last.
 const findCurrent = (silences: readonly FrameRange[], frame: number) => {
   const inside = silences.findIndex((silence) => {
     return frame >= silence.start && frame < silence.end;
@@ -17,9 +16,6 @@ const findCurrent = (silences: readonly FrameRange[], frame: number) => {
   return silences.length - 1;
 };
 
-// The stepper's number and where its arrows go: the start of the silence
-// before the frame (or of the one it's in, past its first frame) and of the
-// next one after it. Silences are sorted.
 const findSilenceStep = (
   silences: readonly FrameRange[],
   frame: number,

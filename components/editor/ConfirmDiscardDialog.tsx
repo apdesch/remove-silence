@@ -14,7 +14,6 @@ const contentClassName = "fixed top-1/2 left-1/2 z-50 grid w-[min(24rem,90vw)] -
 const cancelClassName = "rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:py-3";
 const confirmClassName = "rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:py-3";
 
-// Shown before closing or replacing a file that has edits.
 const ConfirmDiscardDialog: FC<ConfirmDiscardDialogProps> = ({
   title,
   confirmLabel,

@@ -29,7 +29,6 @@ const applyCutAction = (
   return trimCut(cuts, action, totalFrames);
 };
 
-// Trim or delete one clip of the cut sequence; a no-op before a cut.
 const editCut = (
   document: TimelineDocument,
   action: CutAction,

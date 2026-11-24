@@ -4,8 +4,6 @@ import IconButton from "@/components/ui/IconButton";
 
 type DetectionToggleProps = { isOpen: boolean; onToggle: () => void };
 
-// Same button and place at every screen size: it collapses the Detection
-// column on large screens and opens it as a drawer below them.
 const DetectionToggle: FC<DetectionToggleProps> = ({ isOpen, onToggle }) => (
   <IconButton
     label={isOpen ? "Hide detection settings" : "Show detection settings"}

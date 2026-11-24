@@ -3,8 +3,6 @@ import type { Region } from "./createTimelineDocument";
 
 const byStart = (first: Region, second: Region) => first.start - second.start;
 
-// The audio between regions (and before the first and after the last): the
-// pieces a cut keeps, whichever state the regions are in.
 const findClips = (
   regions: readonly Region[],
   totalFrames: number,

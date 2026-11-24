@@ -8,8 +8,6 @@ const nothingLeft: RippleState = {
   label: "Ripple delete (nothing would be left)",
 };
 
-// Ripple delete needs something marked for removal and something left
-// over, and isn't offered again after a cut.
 const getRippleState = (
   regions: readonly Region[],
   totalFrames: number,

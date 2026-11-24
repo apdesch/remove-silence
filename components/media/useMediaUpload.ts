@@ -25,7 +25,6 @@ const useMediaUpload = () => {
     if (uploadState.status === "ready") deleteMedia(uploadState.media.id);
   };
 
-  // A new file replaces the open one, whose upload is cleaned up.
   const upload = async (file: File) => {
     discardCurrent();
     const showProgress = (progress: number) => {

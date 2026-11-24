@@ -41,8 +41,6 @@ const applyRegionAction = (
   return trimRegion(regions, action, totalFrames);
 };
 
-// Keep, delete or trim one silence. Locked after a cut, and a no-op for an
-// id that isn't there.
 const editRegion = (
   document: TimelineDocument,
   action: RegionAction,

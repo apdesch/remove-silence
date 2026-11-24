@@ -30,7 +30,6 @@ const chooseMinorStep = (majorStep: number, pixelsPerFrame: number) => {
   return fitting ? majorStep / fitting : majorStep;
 };
 
-// The ticks between two frames, densest that still leaves room for labels.
 const getRulerTicks = (view: RulerView): readonly RulerTick[] => {
   const { timebase, pixelsPerFrame, firstFrame, lastFrame } = view;
   if (!(pixelsPerFrame > 0) || !(timebase > 0)) return [];

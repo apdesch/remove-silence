@@ -4,7 +4,6 @@ import snapFrame from "@/lib/timeline/snapFrame";
 
 type SnapTo = (frame: number, targets: number[], isSnapOff: boolean) => number;
 
-// Snapping reaches this far at every zoom level.
 const snapPixels = 8;
 
 const toleranceFor = (contentWidth: number, timelineFrames: number) => {
@@ -12,8 +11,6 @@ const toleranceFor = (contentWidth: number, timelineFrames: number) => {
   return snapPixels / (contentWidth / timelineFrames);
 };
 
-// Snaps a frame to the nearest target within 8 px, unless snapping is off
-// or ⇧ is held (isSnapOff).
 const useSnapping = (
   scrollRef: RefObject<HTMLDivElement | null>,
   timelineFrames: number,

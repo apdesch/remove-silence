@@ -27,7 +27,6 @@ const isInRanges = (ranges: readonly FrameRange[] | null, frame: number) => {
 };
 
 const barWidth = 2;
-// A bar and the gap after it, in CSS px.
 const barStep = 3;
 
 type SlicePart = Readonly<{ lane: Lane; slice: Slice }>;
@@ -38,7 +37,6 @@ type Bar = Readonly<{
   isSilent: boolean;
 }>;
 
-// One min/max pair per bar across the slice, read from the file's peaks.
 const readSliceColumns = (scene: WaveformScene, part: SlicePart) => {
   const { lane, slice } = part;
   const frames = slice.lastFrame - slice.firstFrame;
@@ -66,8 +64,6 @@ const paintBar = (painter: Painter, bar: Bar) => {
   context.fillRect(bar.x, bar.top, barWidth * ratio, bar.height);
 };
 
-// Mirrored bars for one clip's slice of one lane, at the slice's own
-// position; bars inside a silence are paler.
 const paintSlice = (
   painter: Painter,
   scene: WaveformScene,

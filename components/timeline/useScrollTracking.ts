@@ -7,7 +7,6 @@ const readScroll = (element: HTMLDivElement): TimelineScroll => {
   return { scrollLeft: element.scrollLeft, viewportWidth: element.clientWidth };
 };
 
-// Follows scrolling and resizing, so the canvas knows what's in view.
 const useScrollTracking = (scrollRef: ScrollRef) => {
   const [scroll, setScroll] = useState<TimelineScroll>({
     scrollLeft: 0,

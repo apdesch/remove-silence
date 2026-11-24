@@ -18,8 +18,6 @@ const formatValue = (value: number, step: number) => {
   return value.toFixed(step < 1 ? 1 : 0);
 };
 
-// The number box keeps a draft while you type and commits it on Enter or
-// blur; ↑/↓ step it (⇧ for ten steps); Esc drops the draft.
 const SliderField: FC<SliderFieldProps> = ({
   id,
   label,

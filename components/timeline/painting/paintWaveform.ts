@@ -10,8 +10,6 @@ const paintLane = (painter: Painter, scene: WaveformScene, lane: Lane) => {
   }
 };
 
-// The band under the ruler is split into one lane per channel shown (one,
-// or L above R for stereo), with a thin line and a label between them.
 const paintWaveform = (painter: Painter, scene: WaveformScene) => {
   const { context, ratio, width, height, colors } = painter;
   const top = rulerHeight * ratio;

@@ -20,14 +20,12 @@ const pluralCuts = (count: number) => {
   return count === 1 ? "1 cut" : `${count} cuts`;
 };
 
-// "0:12 of 1:40 (12%)"
 const describeAmount = (removed: number, total: number, rate: number) => {
   const toTime = (frames: number) => formatDuration(frames / rate);
   const percent = Math.round((removed / total) * 100);
   return `${toTime(removed)} of ${toTime(total)} (${percent}%)`;
 };
 
-// "Removes 0:12 of 1:40 (12%) · 9 cuts", from frame counts.
 const describeRemoval = (
   regions: readonly Region[] | null,
   totalFrames: number,

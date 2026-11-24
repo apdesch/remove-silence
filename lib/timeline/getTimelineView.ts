@@ -1,7 +1,6 @@
 type TimelineScroll = { scrollLeft: number; viewportWidth: number };
 type TimelineView = { firstFrame: number; lastFrame: number };
 
-// The frames in view, given how far the zoomed timeline is scrolled.
 const getTimelineView = (
   scroll: TimelineScroll,
   zoom: number,

@@ -8,8 +8,6 @@ const clamp = (value: number, minimum: number, maximum: number) => {
   return Math.min(Math.max(value, minimum), maximum);
 };
 
-// The free space this region may grow into: up to the previous region's
-// end and the next region's start, or the file's ends.
 const findLimits = (
   regions: readonly Region[],
   region: Region,

@@ -18,9 +18,6 @@ type SilenceStepperProps = {
 
 const groupClassName = "inline-flex h-8 items-center rounded-md border border-border p-px text-sm text-muted-foreground tabular-nums pointer-coarse:h-11";
 
-// Marker navigation, kept apart from playback the way NLEs do: the arrows
-// jump to the previous or next silence's start. Hidden until detection
-// has found silences.
 const SilenceStepper: FC<SilenceStepperProps> = ({
   silences,
   mediaRef,

@@ -6,8 +6,6 @@ type TimelineToolbarProps = {
   controls: ReactNode;
 };
 
-// The row above the track: its name, what's selected, then the controls on
-// the right. The selection and controls keep the selection when pressed.
 const TimelineToolbar: FC<TimelineToolbarProps> = ({
   trackLabel,
   selection,
