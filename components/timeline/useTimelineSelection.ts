@@ -2,13 +2,10 @@ import { useState } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+import type { TrackSelection } from "@/lib/timeline/listTrackItems";
 import useClearOnOutsidePress from "./useClearOnOutsidePress";
 
-type Selection =
-  | { kind: "silence"; id: string }
-  | { kind: "clip"; start: number; end: number }
-  | { kind: "cut"; index: number }
-  | null;
+type Selection = TrackSelection | null;
 type TimelineSelection = {
   select: (selection: Selection) => void;
   region: Region | undefined;
@@ -16,6 +13,15 @@ type TimelineSelection = {
   cutIndex: number | null;
   cutClip: SequenceClip | undefined;
   isEmpty: boolean;
+  key: string | null;
+};
+
+// The same keys listTrackItems gives each item.
+const keyOf = (selection: Selection) => {
+  if (!selection) return null;
+  if (selection.kind === "silence") return selection.id;
+  if (selection.kind === "clip") return `clip-${selection.start}`;
+  return `cut-${selection.index}`;
 };
 
 const useTimelineSelection = (
@@ -34,6 +40,7 @@ const useTimelineSelection = (
     cutIndex,
     cutClip: sequence.clips[cutIndex ?? -1],
     isEmpty: selection === null,
+    key: keyOf(selection),
   };
 };
 

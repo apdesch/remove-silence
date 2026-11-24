@@ -100,6 +100,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
 - `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
 - `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
+- `components/timeline/useTrackTabbing.ts` — Tab and ⇧Tab walk every silence and clip in time order, drawn or not.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll for the timeline, and the frames in view; wires the hooks below.
 - `components/timeline/useZoomLevel.ts` — The zoom level; keeps the anchor point still once the wider content is laid out.
 - `components/timeline/useScrollTracking.ts` — Follows scrolling and resizing, so the canvas knows what's in view.
@@ -153,6 +154,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
 - `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
 - `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
+- `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: clips and silences, or cut clips.
+- `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.

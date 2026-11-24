@@ -7,7 +7,9 @@ import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
+import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
 import getRippleState from "@/lib/timeline/getRippleState";
+import listTrackItems from "@/lib/timeline/listTrackItems";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import EditControls from "./EditControls";
@@ -25,6 +27,7 @@ import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
 import useTimelineSelection from "./useTimelineSelection";
 import useTimelineZoom from "./useTimelineZoom";
+import useTrackTabbing from "./useTrackTabbing";
 import ZoomControls from "./ZoomControls";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
@@ -90,6 +93,14 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const { shownRegions } = regionTrim;
   const selection = useTimelineSelection(shownRegions, sequence);
   const actions = useSelectionActions(selection, onEdit);
+  const items = listTrackItems(sequence, shownRegions, totalFrames);
+  const firstInView = items.find((item) => item.end >= zoom.view.firstFrame);
+  const handleTab = useTrackTabbing({
+    items,
+    selection,
+    scrollRef,
+    timelineFrames: sequence.totalFrames,
+  });
   const rulerHandlers = useRulerScrub({
     sequence,
     snapEdges: findSnapEdges(sequence, shownRegions),
@@ -101,7 +112,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   return (
     <div
       className="flex size-full min-h-40 flex-col gap-1"
-      onKeyDown={actions.handleKeyDown}
+      onKeyDown={(event) => handleTab(event) || actions.handleKeyDown(event)}
     >
       <TimelineToolbar
         trackLabel={trackLabel}
@@ -160,6 +171,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               regionTrim={regionTrim}
               cutEditing={cutEditing}
               onEdit={onEdit}
+              overlayWindow={getOverlayWindow(zoom.view)}
+              tabStopKey={selection.key ?? firstInView?.key ?? null}
             />
             <div aria-hidden className={rulerClassName} {...rulerHandlers} />
             <div className={playheadClipClassName}>

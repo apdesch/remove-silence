@@ -10,6 +10,7 @@ type CutClipOverlayProps = {
   label: string;
   edgeTimecodes: { start: string; end: string };
   isSelected: boolean;
+  isTabStop: boolean;
   draggingEdge: RegionEdge | null;
   onSelect: (index: number) => void;
   onTrimPreview: (index: number, edge: RegionEdge, frame: number) => void;
@@ -27,6 +28,7 @@ const CutClipOverlay: FC<CutClipOverlayProps> = ({
   label,
   edgeTimecodes,
   isSelected,
+  isTabStop,
   draggingEdge,
   onSelect,
   onTrimPreview,
@@ -63,6 +65,8 @@ const CutClipOverlay: FC<CutClipOverlayProps> = ({
         type="button"
         aria-label={`Clip ${index + 1}, ${label}`}
         aria-pressed={isSelected}
+        tabIndex={isTabStop ? 0 : -1}
+        data-overlay-key={`cut-${index}`}
         onClick={() => onSelect(index)}
         className={`${clipClassName} ${selectedClassName}`}
       />

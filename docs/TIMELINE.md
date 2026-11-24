@@ -297,6 +297,14 @@ The layers already separate "where in time" (one shared axis: view, ruler, playh
 More tracks would mean the document holds a list of tracks, each with its own lanes and regions; the canvas paints
 each track's band; the ruler and playhead stay single and span them all, because there is still one clock.
 
+### Drawing only what's near the view
+
+`TrackOverlays` draws a button only for items within one view's width either side of the view
+(`getOverlayWindow`), plus the selected one, so a file with thousands of silences keeps a light page. The track has
+one tab stop: the selected item, or the first in view. `useTrackTabbing` makes Tab and ⇧Tab walk every item in time
+order (`listTrackItems`): the next is selected, scrolled into view and focused, drawn or not. At either end, Tab
+leaves the timeline as usual.
+
 ## 13. Performance budget
 
 | Situation | What re-renders | What repaints |

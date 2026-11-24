@@ -12,6 +12,7 @@ type RegionOverlayProps = {
   totalFrames: number;
   timebase: PlaybackTimebase;
   isSelected: boolean;
+  isTabStop: boolean;
   draggingEdge: RegionEdge | null;
   onSelect: (id: string) => void;
   onTrimPreview: (request: TrimRequest, isSnapOff: boolean) => void;
@@ -42,6 +43,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
   totalFrames,
   timebase,
   isSelected,
+  isTabStop,
   draggingEdge,
   onSelect,
   onTrimPreview,
@@ -89,6 +91,8 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
         type="button"
         aria-label={describeRegion(region, index, timebase)}
         aria-pressed={isSelected}
+        tabIndex={isTabStop ? 0 : -1}
+        data-overlay-key={region.id}
         onClick={() => onSelect(region.id)}
         className={buttonClassName}
       />

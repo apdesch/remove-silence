@@ -75,3 +75,26 @@ test("the timeline zooms with buttons and Ctrl+wheel", async ({ page }) => {
   await page.keyboard.up("Control");
   await expect.poll(isZoomed).toBe(true);
 });
+
+test("zoomed in, Tab walks clips and silences drawn or not", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  while (await zoomIn.isEnabled()) await zoomIn.click();
+  const silences = timeline(page).getByRole("button", { name: /^Silence \d/ });
+  await expect(silences).toHaveCount(0);
+  // Zooming keeps the centre still, so only the middle clip is drawn.
+  await timeline(page).getByRole("button", { name: /^Clip 2,/ }).click();
+  const focused = () => {
+    return page.evaluate(() => document.activeElement?.ariaLabel ?? "");
+  };
+  for (const expected of [/^Silence 2,/, /^Clip 3,/]) {
+    await page.keyboard.press("Tab");
+    await expect.poll(focused).toMatch(expected);
+  }
+  for (const expected of [/^Silence 2,/, /^Clip 2,/, /^Silence 1,/]) {
+    await page.keyboard.press("Shift+Tab");
+    await expect.poll(focused).toMatch(expected);
+  }
+});

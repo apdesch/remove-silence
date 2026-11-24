@@ -8,7 +8,6 @@ each with a test, and the row moves to "Handled".
 
 | #   | Case                                                          | What happens now                                                                                                                                                | Fix                                                                                                                                                                   |
 | --- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4   | Thousands of silences (long, noisy files)                     | One focusable button per silence and per clip is rendered for the whole file (confirmed), and Tab walks through every one.                                      | Render overlays only for the frames in view; one roving tab stop for the track, arrows move between silences.                                                         |
 
 ## Fix soon (likely, needs a test first)
 
@@ -33,6 +32,7 @@ each with a test, and the row moves to "Handled".
 | Deleting the last clip after a cut | Refused by the reducer; Delete clip is disabled with "A cut keeps at least one clip." |
 | A file that is all silence, or every silence marked remove | Ripple delete is disabled and named "Ripple delete (nothing would be left)"; the stats line says "Removes everything: nothing would be left"; Skip silences plays the whole file rather than nothing. |
 | Playing in a background tab with Skip silences or after a cut | Hidden tabs get no animation frames, so the same check also runs on the media's time updates (about every 250 ms) while the tab is hidden. |
+| Thousands of silences | Only buttons within one view's width of the view (and the selected one) are drawn; the track has one tab stop, and Tab / ⇧Tab walk every item in time order, scrolling and focusing ones not yet drawn. |
 | Silence at the very start or end | Clips and cuts are computed from the edges; tested. |
 | Pre head and post tail larger than a silence | The region drops out (`hasLength`); tested. |
 | Trims that would overlap or invert | Clamped to neighbours and at least one frame; tested. |

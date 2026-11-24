@@ -218,7 +218,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Home / End | Go to start / end |
 | | ↑ / ↓ | Jump to previous / next silence |
 | | S | Toggle "Skip silences" |
-| Regions | Tab / Shift+Tab | Select next / previous region (built in, not reassignable) |
+| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in, not reassignable) |
 | | Esc | Clear selection (built in, not reassignable) |
 | | T | Toggle selected region: remove ↔ keep |
 | | Delete / Backspace | Delete the selected region's marker (that audio stays) |
