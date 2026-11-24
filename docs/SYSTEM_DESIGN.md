@@ -102,7 +102,7 @@ flowchart TD
   Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
   Adjust -- "updates live" --> Marked
   Marked --> Review[Review regions:<br/>keep, delete marker, trim edges]
-  Review --> Preview[Preview with silences skipped]
+  Review --> Preview[Skip silences preview]
   Preview --> Review
   Review --> Cut[Ripple delete]
   Cut -- "undo" --> Review

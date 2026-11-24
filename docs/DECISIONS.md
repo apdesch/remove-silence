@@ -265,3 +265,25 @@ documented barrel `index.ts` files per area (the old Sprint 6 plan).
 **Why:** the user finds comment blocks noisy and wants code that reads like theirs. `.d.ts` files are ignored when a
 `.ts` file of the same name exists, and barrel files break the one-default-export rule. A single map is easy to read
 before an interview, and the test keeps it from going stale.
+
+## 36. Playhead, selection and playback settings from hands-on use
+**Chose:** the audio-only stage uses the timeline's downward-triangle playhead (no round knob). An empty click on the
+track clears the selection; ruler clicks and scrubs keep it. While playing zoomed in, the timeline follows the
+playhead: Scroll at ¾ by default, Fixed playhead or Off in a new Playback settings group. Audio plays only while the
+user drags the playhead (Scrub audio, on by default); the FCP-style hover playhead is visual only and off by
+default. A Snapping toggle (on) snaps drags to region edges. Skip silences is a visible transport toggle, off by
+default. Detection has one header toggle at every size: a collapsible column on large screens, a drawer over the viewer below
+them, so the viewer keeps its size and the timeline is never covered.
+**Considered:** a draggable knob on the stage; audio on hover (FCP skimming); a slim sliders-only phone sheet; keeping
+the bottom bar (it looked like a drawer but wasn't one); Video / Detection tabs on phones (looked poor, and the
+layout rearranged itself as the window narrowed).
+**Why:** each came from using the app: a knob that looks draggable but isn't invites clicks, hover audio gets noisy,
+and the point of the sliders is seeing the silences change.
+
+## 37. The window is the app: no page scroll
+**Chose:** the shell is exactly the window's height (`h-dvh`, overflow hidden) at every size. The timeline keeps its
+height, the viewer takes what's left and letterboxes its picture, and panels scroll inside themselves.
+**Considered:** a minimum height with page scroll (the old behaviour, which let a tall Detection panel push the
+timeline below the fold); a fixed 16:9 viewer below 1024 px (it squeezed the timeline off screen on short windows).
+**Why:** an editor should behave like a desktop app, with every control in view. One rule for every size also keeps
+the layout from changing shape as the window narrows.

@@ -132,11 +132,20 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 **Goal:** the full daily-use loop: detect, adjust, cut, export to an NLE.
 
 ### Mon — Editing workflow
+- `fix(player): give the audio-only stage the timeline's playhead marker` (no round knob)
+- `fix(timeline): clear the selection on an empty click, keep it while scrubbing`
+- `fix(timeline): keep the playhead inside the track at the last frame`
+- `fix(layout): keep the timeline visible while detection settings are open` (one header toggle at every
+  size: collapsible column on large screens, a drawer over the viewer below them)
+- `docs: spec following, hover playhead, snapping and scrub settings` (TIMELINE.md, approved before the build)
+- `feat(timeline): follow the playhead while playing` (Scroll at ¾ default, Fixed playhead, Off; Playback settings)
+- `feat(timeline): add the hover playhead setting and snapping toggle`
 - `feat(edit): add ripple delete action and stats line`
   - With a **Leave gaps** toggle (ripple by default), and clip edges that extend or trim without ever overlapping
     (ripple trim when rippling; clamped to neighbours with gaps). TIMELINE.md §11.
   - Proposed: mark part of a clip for removal by dragging across the waveform or setting in/out points.
 - `feat(playback): add skip-silence preview and silence navigation`
+  - A visible **Skip silences** toggle beside the transport, off by default and remembered.
   - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
 - `feat(shortcuts): add global keyboard handler`
 - `docs: write the reverse playback spec`
@@ -146,8 +155,9 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
     playback rate, the click-free handover, reverse video by frame stepping and the WebCodecs upgrade, and how to
     test it. Code samples in plain TypeScript and Web Audio, then a short section on how it maps onto this repo.
 - `feat(playback): add real reverse playback and tape-style scrub audio`
-  - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing), with a
-    chunked 48 kHz stream and frame-stepped reverse video. See PLAN.md §4.
+  - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing behind the
+    **Scrub audio** setting, on by default), with a chunked 48 kHz stream and frame-stepped reverse video.
+    See PLAN.md §4.
 
 ### Tue — Shortcut editor and presets
 - `feat(shortcuts): add shortcut editor dialog`
