@@ -281,7 +281,7 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
 - **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
   the cut brings back exactly the regions you had.
 - **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` checkbox sit in the timeline toolbar beside the zoom
-  buttons. Shift+Delete runs it from the keyboard (with the global handler). There's no separate "uncut" button: Undo
+  buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard (with the global handler). There's no separate "uncut" button: Undo
   does that. The toggle can change after a cut, and the view re-lays out at once.
 - **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
   sliders move, `aria-live="polite"`, and `—` before detection finishes.

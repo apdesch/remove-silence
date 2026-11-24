@@ -29,3 +29,11 @@ describe("describeRemoval", () => {
     expect(describeRemoval([], 10000, 100)).toBe("Removes nothing");
   });
 });
+
+describe("describeRemoval when nothing would be left", () => {
+  it("says so instead of a percentage", () => {
+    expect(describeRemoval([region(0, 10000)], 10000, 100)).toBe(
+      "Removes everything: nothing would be left",
+    );
+  });
+});

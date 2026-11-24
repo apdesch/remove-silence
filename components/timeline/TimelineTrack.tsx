@@ -22,6 +22,7 @@ import type {
   SequenceClip,
   SequenceMode,
 } from "@/lib/timeline/buildSequence";
+import computeKeptRanges from "@/lib/timeline/computeKeptRanges";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import findClips from "@/lib/timeline/findClips";
 import sequenceToSource from "@/lib/timeline/sequenceToSource";
@@ -148,9 +149,12 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const selectedClip = selection?.kind === "clip" ? selection : null;
   const selectedCut = selection?.kind === "cut" ? selection.index : null;
   const selectedCutClip = sequence.clips[selectedCut ?? -1];
-  const canRipple = !sequence.isCut && regions.some((region) => {
-    return region.state === "remove";
-  });
+  const hasRemovals = regions.some((region) => region.state === "remove");
+  const leavesNothing = computeKeptRanges(regions, totalFrames).length === 0;
+  const canRipple = !sequence.isCut && hasRemovals && !leavesNothing;
+  const rippleLabel = hasRemovals && leavesNothing
+    ? "Ripple delete (nothing would be left)"
+    : "Ripple delete";
   useClearOnOutsidePress(selection !== null, () => setSelection(null));
 
   const snapTolerance = () => {
@@ -277,7 +281,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           className="flex items-center gap-1"
         >
           <IconButton
-            label="Ripple delete"
+            label={rippleLabel}
             onClick={() => onEdit({ type: "rippleDelete" })}
             disabled={!canRipple}
           >

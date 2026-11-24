@@ -112,3 +112,17 @@ test("play at the end of a cut starts again from the first clip", async ({
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect.poll(readTime).toBeGreaterThan(0.6);
 });
+
+test("a file that is all silence can't be ripple deleted", async ({ page }) => {
+  await openFixture(page);
+  const threshold = page.getByLabel("Threshold").first();
+  await threshold.fill("0");
+  await threshold.press("Enter");
+  const nothingLeft = "Removes everything: nothing would be left";
+  await expect(page.getByText(nothingLeft)).toBeVisible();
+  const ripple = page.getByRole("button", { name: /^Ripple delete/ });
+  await expect(ripple).toBeDisabled();
+  await expect(ripple).toHaveAccessibleName(
+    "Ripple delete (nothing would be left)",
+  );
+});

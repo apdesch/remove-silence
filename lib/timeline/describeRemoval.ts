@@ -14,6 +14,8 @@ const countRemovedFrames = (
   return totalFrames - keptFrames;
 };
 
+const removesEverything = "Removes everything: nothing would be left";
+
 const pluralCuts = (count: number) => {
   return count === 1 ? "1 cut" : `${count} cuts`;
 };
@@ -36,6 +38,7 @@ const describeRemoval = (
   const cutCount = regions.filter((region) => region.state === "remove").length;
   if (cutCount === 0) return "Removes nothing";
   const removed = countRemovedFrames(regions, totalFrames);
+  if (removed >= totalFrames) return removesEverything;
   const amount = describeAmount(removed, totalFrames, framesPerSecond);
   return `Removes ${amount} · ${pluralCuts(cutCount)}`;
 };

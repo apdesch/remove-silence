@@ -172,6 +172,11 @@ describe("findPlayedRanges", () => {
     });
   });
 
+  it("plays everything when skipping would leave nothing", () => {
+    const allSilent = { ...base, isSkipping: true, regions: [region(0, 1000)] };
+    expect(findPlayedRanges(allSilent)).toBeNull();
+  });
+
   it("plays the clips after a cut, muting gaps", () => {
     const gaps: SequenceMode = "gaps";
     const cut = { ...base, cuts, sequenceMode: gaps };
