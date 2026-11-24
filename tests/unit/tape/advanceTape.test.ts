@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import advanceTape from "@/lib/tape/advanceTape";
+import initialTapeState from "@/lib/tape/initialTapeState";
+
+const playing = {
+  ...initialTapeState,
+  isPlaying: true,
+  position: 10_000,
+  rate: -1,
+  targetRate: -1,
+  totalSamples: 48_000,
+};
+
+describe("advanceTape", () => {
+  it("moves backwards one sample per output sample at rate -1", () => {
+    const { state, isDone } = advanceTape(playing, 128, 48_000);
+    expect(state.position).toBe(10_000 - 128);
+    expect(isDone).toBe(false);
+  });
+
+  it("scales the step for a 44.1 kHz device", () => {
+    const { state } = advanceTape({ ...playing, rate: 1 }, 441, 44_100);
+    expect(state.position).toBeCloseTo(10_480, 9);
+  });
+
+  it("fades in over 5 ms and out before stopping", () => {
+    const faded = advanceTape(playing, 120, 48_000);
+    expect(faded.state.gain).toBeCloseTo(0.5);
+    const stopping = { ...playing, gain: 0.5, isStopping: true };
+    const done = advanceTape(stopping, 128, 48_000);
+    expect(done.isDone).toBe(true);
+    expect(done.state.isPlaying).toBe(false);
+  });
+
+  it("stops at the start of the file", () => {
+    const nearStart = { ...playing, position: 50 };
+    const { state, isDone } = advanceTape(nearStart, 128, 48_000);
+    expect(isDone).toBe(true);
+    expect(state.position).toBe(0);
+  });
+});

@@ -201,6 +201,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
 - `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number maths.
 - `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number maths.
+- `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
+- `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
+- `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
+- `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
