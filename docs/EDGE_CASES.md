@@ -17,9 +17,9 @@ each with a test, and the row moves to "Handled".
 | 5 | Very long files (2–3 hours) | Analysis holds 16 kHz float samples: 230 MB per hour mono, 461 MB stereo, plus peaks. Three hours of stereo is about 1.4 GB in the worker. | Stream PCM in chunks into levels and peaks, keeping no full copy; test a 3-hour file's memory. |
 | 6 | Maximum zoom on long files | 24 px per frame on a 3-hour audio-only file (100 frames/s) is 26 million px of scroll width. Chrome caps around 33 M, Firefox and Safari much lower. | Cap the zoom by total width (for example 8 M px), not only by px per frame. |
 | 7 | Files shorter than one frame or one detection window | Several places divide by the total frames (9 call sites); most guard against 0, not all are tested. | A fixture of 10 ms; every view shows its default state, never NaN. |
-| 8 | Variable frame rate video (phone recordings) | The length comes from counted packets and an average rate, so timecode can disagree with an NLE. | Detect VFR in the probe (packet timing spread) and warn on import; plan conform or proxy in phase 2. |
+| 8 | Variable frame rate video (phone recordings) | The length comes from counted packets and an average rate, so timecode can disagree with an NLE. The probe already flags it (`isVariableFrameRate`) but nothing shows it. | Detect VFR in the probe (packet timing spread) and warn on import; plan conform or proxy in phase 2. |
 | 9 | MP4 edit lists (audio offset from video) | The decoded audio may start at a different time from the first video frame. | Read the edit-list offset in the probe and shift; test with a fixture that has one. |
-| 10 | Several audio tracks | Detection and playback use the first audio stream; the others are ignored without a word. | Show "Track 1 of 3" and let the user pick in phase 2; for now, say which track is used. |
+| 10 | Several audio tracks | Detection and playback use the first audio stream; the others are ignored without a word. The probe already counts them (`streamCount`). | Show "Track 1 of 3" and let the user pick in phase 2; for now, say which track is used. |
 | 11 | A video codec the browser can't play (HEVC on Firefox, ProRes, AVI) | Detection works (ffmpeg decodes it), the stage shows the playback error. | Phase 2 proxies; until then the message names the codec and says detection and export still work. |
 | 12 | Disk fills up during upload or decode | The upload fails with "write-failed"; decoding fails as "unreadable", which blames the file. | A separate "storage-full" message; clean up the partial folder (already done for uploads). |
 
@@ -46,7 +46,8 @@ each with a test, and the row moves to "Handled".
 
 ## Code rule findings
 
-Three derived types the rules ban slipped in before the rule existed; each gets a named type:
-- `lib/media/parseProbeOutput.ts`: `MediaInfo["audio"]`.
+Derived types the rules ban that slipped in before the rule existed; each gets a named type:
+- `lib/server/readMedia.ts` and `lib/media/uploadMedia.ts`: `z.infer<typeof …>` (write the type, check the schema
+  against it, as `probeSchema.ts` does).
 - `components/detection/DetectionPanel.tsx`: `keyof DetectionValues`.
 - `components/player/useCurrentTime.ts`: `keyof HTMLMediaElementEventMap`.

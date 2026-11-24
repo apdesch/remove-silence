@@ -217,7 +217,17 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Media** (`lib/media`)
 - `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress and validates the reply.
 - `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
-- `lib/media/parseProbeOutput.ts` — Validates ffprobe's JSON into media info; video length from counted frames.
+- `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
+- `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.
+- `lib/media/probe/readAudio.ts` — The first audio stream (the one used) and how many there are.
+- `lib/media/probe/findVideoStream.ts` — The first real video stream, skipping cover art.
+- `lib/media/probe/readVideo.ts` — The video's codec, size and frame rate.
+- `lib/media/probe/readFrameRates.ts` — The frame rate, and whether the video is variable frame rate.
+- `lib/media/probe/parseFrameRate.ts` — "30000/1001" to a frame rate.
+- `lib/media/probe/countVideoFrames.ts` — The video track's exact frame count: counted packets first.
+- `lib/media/probe/readDuration.ts` — A usable number of seconds from ffprobe's text.
+- `lib/media/probe/parseStartTimecode.ts` — A timecode tag to a start timecode, spotting drop-frame.
+- `lib/media/probe/buildMediaInfo.ts` — Puts the upload's details together; a video's length from its frames.
 - `lib/media/readWavDuration.ts` — A WAV's exact length from its header.
 - `lib/media/parseByteRange.ts` — Parses a `Range` header for seeking.
 - `lib/media/mimeTypeFor.ts` — The right content type for a container.
