@@ -261,7 +261,8 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
 - **One mapping, in `lib/timeline`:** `buildSequence(cuts, mode)` lists each clip as `{ sourceStart, sourceEnd,
   sequenceStart }`. `sequenceToSource(frame)` and `sourceToSequence(frame)` convert through it with whole-frame
   arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
-- **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame). With
+- **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame, and on the
+  media's time updates while the tab is hidden, since hidden tabs get no animation frames). With
   ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
   and pauses after the last, or with **Loop** on starts again at the first clip. The first check after Play decides
   where playback starts (`findPlayStart`): from the end it starts again at the first clip, from removed material at

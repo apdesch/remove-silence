@@ -41,7 +41,46 @@ const useNativeLoop = (mediaRef: MediaRef, isLooping: boolean) => {
   }, [mediaRef, isLooping]);
 };
 
-// Checked every animation frame while playing, against the media clock.
+// One check against the media clock: mute between ranges, stop at the end,
+// or seek to where playback goes next.
+const createCheck = (
+  mediaRef: MediaRef,
+  jumps: PlaybackJumps,
+  rate: FrameRate,
+  isLooping: boolean,
+) => {
+  return (isFirst: boolean) => {
+    const media = mediaRef.current;
+    if (!media || !jumps) return;
+    const frame = readFrame(media, rate);
+    const target = findTarget(jumps, frame, isFirst || isLooping);
+    const seconds = (to: number) => frameMiddleSeconds(to, rate);
+    if (jumps.mode === "mute") media.muted = target !== null;
+    else if (target === "end") media.pause();
+    else if (target !== null) media.currentTime = seconds(target);
+  };
+};
+
+// Hidden tabs get no animation frames, but the media still reports its time
+// about four times a second, so the check keeps running there.
+const useHiddenTabCheck = (
+  mediaRef: MediaRef,
+  isActive: boolean,
+  onCheck: () => void,
+) => {
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (!media || !isActive) return;
+    const handleTime = () => {
+      if (document.hidden) onCheck();
+    };
+    media.addEventListener("timeupdate", handleTime);
+    return () => media.removeEventListener("timeupdate", handleTime);
+  }, [mediaRef, isActive, onCheck]);
+};
+
+// Checked every animation frame while playing (and on time updates in a
+// hidden tab), against the media clock.
 const usePlaybackJumps = (
   mediaRef: MediaRef,
   isPlaying: boolean,
@@ -50,16 +89,10 @@ const usePlaybackJumps = (
   isLooping: boolean,
 ) => {
   useNativeLoop(mediaRef, isLooping);
-  const toSeconds = (frame: number) => frameMiddleSeconds(frame, rate);
-  useAnimationLoop(isPlaying && jumps !== null, (isFirst) => {
-    const media = mediaRef.current;
-    if (!media || !jumps) return;
-    const frame = readFrame(media, rate);
-    const target = findTarget(jumps, frame, isFirst || isLooping);
-    if (jumps.mode === "mute") media.muted = target !== null;
-    else if (target === "end") media.pause();
-    else if (target !== null) media.currentTime = toSeconds(target);
-  });
+  const check = createCheck(mediaRef, jumps, rate, isLooping);
+  const isActive = isPlaying && jumps !== null;
+  useAnimationLoop(isActive, check);
+  useHiddenTabCheck(mediaRef, isActive, () => check(false));
   useUnmuteWhenDone(mediaRef, isPlaying && jumps?.mode === "mute");
 };
 

@@ -167,3 +167,37 @@ test("loop starts again from the top instead of stopping", async ({
   await expect.poll(readTime, { timeout: 4000 }).toBeLessThan(1);
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
+
+test("skipping keeps working in a hidden tab", async ({ page }) => {
+  // A hidden tab: no animation frames, and the page reports itself hidden.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+    Object.defineProperty(document, "hidden", { get: () => true });
+  });
+  await openFixture(page);
+  const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
+  const [start = "", end = ""] = name.match(/\d\d:\d\d:\d\d:\d\d/g) ?? [];
+  const toSeconds = (timecode: string) => {
+    const [, , seconds = 0, frames = 0] = timecode.split(":").map(Number);
+    return seconds + frames / 100;
+  };
+  await page.getByRole("button", { name: "Skip silences" }).click();
+  await page.getByRole("button", { name: "Play" }).click();
+  const samples = await page.evaluate(async () => {
+    const media = document.querySelector("audio, video");
+    const times: number[] = [];
+    if (!(media instanceof HTMLMediaElement)) return times;
+    for (let index = 0; index < 60; index += 1) {
+      times.push(media.currentTime);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    return times;
+  });
+  // Time updates come about every 250 ms, so allow that much overshoot.
+  const [silenceStart, silenceEnd] = [toSeconds(start), toSeconds(end)];
+  const inside = samples.filter((time) => {
+    return time > silenceStart + 0.35 && time < silenceEnd - 0.1;
+  });
+  expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
+  expect(inside).toEqual([]);
+});
