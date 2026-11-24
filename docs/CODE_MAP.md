@@ -97,7 +97,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
 - `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
 - `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
-- `components/timeline/useTimelineZoom.ts` — Zoom and scroll: buttons, Ctrl+wheel, pinch, keeping the anchor in place.
+- `components/timeline/useTimelineZoom.ts` — Zoom and scroll for the timeline, and the frames in view; wires the hooks below.
+- `components/timeline/useZoomLevel.ts` — The zoom level; keeps the anchor point still once the wider content is laid out.
+- `components/timeline/useScrollTracking.ts` — Follows scrolling and resizing, so the canvas knows what's in view.
+- `components/timeline/useWheelZoom.ts` — Ctrl+wheel and trackpad pinch zoom around the pointer.
+- `components/timeline/usePinchZoom.ts` — Two-finger touch pinch.
 
 **Settings and theme**
 - `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
