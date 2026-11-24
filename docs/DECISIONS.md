@@ -315,3 +315,11 @@ component that starts collecting jobs.
 **Considered:** leaving it (lint caps only `.ts` files, so components could grow unchecked); a line limit for `.tsx`.
 **Why:** one job per file is easier to read, review and test, and matches how `lib/` already reads. A hard line limit
 would split by count rather than meaning.
+
+## 41. No shared clock or canvas memoisation (measured)
+**Chose:** leave the timeline canvas and the playback time readers as they are.
+**Considered:** one shared animation-frame clock instead of each time display running its own; explicit memoised
+inputs for the canvas.
+**Why:** measured in the browser, selecting a silence repaints the canvas zero times and a second of playback twice:
+the React Compiler already skips unchanged children. A shared clock would still re-render every component that shows
+the time each frame, so it would only save three cheap frame callbacks. Revisit with a profile if playback stutters.
