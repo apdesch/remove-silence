@@ -359,3 +359,13 @@ which mp4box.js doesn't.
 `-ss` per chunk.
 **Why:** with no header, sample *n* is always at byte *n* × 4; fixed stereo means the browser needs no channel count;
 decoding at upload would slow every upload for a feature not every session uses; `-ss` seeks to packets, not samples.
+
+## 46. Uploads can be cancelled; cancelled is its own result
+
+**Chose:** `uploadMedia` takes an optional `AbortSignal`; its result is `stored`, `failed` or `cancelled`, and every
+way the request ends (load, error, abort) settles it. Cancel in the drop zone, opening another file or closing stops
+the running upload, and only the newest upload may set the state. No timeout.
+**Considered:** `onloadend` as a catch-all; keeping `ok` with an extra `isCancelled` shape; an upload timeout.
+**Why:** one handler per ending maps each outcome directly; a status field lets the UI tell cancelling from failing
+without comparing messages; a big upload to this computer is slow, not stuck. The server already removes a
+half-written upload when the request is aborted.

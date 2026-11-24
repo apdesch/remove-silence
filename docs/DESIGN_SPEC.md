@@ -178,7 +178,9 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 
 ### Empty, loading and error states
 - Empty: centered drop zone ("Drop an audio or video file", button "Choose file", accepted formats line).
-- Loading: progress bar with a step label (Uploading → Reading audio → Detecting silence).
+- Loading: progress bar with a step label (Uploading → Reading audio → Detecting silence). While uploading, a
+  **Cancel** button stops the upload and returns to the empty drop zone with no error; opening another file or
+  closing also cancels a running upload, so an older upload can never finish over a newer one.
 - Errors: inline alert with plain cause and fix ("No audio stream found in this file").
 
 ## 9. Accessibility

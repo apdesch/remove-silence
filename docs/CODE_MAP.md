@@ -47,8 +47,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
 **Media and analysis**
-- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress and errors.
-- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed); replacing or closing cleans up.
+- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress, Cancel and errors.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed); only the newest upload counts, and replacing, closing or cancelling stops and cleans up.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
 
@@ -234,7 +234,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/errors/errorResponse.ts` — A JSON error response with code and message.
 
 **Media** (`lib/media`)
-- `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress and validates the reply.
+- `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress, can be cancelled by a signal, and validates the reply.
 - `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
 - `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
 - `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.

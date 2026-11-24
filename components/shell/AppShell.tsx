@@ -52,7 +52,13 @@ const AppShell: FC = () => {
               history={null}
             />
             <WorkspaceLayout
-              video={<DropZone state={uploadState} onFile={upload} />}
+              video={
+                <DropZone
+                  state={uploadState}
+                  onFile={upload}
+                  onCancel={close}
+                />
+              }
               detection="Detection settings appear once a file is open."
               detectionChoice={drawer.choice}
               timeline="The timeline appears here."
