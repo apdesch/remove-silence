@@ -40,13 +40,21 @@ test("the playhead at the last frame adds no scrollbar", async ({ page }) => {
   await openFixture(page, { width: 1280 });
   await page.getByRole("slider", { name: "Playhead position" }).press("End");
   const playhead = page.getByTestId("timeline-playhead");
-  await expect(playhead).toHaveAttribute("style", /left: 100%/);
-  const overflow = await playhead.evaluate((element) => {
-    const scroller = element.closest("[data-keeps-selection]");
-    if (!scroller) return -1;
-    return scroller.scrollWidth - scroller.clientWidth;
-  });
-  expect(overflow).toBe(0);
+  const measure = () => {
+    return playhead.evaluate((element) => {
+      const scroller = element.closest("[data-keeps-selection]");
+      if (!(scroller instanceof HTMLElement)) return null;
+      return {
+        left: element.style.left,
+        overflow: scroller.scrollWidth - scroller.clientWidth,
+        width: `${scroller.clientWidth}px`,
+      };
+    });
+  };
+  await expect.poll(async () => {
+    const found = await measure();
+    return found?.left === found?.width && found?.overflow === 0;
+  }).toBe(true);
 });
 
 test("clicking the ruler moves the playhead", async ({ page }) => {

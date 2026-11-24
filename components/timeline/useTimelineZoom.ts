@@ -18,6 +18,7 @@ const useTimelineZoom = (scrollRef: ScrollRef, totalFrames: number) => {
   useWheelZoom(scrollRef, zoomBy);
   return {
     zoom,
+    contentWidth: scroll.viewportWidth * zoom,
     view: getTimelineView(scroll, zoom, totalFrames),
     pinchHandlers: usePinchZoom(zoomBy),
     zoomIn: () => zoomBy(zoomStep, center),

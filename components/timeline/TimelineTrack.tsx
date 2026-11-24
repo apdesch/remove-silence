@@ -198,6 +198,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 sequence={sequence}
                 framesPerSecond={framesPerSecond}
                 scrollRef={scrollRef}
+                contentWidth={zoom.contentWidth}
                 followMode={settings.follow}
               />
             </div>

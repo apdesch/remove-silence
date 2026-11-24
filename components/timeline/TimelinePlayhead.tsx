@@ -12,6 +12,7 @@ type TimelinePlayheadProps = {
   sequence: Sequence;
   framesPerSecond: number;
   scrollRef: RefObject<HTMLDivElement | null>;
+  contentWidth: number;
   followMode: FollowMode;
 };
 
@@ -24,6 +25,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   sequence,
   framesPerSecond,
   scrollRef,
+  contentWidth,
   followMode,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
@@ -31,17 +33,21 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   const isPlaceable = sequence.totalFrames > 0 && Number.isFinite(frame);
   const share = isPlaceable ? frame / sequence.totalFrames : 0;
   const fraction = Math.min(Math.max(share, 0), 1);
+  // A whole pixel, shared with the follow scroll: a fixed playhead then
+  // stays on the same pixel instead of wobbling by rounding.
+  const playheadX = Math.round(fraction * contentWidth);
+  const isMeasured = contentWidth > 0;
   useFollowPlayhead({
     scrollRef,
-    fraction,
-    isPlaying,
+    playheadX,
+    isPlaying: isPlaying && isMeasured,
     mode: followMode,
   });
   return (
     <div
       data-testid="timeline-playhead"
       className={lineClassName}
-      style={{ left: `${fraction * 100}%` }}
+      style={{ left: isMeasured ? `${playheadX}px` : `${fraction * 100}%` }}
     >
       <PlayheadMarker />
     </div>

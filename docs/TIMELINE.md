@@ -375,6 +375,8 @@ the visible width. One pure function, `getFollowScroll`, returns the new `s` or 
 - Scroll at ¾: when `x − s > 0.75 W`, `s = x − 0.75 W`. When the playhead is out of view behind (after a seek),
   `s = x − 0.25 W`.
 - Fixed playhead: `s = x − 0.5 W`. At the very start and end the clamp wins, so the playhead moves there, as in NLEs.
+  `x` is rounded to a whole pixel and the playhead line is placed at that same `x`, so a fixed playhead stays on one
+  pixel instead of wobbling by rounding.
 - Off: always `null`.
 
 It runs only while playing and zoomed in, inside the playhead's animation frame, and writes `scrollLeft` directly
