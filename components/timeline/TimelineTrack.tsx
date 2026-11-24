@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type FC, type ReactNode, type RefObject } from "react";
-import type { Ranges } from "@/components/analysis/useAnalysis";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
@@ -31,7 +30,7 @@ import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 type TimelineTrackProps = {
   lanes: readonly (readonly PeakLevel[])[];
-  ranges: Ranges;
+  silences: readonly FrameRange[] | null;
   regions: readonly Region[];
   cuts: readonly FrameRange[] | null;
   sequenceMode: SequenceMode;
@@ -56,7 +55,7 @@ const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hid
 // hook or component; this wires them together. See TIMELINE.md §3–4.
 const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
-  ranges,
+  silences,
   regions,
   cuts,
   sequenceMode,
@@ -141,7 +140,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
       <div className="relative min-h-0 flex-1">
         <TimelineCanvas
           lanes={lanes}
-          ranges={ranges}
+          silences={silences}
           timebase={timebase}
           sequence={sequence}
           sourceFrames={totalFrames}

@@ -82,7 +82,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   const { isPlaying } = playback;
   usePlaybackJumps(mediaRef, isPlaying, jumps, rate, settings.loop);
-  const shownRanges = ranges === null ? null : regions;
+  // The silences on screen: none until the first detection is back.
+  const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
 
   // Closing or replacing the file asks first when there's anything to lose.
@@ -104,10 +105,10 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     <DetectionPanel
       values={editor.values}
       onChange={editor.changeValues}
-      ranges={shownRanges}
+      silences={silences}
       totalFrames={totalFrames}
       keptCount={keptCount}
-      removal={describeRemoval(shownRanges, totalFrames, framesPerSecond)}
+      removal={describeRemoval(silences, totalFrames, framesPerSecond)}
       isCut={sequence.isCut}
     />
   );
@@ -142,7 +143,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             mediaRef={mediaRef}
             playback={playback}
             sequence={sequence}
-            silences={shownRanges ?? []}
+            silences={silences ?? []}
           />
         }
         detection={panel}
@@ -150,7 +151,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
         timeline={
           <Timeline
             analysis={analysis}
-            ranges={shownRanges}
+            silences={silences}
             regions={regions}
             cuts={cuts}
             sequenceMode={sequenceMode}

@@ -1,5 +1,4 @@
 import type { FC } from "react";
-import type { Ranges } from "@/components/analysis/useAnalysis";
 import SliderField from "@/components/ui/SliderField";
 import type { StepRange } from "@/lib/clampToStep";
 import type {
@@ -7,11 +6,12 @@ import type {
   DetectionValues,
 } from "@/lib/detect/defaultDetectionValues";
 import describeDetectionResult from "@/lib/detect/describeDetectionResult";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
 type DetectionPanelProps = {
   values: DetectionValues;
   onChange: (values: DetectionValues) => void;
-  ranges: Ranges;
+  silences: readonly FrameRange[] | null;
   totalFrames: number;
   keptCount: number;
   removal: string;
@@ -67,7 +67,7 @@ const fields: readonly FieldConfig[] = [
 const DetectionPanel: FC<DetectionPanelProps> = ({
   values,
   onChange,
-  ranges,
+  silences,
   totalFrames,
   keptCount,
   removal,
@@ -85,7 +85,7 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
       />
     ))}
     <p aria-live="polite" className="text-sm text-foreground">
-      {describeDetectionResult(ranges, totalFrames)}
+      {describeDetectionResult(silences, totalFrames)}
       {keptCount > 0 && ` · ${keptCount} kept`}
     </p>
     <p aria-live="polite" className="text-sm text-muted-foreground">

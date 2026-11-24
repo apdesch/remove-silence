@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type FC } from "react";
-import type { Ranges } from "@/components/analysis/useAnalysis";
 import useTheme from "@/components/theme/useTheme";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
@@ -13,7 +13,7 @@ import paintWaveform from "./painting/paintWaveform";
 
 type TimelineCanvasProps = {
   lanes: readonly (readonly PeakLevel[])[];
-  ranges: Ranges;
+  silences: readonly FrameRange[] | null;
   timebase: PlaybackTimebase;
   sequence: Sequence;
   sourceFrames: number;
@@ -43,7 +43,7 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
       paintRuler(painter, props.timebase, props.view, pixelsPerFrame);
       paintWaveform(painter, {
         lanes: props.lanes,
-        silences: props.ranges,
+        silences: props.silences,
         sequence: props.sequence,
         sourceFrames: props.sourceFrames,
         view: props.view,
