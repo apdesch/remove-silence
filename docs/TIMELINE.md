@@ -291,3 +291,54 @@ In this order; each file is short.
 **Tests:** `tests/unit/timeline/*` pin the arithmetic (ticks, view, zoom anchor, max zoom, clamped trims, clips, the
 reducer); e2e specs check regions, selection, scrubbing and zoom (`timeline.spec.ts`), editing and undo
 (`timelineEditing.spec.ts`) and channel badges (`channels.spec.ts`) in a real browser.
+
+## 15. Following, hover playhead, snapping and scrub
+
+The settings these features use live in one place, `usePlaybackSettings`, saved to localStorage under
+`playbackSettings`. The stored text is read through `useSyncExternalStore`, so the settings menu and the timeline
+share it without a context. `parsePlaybackSettings` turns whatever is stored into valid settings, field by field,
+so anything unknown or broken falls back to the defaults. A setting appears in the menu in the same commit as the feature it controls,
+never as a control that does nothing yet.
+
+| Setting | Where | Default |
+|---|---|---|
+| Follow while playing: Scroll at ¾ / Fixed playhead / Off | Settings menu, Playback | Scroll at ¾ |
+| Hover playhead | Settings menu, Playback | Off |
+| Scrub audio (arrives with reverse playback) | Settings menu, Playback | On |
+| Snapping | Magnet toggle beside the zoom buttons | On |
+| Skip silences (arrives with skip-silence preview) | Toggle beside the transport | Off |
+
+**Following.** All in content pixels: `x` is the playhead (`fraction × contentWidth`), `s` the scroll position, `W`
+the visible width. One pure function, `getFollowScroll`, returns the new `s` or `null` for no change, clamped to
+`0 … contentWidth − W`:
+
+- Scroll at ¾: when `x − s > 0.75 W`, `s = x − 0.75 W`. When the playhead is out of view behind (after a seek),
+  `s = x − 0.25 W`.
+- Fixed playhead: `s = x − 0.5 W`. At the very start and end the clamp wins, so the playhead moves there, as in NLEs.
+- Off: always `null`.
+
+It runs only while playing and zoomed in, inside the playhead's animation frame, and writes `scrollLeft` directly
+(no React state). The canvas then redraws the visible window each frame, which §13's budget already allows. Wheel,
+touch or a scrollbar drag during playback (real input events, not our own `scroll` events) pauses following until
+the next play.
+
+**Hover playhead.** A `HoverPlayhead` component owns the pointer position, so only it re-renders as the mouse moves.
+It is a 1 px line with the timecode of the frame under the pointer, shown for `pointerType === "mouse"` only. It is
+hidden while dragging, scrubbing or trimming, and when the pointer leaves. It is visual only and never plays audio.
+
+**Snapping.** `snapFrame(frame, targets, tolerance)` returns the nearest target within the tolerance, else the frame.
+The tolerance is 8 px in frames: `8 / (contentWidth / totalFrames)`, so it stays 8 px at every zoom. The playhead
+snaps to region edges; a trim handle snaps to the playhead (neighbouring edges are already hard stops). Holding ⇧
+during a drag ignores snapping.
+
+**Seeking lands on whole frames.** A ruler click or drag seeks to the middle of the frame under the pointer (after
+snapping), through `frameMiddleSeconds`, the same helper frame stepping uses. Seeking to a frame's very start can come
+back a hair early (2.05 s stored as 2.0499…) and show the frame before.
+
+**Scrub audio.** Added with the reverse playback commit, since the `AudioWorklet` makes the drag audible
+(`REVERSE_PLAYBACK.md`). Until then, dragging the ruler seeks silently.
+
+**Tests.** Unit tests pin `getFollowScroll` (each mode, both clamps, the out-of-view case), `snapFrame` (inside, at
+and past the tolerance; nearest of two) and `parsePlaybackSettings` (junk falls back). E2E: zoomed-in playback keeps
+the playhead in view; the hover line appears only with the setting on; a drag near an edge lands on it, and with ⇧
+it doesn't.
