@@ -26,7 +26,9 @@ test("zoomed-in playback keeps the playhead in view", async ({ page }) => {
   await zoomIn.click();
   await page.getByRole("button", { name: "Play" }).click();
   const playhead = page.getByTestId("timeline-playhead");
-  const scroller = playhead.locator("xpath=ancestor::*[@data-keeps-selection]");
+  const scroller = playhead.locator(
+    "xpath=ancestor::*[@data-timeline-scroller]",
+  );
   await expect.poll(() => scroller.evaluate((element) => element.scrollLeft))
     .toBeGreaterThan(0);
   await expect(playhead).toBeInViewport();

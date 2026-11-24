@@ -58,6 +58,7 @@ const CutClipOverlay: FC<CutClipOverlayProps> = ({
 
   return (
     <div
+      data-keeps-selection
       className={boxClassName}
       style={{ left: `${left}%`, width: `${width}%` }}
     >

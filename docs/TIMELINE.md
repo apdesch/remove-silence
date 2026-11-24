@@ -209,8 +209,9 @@ flowchart LR
 - **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
   and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
   Esc clears the selection, and so does a press anywhere outside the timeline's own controls
-  (`useClearOnOutsidePress`). The scroll layer, the bar, the zoom buttons and the stage's scrubber carry
-  `data-keeps-selection`, so scrubbing never drops what you selected. Closing or replacing a file with edits asks first.
+  (`useClearOnOutsidePress`), a gap between clips included. The ruler, the clip and silence boxes (with their trim
+  handles), the bar, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing never drops
+  what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or replacing a file with edits asks first.
 
 ## 10. Channels (decided: lanes up to two)
 

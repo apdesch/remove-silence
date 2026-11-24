@@ -42,7 +42,7 @@ test("the playhead at the last frame adds no scrollbar", async ({ page }) => {
   const playhead = page.getByTestId("timeline-playhead");
   const measure = () => {
     return playhead.evaluate((element) => {
-      const scroller = element.closest("[data-keeps-selection]");
+      const scroller = element.closest("[data-timeline-scroller]");
       if (!(scroller instanceof HTMLElement)) return null;
       return {
         left: element.style.left,

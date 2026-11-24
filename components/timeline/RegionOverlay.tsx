@@ -84,6 +84,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
 
   return (
     <div
+      data-keeps-selection
       className={boxClassName}
       style={{ left: `${left}%`, width: `${width}%` }}
     >

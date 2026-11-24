@@ -102,3 +102,23 @@ test("a file that is all silence can't be ripple deleted", async ({ page }) => {
     "Ripple delete (nothing would be left)",
   );
 });
+
+test("a click in a gap deselects the clip; the ruler keeps it", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await rippleDelete(page);
+  await page.getByRole("checkbox", { name: "Leave gaps" }).check();
+  const first = clips(page).first();
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const left = await first.boundingBox();
+  const right = await clips(page).nth(1).boundingBox();
+  if (!canvas || !left || !right) throw new Error("timeline is not visible");
+  await page.mouse.click(right.x - 30, canvas.y + 10);
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  const gapX = (left.x + left.width + right.x) / 2;
+  await page.mouse.click(gapX, left.y + left.height / 2);
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+});

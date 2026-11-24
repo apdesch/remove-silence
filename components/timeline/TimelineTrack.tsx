@@ -165,7 +165,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         />
         <div
           ref={scrollRef}
-          data-keeps-selection
+          data-timeline-scroller
           className={scrollClassName}
           {...zoom.pinchHandlers}
         >
@@ -183,7 +183,12 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               overlayWindow={getOverlayWindow(zoom.view)}
               tabStopKey={selection.key ?? firstInView?.key ?? null}
             />
-            <div aria-hidden className={rulerClassName} {...rulerHandlers} />
+            <div
+              aria-hidden
+              data-keeps-selection
+              className={rulerClassName}
+              {...rulerHandlers}
+            />
             <div className={playheadClipClassName}>
               {settings.hoverPlayhead && (
                 <HoverPlayhead
