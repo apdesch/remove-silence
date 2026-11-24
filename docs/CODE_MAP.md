@@ -51,7 +51,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Player**
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
-- `components/player/Transport.tsx` — Play/pause, frame steps, Skip silences and the silence stepper, beside the timecode.
+- `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
@@ -252,7 +252,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)
-- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping.
+- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop.
 - `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
 - `lib/settings/playbackSettingsKey.ts` — Where the playback settings are saved.
 

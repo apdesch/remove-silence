@@ -145,3 +145,25 @@ test("the silence stepper jumps between silences", async ({ page }) => {
   await page.getByRole("button", { name: "Previous silence" }).click();
   await expect(page.getByText("Silence 1 of 3")).toBeVisible();
 });
+
+test("loop starts again from the top instead of stopping", async ({
+  page,
+}) => {
+  await openFixture(page);
+  await page.getByRole("button", { name: "Skip silences" }).click();
+  const loop = page.getByRole("button", { name: "Loop" });
+  await loop.click();
+  await expect(loop).toHaveAttribute("aria-pressed", "true");
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  await page.mouse.click(canvas.x + canvas.width * 0.72, canvas.y + 10);
+  await page.getByRole("button", { name: "Play" }).click();
+  const readTime = () => {
+    return page.evaluate(() => {
+      const media = document.querySelector("audio, video");
+      return media instanceof HTMLMediaElement ? media.currentTime : -1;
+    });
+  };
+  await expect.poll(readTime, { timeout: 4000 }).toBeLessThan(1);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});

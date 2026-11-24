@@ -263,7 +263,7 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
   arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
 - **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame). With
   ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
-  and pauses after the last. The first check after Play decides
+  and pauses after the last, or with **Loop** on starts again at the first clip. The first check after Play decides
   where playback starts (`findPlayStart`): from the end it starts again at the first clip, from removed material at
   the next clip. It's the same check that stops at the end, so one press of Play is always enough.
   With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays

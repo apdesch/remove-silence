@@ -1,5 +1,5 @@
 import type { FC, RefObject } from "react";
-import { Pause, Play, StepBack, StepForward } from "lucide-react";
+import { Pause, Play, Repeat, StepBack, StepForward } from "lucide-react";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
@@ -39,6 +39,19 @@ const SkipSilencesToggle: FC = () => {
   );
 };
 
+const LoopToggle: FC = () => {
+  const { settings, saveSettings } = usePlaybackSettings();
+  return (
+    <IconButton
+      label="Loop"
+      aria-pressed={settings.loop}
+      onClick={() => saveSettings({ ...settings, loop: !settings.loop })}
+    >
+      <Repeat className="size-4" />
+    </IconButton>
+  );
+};
+
 const Transport: FC<TransportProps> = ({
   mediaRef,
   timebase,
@@ -61,6 +74,7 @@ const Transport: FC<TransportProps> = ({
         <IconButton label="Forward one frame" onClick={() => onStepFrames(1)}>
           <StepForward className="size-4" />
         </IconButton>
+        <LoopToggle />
         {!sequence.isCut && <SkipSilencesToggle />}
         {!sequence.isCut && (
           <SilenceStepper

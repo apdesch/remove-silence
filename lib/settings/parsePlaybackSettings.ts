@@ -9,6 +9,7 @@ const settingsSchema = z.object({
   hoverPlayhead: z.boolean().catch(defaults.hoverPlayhead),
   snapping: z.boolean().catch(defaults.snapping),
   skipSilences: z.boolean().catch(defaults.skipSilences),
+  loop: z.boolean().catch(defaults.loop),
 });
 
 const readJson = (stored: string) => {

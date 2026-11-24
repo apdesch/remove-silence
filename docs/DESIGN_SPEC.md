@@ -120,9 +120,10 @@ Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frame
 once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
 
 ### Transport and silence stepper
-- Transport: Back one frame · Play/Pause · Forward one frame, then the timecode, then a visible **Skip silences**
-  toggle (off by default, remembered). When on, playback jumps over regions marked remove; kept ones still play. Go to start and end are Home and End on
-  the keyboard, not buttons.
+- Transport: Back one frame · Play/Pause · Forward one frame · **Loop** (a toggle, off by default and remembered: at
+  the end, playback starts again from the top instead of stopping) · a visible **Skip silences** toggle (off by
+  default, remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence
+  stepper, then the timecode. Go to start and end are Home and End on the keyboard, not buttons.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
   marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
   The number is the silence under the playhead, otherwise the next one ahead.

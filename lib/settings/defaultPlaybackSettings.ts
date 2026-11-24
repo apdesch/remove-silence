@@ -4,6 +4,7 @@ type PlaybackSettings = Readonly<{
   hoverPlayhead: boolean;
   snapping: boolean;
   skipSilences: boolean;
+  loop: boolean;
 }>;
 
 const defaultPlaybackSettings: PlaybackSettings = {
@@ -11,6 +12,7 @@ const defaultPlaybackSettings: PlaybackSettings = {
   hoverPlayhead: false,
   snapping: true,
   skipSilences: false,
+  loop: false,
 };
 
 export type { FollowMode, PlaybackSettings };

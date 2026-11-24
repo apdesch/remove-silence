@@ -79,7 +79,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     regions,
     totalFrames,
   });
-  usePlaybackJumps(mediaRef, playback.isPlaying, jumps, rate);
+  const { isPlaying } = playback;
+  usePlaybackJumps(mediaRef, isPlaying, jumps, rate, settings.loop);
   const shownRanges = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
 

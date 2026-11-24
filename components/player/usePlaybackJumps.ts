@@ -25,12 +25,20 @@ const useUnmuteWhenDone = (mediaRef: MediaRef, isMuting: boolean) => {
   }, [mediaRef, isMuting]);
 };
 
-// Where to go from this frame: the first check after Play decides where
-// playback starts (from the end it starts again at the first range), the
-// rest skip what isn't played. One check, so nothing can pause first.
-const findTarget = (jumps: Jumps, frame: number, isStart: boolean) => {
-  if (isStart) return findPlayStart(jumps.ranges, frame);
+// Where to go from this frame. The first check after Play, and every check
+// while looping, may start over (from the end, back to the first range);
+// the rest stop at the end. One check, so nothing can pause first.
+const findTarget = (jumps: Jumps, frame: number, mayStartOver: boolean) => {
+  if (mayStartOver) return findPlayStart(jumps.ranges, frame);
   return findPlaybackJump(jumps.ranges, frame);
+};
+
+// Without ranges to play, the media element loops by itself.
+const useNativeLoop = (mediaRef: MediaRef, isLooping: boolean) => {
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (media) media.loop = isLooping;
+  }, [mediaRef, isLooping]);
 };
 
 // Checked every animation frame while playing, against the media clock.
@@ -39,12 +47,15 @@ const usePlaybackJumps = (
   isPlaying: boolean,
   jumps: PlaybackJumps,
   rate: FrameRate,
+  isLooping: boolean,
 ) => {
+  useNativeLoop(mediaRef, isLooping);
   const toSeconds = (frame: number) => frameMiddleSeconds(frame, rate);
   useAnimationLoop(isPlaying && jumps !== null, (isFirst) => {
     const media = mediaRef.current;
     if (!media || !jumps) return;
-    const target = findTarget(jumps, readFrame(media, rate), isFirst);
+    const frame = readFrame(media, rate);
+    const target = findTarget(jumps, frame, isFirst || isLooping);
     if (jumps.mode === "mute") media.muted = target !== null;
     else if (target === "end") media.pause();
     else if (target !== null) media.currentTime = toSeconds(target);
