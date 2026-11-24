@@ -82,6 +82,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
       onPointerUp={() => setIsScrubbing(false)}
       onPointerCancel={() => setIsScrubbing(false)}
       onKeyDown={handleKeyDown}
+      data-keeps-selection
       className={scrubberClassName}
     >
       {upcomingLayer}

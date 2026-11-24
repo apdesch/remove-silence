@@ -195,7 +195,9 @@ flowchart LR
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
 - **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
   and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
-  Esc clears the selection. Closing or replacing a file with edits asks first.
+  Esc clears the selection, and so does a press anywhere outside the timeline's own controls
+  (`useClearOnOutsidePress`). The scroll layer, the bar, the zoom buttons and the stage's scrubber carry
+  `data-keeps-selection`, so scrubbing never drops what you selected. Closing or replacing a file with edits asks first.
 
 ## 10. Channels (decided: lanes up to two)
 

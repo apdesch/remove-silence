@@ -30,6 +30,20 @@ test("a region can be selected and cleared with Esc", async ({ page }) => {
   await expect(first).toHaveAttribute("aria-pressed", "false");
 });
 
+test("a press outside clears the selection, scrubbing keeps it", async ({
+  page,
+}) => {
+  await openFixture(page);
+  const first = timeline(page).getByRole("button", { name: /^Silence 1/ });
+  await first.click();
+  const area = await timeline(page).locator("canvas").boundingBox();
+  if (!area) throw new Error("timeline is not visible");
+  await page.mouse.click(area.x + area.width * 0.8, area.y + 10);
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("banner").click({ position: { x: 600, y: 10 } });
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+});
+
 test("clicking the ruler moves the playhead", async ({ page }) => {
   await openFixture(page);
   const area = await timeline(page).locator("canvas").boundingBox();

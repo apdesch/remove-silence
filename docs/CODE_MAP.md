@@ -72,6 +72,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
 - `components/timeline/SelectionBar.tsx` — What's selected and its actions (Keep, Delete marker, Delete clip).
 - `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
+- `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it; scrubbing keeps it.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll: buttons, Ctrl+wheel, pinch, keeping the anchor in place.
 
 **Settings and theme**

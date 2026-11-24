@@ -26,6 +26,7 @@ import RegionOverlay, { type TrimRequest } from "./RegionOverlay";
 import SelectionBar from "./SelectionBar";
 import TimelineCanvas from "./TimelineCanvas";
 import TimelinePlayhead from "./TimelinePlayhead";
+import useClearOnOutsidePress from "./useClearOnOutsidePress";
 import useTimelineZoom from "./useTimelineZoom";
 
 type Selection =
@@ -92,6 +93,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     return selection?.kind === "silence" && region.id === selection.id;
   });
   const selectedClip = selection?.kind === "clip" ? selection : null;
+  useClearOnOutsidePress(selection !== null, () => setSelection(null));
 
   const commitTrim = () => {
     if (trimDraft) onEdit({ type: "trimRegion", ...trimDraft });
@@ -156,9 +158,14 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     >
       <div className="flex flex-wrap items-center gap-2">
         {trackLabel}
-        {selectionBar}
+        <span data-keeps-selection className="contents">
+          {selectionBar}
+        </span>
         <span className="flex-1" />
-        <span className="flex items-center gap-1 max-sm:hidden">
+        <span
+          data-keeps-selection
+          className="flex items-center gap-1 max-sm:hidden"
+        >
           <IconButton
             label="Zoom out"
             onClick={zoom.zoomOut}
@@ -192,6 +199,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         />
         <div
           ref={scrollRef}
+          data-keeps-selection
           className={scrollClassName}
           {...zoom.pinchHandlers}
         >
