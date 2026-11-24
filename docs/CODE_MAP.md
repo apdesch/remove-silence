@@ -74,11 +74,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/SelectionBar.tsx` — What's selected and its actions (Keep, Delete marker, Delete clip).
 - `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
 - `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it; scrubbing keeps it.
+- `components/timeline/useFollowPlayhead.ts` — Scrolls the zoomed timeline to keep the playing playhead in view.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll: buttons, Ctrl+wheel, pinch, keeping the anchor in place.
 
 **Settings and theme**
 - `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
+- `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
+- `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
 - `components/settings/ThemeOptions.tsx` — The theme list with colour swatches.
 - `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
 
@@ -121,6 +124,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
 - `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
+- `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.
 - `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
 - `lib/history/createHistory.ts` — An empty undo history around a first snapshot.
 - `lib/history/commit.ts` — Adds a snapshot as a new undo step (keeps the last 200).
@@ -230,6 +234,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)
+- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on.
+- `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
+- `lib/settings/playbackSettingsKey.ts` — Where the playback settings are saved.
 
 ## `scripts/` — command-line helpers
 

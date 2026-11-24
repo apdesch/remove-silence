@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import type { Ranges } from "@/components/analysis/useAnalysis";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import getPointerFraction from "@/components/ui/getPointerFraction";
 import IconButton from "@/components/ui/IconButton";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
@@ -79,6 +80,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const zoom = useTimelineZoom(scrollRef, totalFrames);
   const framesPerSecond = timebase.rate.numerator / timebase.rate.denominator;
   const durationSeconds = totalFrames / framesPerSecond;
+  const { settings } = usePlaybackSettings();
 
   // While a handle is dragged, the regions are drawn with the trim applied
   // through the same clamp the commit uses, so the preview never overlaps.
@@ -251,6 +253,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 mediaRef={mediaRef}
                 isPlaying={isPlaying}
                 durationSeconds={durationSeconds}
+                scrollRef={scrollRef}
+                followMode={settings.follow}
               />
             </div>
           </div>

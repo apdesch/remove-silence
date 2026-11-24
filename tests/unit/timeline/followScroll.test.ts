@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import getFollowScroll, {
+  type FollowState,
+} from "@/lib/timeline/getFollowScroll";
+import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+
+const base: FollowState = {
+  mode: "scroll",
+  playheadX: 0,
+  scrollLeft: 0,
+  viewWidth: 1000,
+  contentWidth: 4000,
+};
+
+describe("getFollowScroll", () => {
+  it("scroll at ¾ waits until the playhead passes the mark", () => {
+    expect(getFollowScroll({ ...base, playheadX: 750 })).toBeNull();
+    expect(getFollowScroll({ ...base, playheadX: 751 })).toBe(1);
+    const later = { ...base, playheadX: 2500, scrollLeft: 1700 };
+    expect(getFollowScroll(later)).toBe(1750);
+  });
+
+  it("brings a playhead behind the view back in at ¼", () => {
+    const behind = { ...base, playheadX: 1200, scrollLeft: 2000 };
+    expect(getFollowScroll(behind)).toBe(950);
+  });
+
+  it("fixed keeps the playhead centred, clamped at both ends", () => {
+    const mode: FollowMode = "fixed";
+    const fixed = { ...base, mode };
+    expect(getFollowScroll({ ...fixed, playheadX: 300 })).toBeNull();
+    expect(getFollowScroll({ ...fixed, playheadX: 2000 })).toBe(1500);
+    expect(getFollowScroll({ ...fixed, playheadX: 3900 })).toBe(3000);
+  });
+
+  it("off never scrolls", () => {
+    const mode: FollowMode = "off";
+    const off = { ...base, mode };
+    expect(getFollowScroll({ ...off, playheadX: 3900 })).toBeNull();
+  });
+});

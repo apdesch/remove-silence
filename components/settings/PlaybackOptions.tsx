@@ -1,0 +1,47 @@
+import type { FC } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
+import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
+import keepMenuOpen from "@/components/ui/keepMenuOpen";
+import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+import usePlaybackSettings from "./usePlaybackSettings";
+
+type FollowOption = { value: FollowMode; label: string };
+
+const followOptions: readonly FollowOption[] = [
+  { value: "scroll", label: "Scroll at ¾" },
+  { value: "fixed", label: "Fixed playhead" },
+  { value: "off", label: "Off" },
+];
+
+const toFollowMode = (value: string): FollowMode => {
+  const option = followOptions.find((candidate) => candidate.value === value);
+  return option?.value ?? "scroll";
+};
+
+const PlaybackOptions: FC = () => {
+  const { settings, saveSettings } = usePlaybackSettings();
+  return (
+    <>
+      <DropdownMenuLabel>Follow while playing</DropdownMenuLabel>
+      <DropdownMenu.RadioGroup
+        value={settings.follow}
+        onValueChange={(value) => {
+          saveSettings({ ...settings, follow: toFollowMode(value) });
+        }}
+      >
+        {followOptions.map((option) => (
+          <DropdownMenuRadioItem
+            key={option.value}
+            value={option.value}
+            onSelect={keepMenuOpen}
+          >
+            {option.label}
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenu.RadioGroup>
+    </>
+  );
+};
+
+export default PlaybackOptions;

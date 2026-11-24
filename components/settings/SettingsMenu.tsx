@@ -7,6 +7,7 @@ import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
 import AppearanceSegments from "./AppearanceSegments";
+import PlaybackOptions from "./PlaybackOptions";
 import ThemeOptions from "./ThemeOptions";
 
 const triggerClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
@@ -22,6 +23,8 @@ const SettingsMenu: FC = () => (
       <DropdownMenuSeparator />
       <DropdownMenuLabel>Theme</DropdownMenuLabel>
       <ThemeOptions />
+      <DropdownMenuSeparator />
+      <PlaybackOptions />
     </DropdownMenuContent>
   </DropdownMenu.Root>
 );
