@@ -132,6 +132,12 @@ $$\text{firstFrame} = \frac{\text{scrollLeft}}{\text{viewport} \times \text{zoom
 at least one pair per bar (`selectPeakLevel`), so zoomed out it reads a handful of coarse pairs, zoomed in the fine
 ones. Each bar's frame is checked against the regions; bars inside a silence use `--wave-silent`.
 
+Bars sit on a grid fixed to the source audio, not to the view's edge: bar *n* covers source frames *n* × 3/`pixelsPerFrame`
+up to the next bar (`getBarSpan`), and a clip draws only the whole bars inside it. Scrolling or trimming moves the bars
+but never changes what one shows, so the waveform doesn't "boil". Each clip's offset is rounded to a device pixel once,
+so all its bars move together. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
+once and the canvas paints in a layout effect), so it never lags the overlays.
+
 **Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
 (1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
 Because steps are whole frames or whole timecode seconds, every labelled tick lands exactly on a frame and its label;

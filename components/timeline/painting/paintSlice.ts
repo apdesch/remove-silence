@@ -1,8 +1,8 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { Sequence } from "@/lib/timeline/buildSequence";
+import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
-import type { Slice } from "@/lib/timeline/visibleSlice";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+import getBarSpan, { type BarSpan } from "@/lib/waveform/getBarSpan";
 import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
 import type { Painter } from "./createPainter";
 
@@ -29,7 +29,7 @@ const isInRanges = (ranges: readonly FrameRange[] | null, frame: number) => {
 const barWidth = 2;
 const barStep = 3;
 
-type SlicePart = Readonly<{ lane: Lane; slice: Slice }>;
+type SlicePart = Readonly<{ lane: Lane; clip: SequenceClip }>;
 type Bar = Readonly<{
   x: number;
   top: number;
@@ -37,22 +37,22 @@ type Bar = Readonly<{
   isSilent: boolean;
 }>;
 
-const readSliceColumns = (scene: WaveformScene, part: SlicePart) => {
-  const { lane, slice } = part;
-  const frames = slice.lastFrame - slice.firstFrame;
-  const barCount = Math.floor((frames * scene.pixelsPerFrame) / barStep);
-  return getWaveformColumns(lane.peaks, barCount, {
-    start: slice.sourceStart / scene.sourceFrames,
-    end: (slice.sourceStart + frames) / scene.sourceFrames,
+const readBars = (scene: WaveformScene, lane: Lane, span: BarSpan) => {
+  const framesPerBar = barStep / scene.pixelsPerFrame;
+  return getWaveformColumns(lane.peaks, span.end - span.first, {
+    firstColumn: span.first,
+    columnShare: framesPerBar / scene.sourceFrames,
   });
 };
 
-// Where the slice starts (CSS px from the view's left) and the lane's
-// centre line and half height (device px).
-const sliceLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
-  const { lane, slice } = part;
+// Where bar 0 of the clip's source would sit, in whole device px from the
+// view's left, and the lane's centre line and half height. Rounding once
+// for the clip moves every bar together, so none shimmers while scrolling.
+const clipLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
+  const { lane, clip } = part;
+  const offset = clip.sequenceStart - clip.sourceStart - scene.view.firstFrame;
   return {
-    left: (slice.firstFrame - scene.view.firstFrame) * scene.pixelsPerFrame,
+    origin: Math.round(offset * scene.pixelsPerFrame * ratio),
     middle: lane.top + lane.height / 2,
     half: lane.height / 2 - 3 * ratio,
   };
@@ -61,7 +61,8 @@ const sliceLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
 const paintBar = (painter: Painter, bar: Bar) => {
   const { context, ratio, colors } = painter;
   context.fillStyle = bar.isSilent ? colors.silent : colors.wave;
-  context.fillRect(bar.x, bar.top, barWidth * ratio, bar.height);
+  const height = Math.max(ratio, bar.height);
+  context.fillRect(bar.x, bar.top, barWidth * ratio, height);
 };
 
 const paintSlice = (
@@ -69,17 +70,18 @@ const paintSlice = (
   scene: WaveformScene,
   part: SlicePart,
 ) => {
-  const { slice } = part;
-  const columns = readSliceColumns(scene, part);
-  const { left, middle, half } = sliceLayout(scene, part, painter.ratio);
-  columns.maximums.forEach((maximum, column) => {
-    const spread = maximum - (columns.minimums[column] ?? 0);
-    const frame = slice.sourceStart + (column * barStep) / scene.pixelsPerFrame;
+  const framesPerBar = barStep / scene.pixelsPerFrame;
+  const span = getBarSpan(part.clip, scene.view, framesPerBar);
+  if (!span) return;
+  const { minimums, maximums } = readBars(scene, part.lane, span);
+  const { origin, middle, half } = clipLayout(scene, part, painter.ratio);
+  maximums.forEach((maximum, column) => {
+    const bar = span.first + column;
     paintBar(painter, {
-      x: (left + column * barStep) * painter.ratio,
+      x: origin + Math.round(bar * barStep * painter.ratio),
       top: middle - maximum * half,
-      height: Math.max(painter.ratio, spread * half),
-      isSilent: isInRanges(scene.silences, frame),
+      height: (maximum - (minimums[column] ?? 0)) * half,
+      isSilent: isInRanges(scene.silences, bar * framesPerBar),
     });
   });
 };

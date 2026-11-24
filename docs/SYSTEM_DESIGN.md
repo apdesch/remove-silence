@@ -214,7 +214,7 @@ elements.
 
 ```mermaid
 flowchart LR
-  Peaks["Peak pyramid<br/>from the worker"] --> Columns["getWaveformColumns<br/>visible window only"]
+  Peaks["Peak pyramid<br/>from the worker"] --> Columns["getBarSpan + getWaveformColumns<br/>visible bars on a source grid"]
   Columns --> Canvas["TimelineCanvas<br/>ruler + bars, silent bars paler"]
   Ticks["getRulerTicks<br/>whole frames or TC seconds,<br/>labels ≥ 96 px apart"] --> Canvas
   Scroll["Scroll layer<br/>zoom × viewport wide"] -- "scrollLeft, width" --> View["getTimelineView<br/>first and last frame in view"]

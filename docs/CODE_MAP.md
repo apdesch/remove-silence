@@ -195,7 +195,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Waveform** (`lib/waveform`)
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
-- `lib/waveform/getWaveformColumns.ts` — One min/max pair per pixel column for the part of the file in view.
+- `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
+- `lib/waveform/getBarSpan.ts` — Which whole timeline bars of a clip are in view, numbered from the file's start.
 
 **Timecode** (`lib/timecode`)
 - `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.

@@ -1,13 +1,10 @@
-import visibleSlice from "@/lib/timeline/visibleSlice";
 import type { Painter } from "./createPainter";
 import paintSlice, { type Lane, type WaveformScene } from "./paintSlice";
 import rulerHeight from "./rulerHeight";
 
 const paintLane = (painter: Painter, scene: WaveformScene, lane: Lane) => {
-  for (const clip of scene.sequence.clips) {
-    const slice = visibleSlice(clip, scene.view);
-    if (slice) paintSlice(painter, scene, { lane, slice });
-  }
+  const { clips } = scene.sequence;
+  for (const clip of clips) paintSlice(painter, scene, { lane, clip });
 };
 
 const paintWaveform = (painter: Painter, scene: WaveformScene) => {

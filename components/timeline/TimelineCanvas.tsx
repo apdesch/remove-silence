@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type FC } from "react";
+import { useLayoutEffect, useRef, type FC } from "react";
 import useTheme from "@/components/theme/useTheme";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
@@ -26,7 +26,9 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { themeId, isDark } = useTheme();
 
-  useEffect(() => {
+  // Before the browser paints, so the waveform and the overlays above it
+  // always show the same scroll position.
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;

@@ -3,6 +3,11 @@ import selectPeakLevel from "./selectPeakLevel";
 
 type WaveformColumns = { minimums: Float32Array; maximums: Float32Array };
 
+// Column n covers the share of the file from n × columnShare to
+// (n + 1) × columnShare, so a column always shows the same audio, wherever
+// the drawing starts.
+type ColumnGrid = Readonly<{ firstColumn: number; columnShare: number }>;
+
 const getTotalSamples = (levels: readonly PeakLevel[]) => {
   const finest = levels[0];
   if (!finest) return 0;
@@ -24,49 +29,48 @@ const emptyColumns = (count: number): WaveformColumns => {
   return { minimums: empty, maximums: empty.slice() };
 };
 
-type ColumnSpan = { firstPeak: number; peaksPerColumn: number };
-
-const getPeakRange = (span: ColumnSpan, column: number) => {
-  const from = Math.floor(span.firstPeak + column * span.peaksPerColumn);
-  const next = Math.floor(span.firstPeak + (column + 1) * span.peaksPerColumn);
+// The nudge keeps a boundary that lands on a whole peak from flipping
+// between neighbours when the same zoom is reached by another sum.
+const getPeakRange = (peaksPerColumn: number, column: number) => {
+  const from = Math.floor(column * peaksPerColumn + 1e-9);
+  const next = Math.floor((column + 1) * peaksPerColumn + 1e-9);
   return { from, to: Math.max(from + 1, next) };
 };
 
-const fillColumns = (
-  level: PeakLevel,
-  span: ColumnSpan,
-  count: number,
-): WaveformColumns => {
+type ColumnRead = Readonly<{
+  level: PeakLevel;
+  peaksPerColumn: number;
+  firstColumn: number;
+}>;
+
+const fillColumns = (read: ColumnRead, count: number): WaveformColumns => {
   const columns = emptyColumns(count);
   for (let column = 0; column < count; column += 1) {
-    const { from, to } = getPeakRange(span, column);
-    const extremes = readExtremes(level, from, to);
+    const index = read.firstColumn + column;
+    const { from, to } = getPeakRange(read.peaksPerColumn, index);
+    const extremes = readExtremes(read.level, from, to);
     columns.minimums[column] = extremes.minimum;
     columns.maximums[column] = extremes.maximum;
   }
   return columns;
 };
 
-type WaveformWindow = { start: number; end: number };
-
-const wholeFile: WaveformWindow = { start: 0, end: 1 };
-
 const getWaveformColumns = (
   levels: readonly PeakLevel[],
   columnCount: number,
-  window: WaveformWindow = wholeFile,
+  grid?: ColumnGrid,
 ): WaveformColumns => {
   const count = Math.max(Math.floor(columnCount), 0);
-  const totalSamples = getTotalSamples(levels);
-  const samplesPerColumn = (totalSamples * (window.end - window.start)) / count;
+  const { firstColumn, columnShare } = grid ?? {
+    firstColumn: 0,
+    columnShare: 1 / count,
+  };
+  const samplesPerColumn = getTotalSamples(levels) * columnShare;
   const level = selectPeakLevel(levels, samplesPerColumn);
   const isDrawable = level !== undefined && samplesPerColumn > 0;
   if (!isDrawable) return emptyColumns(count);
-  const span = {
-    firstPeak: (window.start * totalSamples) / level.samplesPerPeak,
-    peaksPerColumn: samplesPerColumn / level.samplesPerPeak,
-  };
-  return fillColumns(level, span, count);
+  const peaksPerColumn = samplesPerColumn / level.samplesPerPeak;
+  return fillColumns({ level, peaksPerColumn, firstColumn }, count);
 };
 
 export default getWaveformColumns;

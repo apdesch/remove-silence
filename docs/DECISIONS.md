@@ -331,3 +331,11 @@ Ninety-three comments that restated a name were removed (314 comment lines to 14
 **Considered:** removing every comment; keeping a comment above every function.
 **Why:** a "what" comment repeats the name and drifts from the code; a "why" comment stops someone "simplifying"
 code that looks wrong but isn't, such as the frame-middle seek or the 1e-6 nudge.
+
+## 43. Waveform bars on a source grid
+
+**Chose:** timeline bars numbered from the file's start (bar *n* always shows the same audio at a zoom), each clip's
+offset rounded to a device pixel once, and the canvas painted in the same frame as the scroll.
+**Considered:** binning from the view's left edge (the old way); drawing the waveform inside the scrolled content.
+**Why:** binning from the view's edge changed every bar on each scroll or trim, so the waveform boiled. A canvas
+inside the scroll content would need to be as wide as the zoomed file.

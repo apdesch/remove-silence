@@ -16,5 +16,4 @@ const visibleSlice = (clip: SequenceClip, view: TimelineView): Slice | null => {
   return { firstFrame, lastFrame, sourceStart };
 };
 
-export type { Slice };
 export default visibleSlice;
