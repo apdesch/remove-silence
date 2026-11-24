@@ -196,6 +196,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
+- `lib/waveform/findSilentBars.ts` — Which bars start inside a silence, in one walk over the sorted silences.
 - `lib/waveform/getBarSpan.ts` — Which whole timeline bars of a clip are in view, numbered from the file's start.
 
 **Timecode** (`lib/timecode`)

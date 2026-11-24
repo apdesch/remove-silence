@@ -135,7 +135,8 @@ ones. Each bar's frame is checked against the regions; bars inside a silence use
 Bars sit on a grid fixed to the source audio, not to the view's edge: bar *n* covers source frames *n* × 3/`pixelsPerFrame`
 up to the next bar (`getBarSpan`), and a clip draws only the whole bars inside it. Scrolling or trimming moves the bars
 but never changes what one shows, so the waveform doesn't "boil". Each clip's offset is rounded to a device pixel once,
-so all its bars move together. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
+so all its bars move together. Bars are gathered into one path per colour and filled twice, and the canvas is
+resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
 once and the canvas paints in a layout effect), so it never lags the overlays.
 
 **Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds

@@ -35,8 +35,12 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
 
     const paint = () => {
       const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
+      // Setting a size reallocates the canvas even when it's the same, so
+      // it's set only when it changes.
+      const width = Math.round(canvas.clientWidth * ratio);
+      const height = Math.round(canvas.clientHeight * ratio);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       context.clearRect(0, 0, canvas.width, canvas.height);
       const { firstFrame, lastFrame } = props.view;
       const pixelsPerFrame =

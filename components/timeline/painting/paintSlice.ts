@@ -3,6 +3,7 @@ import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import getBarSpan, { type BarSpan } from "@/lib/waveform/getBarSpan";
+import findSilentBars from "@/lib/waveform/findSilentBars";
 import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
 import type { Painter } from "./createPainter";
 
@@ -20,22 +21,11 @@ type Lane = Readonly<{
   height: number;
 }>;
 
-const isInRanges = (ranges: readonly FrameRange[] | null, frame: number) => {
-  return (ranges ?? []).some((range) => {
-    return frame >= range.start && frame < range.end;
-  });
-};
-
 const barWidth = 2;
 const barStep = 3;
 
 type SlicePart = Readonly<{ lane: Lane; clip: SequenceClip }>;
-type Bar = Readonly<{
-  x: number;
-  top: number;
-  height: number;
-  isSilent: boolean;
-}>;
+type BarPaths = Readonly<{ wave: Path2D; silent: Path2D }>;
 
 const readBars = (scene: WaveformScene, lane: Lane, span: BarSpan) => {
   const framesPerBar = barStep / scene.pixelsPerFrame;
@@ -58,11 +48,49 @@ const clipLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
   };
 };
 
-const paintBar = (painter: Painter, bar: Bar) => {
-  const { context, ratio, colors } = painter;
-  context.fillStyle = bar.isSilent ? colors.silent : colors.wave;
-  const height = Math.max(ratio, bar.height);
-  context.fillRect(bar.x, bar.top, barWidth * ratio, height);
+type SliceBars = Readonly<{
+  first: number;
+  minimums: Float32Array;
+  maximums: Float32Array;
+  silent: Uint8Array;
+}>;
+
+const readSliceBars = (
+  scene: WaveformScene,
+  part: SlicePart,
+): SliceBars | null => {
+  const framesPerBar = barStep / scene.pixelsPerFrame;
+  const span = getBarSpan(part.clip, scene.view, framesPerBar);
+  if (!span) return null;
+  const { minimums, maximums } = readBars(scene, part.lane, span);
+  const silent = findSilentBars(scene.silences ?? [], {
+    first: span.first,
+    count: span.end - span.first,
+    framesPerBar,
+  });
+  return {
+    first: span.first,
+    minimums,
+    maximums,
+    silent,
+  };
+};
+
+// Bars are gathered into one path per colour and filled twice, instead of
+// a colour change and a fill for each of hundreds of bars.
+const traceBars = (scene: WaveformScene, part: SlicePart, ratio: number) => {
+  const paths: BarPaths = { wave: new Path2D(), silent: new Path2D() };
+  const bars = readSliceBars(scene, part);
+  if (!bars) return paths;
+  const { origin, middle, half } = clipLayout(scene, part, ratio);
+  const width = barWidth * ratio;
+  bars.maximums.forEach((maximum, column) => {
+    const x = origin + Math.round((bars.first + column) * barStep * ratio);
+    const spread = (maximum - (bars.minimums[column] ?? 0)) * half;
+    const path = bars.silent[column] ? paths.silent : paths.wave;
+    path.rect(x, middle - maximum * half, width, Math.max(ratio, spread));
+  });
+  return paths;
 };
 
 const paintSlice = (
@@ -70,20 +98,12 @@ const paintSlice = (
   scene: WaveformScene,
   part: SlicePart,
 ) => {
-  const framesPerBar = barStep / scene.pixelsPerFrame;
-  const span = getBarSpan(part.clip, scene.view, framesPerBar);
-  if (!span) return;
-  const { minimums, maximums } = readBars(scene, part.lane, span);
-  const { origin, middle, half } = clipLayout(scene, part, painter.ratio);
-  maximums.forEach((maximum, column) => {
-    const bar = span.first + column;
-    paintBar(painter, {
-      x: origin + Math.round(bar * barStep * painter.ratio),
-      top: middle - maximum * half,
-      height: (maximum - (minimums[column] ?? 0)) * half,
-      isSilent: isInRanges(scene.silences, bar * framesPerBar),
-    });
-  });
+  const { context, colors } = painter;
+  const paths = traceBars(scene, part, painter.ratio);
+  context.fillStyle = colors.wave;
+  context.fill(paths.wave);
+  context.fillStyle = colors.silent;
+  context.fill(paths.silent);
 };
 
 export type { Lane, WaveformScene };

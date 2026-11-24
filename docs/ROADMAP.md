@@ -267,8 +267,7 @@ cap simultaneous ffmpeg processes (Sprint 2 security review, low) · **proxies f
 (ProRes, DNxHR, MXF…; frame-exact H.264 playback copy, originals still used for detection and export; clear message
 for BRAW/R3D, which ffmpeg can't read). Design in PLAN.md §5, copy in DESIGN_SPEC.md §10.
 
-**Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): resize the canvas only
-when its size changes · one path per colour instead of a fill per bar, and one pass over the sorted silences ·
-reuse bars between frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on
-scroll · skip repaints when the view's frames haven't changed. Not planned: painting in a worker (brings back the
-scroll lag) or WebGL.
+**Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): reuse bars between
+frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on scroll · skip
+repaints when the view's frames haven't changed. Not planned: painting in a worker (brings back the scroll lag) or
+WebGL.
