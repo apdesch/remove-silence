@@ -15,7 +15,7 @@ type SilenceStepperProps = {
   onSeek: (seconds: number) => void;
 };
 
-const pillClassName = "flex items-center gap-1 rounded-md border border-border px-1 text-xs text-muted-foreground tabular-nums";
+const groupClassName = "inline-flex h-8 items-center rounded-md border border-border p-px text-sm text-muted-foreground tabular-nums pointer-coarse:h-11";
 
 // Marker navigation, kept apart from playback the way NLEs do: the arrows
 // jump to the previous or next silence's start. Hidden until detection
@@ -43,22 +43,24 @@ const SilenceStepper: FC<SilenceStepperProps> = ({
   };
   const number = step.current + 1;
   return (
-    <div className={pillClassName}>
+    <div role="group" aria-label="Silences" className={groupClassName}>
       <IconButton
         label="Previous silence"
+        size="small"
         disabled={step.previous === null}
         onClick={() => jump("previous")}
       >
         <ChevronLeft className="size-4" />
       </IconButton>
-      <span className="max-sm:hidden">
+      <span className="px-2 max-sm:hidden">
         Silence {number} of {silences.length}
       </span>
-      <span className="sm:hidden">
+      <span className="px-1.5 sm:hidden">
         {number}/{silences.length}
       </span>
       <IconButton
         label="Next silence"
+        size="small"
         disabled={step.next === null}
         onClick={() => jump("next")}
       >

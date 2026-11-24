@@ -119,6 +119,16 @@ Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames,
 Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every change
 once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
 
+### Control sizes and spacing
+One scale for every toolbar, so controls line up and nothing touches:
+- **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. A text toggle (`Skip silences`) is the
+  same height as an icon button, with 12 px side padding.
+- **Text:** control labels are 14 px (`text-sm`), toggle labels `font-medium`; counts use tabular numbers.
+- **Spacing:** 4 px between controls in a group, 12 px between groups (8 px on phones) with a 1 px divider.
+- **Groups with a border** (the silence stepper) use small icon buttons (28 px, 40 px on touch) inset 1 px inside the
+  border, so a hover or focus background never touches the edge.
+- **Pressed toggles** fill with the primary colour and its foreground.
+
 ### Transport and silence stepper
 - Transport: Back one frame · Play/Pause · Forward one frame · **Loop** (a toggle, off by default and remembered: at
   the end, playback starts again from the top instead of stopping) · a visible **Skip silences** toggle (off by

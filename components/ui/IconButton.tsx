@@ -3,18 +3,33 @@
 import type { ComponentProps, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 
-type IconButtonProps = ComponentProps<"button"> & { label: string };
+// Small sits inside a bordered group (the silence stepper), so its hover
+// background stays clear of the group's edge.
+type IconButtonSize = "default" | "small";
+type IconButtonProps = ComponentProps<"button"> & {
+  label: string;
+  size?: IconButtonSize;
+};
 
-const buttonClassName = "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground pointer-coarse:size-11";
+const buttonClassName = "inline-flex shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground";
+const sizeClassNames = {
+  default: "size-8 pointer-coarse:size-11",
+  small: "size-7 rounded-[5px] pointer-coarse:size-10",
+};
 const tooltipClassName = "z-50 rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-md";
 
-const IconButton: FC<IconButtonProps> = ({ label, children, ...props }) => (
+const IconButton: FC<IconButtonProps> = ({
+  label,
+  size = "default",
+  children,
+  ...props
+}) => (
   <Tooltip.Root>
     <Tooltip.Trigger asChild>
       <button
         type="button"
         aria-label={label}
-        className={buttonClassName}
+        className={`${buttonClassName} ${sizeClassNames[size]}`}
         {...props}
       >
         {children}

@@ -92,7 +92,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
 
 **UI building blocks**
-- `components/ui/IconButton.tsx` — An icon button with a label and tooltip.
+- `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
