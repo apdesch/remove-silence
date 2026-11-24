@@ -70,6 +70,8 @@ const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hid
 // Snapping reaches this far at every zoom level.
 const snapPixels = 8;
 
+const leaveGapsClassName = "flex h-8 items-center gap-2 px-2 text-sm whitespace-nowrap text-muted-foreground pointer-coarse:h-11";
+
 const formatRange = (range: FrameRange, timebase: PlaybackTimebase) => {
   const options = { dropFrame: timebase.isDropFrame };
   const format = (frame: number) => {
@@ -281,9 +283,10 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           >
             <Scissors className="size-4" />
           </IconButton>
-          <label className="flex items-center gap-1 px-1 text-xs text-muted-foreground">
+          <label className={leaveGapsClassName}>
             <input
               type="checkbox"
+              className="size-4 accent-primary"
               checked={sequenceMode === "gaps"}
               onChange={(event) => {
                 onSequenceModeChange(event.target.checked ? "gaps" : "ripple");

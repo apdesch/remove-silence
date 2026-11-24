@@ -11,7 +11,7 @@ type SelectionBarProps = {
   deleteBlockedReason: string | null;
 };
 
-const actionClassName = "inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-xs text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-10";
+const actionClassName = "inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11";
 
 // The middle of the timeline bar: what's selected and what can be done to
 // it. Empty when nothing is selected.
@@ -31,13 +31,13 @@ const SelectionBar: FC<SelectionBarProps> = ({
     </span>
     {keepState === "remove" && (
       <button type="button" onClick={onToggleKeep} className={actionClassName}>
-        <Check className="size-3.5" aria-hidden />
+        <Check className="size-4" aria-hidden />
         Keep
       </button>
     )}
     {keepState === "keep" && (
       <button type="button" onClick={onToggleKeep} className={actionClassName}>
-        <Undo2 className="size-3.5" aria-hidden />
+        <Undo2 className="size-4" aria-hidden />
         Remove
       </button>
     )}
@@ -48,7 +48,7 @@ const SelectionBar: FC<SelectionBarProps> = ({
       aria-describedby={deleteBlockedReason ? "delete-blocked" : undefined}
       className={actionClassName}
     >
-      <Trash2 className="size-3.5" aria-hidden />
+      <Trash2 className="size-4" aria-hidden />
       {deleteLabel}
     </button>
     {deleteBlockedReason && (
