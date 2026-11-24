@@ -276,7 +276,8 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
 - **Clip edges** change a clip's source range, by whole frames. An edge can grow only into material that no other clip
   uses (the removed silence beside it) and never past the file's ends. With ripple, later clips move with it; with
   gaps, it stops at the neighbouring clip, which is the same rule there.
-- **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it.
+- **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it. The last clip can't be deleted (an
+  empty sequence has no length); the bar says why.
 - **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
   the cut brings back exactly the regions you had.
 - **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` checkbox sit in the timeline toolbar beside the zoom

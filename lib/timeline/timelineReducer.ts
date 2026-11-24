@@ -135,14 +135,15 @@ const removeClip = (
   return { ...document, regions: sorted };
 };
 
+// A cut always keeps at least one clip: an empty sequence has no length.
 const removeCut = (
   document: TimelineDocument,
   cuts: readonly FrameRange[],
   removed: number,
-): TimelineDocument => ({
-  ...document,
-  cuts: cuts.filter((_cut, index) => index !== removed),
-});
+): TimelineDocument => {
+  if (cuts.length === 1) return document;
+  return { ...document, cuts: cuts.filter((_cut, index) => index !== removed) };
+};
 
 const editCut = (
   document: TimelineDocument,

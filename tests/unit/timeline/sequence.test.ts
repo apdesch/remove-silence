@@ -178,3 +178,15 @@ describe("findPlayedRanges", () => {
     expect(findPlayedRanges(cut)).toEqual({ ranges: cuts, mode: "mute" });
   });
 });
+
+describe("removing clips after a cut", () => {
+  it("keeps the last clip", () => {
+    const document: TimelineDocument = {
+      totalFrames: 1000,
+      regions: [],
+      cuts: [{ start: 0, end: 200 }],
+    };
+    const remove: TimelineAction = { type: "removeCut", index: 0 };
+    expect(timelineReducer(document, remove)).toBe(document);
+  });
+});

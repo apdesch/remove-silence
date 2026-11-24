@@ -228,6 +228,9 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
       onToggleKeep={toggleKeep}
       onDelete={deleteSelected}
       deleteLabel="Delete clip"
+      deleteBlockedReason={
+        sequence.clips.length === 1 ? "A cut keeps at least one clip." : null
+      }
     />
   );
 
@@ -239,6 +242,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
       onToggleKeep={toggleKeep}
       onDelete={deleteSelected}
       deleteLabel="Delete marker"
+      deleteBlockedReason={null}
     />
   ) : (
     selectedClip && (
@@ -249,6 +253,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         onToggleKeep={toggleKeep}
         onDelete={deleteSelected}
         deleteLabel="Delete clip"
+        deleteBlockedReason={null}
       />
     )
   );
