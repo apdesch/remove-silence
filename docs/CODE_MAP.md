@@ -251,6 +251,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/writeMetadata.ts` — Saves an upload's details as `metadata.json`.
+- `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
 - `lib/server/removeMedia.ts` — Deletes an upload's folder.
 - `lib/server/createMediaId.ts` — Creates a new upload folder with a random id.
