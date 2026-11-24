@@ -18,30 +18,19 @@ const readFrame = (media: HTMLMediaElement, rate: FrameRate) => {
   return Math.floor(media.currentTime * framesPerSecond + 1e-6);
 };
 
-// Play is handled before the media moves: starting from the end or from
-// removed material would otherwise play a few frames, then stop or jump.
-const useStartInRange = (
-  mediaRef: MediaRef,
-  jumps: PlaybackJumps,
-  rate: FrameRate,
-) => {
-  useEffect(() => {
-    const media = mediaRef.current;
-    if (!media || jumps?.mode !== "jump") return;
-    const handlePlay = () => {
-      const start = findPlayStart(jumps.ranges, readFrame(media, rate));
-      if (start !== null) media.currentTime = frameMiddleSeconds(start, rate);
-    };
-    media.addEventListener("play", handlePlay);
-    return () => media.removeEventListener("play", handlePlay);
-  }, [mediaRef, jumps, rate]);
-};
-
 const useUnmuteWhenDone = (mediaRef: MediaRef, isMuting: boolean) => {
   useEffect(() => {
     const media = mediaRef.current;
     if (media && !isMuting) media.muted = false;
   }, [mediaRef, isMuting]);
+};
+
+// Where to go from this frame: the first check after Play decides where
+// playback starts (from the end it starts again at the first range), the
+// rest skip what isn't played. One check, so nothing can pause first.
+const findTarget = (jumps: Jumps, frame: number, isStart: boolean) => {
+  if (isStart) return findPlayStart(jumps.ranges, frame);
+  return findPlaybackJump(jumps.ranges, frame);
 };
 
 // Checked every animation frame while playing, against the media clock.
@@ -51,14 +40,14 @@ const usePlaybackJumps = (
   jumps: PlaybackJumps,
   rate: FrameRate,
 ) => {
-  useStartInRange(mediaRef, jumps, rate);
-  useAnimationLoop(isPlaying && jumps !== null, () => {
+  const toSeconds = (frame: number) => frameMiddleSeconds(frame, rate);
+  useAnimationLoop(isPlaying && jumps !== null, (isFirst) => {
     const media = mediaRef.current;
     if (!media || !jumps) return;
-    const jump = findPlaybackJump(jumps.ranges, readFrame(media, rate));
-    if (jumps.mode === "mute") media.muted = jump !== null;
-    else if (jump === "end") media.pause();
-    else if (jump !== null) media.currentTime = frameMiddleSeconds(jump, rate);
+    const target = findTarget(jumps, readFrame(media, rate), isFirst);
+    if (jumps.mode === "mute") media.muted = target !== null;
+    else if (target === "end") media.pause();
+    else if (target !== null) media.currentTime = toSeconds(target);
   });
   useUnmuteWhenDone(mediaRef, isPlaying && jumps?.mode === "mute");
 };

@@ -1,12 +1,18 @@
 import { useEffect } from "react";
 
-// Calls onFrame on every animation frame while active.
-const useAnimationLoop = (isActive: boolean, onFrame: () => void) => {
+// Calls onFrame on every animation frame while active, telling it whether
+// this is the first frame since it became active.
+const useAnimationLoop = (
+  isActive: boolean,
+  onFrame: (isFirst: boolean) => void,
+) => {
   useEffect(() => {
     if (!isActive) return;
     let request = 0;
+    let isFirst = true;
     const tick = () => {
-      onFrame();
+      onFrame(isFirst);
+      isFirst = false;
       request = requestAnimationFrame(tick);
     };
     tick();

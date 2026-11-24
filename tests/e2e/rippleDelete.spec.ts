@@ -103,4 +103,6 @@ test("play at the end of a cut starts again from the first clip", async ({
     });
   };
   await expect.poll(readTime).toBeLessThan(1);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect.poll(readTime).toBeGreaterThan(0.6);
 });
