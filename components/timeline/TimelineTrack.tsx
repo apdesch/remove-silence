@@ -198,7 +198,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         <span className="flex-1" />
         <span
           data-keeps-selection
-          className="flex items-center gap-1 max-sm:hidden"
+          className="flex items-center gap-1"
         >
           <IconButton
             label="Snapping"

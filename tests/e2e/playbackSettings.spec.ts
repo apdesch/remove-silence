@@ -69,3 +69,14 @@ test("the playhead snaps to a silence edge unless ⇧ is held", async ({
   await page.keyboard.up("Shift");
   await expect(current).not.toHaveText(start);
 });
+
+test("snapping and zoom controls show on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+  const chooser = page.getByLabel("Choose file");
+  await chooser.setInputFiles(fixturePath("tone-silence.wav"));
+  await expect(silences(page)).toHaveCount(3);
+  const labels = ["Snapping", "Zoom in", "Zoom out", "Zoom to fit"];
+  const button = (name: string) => page.getByRole("button", { name });
+  for (const label of labels) await expect(button(label)).toBeVisible();
+});
