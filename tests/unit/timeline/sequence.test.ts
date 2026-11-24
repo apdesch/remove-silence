@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import buildSequence from "@/lib/timeline/buildSequence";
 import findPlaybackJump from "@/lib/timeline/findPlaybackJump";
+import findPlayStart from "@/lib/timeline/findPlayStart";
 import sequenceToSource from "@/lib/timeline/sequenceToSource";
 import sourceToSequence from "@/lib/timeline/sourceToSequence";
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
@@ -119,5 +120,18 @@ describe("cut actions", () => {
     ]);
     const uncut: TimelineDocument = { ...document, cuts: null };
     expect(timelineReducer(uncut, remove)).toBe(uncut);
+  });
+});
+
+describe("findPlayStart", () => {
+  it("starts here inside a clip, or at the next one after a gap", () => {
+    expect(findPlayStart(cuts, 150)).toBeNull();
+    expect(findPlayStart(cuts, 250)).toBe(350);
+  });
+
+  it("starts again from the first clip at or past the end", () => {
+    expect(findPlayStart(cuts, 1000)).toBe(0);
+    expect(findPlayStart([{ start: 50, end: 90 }], 95)).toBe(50);
+    expect(findPlayStart([], 10)).toBeNull();
   });
 });

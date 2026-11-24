@@ -263,8 +263,10 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
   arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
 - **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame). With
   ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
-  and pauses after the last. With gaps, sequence time *is* file time, so it plays straight through and mutes outside
-  the clips: the clock stays exact with no timer. "Skip silences" before a cut uses the same module.
+  and pauses after the last. Pressing Play is decided before the media moves (`findPlayStart`): from the end it
+  starts again at the first clip, from removed material at the next clip, so it never plays a few frames and stops.
+  With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays
+  exact with no timer. "Skip silences" before a cut uses the same module.
 - **The main timecode** shows sequence time too (`TimecodeDisplay` maps through `sourceToSequence`).
 - **Detection after a cut:** moving a slider starts over from freshly detected silences (the cut is dropped), and the
   panel says so; Undo brings the cut back.

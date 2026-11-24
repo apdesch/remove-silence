@@ -82,3 +82,25 @@ test("playback jumps over removed silence", async ({ page }) => {
   expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
   expect(inside).toEqual([]);
 });
+
+test("play at the end of a cut starts again from the first clip", async ({
+  page,
+}) => {
+  await openFixture(page);
+  await rippleDelete(page);
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  await page.mouse.click(canvas.x + canvas.width - 20, canvas.y + 10);
+  const play = page.getByRole("button", { name: "Play" });
+  await play.click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(play).toBeVisible();
+  await play.click();
+  const readTime = () => {
+    return page.evaluate(() => {
+      const media = document.querySelector("audio, video");
+      return media instanceof HTMLMediaElement ? media.currentTime : -1;
+    });
+  };
+  await expect.poll(readTime).toBeLessThan(1);
+});
