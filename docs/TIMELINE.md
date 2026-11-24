@@ -278,6 +278,8 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
   and pauses after the last, or with **Loop** on starts again at the first clip. The first check after Play decides
   where playback starts (`findPlayStart`): from the end it starts again at the first clip, from removed material at
   the next clip. It's the same check that stops at the end, so one press of Play is always enough.
+  With Loop on, a seek stops at the middle of the last frame: a seek to the very end counts as reaching it, and the
+  browser's loop would jump to the start, so a drag held past the end flipped between the two.
   With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays
   exact with no timer. "Skip silences" before a cut uses the same module.
 - **The main timecode** shows sequence time too (`TimecodeDisplay` maps through `sourceToSequence`).

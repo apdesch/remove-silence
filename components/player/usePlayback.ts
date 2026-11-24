@@ -35,11 +35,23 @@ const togglePlayback = (media: HTMLMediaElement) => {
   media.play().catch(() => undefined);
 };
 
-// Before the length is known, duration is NaN; only clamp at the start then,
-// and the browser applies the position once the metadata arrives.
-const clampToMedia = (media: HTMLMediaElement, seconds: number) => {
-  const end = Number.isFinite(media.duration) ? media.duration : Infinity;
-  return Math.min(Math.max(seconds, 0), end);
+// With Loop on, a seek to the very end counts as reaching it and the
+// browser jumps to the start, so a drag held past the end flipped between
+// the two; the latest position is then the middle of the last frame.
+const findEnd = (media: HTMLMediaElement, rate: FrameRate) => {
+  if (!media.loop) return media.duration;
+  return Math.max(media.duration - frameMiddleSeconds(0, rate), 0);
+};
+
+// Before the length is known, duration is NaN; only clamp at the start then.
+const clampToMedia = (
+  media: HTMLMediaElement,
+  seconds: number,
+  rate: FrameRate,
+) => {
+  const end = findEnd(media, rate);
+  const limit = Number.isFinite(end) ? end : Infinity;
+  return Math.min(Math.max(seconds, 0), limit);
 };
 
 const getFrameStepTarget = (
@@ -48,7 +60,8 @@ const getFrameStepTarget = (
   count: number,
 ) => {
   const frame = frameAtSeconds(media.currentTime, rate);
-  return clampToMedia(media, frameMiddleSeconds(frame + count, rate));
+  const target = frameMiddleSeconds(frame + count, rate);
+  return clampToMedia(media, target, rate);
 };
 
 const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {
@@ -65,7 +78,7 @@ const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {
 
   const seekTo = (seconds: number) => {
     const media = mediaRef.current;
-    if (media) media.currentTime = clampToMedia(media, seconds);
+    if (media) media.currentTime = clampToMedia(media, seconds, rate);
   };
 
   return { togglePlay, stepFrames, seekTo };

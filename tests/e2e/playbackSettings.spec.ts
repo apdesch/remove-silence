@@ -190,3 +190,36 @@ test("holding a drag past the left edge doesn't run the playhead off", async ({
   expect(await readMediaTime(page)).toBeGreaterThan(before - 2.5);
   await page.mouse.up();
 });
+
+test("with Loop on, a drag held past the end stays at the end", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.getByRole("button", { name: "Loop" }).click();
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  const y = canvas.y + 10;
+  const seeks = await page.evaluate(() => {
+    const media = document.querySelector("video, audio");
+    const log: number[] = [];
+    media?.addEventListener("seeking", () => {
+      if (media instanceof HTMLMediaElement) log.push(media.currentTime);
+    });
+    Object.assign(window, { seekLog: log });
+    return log.length;
+  });
+  expect(seeks).toBe(0);
+  await page.mouse.move(canvas.x + canvas.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + canvas.width + 40, y, { steps: 6 });
+  await page.mouse.move(canvas.x + canvas.width + 60, y, { steps: 6 });
+  await page.mouse.up();
+  const times: number[] = await page.evaluate(() => {
+    return Reflect.get(window, "seekLog");
+  });
+  // A seek to the very end used to make Loop jump back to the start.
+  expect(times.filter((time) => time < 1)).toEqual([]);
+  await expect(page.getByLabel("Current timecode")).not.toHaveText(
+    "00:00:00:00",
+  );
+});
