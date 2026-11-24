@@ -41,6 +41,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useHistoryLog.ts` — Development only: logs each undo snapshot, the whole stack and the index.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
+- `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
+- `components/editor/useSequencePlayback.ts` — The sequence (ripple or gaps) and what playback plays: clips, skips, loop.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
 **Media and analysis**
@@ -70,6 +72,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
 - `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
+- `components/timeline/TrackLabel.tsx` — "Track 1" and its Mono / Stereo badge.
 - `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
 - `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
 - `components/timeline/EditControls.tsx` — Ripple delete and the Leave gaps checkbox.
