@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import errorResponse from "@/lib/errors/errorResponse";
 import getErrorMessage from "@/lib/errors/getErrorMessage";
 
 const generic = "Something went wrong. Please try again.";
@@ -33,17 +32,6 @@ describe("getErrorMessage", () => {
       const message = getErrorMessage(code);
       expect(message.length).toBeLessThanOrEqual(80);
       expect(message).not.toMatch(/!|undefined|NaN/);
-    });
-  });
-});
-
-describe("errorResponse", () => {
-  it("sends the code, the message and the status", async () => {
-    const response = errorResponse("too-large", 413);
-    expect(response.status).toBe(413);
-    expect(await response.json()).toEqual({
-      error: "too-large",
-      message: "That file is larger than the upload limit.",
     });
   });
 });

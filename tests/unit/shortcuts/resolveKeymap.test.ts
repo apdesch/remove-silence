@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Platform } from "@/lib/shortcuts/getComboLabelParts";
-import findConflict from "@/lib/shortcuts/findConflict";
 import isReservedCombo from "@/lib/shortcuts/isReservedCombo";
-import needsWarning from "@/lib/shortcuts/needsWarning";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 
 const defaults = resolveKeymap({}, "other");
@@ -73,34 +71,5 @@ describe("resolveKeymap overrides", () => {
     const keymap = resolveKeymap(overrides, "other");
     expect(keymap.playPause).toEqual(["Q"]);
     expect(keymap.toggleKeep).toEqual(["T"]);
-  });
-});
-
-describe("findConflict", () => {
-  it("names the action already using a combo", () => {
-    expect(findConflict(defaults, "S", "zoomToFit")).toBe(
-      "toggleSkipPreview",
-    );
-    expect(findConflict(defaults, "shift+ctrl+z", "undo")).toBe("redo");
-  });
-
-  it("ignores the action being edited and unused combos", () => {
-    expect(findConflict(defaults, "T", "toggleKeep")).toBeNull();
-    expect(findConflict(defaults, "Q", "toggleKeep")).toBeNull();
-  });
-});
-
-describe("reserved and warning combos", () => {
-  it("reserves focus, escape and browser tab combos", () => {
-    ["Tab", "Escape", "Ctrl+W", "ctrl+shift+t", "Meta+Q"].forEach((combo) => {
-      expect(isReservedCombo(combo)).toBe(true);
-    });
-    expect(isReservedCombo("Ctrl+Z")).toBe(false);
-  });
-
-  it("warns before taking over reload, address bar and print", () => {
-    expect(needsWarning("Ctrl+R")).toBe(true);
-    expect(needsWarning("F5")).toBe(true);
-    expect(needsWarning("R")).toBe(false);
   });
 });

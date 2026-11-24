@@ -15,7 +15,8 @@
     real data or configuration (theme tokens, a storage key, default settings). Shared markup or styling becomes a tiny
     component (`PlayheadMarker.tsx`), never a module that only holds a class string.
   - A file has exactly the name of its default export: `AppShell.tsx`, `useTheme.ts`, `findSilentRuns.ts`.
-    Folders are lowercase. Tests mirror the file they cover (`findSilentRuns.test.ts`).
+    Folders are lowercase. Tests mirror the file they cover (`findSilentRuns.test.ts`), one test file per source
+    file; only repo-wide checks (`codeMap.test.ts`, `routesUseGuard.test.ts`) are named for what they check.
   - Constants are camelCase, like every other name.
   - Components are typed with `FC`: `const SiteHeader: FC<SiteHeaderProps> = (props) => …`.
   - Simple `if` on one line: `if (!file) return null;`. If it won't fit, name the condition first

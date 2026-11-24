@@ -4,34 +4,10 @@ import framesToTimecode from "@/lib/timecode/framesToTimecode";
 import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
 
 const fps24: FrameRate = { numerator: 24, denominator: 1 };
-const fps23976: FrameRate = { numerator: 24000, denominator: 1001 };
 const fps25: FrameRate = { numerator: 25, denominator: 1 };
-
-describe("framesToTimecode (non-drop-frame)", () => {
-  it("formats frame counts", () => {
-    expect(framesToTimecode(0, fps24)).toBe("00:00:00:00");
-    expect(framesToTimecode(23, fps24)).toBe("00:00:00:23");
-    expect(framesToTimecode(24, fps24)).toBe("00:00:01:00");
-    expect(framesToTimecode(90_000, fps25)).toBe("01:00:00:00");
-  });
-
-  it("counts 23.976 on a 24-frame timebase", () => {
-    expect(framesToTimecode(86_400, fps23976)).toBe("01:00:00:00");
-  });
-
-  it("wraps at 24 hours", () => {
-    const framesPerDay = 24 * 3600 * 24;
-    expect(framesToTimecode(framesPerDay - 1, fps24)).toBe("23:59:59:23");
-    expect(framesToTimecode(framesPerDay, fps24)).toBe("00:00:00:00");
-  });
-
-  it("returns null for invalid input", () => {
-    expect(framesToTimecode(-1, fps24)).toBeNull();
-    expect(framesToTimecode(1.5, fps24)).toBeNull();
-    expect(framesToTimecode(Number.NaN, fps24)).toBeNull();
-    expect(framesToTimecode(10, { numerator: 0, denominator: 1 })).toBeNull();
-  });
-});
+const fps2997: FrameRate = { numerator: 30000, denominator: 1001 };
+const fps5994: FrameRate = { numerator: 60000, denominator: 1001 };
+const dropFrame = { dropFrame: true };
 
 describe("timecodeToFrames (non-drop-frame)", () => {
   it("parses timecode", () => {
@@ -54,5 +30,33 @@ describe("timecodeToFrames (non-drop-frame)", () => {
     expect(timecodeToFrames("24:00:00:00", fps24)).toBeNull();
     expect(timecodeToFrames("1:00:00:00", fps24)).toBeNull();
     expect(timecodeToFrames("not timecode", fps24)).toBeNull();
+  });
+});
+
+describe("timecodeToFrames (drop-frame)", () => {
+  it("parses semicolon timecode", () => {
+    expect(timecodeToFrames("00:01:00;02", fps2997)).toBe(1800);
+    expect(timecodeToFrames("00:10:00;00", fps2997)).toBe(17_982);
+    expect(timecodeToFrames("01:00:00;00", fps5994)).toBe(215_784);
+  });
+
+  it("rejects labels that drop-frame skips", () => {
+    expect(timecodeToFrames("00:01:00;00", fps2997)).toBeNull();
+    expect(timecodeToFrames("00:01:00;01", fps2997)).toBeNull();
+    expect(timecodeToFrames("00:01:00;03", fps5994)).toBeNull();
+  });
+
+  it("rejects semicolon timecode at non-drop rates", () => {
+    expect(timecodeToFrames("00:00:10;00", fps24)).toBeNull();
+  });
+
+  it("round-trips across two hours at both rates", () => {
+    const frameCounts = Array.from({ length: 800 }, (_, index) => index * 541);
+    [fps2997, fps5994].forEach((rate) => {
+      frameCounts.forEach((frameCount) => {
+        const timecode = framesToTimecode(frameCount, rate, dropFrame) ?? "";
+        expect(timecodeToFrames(timecode, rate)).toBe(frameCount);
+      });
+    });
   });
 });

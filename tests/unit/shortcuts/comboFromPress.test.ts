@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import comboFromPress from "@/lib/shortcuts/comboFromPress";
-import getComboLabelParts from "@/lib/shortcuts/getComboLabelParts";
-import normalizeCombo from "@/lib/shortcuts/normalizeCombo";
 import type { KeyPress } from "@/lib/shortcuts/comboFromPress";
 
 const press = (key: string, code: string, held: Partial<KeyPress> = {}) => {
@@ -50,48 +48,5 @@ describe("comboFromPress", () => {
 
   it("ignores presses with no usable key", () => {
     expect(comboFromPress(press("Unidentified", ""))).toBeNull();
-  });
-});
-
-describe("normalizeCombo", () => {
-  it("reorders modifiers into the fixed order", () => {
-    expect(normalizeCombo("Shift+Ctrl+Z")).toBe("Ctrl+Shift+Z");
-    expect(normalizeCombo(" Alt + BracketLeft ")).toBe("Alt+BracketLeft");
-  });
-
-  it("accepts any letter case", () => {
-    expect(normalizeCombo("shift+e")).toBe("Shift+E");
-    expect(normalizeCombo("CTRL+meta+k")).toBe("Ctrl+Meta+K");
-  });
-
-  it("rejects malformed combos", () => {
-    expect(normalizeCombo("")).toBeNull();
-    expect(normalizeCombo("Ctrl+")).toBeNull();
-    expect(normalizeCombo("Shift")).toBeNull();
-    expect(normalizeCombo("Ctrl+Ctrl+Z")).toBeNull();
-    expect(normalizeCombo("Hyper+Z")).toBeNull();
-  });
-});
-
-describe("getComboLabelParts", () => {
-  it("labels modifiers for each platform", () => {
-    expect(getComboLabelParts("Ctrl+Shift+Z", "other")).toEqual([
-      "Ctrl",
-      "Shift",
-      "Z",
-    ]);
-    expect(getComboLabelParts("Meta+Shift+Z", "mac")).toEqual(["⇧", "⌘", "Z"]);
-  });
-
-  it("shows symbols and arrows instead of key codes", () => {
-    expect(getComboLabelParts("Shift+BracketLeft", "other")).toEqual([
-      "Shift",
-      "[",
-    ]);
-    expect(getComboLabelParts("ArrowUp", "mac")).toEqual(["↑"]);
-  });
-
-  it("returns no parts for an invalid combo", () => {
-    expect(getComboLabelParts("Ctrl+", "other")).toEqual([]);
   });
 });
