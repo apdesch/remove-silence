@@ -7,12 +7,14 @@ import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import AudioWaveform from "./AudioWaveform";
 import Transport from "./Transport";
 import type { Playback } from "./usePlayback";
+import type { Sequence } from "@/lib/timeline/buildSequence";
 
 type VideoStageProps = {
   media: UploadedMedia;
   analysis: Analysis;
   mediaRef: RefObject<HTMLVideoElement | null>;
   playback: Playback;
+  sequence: Sequence;
 };
 
 const playbackErrorMessage =
@@ -25,6 +27,7 @@ const VideoStage: FC<VideoStageProps> = ({
   analysis,
   mediaRef,
   playback,
+  sequence,
 }) => {
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
@@ -63,7 +66,7 @@ const VideoStage: FC<VideoStageProps> = ({
       <Transport
         mediaRef={mediaRef}
         timebase={timebase}
-        durationSeconds={media.info.durationSeconds}
+        sequence={sequence}
         isPlaying={isPlaying}
         onTogglePlay={togglePlay}
         onStepFrames={stepFrames}

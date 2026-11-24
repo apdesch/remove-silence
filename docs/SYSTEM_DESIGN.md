@@ -190,16 +190,19 @@ flowchart LR
   Source -- No --> Wav["video src = /api/media/:id/audio"]
   Original & Wav --> Element["&lt;video&gt; element"]
   Element -- "seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
-  Clock --> Format["formatPlaybackTime<br/>floor to frame, add start TC"]
+  Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
   Timebase --> Format
-  Format --> Display["TimecodeDisplay"]
+  Format --> Display["TimecodeDisplay<br/>sequence time"]
+  Element -- "every frame while playing,<br/>after a cut" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
+  Jumps --> Element
   Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
   Seek --> Element
 ```
 
 Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
-steps aim at the middle of the target frame so rounding can't land on a neighbour.
+steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbour. After a cut the
+timecode, ruler and playhead show sequence time (`TIMELINE.md` §11a).
 
 ## Timeline rendering
 

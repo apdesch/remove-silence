@@ -19,18 +19,33 @@ const clips = (page: Page) => {
   return timeline(page).getByRole("button", { name: /^Clip \d/ });
 };
 
+const totalTimecode = (page: Page) => {
+  return page.getByLabel("Current timecode").locator("xpath=../span");
+};
+
+// Audio-only timecode counts hundredths: 00:00:03:47 is 3.47 s.
+const secondsIn = (timecode: string) => {
+  const [hours, minutes, seconds, frames] = timecode.split(":").map(Number);
+  const whole = (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
+  return whole + (frames ?? 0) / 100;
+};
+
 // The fixture ends in a silence, so three silences leave three clips.
 const rippleDelete = async (page: Page) => {
   await page.getByRole("button", { name: "Ripple delete" }).click();
   await expect(clips(page)).toHaveCount(3);
 };
 
-test("ripple delete leaves clips and undo restores", async ({
+test("ripple delete shortens the sequence and undo restores", async ({
   page,
 }) => {
   await openFixture(page);
+  const before = (await totalTimecode(page).textContent()) ?? "";
   await rippleDelete(page);
   await expect(silences(page)).toHaveCount(0);
+  await expect(totalTimecode(page)).not.toHaveText(before);
+  await page.getByRole("checkbox", { name: "Leave gaps" }).check();
+  await expect(totalTimecode(page)).toHaveText(before);
   await page.getByRole("banner").getByRole("button", { name: "Undo" }).click();
   await expect(silences(page)).toHaveCount(3);
 });
@@ -41,4 +56,28 @@ test("a clip can be deleted after a cut", async ({ page }) => {
   await clips(page).nth(1).click();
   await page.getByRole("button", { name: "Delete clip" }).click();
   await expect(clips(page)).toHaveCount(2);
+});
+
+test("playback jumps over removed silence", async ({ page }) => {
+  await openFixture(page);
+  const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
+  const [start = "", end = ""] = name.match(/\d\d:\d\d:\d\d:\d\d/g) ?? [];
+  await rippleDelete(page);
+  await page.getByRole("button", { name: "Play" }).click();
+  const samples = await page.evaluate(async () => {
+    const media = document.querySelector("audio, video");
+    const times: number[] = [];
+    if (!(media instanceof HTMLMediaElement)) return times;
+    for (let index = 0; index < 60; index += 1) {
+      times.push(media.currentTime);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    return times;
+  });
+  const [silenceStart, silenceEnd] = [secondsIn(start), secondsIn(end)];
+  const inside = samples.filter((time) => {
+    return time > silenceStart + 0.1 && time < silenceEnd - 0.1;
+  });
+  expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
+  expect(inside).toEqual([]);
 });

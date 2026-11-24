@@ -6,6 +6,9 @@ import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
+import usePlaybackJumps, {
+  type PlaybackJumps,
+} from "@/components/player/usePlaybackJumps";
 import VideoStage from "@/components/player/VideoStage";
 import AppHeader from "@/components/shell/AppHeader";
 import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
@@ -14,7 +17,9 @@ import Timeline from "@/components/timeline/Timeline";
 import describeChannels from "@/lib/media/describeChannels";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
+import buildSequence, {
+  type SequenceMode,
+} from "@/lib/timeline/buildSequence";
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useEditorHistory from "./useEditorHistory";
@@ -60,6 +65,14 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
 
   const { regions, cuts } = editor.document;
+  const sequence = buildSequence(cuts, totalFrames, sequenceMode);
+  // After a cut, playback plays only the clips: it jumps over what was
+  // removed with ripple, and stays silent there with gaps.
+  const jumps: PlaybackJumps = cuts && {
+    ranges: cuts,
+    mode: sequenceMode === "gaps" ? "mute" : "jump",
+  };
+  usePlaybackJumps(mediaRef, playback.isPlaying, jumps, rate);
   const shownRanges = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
 
@@ -117,6 +130,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             analysis={analysis}
             mediaRef={mediaRef}
             playback={playback}
+            sequence={sequence}
           />
         }
         detection={panel}

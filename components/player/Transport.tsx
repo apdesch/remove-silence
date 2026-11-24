@@ -2,12 +2,13 @@ import type { FC, RefObject } from "react";
 import { Pause, Play, StepBack, StepForward } from "lucide-react";
 import IconButton from "@/components/ui/IconButton";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { Sequence } from "@/lib/timeline/buildSequence";
 import TimecodeDisplay from "./TimecodeDisplay";
 
 type TransportProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   timebase: PlaybackTimebase;
-  durationSeconds: number;
+  sequence: Sequence;
   isPlaying: boolean;
   onTogglePlay: () => void;
   onStepFrames: (count: number) => void;
@@ -16,7 +17,7 @@ type TransportProps = {
 const Transport: FC<TransportProps> = ({
   mediaRef,
   timebase,
-  durationSeconds,
+  sequence,
   isPlaying,
   onTogglePlay,
   onStepFrames,
@@ -38,7 +39,7 @@ const Transport: FC<TransportProps> = ({
         mediaRef={mediaRef}
         isPlaying={isPlaying}
         timebase={timebase}
-        durationSeconds={durationSeconds}
+        sequence={sequence}
       />
     </div>
 );
