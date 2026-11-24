@@ -127,7 +127,8 @@ One scale for every toolbar, so controls line up and nothing touches:
 - **Spacing:** 4 px between controls in a group, 12 px between groups (8 px on phones) with a 1 px divider.
 - **Groups with a border** (the silence stepper) use small icon buttons (28 px, 40 px on touch) inset 1 px inside the
   border, so a hover or focus background never touches the edge.
-- **Pressed toggles** fill with the primary colour and its foreground.
+- **Pressed toggles** fill with the primary colour and its foreground; so do show/hide buttons while their panel shows
+  (the Detection settings button).
 
 ### Transport and silence stepper
 - Transport: Back one frame · Play/Pause · Forward one frame · **Loop** (a toggle, off by default and remembered: at

@@ -40,3 +40,21 @@ for (const width of [375, 800]) {
     await expect(detection).toBeHidden();
   });
 }
+
+test("the detection toggle looks pressed while the panel shows", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, height: 900 });
+  const toggle = toggleFor(page);
+  const background = () => {
+    return toggle.evaluate((button) => {
+      return getComputedStyle(button).backgroundColor;
+    });
+  };
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const shown = await background();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.mouse.move(0, 0);
+  await expect.poll(background).not.toBe(shown);
+});
