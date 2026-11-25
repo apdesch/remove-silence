@@ -58,10 +58,28 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
+- `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
+- `components/player/tape/fetchReverseIndex.ts` — The video index, or null when WebCodecs can't take this file.
+- `components/player/tape/decodeRun.ts` — Fetches a run's packets and decodes them forwards into stage-sized pictures.
+- `components/player/tape/createRunCache.ts` — Holds the run on screen and the one before, closing other runs' pictures.
+- `components/player/tape/drawPicture.ts` — Sizes the canvas to the stage and draws a picture centred.
+- `components/player/tape/measureStage.ts` — The stage's size in device pixels.
+- `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
+- `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
+- `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use and resumes it each play.
+- `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.
+- `components/player/tape/createPlayState.ts` — Whether the tape plays, and who hears where it stopped.
+- `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
+- `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet and learns the file's length.
+- `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
 - `components/player/useCurrentTime.ts` — The time to show: the tape clock while J plays, else the media clock each frame.
+- `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
+- `components/player/tape/createTapeClock.ts` — Where the tape is, as an external store that changes once per frame.
+- `components/player/tape/createListeners.ts` — The subscribe half of an external store.
+- `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
 - `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text colour.
 - `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
