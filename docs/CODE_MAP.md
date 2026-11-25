@@ -205,6 +205,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
 - `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
+- `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.
+- `lib/tape/readTotalSamples.ts` — The file's length in samples, from a range reply's Content-Range.
 - `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
