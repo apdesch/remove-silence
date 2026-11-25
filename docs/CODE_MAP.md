@@ -287,6 +287,15 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/waveform/findSilentBars.ts` — Which bars start inside a silence, in one walk over the sorted silences.
 - `lib/waveform/getBarSpan.ts` — Which whole timeline bars of a clip are in view, numbered from the file's start.
 
+**Export** (`lib/export`)
+- `lib/export/buildExportArgs.ts` — The cut file's ffmpeg arguments: maps, encoders, start timecode and an exact movie clock.
+- `lib/export/buildCutFilter.ts` — The filter graph that keeps only the kept ranges, cutting video at frames and audio at samples.
+- `lib/export/tidyKeptRanges.ts` — Sorts kept ranges and merges touching ones, so cut pieces alternate kept and removed.
+- `lib/export/sampleAtFrameStart.ts` — The first audio sample of a frame, in whole numbers.
+- `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.
+- `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
+- `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
+
 **Timecode** (`lib/timecode`)
 - `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.
 - `lib/timecode/timecodeToFrames.ts` — Timecode text back to a frame count.

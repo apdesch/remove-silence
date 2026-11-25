@@ -623,6 +623,28 @@ mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted packets)
 
 > The MP3 behind this rule claims 9.038 s in its container; the extra 38 ms is encoder padding, not audio.
 
+### Cutting a media export
+
+A media export keeps the ripple's kept ranges $[s_i, e_i)$ in frames. Video is cut at those frames; audio at each
+edge's first sample, $\text{sample}(f) = \left\lceil \dfrac{f \times \text{sample rate} \times
+\text{denominator}}{\text{numerator}} \right\rceil$, in whole numbers. At 29.97 fps and 48 kHz a frame is 1,601.6
+samples, so frame 163 starts at sample 261,061. Every edge is placed from the file's start, so rounding never adds
+up: the export has exactly $\sum (e_i - s_i)$ frames and the matching samples.
+
+```mermaid
+flowchart LR
+  Source["[0:v:0], [0:a:0]"] --> Split["segment=frames / asegment=samples<br/>pieces in order, alternating<br/>kept and removed"]
+  Split -- removed --> Sink["nullsink / anullsink"]
+  Split -- kept --> Restart["setpts / asetpts = PTS − STARTPTS"]
+  Restart --> Concat["concat, video and audio separately"]
+  Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate)"]
+```
+
+Four traps, each pinned by a test: one `concat` for both streams pads audio to its guess of each video piece's
+length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
+1/1000 s clock (5 samples short) unless the movie timescale is set; and `split` + `trim` per clip would hold decoded
+frames in memory until later clips are reached.
+
 ### Seeking with byte ranges
 
 `lib/media/parseByteRange.ts` · `parseByteRange`

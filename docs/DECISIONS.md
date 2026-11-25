@@ -470,3 +470,13 @@ and QuickTime ProRes 422/PCM is the editing format ("opens in every major editor
 Resolve on Linux, which can't decode AAC (and, in the free version, H.264), and PCM inside MP4 (non-standard; many apps
 refuse it). Why: the Linux note fits too few people for the menu's copy, and ProRes/PCM already opens in Resolve on
 every platform and edition, so editors have a format that works without being told about codecs.
+
+**Media exports cut with segment filters, frame- and sample-exact.** The graph splits video with `segment` (frames)
+and audio with `asegment` (each frame's first sample), drops the removed pieces, restarts each kept piece at 0 and
+joins video and audio with separate `concat`s; MP4 and QuickTime get a movie timescale both rates divide into.
+Considered: `split` + `trim` per clip (holds decoded frames in memory until later clips; an hour of 4K would not
+fit), one input per clip with `-ss` (hundreds of inputs and threads on a long interview) and `select`/`aselect`
+(audio is selected by whole frames of ~1,024 samples, not by sample). Why: pieces arrive in order so memory stays
+flat, and a test pins 93 frames and 148,949 samples at 29.97 fps across every format. QuickTime and WAV use 24-bit
+PCM so a 24-bit source loses nothing; Same as source maps DNxHD to DNxHR HQ, since DNxHD's bitrates are tied to
+frame sizes.
