@@ -216,6 +216,13 @@ everyone else.
 - If cancelled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
   `Try again`. Detection and export still work.
 
+**Export formats.** Each media format has one short hint about what it's for, never which app or OS it suits:
+- `Same as source`: `Same codec and container as your file.`
+- `MP4 (H.264/AAC)`: `Smaller file that plays almost anywhere.`
+- `QuickTime (ProRes 422/PCM)`: `Larger file for editing. Opens in every major editor.`
+- `WAV`: `Uncompressed audio.` `Ogg (Vorbis)`: `Smaller audio file.`
+- The menu remembers the last format chosen. Audio-only files list only the audio formats and Same as source.
+
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy
 from DaVinci Resolve, then add that file.` RED R3D reads the same with `RED R3D needs RED's own software` and

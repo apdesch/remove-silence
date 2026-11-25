@@ -464,3 +464,9 @@ so playback that continued on the original's audio would jump back to the start.
 upload starts, and the file picker lists them. Considered: uploading and waiting for ffprobe to fail (the server's
 generic "isn't a file this app can read"). Why: raw clips are often tens of gigabytes, and ffmpeg can't read them in
 any case, so the extension alone is a safe test; the server still turns them away if they arrive another way.
+
+**Export format hints say what a format is for, not where it works.** MP4 stays H.264/AAC ("plays almost anywhere"),
+and QuickTime ProRes 422/PCM is the editing format ("opens in every major editor"). Considered: a hint for DaVinci
+Resolve on Linux, which can't decode AAC (and, in the free version, H.264), and PCM inside MP4 (non-standard; many apps
+refuse it). Why: the Linux note fits too few people for the menu's copy, and ProRes/PCM already opens in Resolve on
+every platform and edition, so editors have a format that works without being told about codecs.
