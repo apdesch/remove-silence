@@ -209,8 +209,8 @@ Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", 
 **Proxy progress.** Shown when ffmpeg can read a file but this browser can't play it. The proxy is made
 automatically, with no prompt to confirm. "Proxy" is the word editors already use; the line explains it for
 everyone else.
-- In the stage, while it runs: `Making a playback copy… 42%`, with the detail line `This browser can't play ProRes
-  422 HQ video. Detection and export still use your original file, frame for frame.` and `Cancel`.
+- In the stage, while it runs, in the upload notice's style: the title `Making a playback copy`, the progress bar with
+  its percent, one short line `This browser can't play ProRes 422 HQ video.` and `Cancel`.
 - The timeline, waveform and detection are usable while it runs; only the picture waits. When done the video
   appears in place; no success toast.
 - If cancelled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with

@@ -206,6 +206,14 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     waveform is easier to read, especially stereo with two lanes. Keyboard-accessible (a focusable separator moved
     with the arrow keys), with sensible minimum and maximum heights, remembered per browser, and never pushing the
     page past the window (the app doesn't scroll as a page).
+- `feat(ui): number the upload and playback copy as steps`
+  - `1/2 Uploading interview.mov…`, then `2/2 Making a playback copy…`, when a copy follows; a file the browser plays
+    shows plain `Uploading…`. The copy already shares the upload notice's look. To decide then: whether a copy is
+    needed is only known once the server has probed the file, after the upload, so step 1 needs an early guess (the
+    file's type) or a quick server probe before the upload finishes.
+  - The workspace appears all at once when the last step ends: no waveform, timeline or detection beside a black
+    viewer while the copy is made, as happens today. This replaces DESIGN_SPEC §10's "the timeline, waveform and
+    detection are usable while it runs", which is revised in the same commit.
 
 Sprint 4 runs one day over, into the Monday after; Sprint 5 starts the day after.
 

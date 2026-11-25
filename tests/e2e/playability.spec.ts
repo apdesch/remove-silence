@@ -27,9 +27,12 @@ test("the stage shows the copy's progress", async ({ page }) => {
   });
   await openFixture(page, { name: "prores-hq.mov" });
   const message = page.getByRole("status").filter({
-    hasText: "Making a playback copy… 42%",
+    hasText: "Making a playback copy",
   });
-  await expect(message).toBeVisible();
+  const bar = message.getByRole("progressbar", {
+    name: "Playback copy progress",
+  });
+  await expect(bar).toHaveAttribute("aria-valuenow", "42");
   await expect(message).toContainText(
     "This browser can’t play ProRes 422 HQ video.",
   );
