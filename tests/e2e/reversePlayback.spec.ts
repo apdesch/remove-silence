@@ -78,7 +78,7 @@ const seekToMiddle = async (page: Page) => {
   await page.mouse.click(canvas.x + canvas.width * 0.8, canvas.y + 10);
 };
 
-test("J again doubles the reverse speed", async ({ page }) => {
+test("J again speeds up the reverse, gently", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await seekToMiddle(page);
   const timecode = page.getByLabel("Current timecode");
@@ -97,13 +97,17 @@ test("J again doubles the reverse speed", async ({ page }) => {
   const single = await travel();
   await page.keyboard.press("j");
   await page.waitForTimeout(200);
-  const double = await travel();
+  const faster = await travel();
   await page.keyboard.press("k");
   expect(single).toBeGreaterThan(0.3);
-  expect(double).toBeGreaterThan(single * 1.6);
+  // The second press is 1.25×, as in Resolve.
+  expect(faster).toBeGreaterThan(single * 1.12);
+  expect(faster).toBeLessThan(single * 1.45);
 });
 
-test("L again speeds up forward play, K goes back to 1×", async ({ page }) => {
+test("L again speeds up forward play, K goes back to 1×", async ({
+  page,
+}) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const rate = () => {
     return page.evaluate(() => {
@@ -113,7 +117,7 @@ test("L again speeds up forward play, K goes back to 1×", async ({ page }) => {
   await page.keyboard.press("l");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.keyboard.press("l");
-  await expect.poll(rate).toBe(2);
+  await expect.poll(rate).toBe(1.25);
   await page.keyboard.press("k");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   expect(await rate()).toBe(1);
