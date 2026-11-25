@@ -50,6 +50,15 @@ const PlaybackOptions: FC = () => {
       >
         Hover playhead
       </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem
+        checked={settings.scrubAudio}
+        onCheckedChange={(checked) => {
+          saveSettings({ ...settings, scrubAudio: checked });
+        }}
+        onSelect={keepMenuOpen}
+      >
+        Scrub audio
+      </DropdownMenuCheckboxItem>
     </>
   );
 };
