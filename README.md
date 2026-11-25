@@ -83,3 +83,26 @@ First time running e2e tests: `pnpm exec playwright install chromium`.
 |---|---|---|
 | pre-commit | typecheck, lint, knip, unit tests | about 15 s |
 | pre-push | full `pnpm verify`, and fails if the build prints any warning | about 20 s |
+
+## How it's built
+
+A non-commercial portfolio project in AI-assisted, spec-driven development. The code is written with Claude Code
+against specs I own: the plan, design spec, code rules and roadmap in `docs/` come first, every change follows them,
+and each small commit is reviewed and tested by me before it lands. Decisions and their trade-offs are logged in
+[docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Inspiration and credits
+
+Remove Silence is an independent project, written from scratch. Its workflow is inspired by silence-removal tools
+such as Recut, TimeBolt and AutoCut, and its editing conventions (J/K/L shuttle, scrubbing, ripple delete) follow
+those of professional editors such as DaVinci Resolve, Premiere Pro and Avid Media Composer. The layout follows the
+standard arrangement of video editors (viewer on top, timeline below, settings beside). No code, designs or
+assets were taken from any of them, and the project isn't affiliated with or endorsed by their makers. Product names
+are trademarks of their respective owners and are used here only to describe compatibility.
+
+Media work is done by [FFmpeg](https://ffmpeg.org), which you install separately and which has its own license. Other
+dependencies keep their own licenses, listed in `node_modules`.
+
+## License
+
+[MIT](LICENSE)

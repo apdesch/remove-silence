@@ -484,3 +484,8 @@ frame sizes.
 **Copies and exports share one job queue.** The copy queue became `createJobQueue`, where each job brings its own run
 function, keyed `copy:<upload>` or by export. Considered: a second queue for exports. Why: both are full ffmpeg
 encodes, so running them together would only slow both; an export started during a copy waits its turn.
+
+**MIT license.** The repo is public as a portfolio piece, under MIT, with a README note crediting the tools and editors
+that inspired the workflow. Considered: Apache 2.0 (adds a patent grant, more than a portfolio needs) and GPL (asks
+anyone reusing the code to share theirs, which can put off readers and employers). Why: MIT is the most common and
+best understood license on GitHub, and the note makes clear nothing was copied and no one endorses the project.
