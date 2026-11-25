@@ -215,6 +215,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/videoIndex/parseExtradataHex.ts` — The bytes of ffprobe's extradata hex dump.
 - `lib/media/videoIndex/avcCodecString.ts` — The WebCodecs codec string (avc1.PPCCLL) from an H.264 avcC record.
 - `lib/media/videoIndex/encodeVideoIndex.ts` — The packet index as one binary file: a JSON header, then aligned arrays.
+- `lib/reverse/sortByPresentation.ts` — Maps decode order to display order (they differ with B-frames).
+- `lib/reverse/planRun.ts` — The packets, byte range and kept frames to show a frame and the ones back to its keyframe.
 - `lib/tape/readSample.ts` — A sample between two stored ones, by linear interpolation.
 - `lib/tape/smoothRate.ts` — Eases the tape's rate towards a target with a 30 ms time constant.
 - `lib/tape/planChunks.ts` — Which 2 s chunks of scrub audio to fetch and drop around the tape's position.

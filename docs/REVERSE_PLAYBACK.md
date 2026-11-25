@@ -202,7 +202,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Playback clock: the tape clock, read by `useCurrentTime` through a context while the tape plays | `components/player/tape/createTapeClock.ts`, `TapeClockContext.ts` |
 | J / L shuttle, Scrub audio setting (on by default) | `useWorkspaceShortcuts`, the Playback settings group |
 | Video packet index (binary, cached, layout in `encodeVideoIndex`); route `GET /api/media/:id/video-index` | `lib/server/readVideoIndex.ts`, `lib/media/videoIndex/*`, `app/api/media/[id]/video-index/route.ts` |
-| Pure run planning: packets and byte range for a frame, bitmap limit | `lib/reverse/*` |
+| Pure run planning: display order, packets and byte range for a frame, bitmap limit | `lib/reverse/sortByPresentation.ts`, `lib/reverse/planRun.ts` |
 | Reverse video: picks WebCodecs or stepping | `components/player/useReverseVideo.ts` |
 | WebCodecs decoding into bitmaps; the canvas over the video | `components/player/useDecodedReverse.ts`, `components/player/ReverseCanvas.tsx` |
 | The stepping fallback (built first, so reverse always has a picture) | `components/player/tape/useSteppedVideo.ts` |
@@ -220,7 +220,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 9. Scrub audio on drag, with the setting.
 10. Skip silences and cuts in reverse (§9), with `findReverseJump` (already written in step 2).
 
-Built so far: steps 1–6.
+Built so far: steps 1–7.
 
 ## 12. Decisions for you
 
