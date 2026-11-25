@@ -10,6 +10,23 @@ ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve
 - Roadmap (sprints and daily commits): [docs/ROADMAP.md](docs/ROADMAP.md)
 - Decision log: [docs/DECISIONS.md](docs/DECISIONS.md)
 
+## Notable features
+
+| Area | Feature |
+|---|---|
+| Privacy | Runs entirely on your computer: the server binds to 127.0.0.1, nothing is uploaded anywhere |
+| Timecode | Frame-exact everywhere: lengths come from counted frames and decoded samples, never a container's guess; drop-frame and start timecode supported |
+| Detection | Threshold, pre head, post tail and minimum to strip, with live results; saved detection presets |
+| Timeline | Waveform with zoom and snapping, trim region edges, keep or remove regions, delete clips, ripple delete or leave gaps, undo/redo |
+| Playback | Skip silences, silence stepper, loop, frame steps, fixed or follow playhead |
+| Shuttle | J/K/L like an NLE: reverse playback with real reversed audio, speeds 1× to 4×, smooth reverse video |
+| Scrubbing | Resolve-style scrub: normal-pitch audio snippets, reversed when dragging backwards |
+| Any format | Files the browser can't play (ProRes, DNxHR, 10-bit HEVC…) get a frame-exact playback copy automatically; BRAW and R3D get a clear way forward |
+| Shortcuts | Every shortcut rebindable, with conflict checks |
+| Media export | Same as source, MP4 (H.264/AAC), QuickTime (ProRes 422/PCM), WAV, Ogg, cut to the exact frame and sample *(in progress)* |
+| NLE export | Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL *(planned)* |
+| Layout | Light and dark themes; works on desktop, tablet and phone |
+
 ## Requirements
 
 - Node.js 24+
