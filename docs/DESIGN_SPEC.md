@@ -206,15 +206,15 @@ every control reachable by keyboard, and region overlays announced as "Silence 5
 
 Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", "Minimum to strip"). No exclamation marks.
 
-**Proxy dialog (phase 2).** Shown when ffmpeg can read a file but this browser can't play it. "Proxy" is the word
-editors already use; the body explains it for everyone else.
-- Title: `Create a proxy for interview.mov?`
-- Body: `This browser can't play ProRes 422 HQ video. A proxy is a lightweight copy used only for playback. Detection
-  and export still use your original file, frame for frame.`
-- Detail line: `About 2 minutes · uses about 850 MB of disk space` (estimates from the probe; omitted if unknown).
-- Buttons: `Create proxy` (primary) · `Cancel`.
-- While it runs: `Creating proxy… 42%` with `Cancel`. When done the file opens; no success toast.
-- If it fails: `The proxy couldn't be created. Your original file wasn't changed.` with `Try again`.
+**Proxy progress.** Shown when ffmpeg can read a file but this browser can't play it. The proxy is made
+automatically, with no prompt to confirm. "Proxy" is the word editors already use; the line explains it for
+everyone else.
+- In the stage, while it runs: `Making a playback copy… 42%`, with the detail line `This browser can't play ProRes
+  422 HQ video. Detection and export still use your original file, frame for frame.` and `Cancel`.
+- The timeline, waveform and detection are usable while it runs; only the picture waits. When done the video
+  appears in place; no success toast.
+- If cancelled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
+  `Try again`. Detection and export still work.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy

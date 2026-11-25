@@ -428,3 +428,9 @@ defaults. Recording is skipped on touch-only devices (read-only list with a note
 **Considered:** the spec's undo-able "Shortcuts reset" toast and a toast for a corrupt store.
 **Why:** the app has no toast system yet; adding one for two messages isn't worth it now, and an inline confirmation
 prevents the mistake an undo would fix. Worth revisiting if more features want toasts.
+
+**Proxies are made automatically.** When the browser can't play an uploaded file, the app makes the H.264/AAC
+playback copy straight away instead of asking first. Considered: the "Create a proxy?" dialog in the spec. Why: a
+prompt adds friction, and a black viewer (what a ProRes test showed when the browser loads the file but can't draw
+it) looks broken. Also: H.264 over H.265 (Firefox and some Chrome builds can't play it) and WebM/VP9 (slower to
+encode). Detection now also treats "loaded but no picture" as unplayable, since the browser raises no error then.

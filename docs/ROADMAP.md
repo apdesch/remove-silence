@@ -163,12 +163,24 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(shortcuts): add shortcut editor dialog`
 - `feat(presets): save and recall detection presets`
 
-### Wed — Media export
+### Wed — Playback copies for files the browser can't play
+Moved up from the Phase 2 backlog: a ProRes upload showed a black viewer with no message, which looks broken. Design
+in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automatically.
+- `feat(media): check whether this browser can play the upload`
+  - `MediaCapabilities.decodingInfo` from the probe's codec, profile and bit depth, `canPlayType` as a fallback; a
+    file that loads but never shows a picture (video width stays 0) also counts as unplayable.
+- `feat(api): make a frame-exact H.264 playback copy with progress and cancel`
+  - Same frame rate, frame count and start timecode as the original (a test pins the counts); up to 1080p; one job
+    at a time; counted in disk use and the stale-file sweep. Detection and exports keep using the original.
+- `feat(ui): show the playback copy's progress in the stage`
+- `feat(upload): explain BRAW and R3D, which ffmpeg can't read`
+
+### Thu — Media export
 - `feat(export): build ffmpeg arguments for media formats`
 - `feat(api): run export jobs with progress and cancel`
 - `feat(ui): add export menu and progress`
 
-### Thu — NLE export
+### Fri — NLE export
 - `feat(export): write CMX3600 EDL`
 - `feat(export): write Premiere FCP7 XML`
 - `feat(export): write DaVinci Resolve FCPXML`
@@ -181,7 +193,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
     than Resolve's. Shares the Resolve writer where the versions overlap; the exact version is confirmed by importing
     into the app (nle-formats skill).
 
-### Fri — AI detection and polish
+### Mon (overflow) — AI detection and polish
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
@@ -194,6 +206,8 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
     waveform is easier to read, especially stereo with two lanes. Keyboard-accessible (a focusable separator moved
     with the arrow keys), with sensible minimum and maximum heights, remembered per browser, and never pushing the
     page past the window (the app doesn't scroll as a page).
+
+Sprint 4 runs one day over, into the Monday after; Sprint 5 starts the day after.
 
 **Sprint review:** import each NLE export into Premiere, Resolve and Avid (manual), then `/security-review` and `/code-review`.
 
@@ -288,9 +302,7 @@ every change merged through a reviewed pull request.
 ## Phase 2 backlog
 
 Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
-cap simultaneous ffmpeg processes (Sprint 2 security review, low) · **proxies for files the browser can't play**
-(ProRes, DNxHR, MXF…; frame-exact H.264 playback copy, originals still used for detection and export; clear message
-for BRAW/R3D, which ffmpeg can't read). Design in PLAN.md §5, copy in DESIGN_SPEC.md §10.
+cap simultaneous ffmpeg processes (Sprint 2 security review, low).
 
 **Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): reuse bars between
 frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on scroll · skip
