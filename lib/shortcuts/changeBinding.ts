@@ -34,4 +34,5 @@ const changeBinding = (
   };
 };
 
+export type { BindingChange, Overrides };
 export default changeBinding;

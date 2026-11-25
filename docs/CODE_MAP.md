@@ -141,8 +141,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shortcuts**
 - `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
-- `components/shortcuts/ShortcutEditor.tsx` — The shortcut editor dialog: search, the actions grouped by area, Done.
-- `components/shortcuts/ShortcutRow.tsx` — One action in the editor with its keys, or "Not set".
 - `components/shortcuts/ComboKeys.tsx` — A combo shown as key caps with this platform's key names.
 - `components/shortcuts/OpenShortcutsContext.ts` — Opens the shortcut editor from the Settings menu.
 - `components/shortcuts/useShortcutEditor.ts` — Whether the shortcut editor is open; ? opens it from anywhere.
@@ -372,6 +370,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/findConflict.ts` — Which other action already uses a combo.
 - `lib/shortcuts/shortcutCatalog.ts` — Every reassignable action, named and grouped for the shortcut editor.
 - `lib/shortcuts/filterShortcuts.ts` — The editor's search over action names and keys.
+- `lib/shortcuts/checkRecordedCombo.ts` — A recorded key is free, taken, reserved (built in or the browser's) or risky.
+- `lib/shortcuts/decideRecordedKey.ts` — A key while recording: cancel, clear, wait for more, save or ask.
+- `lib/shortcuts/describeRecordedCheck.ts` — The wording and button for a recorded key that needs a choice.
+- `lib/shortcuts/resetBinding.ts` — Drops an action's saved change so it goes back to its defaults.
 - `lib/shortcuts/changeBinding.ts` — Sets or clears one of an action's bindings, taking the combo from its holder.
 - `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
 - `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
