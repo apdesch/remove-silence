@@ -68,7 +68,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
-- `components/player/useCurrentTime.ts` — Reads the media clock on every animation frame while playing.
+- `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
+- `components/player/tape/createTapeClock.ts` — Where the tape is, as an external store that changes once per frame.
+- `components/player/tape/createListeners.ts` — The subscribe half of an external store.
+- `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
 - `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text colour.
 - `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
@@ -213,6 +216,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
 - `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
+- `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
 - `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.
 - `lib/tape/readTotalSamples.ts` — The file's length in samples, from a range reply's Content-Range.
 - `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
