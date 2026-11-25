@@ -67,6 +67,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/drawPicture.ts` — Sizes the canvas to the stage and draws a picture centred.
 - `components/player/tape/measureStage.ts` — The stage's size in device pixels.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
+- `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
 - `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use and resumes it each play.
 - `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.

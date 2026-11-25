@@ -3,16 +3,17 @@ type PlayState = Readonly<{
   finish: Stopped;
   waitForStop: () => Promise<number>;
   moving: (rate: number) => void;
-  rate: () => number;
+  rate: () => number | null;
 }>;
 
-// The tape's rate (0 when still), and where it stopped: onStopped hears
-// every stop (handing playback back), then a waiting caller is answered.
+// The tape's rate (null when stopped; 0 is a scrub holding still), and
+// where it stopped: onStopped hears every stop (handing playback back),
+// then a waiting caller is answered.
 const createPlayState = (onStopped: Stopped): PlayState => {
-  let rate = 0;
+  let rate: number | null = null;
   const waiting: Stopped[] = [];
   const finish = (position: number) => {
-    rate = 0;
+    rate = null;
     onStopped(position);
     waiting.shift()?.(position);
   };

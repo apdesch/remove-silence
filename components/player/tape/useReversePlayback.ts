@@ -11,9 +11,10 @@ import sampleAtFrameMiddle from "@/lib/tape/sampleAtFrameMiddle";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import createTape, { type Tape } from "./createTape";
+import type { Tape } from "./createTape";
 import createTapeClock, { type TapeClock } from "./createTapeClock";
 import useReverseVideo from "./useReverseVideo";
+import useTape from "./useTape";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type ReverseSetup = Readonly<{
@@ -28,24 +29,6 @@ type ReversePlayback = Readonly<{
   clock: TapeClock;
   canvasRef: RefObject<HTMLCanvasElement | null>;
 }>;
-type TapeHook = Readonly<{
-  mediaId: string;
-  clock: TapeClock;
-  onStopped: (position: number) => void;
-}>;
-
-// One tape per open file; it only opens audio on the first J.
-const useTape = ({ mediaId, clock, onStopped }: TapeHook) => {
-  const tape = useRef<Tape | null>(null);
-  const handleStopped = useEffectEvent(onStopped);
-  useEffect(() => {
-    const created = createTape({ mediaId, clock, onStopped: handleStopped });
-    tape.current = created;
-    return () => created.close();
-  }, [mediaId, clock]);
-  return tape;
-};
-
 // Pressing Play while the tape runs stops it first, so the two never play
 // at once.
 const useStopOnPlay = (mediaRef: MediaRef, stop: () => void) => {

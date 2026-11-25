@@ -1,6 +1,5 @@
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
 import createChunkLoader, { type ChunkLoader } from "./createChunkLoader";
-import type { TapeClock } from "./createTapeClock";
 import createPlayState, { type PlayState } from "./createPlayState";
 import createTapeConnection, {
   type TapeConnection,
@@ -18,20 +17,25 @@ type Requests = Readonly<{
   next: () => number;
   isCurrent: (request: number) => boolean;
 }>;
+// Where the tape reports its motion: the shared tape clock while reversing,
+// or the scrub's own clock.
+type TapeMotion = Readonly<{
+  run: (position: number, rate: number) => void;
+}>;
 type TapeParts = Readonly<{
   loader: ChunkLoader;
   playing: PlayState;
   connection: TapeConnection;
   requests: Requests;
-  clock: TapeClock;
+  clock: TapeMotion;
 }>;
 type TapeSetup = Readonly<{
   mediaId: string;
   onStopped: (position: number) => void;
-  clock: TapeClock;
+  clock: TapeMotion;
 }>;
 
-const isMoving = (parts: TapeParts) => parts.playing.rate() !== 0;
+const isMoving = (parts: TapeParts) => parts.playing.rate() !== null;
 
 // Each play or stop is a new request, so a stop that comes while play is
 // still fetching its first chunk cancels that play.
@@ -125,7 +129,7 @@ const createTape = (setup: TapeSetup): Tape => {
     play: (position, rate) => startTape(parts, position, rate),
     stop: () => stopTape(parts),
     isPlaying: () => isMoving(parts),
-    rate: playing.rate,
+    rate: () => playing.rate() ?? 0,
     setRate: (rate) => changeRate(parts, rate),
     close: () => {
       requests.next();
@@ -134,5 +138,5 @@ const createTape = (setup: TapeSetup): Tape => {
   };
 };
 
-export type { Tape };
+export type { Tape, TapeMotion };
 export default createTape;
