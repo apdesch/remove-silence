@@ -145,7 +145,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shortcuts/ShortcutSections.tsx` — The editor's list by area, with the recording row and any choice it needs.
 - `components/shortcuts/ShortcutRow.tsx` — One action: its keys to click and record, "+", "Not set", reset.
 - `components/shortcuts/BindingButton.tsx` — One key cell; shows "Press keys…" while recording.
-- `components/shortcuts/RecordingAlert.tsx` — The inline choice under a row: Replace, Use anyway or Cancel.
 - `components/shortcuts/useRecording.ts` — Records a key for a slot: saves a free one, holds the rest for a choice.
 - `components/shortcuts/ComboKeys.tsx` — A combo shown as key caps with this platform's key names.
 - `components/shortcuts/OpenShortcutsContext.ts` — Opens the shortcut editor from the Settings menu.
@@ -169,6 +168,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
+- `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
@@ -188,6 +188,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
 - `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
 - `lib/detect/defaultDetectionValues.ts` — The sliders' starting values.
+- `lib/detect/detectionFields.ts` — The four detection sliders: ranges and wording, shared by the panel and presets.
 - `lib/detect/describeDetectionResult.ts` — The result sentence ("3 silences found", or the empty-state messages).
 - `lib/detect/defaultWindowSeconds.ts` — The loudness window length (10 ms).
 

@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-type RecordingAlertProps = {
+type InlineAlertProps = {
   message: string;
   confirmLabel: string | null;
   onConfirm: () => void;
@@ -11,9 +11,10 @@ const alertClassName = "mt-1 flex flex-wrap items-center gap-2 rounded-md border
 const confirmClassName = "rounded-md bg-primary px-2.5 py-1 text-sm text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:py-2.5";
 const cancelClassName = "rounded-md border border-border px-2.5 py-1 text-sm text-foreground hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:py-2.5";
 
-// Under a row whose new key needs a choice: Replace, Use anyway, or (for a
-// reserved key) only Cancel.
-const RecordingAlert: FC<RecordingAlertProps> = ({
+// A choice asked in place, under what it's about: a message with a confirm
+// button (Replace, Delete…) and Cancel, or Cancel alone when it can only
+// be refused.
+const InlineAlert: FC<InlineAlertProps> = ({
   message,
   confirmLabel,
   onConfirm,
@@ -32,4 +33,4 @@ const RecordingAlert: FC<RecordingAlertProps> = ({
   </div>
 );
 
-export default RecordingAlert;
+export default InlineAlert;

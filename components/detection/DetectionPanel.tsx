@@ -1,10 +1,7 @@
 import type { FC } from "react";
 import SliderField from "@/components/ui/SliderField";
-import type { StepRange } from "@/lib/clampToStep";
-import type {
-  DetectionField,
-  DetectionValues,
-} from "@/lib/detect/defaultDetectionValues";
+import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
+import detectionFields from "@/lib/detect/detectionFields";
 import describeDetectionResult from "@/lib/detect/describeDetectionResult";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
@@ -18,52 +15,6 @@ type DetectionPanelProps = {
   isCut: boolean;
 };
 
-type FieldConfig = StepRange & {
-  key: DetectionField;
-  label: string;
-  unit: string;
-  hint: string;
-};
-
-const fields: readonly FieldConfig[] = [
-  {
-    key: "thresholdDb",
-    label: "Threshold",
-    unit: "dB",
-    minimum: -80,
-    maximum: 0,
-    step: 0.5,
-    hint: "Quieter than this counts as silence.",
-  },
-  {
-    key: "preHeadFrames",
-    label: "Pre head",
-    unit: "fr",
-    minimum: 0,
-    maximum: 48,
-    step: 1,
-    hint: "Kept before speech starts.",
-  },
-  {
-    key: "postTailFrames",
-    label: "Post tail",
-    unit: "fr",
-    minimum: 0,
-    maximum: 48,
-    step: 1,
-    hint: "Kept after speech ends.",
-  },
-  {
-    key: "minimumFrames",
-    label: "Minimum to strip",
-    unit: "fr",
-    minimum: 1,
-    maximum: 240,
-    step: 1,
-    hint: "Shorter pauses are left alone.",
-  },
-];
-
 const DetectionPanel: FC<DetectionPanelProps> = ({
   values,
   onChange,
@@ -75,7 +26,7 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
 }) => (
   <div className="grid w-full content-start gap-4 self-stretch">
     <h2 className="text-sm font-semibold text-foreground">Detection</h2>
-    {fields.map(({ key, ...field }) => (
+    {detectionFields.map(({ key, ...field }) => (
       <SliderField
         key={key}
         id={key}

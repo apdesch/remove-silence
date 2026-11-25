@@ -7,7 +7,7 @@ import resetBinding from "@/lib/shortcuts/resetBinding";
 import shortcutCatalog, {
   type ShortcutSection,
 } from "@/lib/shortcuts/shortcutCatalog";
-import RecordingAlert from "./RecordingAlert";
+import InlineAlert from "@/components/ui/InlineAlert";
 import ShortcutRow from "./ShortcutRow";
 import type { KeymapStore } from "./useKeymap";
 import type { Recording } from "./useRecording";
@@ -47,7 +47,7 @@ const ShortcutSections: FC<ShortcutSectionsProps> = ({
       holder ? nameOf(holder) : "",
     );
     return (
-      <RecordingAlert
+      <InlineAlert
         {...wording}
         onConfirm={recorder.confirm}
         onCancel={recorder.cancel}

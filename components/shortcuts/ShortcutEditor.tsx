@@ -4,7 +4,7 @@ import { useState, type FC } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import filterShortcuts from "@/lib/shortcuts/filterShortcuts";
 import shortcutCatalog from "@/lib/shortcuts/shortcutCatalog";
-import RecordingAlert from "./RecordingAlert";
+import InlineAlert from "@/components/ui/InlineAlert";
 import ShortcutSections from "./ShortcutSections";
 import useKeymap from "./useKeymap";
 import useRecording from "./useRecording";
@@ -71,7 +71,7 @@ const ShortcutEditor: FC<ShortcutEditorProps> = ({ open, onOpenChange }) => {
             </button>
           </div>
           {isConfirmingReset && (
-            <RecordingAlert
+            <InlineAlert
               message="Reset every shortcut to its default?"
               confirmLabel="Reset all"
               onConfirm={() => {
