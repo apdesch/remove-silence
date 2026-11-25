@@ -22,7 +22,9 @@ import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
 import useSequencePlayback from "./useSequencePlayback";
 import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
+import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import TapeClockContext from "@/components/player/tape/TapeClockContext";
+import useScrubAudio from "@/components/player/tape/useScrubAudio";
 import useReversePlayback from "@/components/player/tape/useReversePlayback";
 
 type MediaWorkspaceProps = {
@@ -84,6 +86,11 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     rate,
     hasVideo: media.info.video !== null,
   });
+  const scrubAudio = useScrubAudio({
+    mediaRef,
+    mediaId: media.id,
+    stopReverse: reversePlayback.stopReverse,
+  });
   useWorkspaceShortcuts({
     mediaRef,
     playback,
@@ -110,57 +117,59 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   );
   return (
     <TapeClockContext value={reversePlayback.clock}>
-      <AppHeader
-        fileName={media.fileName}
-        fileActions={
-          <FileActions
-            onOpenFile={discard.requestOpen}
-            onCloseFile={discard.requestClose}
-          />
-        }
-        actions={
-          <DetectionToggle isOpen={drawer.isOpen} onToggle={drawer.toggle} />
-        }
-        history={{
-          canUndo: editor.canUndo,
-          canRedo: editor.canRedo,
-          onUndo: editor.undo,
-          onRedo: editor.redo,
-        }}
-      />
-      <WorkspaceLayout
-        video={
-          <VideoStage
-            media={media}
-            analysis={analysis}
-            mediaRef={mediaRef}
-            playback={playback}
-            sequence={sequence}
-            silences={silences ?? []}
-            reverseCanvasRef={reversePlayback.canvasRef}
-          />
-        }
-        detection={panel}
-        detectionChoice={drawer.choice}
-        timeline={
-          <Timeline
-            analysis={analysis}
-            silences={silences}
-            regions={regions}
-            cuts={cuts}
-            sequenceMode={sequenceMode}
-            onSequenceModeChange={setSequenceMode}
-            timebase={timebase}
-            totalFrames={totalFrames}
-            mediaRef={mediaRef}
-            isPlaying={playback.isPlaying}
-            trackLabel={<TrackLabel channels={channels} />}
-            onSeek={playback.seekTo}
-            onEdit={editor.edit}
-          />
-        }
-      />
-      <ConfirmDiscardDialog {...discard.dialog} />
+      <ScrubAudioContext value={scrubAudio}>
+        <AppHeader
+          fileName={media.fileName}
+          fileActions={
+            <FileActions
+              onOpenFile={discard.requestOpen}
+              onCloseFile={discard.requestClose}
+            />
+          }
+          actions={
+            <DetectionToggle isOpen={drawer.isOpen} onToggle={drawer.toggle} />
+          }
+          history={{
+            canUndo: editor.canUndo,
+            canRedo: editor.canRedo,
+            onUndo: editor.undo,
+            onRedo: editor.redo,
+          }}
+        />
+        <WorkspaceLayout
+          video={
+            <VideoStage
+              media={media}
+              analysis={analysis}
+              mediaRef={mediaRef}
+              playback={playback}
+              sequence={sequence}
+              silences={silences ?? []}
+              reverseCanvasRef={reversePlayback.canvasRef}
+            />
+          }
+          detection={panel}
+          detectionChoice={drawer.choice}
+          timeline={
+            <Timeline
+              analysis={analysis}
+              silences={silences}
+              regions={regions}
+              cuts={cuts}
+              sequenceMode={sequenceMode}
+              onSequenceModeChange={setSequenceMode}
+              timebase={timebase}
+              totalFrames={totalFrames}
+              mediaRef={mediaRef}
+              isPlaying={playback.isPlaying}
+              trackLabel={<TrackLabel channels={channels} />}
+              onSeek={playback.seekTo}
+              onEdit={editor.edit}
+            />
+          }
+        />
+        <ConfirmDiscardDialog {...discard.dialog} />
+      </ScrubAudioContext>
     </TapeClockContext>
   );
 };

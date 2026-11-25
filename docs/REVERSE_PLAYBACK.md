@@ -74,22 +74,25 @@ seconds in the direction it's moving:
 
 ## 5. Scrubbing: turning a drag into a rate
 
-While the playhead is dragged, the pointer's speed becomes the tape's rate: the drag's distance in frames since the
-last pointer event, over the time since it, in source samples per output sample.
+While the playhead is dragged, a second tape plays the audio under the pointer. Every animation frame its rate is
+set to catch up with the pointer in about 50 ms (`followPointerRate`), within ±4×:
 
 ```ts
-const smooth = (current: number, target: number, seconds: number) => {
-  const amount = 1 - Math.exp(-seconds / 0.03); // 30 ms time constant
-  return current + (target - current) * amount;
+const followPointerRate = (pointer: number, tape: number) => {
+  const rate = (pointer - tape) / (0.05 * 48_000);
+  return Math.min(Math.max(rate, -4), 4);
 };
 ```
 
-- **Smoothing** moves the rate towards the target over about 30 ms, so jerky pointer events don't become a zipper
-  noise. It runs inside the worklet, once per block.
-- **When the pointer stops, the target is 0**: the sound slows to silence like a tape under a held reel, and starts
-  again when the pointer moves. Speeds are clamped to ±4×.
-- **A drag always ends exactly on a frame**: on release the position snaps to the frame under the pointer (and to an
-  edge when snapping is on), and the media element takes over from there.
+- **Following the pointer's position, not its speed**: a fast drag plays fast, a still pointer slows the sound to
+  silence like a tape under a held reel, and the tape never drifts from where the pointer is (a rate from pointer
+  speed alone accumulates error between events).
+- **Smoothing** in the worklet moves the rate towards each target over about 30 ms, so jerky pointer events don't
+  become zipper noise.
+- **The playhead and picture follow the pointer itself**, as a silent drag does: the scrub tape is audio only, with
+  its own clock that nothing displays, so the playhead never lags the hand.
+- **A drag ends exactly on a frame**: the ruler snaps to the frame under the pointer (and to an edge when snapping is
+  on), and the scrub tape fades out. Playback and a J tape stop when a drag starts.
 
 ## 6. Handover between the element and the tape
 
@@ -200,7 +203,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | The worklet, wrapping the pure tape (`handleTapeMessage`, `advanceTape`); bundled by `pnpm worklet` (rolldown) into `public/worklets/tape.js`, since Turbopack doesn't compile worklets and the security policy blocks blob scripts | `workers/tape.worklet.ts`, `scripts/buildWorklet.ts` |
 | Audio graph, chunk loader, handover (fades are in the worklet) | `components/player/tape/*` (`createTape`, `createChunkLoader`, `useReversePlayback`) |
 | Playback clock: the tape clock, read by `useCurrentTime` through a context while the tape plays | `components/player/tape/createTapeClock.ts`, `TapeClockContext.ts` |
-| J / L shuttle, Scrub audio setting (on by default) | `useWorkspaceShortcuts`, the Playback settings group |
+| J / L shuttle, Scrub audio setting (on by default) | `createShuttle`, `components/player/tape/useScrubAudio.ts`, `useScrubDrag.ts`, the Playback settings group |
 | Video packet index (binary, cached, layout in `encodeVideoIndex`); route `GET /api/media/:id/video-index` | `lib/server/readVideoIndex.ts`, `lib/media/videoIndex/*`, `app/api/media/[id]/video-index/route.ts` |
 | Pure run planning: display order, packets and byte range for a frame, bitmap limit | `lib/reverse/sortByPresentation.ts`, `lib/reverse/planRun.ts` |
 | Reverse video: picks WebCodecs or stepping (index fetched on the tape's first play) | `components/player/tape/useReverseVideo.ts`, `fetchReverseIndex.ts` |
@@ -220,7 +223,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 9. Scrub audio on drag, with the setting.
 10. Skip silences and cuts in reverse (§9), with `findReverseJump` (already written in step 2).
 
-Built so far: steps 1–8.
+Built so far: steps 1–9.
 
 ## 12. Decisions for you
 

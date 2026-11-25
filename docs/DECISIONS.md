@@ -393,6 +393,16 @@ along with the tape (each seek decodes a frame, and lags).
 **Why:** a context reaches every display without threading a prop through layouts that don't use it, and the
 display only needs frame accuracy, which a few milliseconds of message jitter can't affect.
 
+## 49. Scrub audio follows the pointer's position on a second tape
+
+**Chose:** dragging plays audio on a second tape whose rate is set every animation frame to reach the pointer in
+about 50 ms (`followPointerRate`), within ±4×. The playhead and picture follow the pointer itself; the scrub tape
+has its own clock that nothing displays.
+**Considered:** the spec's first draft, a rate from the pointer's speed between events; driving the playhead from the
+tape clock, as J does.
+**Why:** a rate from speed alone drifts from the pointer between events, while chasing the position can't drift and
+still plays fast drags fast and stops with the hand; the playhead driven by the tape would lag the hand.
+
 ## 50. WebCodecs takes over the picture only once it has drawn
 
 **Chose:** stepping the element keeps going until the WebCodecs path draws its first picture, and a run that hasn't

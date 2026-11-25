@@ -1,15 +1,9 @@
-import {
-  useState,
-  type FC,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import type { FC, KeyboardEvent, ReactNode, RefObject } from "react";
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import getPointerFraction from "@/components/ui/getPointerFraction";
 import PlayheadMarker from "./PlayheadMarker";
+import useScrubDrag from "./tape/useScrubDrag";
 import useCurrentTime from "./useCurrentTime";
 
 type WaveformScrubberProps = {
@@ -42,18 +36,12 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
   playedLayer,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
-  const [isScrubbing, setIsScrubbing] = useState(false);
   const percent = getProgressPercent(currentTime, durationSeconds);
-
-  const seekToPointer = (event: PointerEvent<HTMLDivElement>) => {
-    onSeek(getPointerFraction(event) * durationSeconds);
-  };
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setIsScrubbing(true);
-    seekToPointer(event);
-  };
+  const drag = useScrubDrag((event) => {
+    const seconds = getPointerFraction(event) * durationSeconds;
+    onSeek(seconds);
+    return seconds;
+  });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = keySteps[event.key];
@@ -74,10 +62,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
       aria-valuemax={Math.round(durationSeconds)}
       aria-valuenow={Math.round(currentTime)}
       aria-valuetext={formatPlaybackTime(currentTime, timebase)}
-      onPointerDown={handlePointerDown}
-      onPointerMove={(event) => isScrubbing && seekToPointer(event)}
-      onPointerUp={() => setIsScrubbing(false)}
-      onPointerCancel={() => setIsScrubbing(false)}
+      {...drag}
       onKeyDown={handleKeyDown}
       data-keeps-selection
       className={scrubberClassName}

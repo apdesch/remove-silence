@@ -368,7 +368,7 @@ never as a control that does nothing yet.
 |---|---|---|
 | Follow while playing: Scroll at ¾ / Fixed playhead / Off | Settings menu, Playback | Scroll at ¾ |
 | Hover playhead | Settings menu, Playback | Off |
-| Scrub audio (arrives with reverse playback) | Settings menu, Playback | On |
+| Scrub audio | Settings menu, Playback | On |
 | Snapping | Magnet toggle beside the zoom buttons | On |
 | Skip silences (arrives with skip-silence preview) | Toggle beside the transport | Off |
 
@@ -404,8 +404,8 @@ during a drag ignores snapping.
 snapping), through `frameMiddleSeconds`, the same helper frame stepping uses. Seeking to a frame's very start can come
 back a hair early (2.05 s stored as 2.0499…) and show the frame before.
 
-**Scrub audio.** Added with the reverse playback commit, since the `AudioWorklet` makes the drag audible
-(`REVERSE_PLAYBACK.md`). Until then, dragging the ruler seeks silently.
+**Scrub audio.** Dragging the ruler or the stage waveform (`useScrubDrag`) also plays the audio under the pointer
+on a second tape that follows it (`REVERSE_PLAYBACK.md` §5); with the setting off, a drag seeks silently.
 
 **Tests.** Unit tests pin `getFollowScroll` (each mode, both clamps, the out-of-view case), `snapFrame` (inside, at
 and past the tolerance; nearest of two) and `parsePlaybackSettings` (junk falls back). E2E: zoomed-in playback keeps

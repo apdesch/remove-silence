@@ -1,4 +1,5 @@
-import { useState, type PointerEvent } from "react";
+import type { PointerEvent } from "react";
+import useScrubDrag from "@/components/player/tape/useScrubDrag";
 import getPointerFraction from "@/components/ui/getPointerFraction";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
@@ -15,25 +16,22 @@ type RulerScrub = {
 };
 type RulerEvent = PointerEvent<HTMLDivElement>;
 
+const toSeekSeconds = (ruler: RulerScrub, event: RulerEvent) => {
+  const { sequence, snapEdges, snapTo, rate } = ruler;
+  const frame = getPointerFraction(event) * sequence.totalFrames;
+  const snapped = snapTo(frame, snapEdges, event.shiftKey);
+  const source = sequenceToSource(sequence, Math.floor(snapped));
+  return frameMiddleSeconds(source, rate);
+};
+
+// Dragging the ruler moves the playhead, and with Scrub audio on plays
+// the audio under it at the drag's speed.
 const useRulerScrub = (ruler: RulerScrub) => {
-  const { sequence, snapEdges, snapTo, rate, onSeek } = ruler;
-  const [isScrubbing, setIsScrubbing] = useState(false);
-  const seekToPointer = (event: RulerEvent) => {
-    const frame = getPointerFraction(event) * sequence.totalFrames;
-    const snapped = snapTo(frame, snapEdges, event.shiftKey);
-    const source = sequenceToSource(sequence, Math.floor(snapped));
-    onSeek(frameMiddleSeconds(source, rate));
-  };
-  return {
-    onPointerDown: (event: RulerEvent) => {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      setIsScrubbing(true);
-      seekToPointer(event);
-    },
-    onPointerMove: (event: RulerEvent) => isScrubbing && seekToPointer(event),
-    onPointerUp: () => setIsScrubbing(false),
-    onPointerCancel: () => setIsScrubbing(false),
-  };
+  return useScrubDrag((event) => {
+    const seconds = toSeekSeconds(ruler, event);
+    ruler.onSeek(seconds);
+    return seconds;
+  });
 };
 
 export default useRulerScrub;

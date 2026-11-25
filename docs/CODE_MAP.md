@@ -69,6 +69,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
 - `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then a tape follows the pointer.
+- `components/player/tape/useScrubDrag.ts` — A held pointer seeks on every move and, with Scrub audio on, scrubs.
 - `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
 - `components/player/tape/createScrubber.ts` — Steers the scrub tape towards the pointer every animation frame.
 - `components/player/tape/createScrubClock.ts` — The scrub tape's own clock: where it is now, in samples.
