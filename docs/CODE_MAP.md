@@ -189,6 +189,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
 - `lib/detect/defaultDetectionValues.ts` — The sliders' starting values.
 - `lib/detect/detectionFields.ts` — The four detection sliders: ranges and wording, shared by the panel and presets.
+- `lib/presets/parseDetectionPresets.ts` — Saved presets read back: broken entries dropped, values clamped, at most 20.
+- `lib/presets/savePreset.ts` — Replaces a preset with the same name, or adds one.
+- `lib/presets/findMatchingPreset.ts` — The preset the sliders are on, if any.
+- `lib/presets/decideSaveName.ts` — What saving under a name does: save, ask to replace, full, or refuse.
+- `lib/presets/presetLimits.ts` — At most 20 presets, names up to 40 characters.
 - `lib/detect/describeDetectionResult.ts` — The result sentence ("3 silences found", or the empty-state messages).
 - `lib/detect/defaultWindowSeconds.ts` — The loudness window length (10 ms).
 
