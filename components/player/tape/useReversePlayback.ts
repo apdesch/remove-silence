@@ -13,6 +13,7 @@ import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import createTape, { type Tape } from "./createTape";
 import createTapeClock, { type TapeClock } from "./createTapeClock";
+import useSteppedVideo from "./useSteppedVideo";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type ReverseSetup = Readonly<{
@@ -107,6 +108,7 @@ const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
     return ((await tape.current?.stop()) ?? null) !== null;
   };
   useStopOnPlay(mediaRef, () => void stopReverse());
+  useSteppedVideo(mediaRef, clock);
   return { reverse, stopReverse, clock };
 };
 

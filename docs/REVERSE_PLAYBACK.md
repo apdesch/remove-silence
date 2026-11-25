@@ -205,7 +205,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Pure run planning: packets and byte range for a frame, bitmap limit | `lib/reverse/*` |
 | Reverse video: picks WebCodecs or stepping | `components/player/useReverseVideo.ts` |
 | WebCodecs decoding into bitmaps; the canvas over the video | `components/player/useDecodedReverse.ts`, `components/player/ReverseCanvas.tsx` |
-| The stepping fallback | `components/player/useSteppedReverse.ts` |
+| The stepping fallback (built first, so reverse always has a picture) | `components/player/tape/useSteppedVideo.ts` |
 
 **Build order**, one reviewed commit each:
 1. The scrub audio and its byte-range route (with exact-sample tests).
@@ -217,6 +217,9 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 7. `lib/reverse` run planning and its tests.
 8. WebCodecs reverse video on the canvas, falling back to stepping; browser tests for both paths.
 9. Scrub audio on drag, with the setting.
+10. Skip silences and cuts in reverse (§9), with `findReverseJump` (already written in step 2).
+
+Built so far: steps 1–5.
 
 ## 12. Decisions for you
 

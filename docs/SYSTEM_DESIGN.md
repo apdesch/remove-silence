@@ -220,6 +220,7 @@ flowchart LR
   Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
   Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]
   Clock --> Displays["timecode, playheads,<br/>silence stepper"]
+  Clock -- "each new frame,<br/>unless a seek is pending" --> Stepped["useSteppedVideo<br/>seek the element"]
 ```
 
 The tape clock anchors on each position report (about 30 a second) and moves at the tape's rate in between,
