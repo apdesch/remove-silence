@@ -185,6 +185,10 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
+- `feat(playback): slow shuttle with Shift+J and Shift+L`
+  - Shift+J plays backwards and Shift+L forwards at half speed (0.5×) for listening closely, as a slow step below the
+    J/L ladder. To decide then: whether holding K while tapping J or L also plays slowly, as in some NLEs, and
+    whether repeated Shift presses step down further (0.25×).
 - `feat(timeline): resize the timeline by dragging its top edge`
   - A drag handle on the boundary between the stage and the timeline makes the timeline taller or shorter, so the
     waveform is easier to read, especially stereo with two lanes. Keyboard-accessible (a focusable separator moved
