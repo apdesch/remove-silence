@@ -141,6 +141,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shortcuts**
 - `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
+- `components/shortcuts/ShortcutEditor.tsx` — The shortcut editor dialog: search, Reset all, the list, Done.
+- `components/shortcuts/ShortcutSections.tsx` — The editor's list by area, with the recording row and any choice it needs.
+- `components/shortcuts/ShortcutRow.tsx` — One action: its keys to click and record, "+", "Not set", reset.
+- `components/shortcuts/BindingButton.tsx` — One key cell; shows "Press keys…" while recording.
+- `components/shortcuts/RecordingAlert.tsx` — The inline choice under a row: Replace, Use anyway or Cancel.
+- `components/shortcuts/useRecording.ts` — Records a key for a slot: saves a free one, holds the rest for a choice.
 - `components/shortcuts/ComboKeys.tsx` — A combo shown as key caps with this platform's key names.
 - `components/shortcuts/OpenShortcutsContext.ts` — Opens the shortcut editor from the Settings menu.
 - `components/shortcuts/useShortcutEditor.ts` — Whether the shortcut editor is open; ? opens it from anywhere.

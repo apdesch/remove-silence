@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
+import type { Overrides } from "@/lib/shortcuts/changeBinding";
 import type { Keymap } from "@/lib/shortcuts/resolveKeymap";
 import readKeymap from "./readKeymap";
 import readStoredShortcuts from "./readStoredShortcuts";
 import shortcutsStorageKey from "./shortcutsStorageKey";
 
-type Overrides = Readonly<Record<string, readonly string[]>>;
 type KeymapStore = Readonly<{
   keymap: Keymap;
   overrides: Overrides;
@@ -52,4 +52,5 @@ const useKeymap = (): KeymapStore => {
   return { keymap, overrides: parseOverrides(stored), saveOverrides };
 };
 
+export type { KeymapStore };
 export default useKeymap;

@@ -271,8 +271,9 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
   layout. Labels are shown with OS-appropriate names and arrow glyphs.
 - **Storage**: only the differences from the defaults are saved (localStorage, versioned key). On load they're validated
   with zod: unknown actions, malformed combos or new conflicts are dropped, falling back to that action's default. A corrupt
-  store resets to defaults with a toast.
-- **Reset**: per row (reset icon, only when changed) and "Reset all" (asks to confirm; one undo-able toast "Shortcuts reset").
+  store quietly falls back to the defaults (the app has no toasts yet).
+- **Reset**: per row (reset icon, only when changed) and "Reset all" (asks to confirm inline: "Reset every shortcut to its
+  default?").
 - Touch-only devices: the editor is still reachable (read-only list) with a note that a hardware keyboard is needed to record.
 
 **Accessibility**: the recording cell announces "Recording shortcut for Zoom to fit. Press keys, Escape to cancel" via
