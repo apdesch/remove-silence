@@ -185,6 +185,11 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
+- `feat(timeline): resize the timeline by dragging its top edge`
+  - A drag handle on the boundary between the stage and the timeline makes the timeline taller or shorter, so the
+    waveform is easier to read, especially stereo with two lanes. Keyboard-accessible (a focusable separator moved
+    with the arrow keys), with sensible minimum and maximum heights, remembered per browser, and never pushing the
+    page past the window (the app doesn't scroll as a page).
 
 **Sprint review:** import each NLE export into Premiere, Resolve and Avid (manual), then `/security-review` and `/code-review`.
 
