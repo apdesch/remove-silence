@@ -441,3 +441,10 @@ during playback an error, or a load with `videoWidth` 0, overrules a "yes". Cons
 coarse: it answers "maybe" for most codec strings) and waiting for the element alone (Chrome raises no error for
 ProRes, and we'd only know after loading). Why: the probe answer is instant and precise, and the element check catches
 browsers that claim a codec they can't draw (Chromium's H.264 4:4:4).
+
+**The playback copy proves it's frame-exact.** ffmpeg keeps every frame (`-fps_mode passthrough`), and after the
+encode the copy's packets are counted against the original's; a mismatch throws the copy away. Encoders: VideoToolbox
+on macOS or NVENC elsewhere, falling back to libx264, since a missing encoder fails within a second. Considered: VAAPI
+and Quick Sync (each needs device setup and upload filters that differ per machine) and listing `ffmpeg -encoders`
+first (NVENC is listed even without an NVIDIA card). Why: a cheap check beats trusting the encoder, and two hardware
+paths cover most editing machines without per-device setup.

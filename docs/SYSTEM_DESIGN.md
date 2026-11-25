@@ -218,6 +218,22 @@ flowchart LR
   Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
 ```
 
+### The playback copy
+
+```mermaid
+flowchart LR
+  Source["source<br/>(the original)"] --> Count["countVideoPackets<br/>original's frames"]
+  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames, ≤1080p,<br/>keyframe each second, AAC, +faststart"]
+  Encode -- "fails (no GPU)" --> Software["libx264"]
+  Encode & Software -- "frame=N" --> Progress["progress = N / frames"]
+  Encode & Software --> Check{"copy's frames<br/>= original's?"}
+  Check -- No --> Discard["delete the partial file"]
+  Check -- Yes --> Keep["rename to playback.mp4"]
+```
+
+The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
+over. Detection and exports never read the copy.
+
 ### Reverse playback (the tape)
 
 J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backwards
