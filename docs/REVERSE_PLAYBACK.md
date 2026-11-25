@@ -201,7 +201,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Audio graph, chunk loader, handover (fades are in the worklet) | `components/player/tape/*` (`createTape`, `createChunkLoader`, `useReversePlayback`) |
 | Playback clock: the tape clock, read by `useCurrentTime` through a context while the tape plays | `components/player/tape/createTapeClock.ts`, `TapeClockContext.ts` |
 | J / L shuttle, Scrub audio setting (on by default) | `useWorkspaceShortcuts`, the Playback settings group |
-| Video packet index (binary, cached); route `GET /api/media/:id/video-index` | `lib/server/readVideoIndex.ts`, `app/api/media/[id]/video-index/route.ts` |
+| Video packet index (binary, cached, layout in `encodeVideoIndex`); route `GET /api/media/:id/video-index` | `lib/server/readVideoIndex.ts`, `lib/media/videoIndex/*`, `app/api/media/[id]/video-index/route.ts` |
 | Pure run planning: packets and byte range for a frame, bitmap limit | `lib/reverse/*` |
 | Reverse video: picks WebCodecs or stepping | `components/player/useReverseVideo.ts` |
 | WebCodecs decoding into bitmaps; the canvas over the video | `components/player/useDecodedReverse.ts`, `components/player/ReverseCanvas.tsx` |
@@ -215,11 +215,12 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 5. Shuttle speeds (J/L repeated) and reverse video by stepping (the fallback, first, so reverse always works).
 6. The video packet index and its route (with tests against the fixture's frames and keyframes).
 7. `lib/reverse` run planning and its tests.
-8. WebCodecs reverse video on the canvas, falling back to stepping; browser tests for both paths.
+8. WebCodecs reverse video on the canvas, falling back to stepping; browser tests for both paths. Needs a 4:2:0
+   H.264 test video: the current fixture is High 4:4:4, which browsers' decoders usually reject.
 9. Scrub audio on drag, with the setting.
 10. Skip silences and cuts in reverse (§9), with `findReverseJump` (already written in step 2).
 
-Built so far: steps 1–5.
+Built so far: steps 1–6.
 
 ## 12. Decisions for you
 
