@@ -363,6 +363,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/comboFromPress.ts` — The combo a key press stands for.
 - `lib/shortcuts/getComboLabelParts.ts` — A combo as display labels (⌘ on Mac, Ctrl elsewhere).
 - `lib/shortcuts/findConflict.ts` — Which other action already uses a combo.
+- `lib/shortcuts/shortcutCatalog.ts` — Every reassignable action, named and grouped for the shortcut editor.
+- `lib/shortcuts/filterShortcuts.ts` — The editor's search over action names and keys.
 - `lib/shortcuts/changeBinding.ts` — Sets or clears one of an action's bindings, taking the combo from its holder.
 - `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
 - `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
