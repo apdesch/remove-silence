@@ -1,4 +1,7 @@
 import type { RefObject } from "react";
+import type {
+  ReversePlayback,
+} from "@/components/player/tape/useReversePlayback";
 import type { Playback } from "@/components/player/usePlayback";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
@@ -13,6 +16,7 @@ import findSilenceStep from "@/lib/timeline/findSilenceStep";
 type WorkspaceShortcuts = Readonly<{
   mediaRef: RefObject<HTMLMediaElement | null>;
   playback: Playback;
+  reversePlayback: ReversePlayback;
   rate: FrameRate;
   totalFrames: number;
   silences: readonly FrameRange[];
@@ -35,14 +39,35 @@ const createSeeks = (shortcuts: WorkspaceShortcuts) => {
   return { seekToFrame, step };
 };
 
+// J plays backwards on the tape; K, L and Space stop it first, handing
+// playback back to the media element at the frame it stopped in.
+const createShuttle = (shortcuts: WorkspaceShortcuts) => {
+  const { mediaRef, playback, reversePlayback } = shortcuts;
+  const { reverse, stopReverse } = reversePlayback;
+  const play = () => void mediaRef.current?.play().catch(() => null);
+  return {
+    reverse,
+    stop: () => {
+      mediaRef.current?.pause();
+      void stopReverse();
+    },
+    forward: () => void stopReverse().then(play),
+    playPause: () => void stopReverse().then((wasReversing) => {
+      if (!wasReversing) playback.togglePlay();
+    }),
+  };
+};
+
 const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
-  const { mediaRef, playback, rate, totalFrames } = shortcuts;
+  const { playback, rate, totalFrames } = shortcuts;
   const { seekToFrame, step } = createSeeks(shortcuts);
+  const shuttle = createShuttle(shortcuts);
   const second = Math.round(toFramesPerSecond(rate));
   return new Map([
-    ["playPause", playback.togglePlay],
-    ["shuttleStop", () => mediaRef.current?.pause()],
-    ["shuttleForward", () => void mediaRef.current?.play().catch(() => null)],
+    ["playPause", shuttle.playPause],
+    ["shuttleReverse", shuttle.reverse],
+    ["shuttleStop", shuttle.stop],
+    ["shuttleForward", shuttle.forward],
     ["stepBack", () => playback.stepFrames(-1)],
     ["stepForward", () => playback.stepFrames(1)],
     ["secondBack", () => playback.stepFrames(-second)],

@@ -201,6 +201,24 @@ flowchart LR
   Seek --> Element
 ```
 
+### Reverse playback (the tape)
+
+J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backwards
+(`REVERSE_PLAYBACK.md`). K, L, Space or Play hand it back at the frame where the tape stopped.
+
+```mermaid
+flowchart LR
+  J["J"] --> Reverse["useReversePlayback<br/>pause element, start at the<br/>frame's middle sample"]
+  Reverse --> Tape["createTape<br/>open graph on first use"]
+  Tape --> Loader["createChunkLoader<br/>planChunks around the tape"]
+  Loader -- "GET /api/media/:id/scrub<br/>byte ranges" --> Server["scrub.pcm<br/>decoded on first use"]
+  Loader -- "load / drop chunks" --> Worklet["tape worklet<br/>handleTapeMessage, advanceTape"]
+  Tape -- "play / stop" --> Worklet
+  Worklet -- "held, position, stopped" --> Tape
+  Stop["K, L, Space, Play"] --> Reverse
+  Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
+```
+
 Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
 steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbour. After a cut the
 timecode, ruler and playhead show sequence time (`TIMELINE.md` §11a).

@@ -22,6 +22,7 @@ import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
 import useSequencePlayback from "./useSequencePlayback";
 import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
+import useReversePlayback from "@/components/player/tape/useReversePlayback";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
@@ -76,9 +77,15 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
+  const reversePlayback = useReversePlayback({
+    mediaRef,
+    mediaId: media.id,
+    rate,
+  });
   useWorkspaceShortcuts({
     mediaRef,
     playback,
+    reversePlayback,
     rate,
     totalFrames,
     silences: silences ?? [],
