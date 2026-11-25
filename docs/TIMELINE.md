@@ -377,7 +377,8 @@ the visible width. One pure function, `getFollowScroll`, returns the new `s` or 
 `0 … contentWidth − W`:
 
 - Scroll at ¾: when `x − s > 0.75 W`, `s = x − 0.75 W`. When the playhead is out of view behind (after a seek),
-  `s = x − 0.25 W`.
+  `s = x − 0.25 W`. Playing backwards (J) mirrors it: when `x − s < 0.25 W`, `s = x − 0.25 W`, and a playhead out of
+  view ahead is brought to ¾. Following also runs while the tape plays, not only the media element.
 - Fixed playhead: `s = x − 0.5 W`. At the very start and end the clamp wins, so the playhead moves there, as in NLEs.
   `x` is rounded to a whole pixel and the playhead line is placed at that same `x`, so a fixed playhead stays on one
   pixel instead of wobbling by rounding.

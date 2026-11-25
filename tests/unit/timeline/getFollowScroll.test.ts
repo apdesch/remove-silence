@@ -5,6 +5,7 @@ import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 const scrollMode: FollowMode = "scroll";
 const base = {
   mode: scrollMode,
+  direction: 1,
   playheadX: 0,
   scrollLeft: 0,
   viewWidth: 1000,
@@ -36,5 +37,12 @@ describe("getFollowScroll", () => {
     const mode: FollowMode = "off";
     const off = { ...base, mode };
     expect(getFollowScroll({ ...off, playheadX: 3900 })).toBeNull();
+  });
+
+  it("mirrors it backwards: kept a quarter in from the left", () => {
+    const back = { ...base, direction: -1, scrollLeft: 1000 };
+    expect(getFollowScroll({ ...back, playheadX: 1250 })).toBeNull();
+    expect(getFollowScroll({ ...back, playheadX: 1249 })).toBe(999);
+    expect(getFollowScroll({ ...back, playheadX: 2500 })).toBe(1750);
   });
 });

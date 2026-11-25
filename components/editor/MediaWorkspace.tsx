@@ -25,6 +25,7 @@ import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
 import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import useScrubAudio from "@/components/player/tape/useScrubAudio";
+import withTapeStops from "@/components/player/tape/withTapeStops";
 import useReversePlayback from "@/components/player/tape/useReversePlayback";
 
 type MediaWorkspaceProps = {
@@ -92,6 +93,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     hasVideo: media.info.video !== null,
     jumps,
   });
+  const steeredPlayback = withTapeStops(playback, reversePlayback.stopReverse);
   const scrubAudio = useScrubAudio({
     mediaRef,
     mediaId: media.id,
@@ -99,7 +101,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   useWorkspaceShortcuts({
     mediaRef,
-    playback: playback,
+    playback: steeredPlayback,
     reversePlayback,
     rate,
     totalFrames,
@@ -148,7 +150,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               media={media}
               analysis={analysis}
               mediaRef={mediaRef}
-              playback={playback}
+              playback={steeredPlayback}
               sequence={sequence}
               silences={silences ?? []}
               reverseCanvasRef={reversePlayback.canvasRef}
@@ -169,7 +171,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               mediaRef={mediaRef}
               isPlaying={playback.isPlaying}
               trackLabel={<TrackLabel channels={channels} />}
-              onSeek={playback.seekTo}
+              onSeek={steeredPlayback.seekTo}
               onEdit={editor.edit}
             />
           }

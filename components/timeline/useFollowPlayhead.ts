@@ -74,21 +74,33 @@ type FollowPlayhead = Readonly<{
   mode: FollowMode;
 }>;
 
+type Place = Readonly<{
+  mode: FollowMode;
+  direction: number;
+  playheadX: number;
+}>;
+
+const nextScroll = (element: HTMLDivElement, place: Place) => {
+  return getFollowScroll({
+    ...place,
+    scrollLeft: element.scrollLeft,
+    viewWidth: element.clientWidth,
+    contentWidth: element.scrollWidth,
+  });
+};
+
 const useFollowPlayhead = (follow: FollowPlayhead) => {
   const { scrollRef, playheadX, isPlaying, mode } = follow;
   const isPaused = usePauseOnManualScroll(scrollRef, isPlaying);
   const isHeld = useHeldPointer(scrollRef);
+  const previousX = useRef(playheadX);
   useLayoutEffect(() => {
+    const direction = playheadX < previousX.current ? -1 : 1;
+    previousX.current = playheadX;
     const element = scrollRef.current;
     const isWaiting = isPaused.current || isHeld.current;
     if (!element || !isPlaying || isWaiting) return;
-    const next = getFollowScroll({
-      mode,
-      playheadX,
-      scrollLeft: element.scrollLeft,
-      viewWidth: element.clientWidth,
-      contentWidth: element.scrollWidth,
-    });
+    const next = nextScroll(element, { mode, direction, playheadX });
     if (next !== null) element.scrollLeft = next;
   }, [scrollRef, playheadX, isPlaying, mode, isPaused, isHeld]);
 };

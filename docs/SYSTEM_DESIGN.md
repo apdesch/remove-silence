@@ -223,6 +223,8 @@ flowchart LR
   Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
   Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]
   Clock --> Displays["timecode, playheads,<br/>silence stepper"]
+  Clock -- "while J plays" --> Jumps["useReverseJumps<br/>jump back over removed<br/>material, or mute in gaps"]
+  Jumps --> Tape
   Clock --> Chooser{"useReverseVideo<br/>WebCodecs can decode<br/>this file?"}
   Chooser -- "yes" --> Decoded["useDecodedVideo<br/>runs decoded forwards,<br/>drawn backwards on ReverseCanvas"]
   Decoded -- "packets by byte range" --> Index["/api/media/:id/video-index<br/>+ /api/media/:id"]

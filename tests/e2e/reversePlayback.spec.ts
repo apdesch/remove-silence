@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import audioTimecodeSeconds from "./audioTimecodeSeconds";
 import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
+import recordTapeMessages from "./recordTapeMessages";
 
 test("J plays backwards and K hands back where it stopped", async ({
   page,
@@ -79,30 +79,24 @@ const seekToMiddle = async (page: Page) => {
 };
 
 test("J again speeds up the reverse, gently", async ({ page }) => {
+  const readTapeMessages = await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await seekToMiddle(page);
   const timecode = page.getByLabel("Current timecode");
-  const seconds = async () => {
-    return audioTimecodeSeconds((await timecode.textContent()) ?? "");
-  };
-  const travel = async () => {
-    const from = await seconds();
-    await page.waitForTimeout(500);
-    return from - (await seconds());
-  };
   const before = (await timecode.textContent()) ?? "";
   await page.keyboard.press("j");
   await expect(timecode).not.toHaveText(before);
-  await page.waitForTimeout(200);
-  const single = await travel();
   await page.keyboard.press("j");
-  await page.waitForTimeout(200);
-  const faster = await travel();
+  await page.keyboard.press("j");
+  const rates = async () => {
+    const messages = await readTapeMessages();
+    return messages.flatMap((message) => {
+      return message.type === "rate" ? [message.rate] : [];
+    });
+  };
+  // As in Resolve: 1.25×, then 1.5×, rather than doubling.
+  await expect.poll(rates).toEqual([-1.25, -1.5]);
   await page.keyboard.press("k");
-  expect(single).toBeGreaterThan(0.3);
-  // The second press is 1.25×, as in Resolve.
-  expect(faster).toBeGreaterThan(single * 1.12);
-  expect(faster).toBeLessThan(single * 1.45);
 });
 
 test("L again speeds up forward play, K goes back to 1×", async ({
@@ -130,5 +124,91 @@ test("the picture steps backwards with the tape", async ({ page }) => {
   const start = await readMediaTime(page);
   await page.keyboard.press("j");
   await expect.poll(() => readMediaTime(page)).toBeLessThan(start - 0.3);
+  await page.keyboard.press("k");
+});
+
+test("J skips silences removed by a ripple cut", async ({ page }) => {
+  const readTapeMessages = await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.getByRole("button", { name: "Ripple delete" }).click();
+  const secondClip = page.getByRole("button", { name: /^Clip 2/ });
+  const box = await secondClip.boundingBox();
+  if (!box) throw new Error("clip is not visible");
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const canvas = await timeline.locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  // A little way into the second clip, so J soon reaches the cut.
+  await page.mouse.click(box.x + 12, canvas.y + 10);
+  await page.keyboard.press("j");
+  const reversePlays = async () => {
+    const messages = await readTapeMessages();
+    return messages.filter((message) => {
+      return message.type === "play" && (message.rate ?? 0) < 0;
+    }).length;
+  };
+  // The first play starts J; the next is the jump over the removed silence.
+  await expect.poll(reversePlays, { timeout: 5000 }).toBeGreaterThan(1);
+  await page.keyboard.press("k");
+});
+
+test("seeking while J plays stops the tape there", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await seekToMiddle(page);
+  const timecode = page.getByLabel("Current timecode");
+  const before = (await timecode.textContent()) ?? "";
+  await page.keyboard.press("j");
+  await expect(timecode).not.toHaveText(before);
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const canvas = await timeline.locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  await page.mouse.click(canvas.x + canvas.width * 0.2, canvas.y + 10);
+  await expect.poll(() => readMediaTime(page)).toBeLessThan(3);
+  const landed = await readMediaTime(page);
+  await page.waitForTimeout(400);
+  expect(await readMediaTime(page)).toBe(landed);
+});
+
+test("a zoomed timeline follows the playhead back during J", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  for (let press = 0; press < 3; press += 1) await zoomIn.click();
+  const playhead = page.getByTestId("timeline-playhead");
+  const scroller = playhead.locator(
+    "xpath=ancestor::*[@data-timeline-scroller]",
+  );
+  await scroller.evaluate((element) => {
+    element.scrollTo({ left: element.scrollWidth / 2 });
+  });
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const canvas = await timeline.locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  await page.mouse.click(canvas.x + canvas.width * 0.3, canvas.y + 10);
+  const scrolled = () => scroller.evaluate((element) => element.scrollLeft);
+  const start = await scrolled();
+  await page.keyboard.press("j");
+  await expect.poll(scrolled, { timeout: 5000 }).toBeLessThan(start - 20);
+  await page.keyboard.press("k");
+});
+
+test("J tapped quickly before the tape starts still speeds up", async ({
+  page,
+}) => {
+  const readTapeMessages = await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await seekToMiddle(page);
+  await page.keyboard.press("j");
+  await page.keyboard.press("j");
+  await page.keyboard.press("j");
+  const finalRate = async () => {
+    const messages = await readTapeMessages();
+    const rates = messages.flatMap((message) => {
+      const isRate = message.type === "play" || message.type === "rate";
+      return isRate ? [message.rate] : [];
+    });
+    return rates.at(-1);
+  };
+  await expect.poll(finalRate).toBe(-1.5);
   await page.keyboard.press("k");
 });

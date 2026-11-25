@@ -168,9 +168,13 @@ timecode, the playheads, the silence stepper and Skip silences all read the cloc
 
 ## 9. Skip silences and cut sequences in reverse
 
-The tape respects what playback plays (§11a of `TIMELINE.md`): playing backwards into removed material jumps to the
-end of the previous kept range, mirroring the forward rule; reaching the start stops (or, with Loop, jumps to the
-last range's end).
+The tape respects what playback plays (§11a of `TIMELINE.md`), checked each time the tape clock moves
+(`findReverseAction`, `useReverseJumps`): playing backwards into removed material jumps to the last frame of the
+previous kept range (the worklet fades out and back in), mirroring the forward rule; with gaps left it mutes outside
+the clips instead; reaching the start stops (or, with Loop, jumps to the last range's end).
+
+Seeking or stepping while the tape plays stops it first (`withTapeStops`), and a zoomed timeline follows the
+playhead back, keeping it a quarter of the way in from the left.
 
 ## 10. Testing it
 
@@ -218,7 +222,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 9. Scrub audio on drag, with the setting.
 10. Skip silences and cuts in reverse (§9), with `findReverseJump` (already written in step 2).
 
-Built so far: steps 1–9.
+Built so far: steps 1–10.
 
 ## 12. Decisions for you
 

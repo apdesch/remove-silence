@@ -1,5 +1,6 @@
 import type { FC, RefObject } from "react";
 import PlayheadMarker from "@/components/player/PlayheadMarker";
+import useIsTapeRunning from "@/components/player/tape/useIsTapeRunning";
 import useCurrentTime from "@/components/player/useCurrentTime";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 import type { Sequence } from "@/lib/timeline/buildSequence";
@@ -29,6 +30,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   followMode,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
+  const isTapeRunning = useIsTapeRunning();
   const frame = sourceToSequence(sequence, currentTime * framesPerSecond);
   const isPlaceable = sequence.totalFrames > 0 && Number.isFinite(frame);
   const share = isPlaceable ? frame / sequence.totalFrames : 0;
@@ -40,7 +42,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   useFollowPlayhead({
     scrollRef,
     playheadX,
-    isPlaying: isPlaying && isMeasured,
+    isPlaying: (isPlaying || isTapeRunning) && isMeasured,
     mode: followMode,
   });
   return (
