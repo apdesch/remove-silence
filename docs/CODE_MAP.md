@@ -68,6 +68,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/measureStage.ts` — The stage's size in device pixels.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
+- `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then a tape follows the pointer.
+- `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
+- `components/player/tape/createScrubber.ts` — Steers the scrub tape towards the pointer every animation frame.
+- `components/player/tape/createScrubClock.ts` — The scrub tape's own clock: where it is now, in samples.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
 - `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use and resumes it each play.
 - `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.
@@ -238,6 +242,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
 - `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
+- `lib/tape/followPointerRate.ts` — The rate that brings the scrub tape to the pointer in about 50 ms, within ±4×.
 - `lib/tape/nextShuttleRate.ts` — J and L speeds: 1× from still or the other way, doubling up to 4×.
 - `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
 - `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.
