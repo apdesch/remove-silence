@@ -210,16 +210,20 @@ flowchart LR
 ### Can this browser play it?
 
 Some uploads load without an error yet show no picture (ProRes in Chrome), so the stage asks before playback and
-watches during it. Unplayable video gets a message now and a playback copy next (PLAN §5); detection and export always
-read the original.
+watches during it. Unplayable video gets a playback copy automatically (PLAN §5); detection and export always read the
+original.
 
 ```mermaid
 flowchart LR
   Probe["Upload info<br/>codec, profile, level,<br/>bit depth, tag"] --> Query["toDecodingQuery<br/>video/mp4; codecs=avc1.640029"]
   Query -- "no query<br/>(DNxHD, MPEG-2…)" --> Unplayable
   Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
-  Ask -- "not supported" --> Unplayable["UnplayableMessage<br/>This browser can’t play ProRes 422 HQ video."]
+  Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
   Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
+  Unplayable -- "queued, running" --> Progress["PlaybackCopyMessage<br/>Making a playback copy… 42%<br/>Cancel"]
+  Unplayable -- "failed, cancelled" --> Retry["The playback copy couldn’t be made.<br/>Try again"]
+  Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
+  Swap --> Element
 ```
 
 ### The playback copy

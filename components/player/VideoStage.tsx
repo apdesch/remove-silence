@@ -7,9 +7,11 @@ import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import AudioWaveform from "./AudioWaveform";
 import ReverseCanvas from "./ReverseCanvas";
 import Transport from "./Transport";
-import UnplayableMessage from "./UnplayableMessage";
+import PlaybackCopyMessage from "./PlaybackCopyMessage";
+import useCopySource from "./useCopySource";
 import type { Playback } from "./usePlayback";
 import usePlayability from "./usePlayability";
+import usePlaybackCopy from "./usePlaybackCopy";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 
@@ -44,6 +46,10 @@ const VideoStage: FC<VideoStageProps> = ({
   const isAudioOnly = video === null;
   const { playability, markUnplayable } = usePlayability(video);
   const isUnplayable = video !== null && playability === "unplayable";
+  const copy = usePlaybackCopy(media.id, isUnplayable);
+  const isCopyReady = copy.status?.state === "done";
+  const copyUrl = `/api/media/${media.id}/playback-copy`;
+  useCopySource(mediaRef, isCopyReady ? copyUrl : null);
   const handleError = () => {
     if (isAudioOnly) setHasPlaybackError(true);
     else markUnplayable();
@@ -81,7 +87,14 @@ const VideoStage: FC<VideoStageProps> = ({
             onSeek={seekTo}
           />
         )}
-        {isUnplayable && <UnplayableMessage video={video} />}
+        {isUnplayable && !isCopyReady && (
+          <PlaybackCopyMessage
+            video={video}
+            status={copy.status}
+            onCancel={copy.cancel}
+            onRetry={copy.retry}
+          />
+        )}
         {hasPlaybackError && (
           <p className={overlayClassName}>{playbackErrorMessage}</p>
         )}

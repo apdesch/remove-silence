@@ -454,3 +454,8 @@ time; the stage polls a status route. Considered: server-sent events (one more l
 status must survive a page reload anyway) and a job file on disk (more moving parts for a single-user app). Why: polling
 twice a second is trivial on localhost, and a finished copy is just `playback.mp4` on disk, so a restart loses only a
 copy in progress. `globalThis` because Next can load a module more than once (per route bundle, and on dev reloads).
+
+**The copy swaps in on the element, not through React.** When the copy is ready, `useCopySource` sets the video's
+`src` directly after reading its time and play state, and puts them back once the copy loads. Considered: changing the
+`src` prop. Why: the browser resets the element to 0 the moment `src` changes, before any effect can read the time,
+so playback that continued on the original's audio would jump back to the start.

@@ -59,7 +59,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
 - `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
 - `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
-- `components/player/UnplayableMessage.tsx` — "This browser can't play ProRes 422 HQ video", over the stage.
+- `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
+- `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
+- `components/player/PlaybackCopyMessage.tsx` — "Making a playback copy… 42%" with Cancel, or the failure with Try again.
 - `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
