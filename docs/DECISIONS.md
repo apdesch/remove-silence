@@ -381,3 +381,14 @@ reversed buffers on `AudioBufferSourceNode` (scrubbing and an exact position get
 `script-src 'self'`, which stays).
 **Why:** Turbopack compiles `new Worker(new URL(…))` but not `audioWorklet.addModule`, so the worklet needs its own
 build; rolldown keeps one tested source for the tape's maths.
+
+## 48. The tape clock reaches time displays through a context
+
+**Chose:** one tape clock per open file, an external store (`createTapeClock`) that `useCurrentTime` reads with
+`useSyncExternalStore` through `TapeClockContext`, the app's first context. While the tape plays it is the time;
+otherwise the media element is. It anchors on the worklet's position reports and extrapolates with
+`performance.now()`, showing frame middles.
+**Considered:** passing the clock as a prop to the four time displays and the layers between; seeking the element
+along with the tape (each seek decodes a frame, and lags).
+**Why:** a context reaches every display without threading a prop through layouts that don't use it, and the
+display only needs frame accuracy, which a few milliseconds of message jitter can't affect.

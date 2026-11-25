@@ -1,9 +1,19 @@
-import { useEffect, useState, type RefObject } from "react";
+import {
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
+import TapeClockContext from "./tape/TapeClockContext";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type TimeSetter = (seconds: number) => void;
 
+// "seeking" too, so the time is current the moment a seek starts (the
+// tape's handback included), not only once it lands.
 const timeEvents: readonly string[] = [
+  "seeking",
   "seeked",
   "timeupdate",
   "loadedmetadata",
@@ -41,11 +51,21 @@ const useFrameClock = (
   }, [mediaRef, isPlaying, setCurrentTime]);
 };
 
+const noSubscription = () => () => undefined;
+const noTime = () => null;
+
+// While the tape plays (J), its clock is the time; otherwise the element's.
+const useTapeTime = () => {
+  const clock = useContext(TapeClockContext);
+  const subscribe = clock?.subscribe ?? noSubscription;
+  return useSyncExternalStore(subscribe, clock?.read ?? noTime, noTime);
+};
+
 const useCurrentTime = (mediaRef: MediaRef, isPlaying: boolean) => {
   const [currentTime, setCurrentTime] = useState(0);
   useTimeEvents(mediaRef, setCurrentTime);
   useFrameClock(mediaRef, isPlaying, setCurrentTime);
-  return currentTime;
+  return useTapeTime() ?? currentTime;
 };
 
 export default useCurrentTime;

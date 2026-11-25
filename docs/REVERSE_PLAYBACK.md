@@ -199,7 +199,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Pure tape maths: `readSample`, `smoothRate`, `planChunks`, sample/frame mapping; the reverse jump rule beside the forward one | `lib/tape/*`, `lib/timeline/findReverseJump.ts` |
 | The worklet, wrapping the pure tape (`handleTapeMessage`, `advanceTape`); bundled by `pnpm worklet` (rolldown) into `public/worklets/tape.js`, since Turbopack doesn't compile worklets and the security policy blocks blob scripts | `workers/tape.worklet.ts`, `scripts/buildWorklet.ts` |
 | Audio graph, chunk loader, handover (fades are in the worklet) | `components/player/tape/*` (`createTape`, `createChunkLoader`, `useReversePlayback`) |
-| Playback clock replacing direct `currentTime` reads | `components/player/usePlaybackClock.ts` (used by `useCurrentTime`) |
+| Playback clock: the tape clock, read by `useCurrentTime` through a context while the tape plays | `components/player/tape/createTapeClock.ts`, `TapeClockContext.ts` |
 | J / L shuttle, Scrub audio setting (on by default) | `useWorkspaceShortcuts`, the Playback settings group |
 | Video packet index (binary, cached); route `GET /api/media/:id/video-index` | `lib/server/readVideoIndex.ts`, `app/api/media/[id]/video-index/route.ts` |
 | Pure run planning: packets and byte range for a frame, bitmap limit | `lib/reverse/*` |

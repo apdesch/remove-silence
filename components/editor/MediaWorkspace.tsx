@@ -22,6 +22,7 @@ import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
 import useSequencePlayback from "./useSequencePlayback";
 import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
+import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import useReversePlayback from "@/components/player/tape/useReversePlayback";
 
 type MediaWorkspaceProps = {
@@ -107,7 +108,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     />
   );
   return (
-    <>
+    <TapeClockContext value={reversePlayback.clock}>
       <AppHeader
         fileName={media.fileName}
         fileActions={
@@ -158,7 +159,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
         }
       />
       <ConfirmDiscardDialog {...discard.dialog} />
-    </>
+    </TapeClockContext>
   );
 };
 

@@ -1,5 +1,6 @@
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
 import createChunkLoader, { type ChunkLoader } from "./createChunkLoader";
+import type { TapeClock } from "./createTapeClock";
 import createPlayState, { type PlayState } from "./createPlayState";
 import createTapeConnection, {
   type TapeConnection,
@@ -20,6 +21,12 @@ type TapeParts = Readonly<{
   playing: PlayState;
   connection: TapeConnection;
   requests: Requests;
+  clock: TapeClock;
+}>;
+type TapeSetup = Readonly<{
+  mediaId: string;
+  onStopped: (position: number) => void;
+  clock: TapeClock;
 }>;
 
 // Each play or stop is a new request, so a stop that comes while play is
@@ -60,6 +67,7 @@ const startTape = async (parts: TapeParts, position: number, rate: number) => {
     totalSamples,
   });
   parts.playing.started();
+  parts.clock.run(position, rate);
   return true;
 };
 
@@ -72,34 +80,34 @@ const stopTape = (parts: TapeParts) => {
   return stopped;
 };
 
-// Keeps the chunks moving with the tape and passes "stopped" on.
+// Keeps the chunks and the clock moving with the tape, and passes
+// "stopped" on.
 const handleReply = (parts: TapeParts, reply: TapeReply) => {
   const port = parts.connection.port();
   if (reply.type === "held") parts.loader.setHeld(reply.starts);
   if (reply.type === "stopped") parts.playing.finish(reply.position);
   if (reply.type !== "position" || !port) return;
+  parts.clock.run(reply.position, reply.rate);
   const place = { position: reply.position, direction: Math.sign(reply.rate) };
   void parts.loader.loadAround(port, place);
 };
 
-const createParts = (
-  mediaId: string,
-  onStopped: (position: number) => void,
-): TapeParts => {
+const createParts = (setup: TapeSetup): TapeParts => {
   const connection = createTapeConnection((reply) => {
     handleReply(parts, reply);
   });
   const parts = {
-    loader: createChunkLoader(mediaId),
-    playing: createPlayState(onStopped),
+    loader: createChunkLoader(setup.mediaId),
+    playing: createPlayState(setup.onStopped),
     connection,
     requests: createRequests(),
+    clock: setup.clock,
   };
   return parts;
 };
 
-const createTape = (mediaId: string, onStopped: (at: number) => void): Tape => {
-  const parts = createParts(mediaId, onStopped);
+const createTape = (setup: TapeSetup): Tape => {
+  const parts = createParts(setup);
   const { playing, requests, connection } = parts;
   return {
     play: (position, rate) => startTape(parts, position, rate),

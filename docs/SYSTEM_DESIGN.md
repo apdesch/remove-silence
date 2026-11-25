@@ -190,7 +190,8 @@ flowchart LR
   Source -- Yes --> Original["video src = /api/media/:id"]
   Source -- No --> Wav["video src = /api/media/:id/audio"]
   Original & Wav --> Element["&lt;video&gt; element"]
-  Element -- "seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
+  Element -- "seeking, seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
+  TapeClock["tape clock (J)<br/>TapeClockContext"] -- "while the tape plays" --> Clock
   Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
   Timebase --> Format
   Format --> Display["TimecodeDisplay<br/>sequence time"]
@@ -217,7 +218,13 @@ flowchart LR
   Worklet -- "held, position, stopped" --> Tape
   Stop["K, L, Space, Play"] --> Reverse
   Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
+  Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]
+  Clock --> Displays["timecode, playheads,<br/>silence stepper"]
 ```
+
+The tape clock anchors on each position report (about 30 a second) and moves at the tape's rate in between,
+showing the middle of the tape's current frame. At a handback it holds the stopped frame until the element's seek
+lands, so the time never flashes back.
 
 Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
 steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbour. After a cut the

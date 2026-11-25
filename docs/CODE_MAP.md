@@ -68,6 +68,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
+- `components/player/useCurrentTime.ts` — The time to show: the tape clock while J plays, else the media clock each frame.
 - `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
 - `components/player/tape/createTapeClock.ts` — Where the tape is, as an external store that changes once per frame.
 - `components/player/tape/createListeners.ts` — The subscribe half of an external store.
