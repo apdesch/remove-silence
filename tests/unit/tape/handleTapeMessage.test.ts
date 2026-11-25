@@ -63,4 +63,13 @@ describe("handleTapeMessage", () => {
     expect(state.isStopping).toBe(true);
     expect(state.jump).toEqual({ position: 5000, rate: -1 });
   });
+
+  it("mutes and unmutes", () => {
+    const muted = handleTapeMessage(initialTapeState, {
+      type: "mute",
+      isMuted: true,
+    });
+    expect(muted.state.isMuted).toBe(true);
+    expect(muted.reply).toBeNull();
+  });
 });

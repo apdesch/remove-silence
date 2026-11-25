@@ -14,6 +14,7 @@ type TapeState = Readonly<{
   totalSamples: number;
   chunks: ReadonlyMap<number, TapeChunk>;
   jump: TapeJump | null;
+  isMuted: boolean;
 }>;
 type TapePlay = Readonly<{
   type: "play";
@@ -26,6 +27,7 @@ type TapeRequest =
   | Readonly<{ type: "drop"; starts: readonly number[] }>
   | TapePlay
   | Readonly<{ type: "rate"; rate: number }>
+  | Readonly<{ type: "mute"; isMuted: boolean }>
   | Readonly<{ type: "stop" }>;
 type TapeReply =
   | Readonly<{ type: "held"; starts: readonly number[] }>
@@ -69,7 +71,12 @@ const queueJump = (state: TapeState, request: TapePlay) => {
 const startPlaying = (state: TapeState, request: TapePlay) => {
   if (state.isPlaying && state.gain > 0) return queueJump(state, request);
   const { position, rate, totalSamples } = request;
-  const playing = { isPlaying: true, isStopping: false, gain: 0 };
+  const playing = {
+    isPlaying: true,
+    isStopping: false,
+    isMuted: false,
+    gain: 0,
+  };
   const motion = {
     position,
     rate,
@@ -83,6 +90,10 @@ const setRate = (state: TapeState, rate: number) => {
   return quiet({ ...state, targetRate: rate });
 };
 
+const setMuted = (state: TapeState, isMuted: boolean) => {
+  return quiet({ ...state, isMuted });
+};
+
 const startStopping = (state: TapeState) => {
   return quiet({ ...state, isStopping: state.isPlaying, jump: null });
 };
@@ -94,6 +105,7 @@ const handleTapeMessage = (
   if (request.type === "play") return startPlaying(state, request);
   if (request.type === "rate") return setRate(state, request.rate);
   if (request.type === "stop") return startStopping(state);
+  if (request.type === "mute") return setMuted(state, request.isMuted);
   return changeChunks(state, request);
 };
 

@@ -57,4 +57,12 @@ describe("advanceTape", () => {
       jump: null,
     });
   });
+
+  it("fades out while muted but keeps moving", () => {
+    const muted = { ...playing, gain: 0.5, isMuted: true };
+    const { state, isDone } = advanceTape(muted, 120, 48_000);
+    expect(state.gain).toBe(0);
+    expect(isDone).toBe(false);
+    expect(state.position).toBe(10_000 - 120);
+  });
 });

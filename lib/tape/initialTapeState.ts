@@ -10,6 +10,7 @@ const initialTapeState: TapeState = {
   totalSamples: 0,
   chunks: new Map(),
   jump: null,
+  isMuted: false,
 };
 
 export default initialTapeState;
