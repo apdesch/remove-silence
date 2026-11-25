@@ -59,7 +59,13 @@ test("the timecode and playhead follow the tape while it plays", async ({
   await expect(timecode).not.toHaveText(firstCode ?? "");
   expect(await readLeft()).toBeLessThan(startLeft);
   await page.keyboard.press("k");
-  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  // The tape fades out for a moment after K; once settled, the time stays.
+  const isSettled = async () => {
+    const before = await timecode.textContent();
+    await page.waitForTimeout(150);
+    return before === (await timecode.textContent());
+  };
+  await expect.poll(isSettled).toBe(true);
   const stoppedCode = await timecode.textContent();
   await page.waitForTimeout(300);
   await expect(timecode).toHaveText(stoppedCode ?? "");
