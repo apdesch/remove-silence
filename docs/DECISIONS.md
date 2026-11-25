@@ -489,3 +489,8 @@ encodes, so running them together would only slow both; an export started during
 that inspired the workflow. Considered: Apache 2.0 (adds a patent grant, more than a portfolio needs) and GPL (asks
 anyone reusing the code to share theirs, which can put off readers and employers). Why: MIT is the most common and
 best understood license on GitHub, and the note makes clear nothing was copied and no one endorses the project.
+
+**LAN mode for testing on a phone.** `pnpm dev:lan` binds to the network address with a per-run token, delivered by
+a printed link and kept in an HttpOnly, SameSite=Strict cookie that the guard checks. Considered: binding `0.0.0.0`
+(opens every interface, VPN and Docker included) and a tunnel service (sends the app through a third party). Why:
+the phone test needs only the local network, and the token keeps everyone else on it out.

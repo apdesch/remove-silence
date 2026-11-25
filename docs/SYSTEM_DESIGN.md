@@ -441,6 +441,11 @@ flowchart LR
 Every API route is wrapped in `withLocalGuard`, and a unit test fails if any route forgets it. It's a wrapper rather
 than `proxy.ts` because Next 16's proxy buffers request bodies in memory, which would break large uploads.
 
+**LAN mode** (opt-in, `pnpm dev:lan`) binds the dev server to the computer's network address only, never every
+interface, and prints `http://<address>/api/lan?lanToken=<token>` with a fresh 192-bit token each run. Opening it
+stores the token in an HttpOnly, SameSite=Strict cookie. The guard then also accepts requests to that exact address,
+from that origin, carrying the token (compared in constant time). Without the script the server stays local-only.
+
 ```mermaid
 flowchart LR
   Req([Request]) --> Host{"Host is localhost,<br/>127.0.0.1 or [::1]?"}

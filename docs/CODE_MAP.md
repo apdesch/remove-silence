@@ -18,6 +18,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/layout.tsx` — The page shell: fonts, theme CSS and the script that applies the saved theme before first paint.
 - `app/page.tsx` — The one page: renders the app shell.
 - `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
+- `app/api/lan/route.ts` — LAN mode's sign-in link: keeps the checked token in a strict cookie, then opens the app.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (cancelling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
@@ -377,6 +378,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/streamSource.ts` — Streams an upload's original file.
 - `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
 - `lib/server/streamTool.ts` — Streams a command's output without a shell.
+- `lib/server/readLanAccess.ts` — LAN mode's address and token, if the server was started with `pnpm dev:lan`.
 - `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell.
 - `lib/server/toResponseBody.ts` — Converts a Node stream into a web response body.
 - `lib/server/rangeNotSatisfiable.ts` — The 416 response for a range past the end.
@@ -388,6 +390,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Security** (`lib/security`)
 - `lib/security/isLocalRequest.ts` — Whether a request's host, origin and fetch site all point at this computer.
+- `lib/security/isLanRequest.ts` — In LAN mode, whether a request comes to the printed address with the right token.
+- `lib/security/readCookie.ts` — One cookie's value from a Cookie header.
 - `lib/security/buildSecurityHeaders.ts` — The CSP and other security headers sent with every page.
 
 **Theme** (`lib/theme`)
@@ -428,6 +432,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 ## `scripts/` — command-line helpers
 
+- `scripts/startLan.ts` — `pnpm dev:lan`: starts the dev server on the network address with a fresh token and prints the phone link.
 - `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
 - `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.
 - `scripts/silenceRanges.ts` — Where those silences fall, for tests to compare against.

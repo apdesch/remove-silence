@@ -73,4 +73,4 @@
   start the next. Never let a day's work pile up into one big review. The branch is merged into `main` with `--no-ff`
   at the end of the day.
   After each merge, run `pnpm clean:temp` to remove test leftovers from the temp folder.
-- Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.
+- Server binds to 127.0.0.1 only (except the opt-in `pnpm dev:lan`, PLAN §6, which needs the user's go-ahead to run). Never pass user input to a shell; spawn ffmpeg with an args array.

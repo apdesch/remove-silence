@@ -42,6 +42,10 @@ pnpm build && pnpm start   # http://127.0.0.1:3000 (bound to localhost only)
 
 For development: `pnpm dev`.
 
+To try it on a phone on the same Wi-Fi: `pnpm dev:lan`, then open the printed link on the phone. It's opt-in, uses a
+fresh token each run, and turns away every other device. FFmpeg still runs on your computer; the phone only needs a
+browser.
+
 ## Try it
 
 ```bash

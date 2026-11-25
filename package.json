@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm worklet && next dev -H 127.0.0.1",
+    "dev:lan": "pnpm worklet && node scripts/startLan.ts",
     "build": "pnpm worklet && next build",
     "start": "next start -H 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
