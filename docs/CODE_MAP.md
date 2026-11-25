@@ -1,0 +1,382 @@
+# Code map
+
+Every source file in one line: what it's for and where it fits. The code has almost no comments by design: names say
+what a function does, and this map says why it exists. A unit test fails if a file is missing from this list.
+For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
+
+## The main flows
+
+- **Upload:** `DropZone` → `useMediaUpload` → `uploadMedia` → `POST /api/media` → `storeUpload` (save, probe, decode
+  audio-only to WAV, record) → the workspace opens.
+- **Analysis:** `useAnalysis` fetches PCM from `/api/media/:id/pcm` → the worker (`handleAnalysisRequest`) builds
+  loudness levels and waveform peaks → `useDetectionRuns` asks for detection whenever settings change → regions.
+- **Editing:** timeline actions → `useEditorHistory` (`timelineReducer` + undo snapshots) → the timeline redraws.
+- **Playback:** `<video>` is the clock → `useCurrentTime` → timecode display, playhead and waveform scrubber.
+
+## `app/` — Next.js pages and API routes
+
+- `app/layout.tsx` — The page shell: fonts, theme CSS and the script that applies the saved theme before first paint.
+- `app/page.tsx` — The one page: renders the app shell.
+- `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
+- `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
+- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload.
+- `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
+- `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
+- `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
+- `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
+- `instrumentation.ts` — Runs the startup tasks once when the server starts.
+
+## `components/` — the interface
+
+**Shell**
+- `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
+- `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
+- `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
+- `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
+- `components/shell/SectionBoundary.tsx` — Catches a crash in one section and offers Try again, so the rest keeps working.
+- `components/shell/useScreenSize.ts` — Says whether the screen is a phone, tablet or desktop, matching the CSS breakpoints.
+- `components/shell/AppearanceToggle.tsx` — The header's light/dark switch.
+- `components/shell/MoreMenu.tsx` — Phones only: Redo and the light/dark switch that don't fit in the header.
+
+**Editor**
+- `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
+- `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
+- `components/editor/useHistoryLog.ts` — Development only: logs each undo snapshot, the whole stack and the index.
+- `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
+- `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
+- `components/editor/useSequencePlayback.ts` — The sequence (ripple or gaps) and what playback plays: clips, skips, loop.
+- `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
+
+**Media and analysis**
+- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress, Cancel and errors.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed); only the newest upload counts, and replacing, closing or cancelling stops and cleans up.
+- `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
+- `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
+
+**Player**
+- `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
+- `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
+- `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
+- `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
+- `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
+- `components/player/tape/useReverseVideo.ts` — The reverse picture: WebCodecs when this browser can decode the file, else stepping.
+- `components/player/tape/useDecodedVideo.ts` — Draws decoded pictures backwards on the canvas as the tape clock moves.
+- `components/player/tape/fetchReverseIndex.ts` — The video index, or null when WebCodecs can't take this file.
+- `components/player/tape/decodeRun.ts` — Fetches a run's packets and decodes them forwards into stage-sized pictures.
+- `components/player/tape/createRunCache.ts` — Holds the run on screen and the one before, closing other runs' pictures.
+- `components/player/tape/drawPicture.ts` — Sizes the canvas to the stage and draws a picture centred.
+- `components/player/tape/measureStage.ts` — The stage's size in device pixels.
+- `components/player/tape/useReverseJumps.ts` — While J plays, skips or mutes removed material, as forward playback does.
+- `components/player/tape/withTapeStops.ts` — Seeks and frame steps stop the tape first.
+- `components/player/tape/useIsTapeRunning.ts` — Whether the tape (J) is playing.
+- `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
+- `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
+- `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then plays snippets on a tape of its own.
+- `components/player/tape/useScrubDrag.ts` — A held pointer seeks on every move and, with Scrub audio on, scrubs.
+- `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
+- `components/player/tape/createScrubber.ts` — Scrubs as in Resolve: ~200 ms snippets from the playhead while the pointer moves.
+- `components/player/tape/createSnippetPlayer.ts` — Plays a scrub snippet at ±1× and fades it out once it's over.
+- `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
+- `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use and resumes it each play.
+- `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.
+- `components/player/tape/createPlayState.ts` — Whether the tape plays, and who hears where it stopped.
+- `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
+- `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
+- `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
+- `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
+- `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
+- `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
+- `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
+- `components/player/useCurrentTime.ts` — The time to show: the tape clock while J plays, else the media clock each frame.
+- `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
+- `components/player/tape/createTapeClock.ts` — Where the tape is, as an external store that changes once per frame.
+- `components/player/tape/createListeners.ts` — The subscribe half of an external store.
+- `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
+- `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
+- `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text colour.
+- `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
+- `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
+
+**Detection**
+- `components/detection/DetectionPanel.tsx` — The four sliders and the result line.
+- `components/detection/DetectionToggle.tsx` — The header button that shows or hides Detection at every size.
+
+**Timeline** (in depth: `TIMELINE.md`)
+- `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
+- `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
+- `components/timeline/TrackLabel.tsx` — "Track 1" and its Mono / Stereo badge.
+- `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
+- `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
+- `components/timeline/EditControls.tsx` — Ripple delete and the Leave gaps checkbox.
+- `components/timeline/SnappingToggle.tsx` — The magnet toggle.
+- `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit.
+- `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
+- `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
+- `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
+- `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
+- `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colours.
+- `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
+- `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
+- `components/timeline/painting/paintSlice.ts` — Mirrored bars for one slice of one lane; paler inside silences.
+- `components/timeline/painting/rulerHeight.ts` — The ruler band's height (22 px); overlays start below it.
+- `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
+- `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
+- `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
+- `components/timeline/SelectionBar.tsx` — What's selected and its actions (Keep, Delete marker, Delete clip).
+- `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
+- `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it, a gap included; scrubbing keeps it.
+- `components/timeline/useFollowPlayhead.ts` — Scrolls the zoomed timeline to keep the playing playhead in view.
+- `components/timeline/HoverPlayhead.tsx` — The optional line that follows the mouse with its timecode; visual only.
+- `components/timeline/useTimelineSelection.ts` — What's selected on the track; a press outside clears it.
+- `components/timeline/useSelectionActions.ts` — Keep, Delete and the timeline's own keys for the selection.
+- `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
+- `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
+- `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
+- `components/timeline/useTrackTabbing.ts` — Tab and ⇧Tab walk every silence and clip in time order, drawn or not.
+- `components/timeline/useTimelineZoom.ts` — Zoom and scroll for the timeline, and the frames in view; wires the hooks below.
+- `components/timeline/useZoomLevel.ts` — The zoom level; keeps the anchor point still once the wider content is laid out.
+- `components/timeline/useScrollTracking.ts` — Follows scrolling and resizing, so the canvas knows what's in view.
+- `components/timeline/useWheelZoom.ts` — Ctrl+wheel and trackpad pinch zoom around the pointer.
+- `components/timeline/usePinchZoom.ts` — Two-finger touch pinch.
+
+**Shortcuts**
+- `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
+- `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
+- `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
+- `components/editor/createShuttle.ts` — J, K, L and Space: reverse on the tape, forward on the element, speeds and stop.
+- `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
+
+**Settings and theme**
+- `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
+- `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
+- `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
+- `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
+- `components/settings/ThemeOptions.tsx` — The theme list with colour swatches.
+- `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
+
+**UI building blocks**
+- `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
+- `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
+- `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
+- `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
+- `components/ui/DropdownMenuCheckboxItem.tsx` — A checkbox choice inside a dropdown menu.
+- `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.
+- `components/ui/DropdownMenuRadioItem.tsx` — A radio choice inside a dropdown menu.
+- `components/ui/DropdownMenuSeparator.tsx` — A divider inside a dropdown menu.
+- `components/ui/keepMenuOpen.ts` — Stops a menu closing when an item is picked, so themes can be compared.
+- `components/ui/getPointerFraction.ts` — Where the pointer is across an element, from 0 to 1.
+
+## `lib/` — logic, mostly pure
+
+**Detection** (`lib/detect`)
+- `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: runs `findSilentRuns` then `toFrameRegions`.
+- `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS.
+- `lib/detect/findSilentRuns.ts` — Runs of quiet windows at least the minimum length.
+- `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
+- `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
+- `lib/detect/defaultDetectionValues.ts` — The sliders' starting values.
+- `lib/detect/describeDetectionResult.ts` — The result sentence ("3 silences found", or the empty-state messages).
+- `lib/detect/defaultWindowSeconds.ts` — The loudness window length (10 ms).
+
+**Analysis worker** (`lib/analysis`, `workers/`)
+- `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
+- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`.
+- `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
+- `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
+- `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
+
+**Timeline and history** (`lib/timeline`, `lib/history`)
+- `lib/timeline/buildSequence.ts` — The timeline's clock: the file before a cut, clips back to back (ripple) or in place (gaps) after.
+- `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
+- `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
+- `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
+- `lib/timeline/sequenceRange.ts` — Where a clip sits on the timeline, in sequence frames.
+- `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
+- `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
+- `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
+- `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: clips and silences, or cut clips.
+- `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
+- `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
+- `lib/timeline/findReverseAction.ts` — What reverse playback does at a frame: stay, jump back, stop, or mute.
+- `lib/timeline/findReverseJump.ts` — The same rule played backwards: stay, jump to the previous range's end, or the start.
+- `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
+- `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
+- `lib/timeline/findSilenceStep.ts` — The stepper's number and where its arrows go.
+- `lib/timeline/describeRemoval.ts` — The stats line: "Removes 0:12 of 1:40 (12%) · 9 cuts".
+- `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
+- `lib/timeline/timelineReducer.ts` — Every edit as a pure action; dispatches to the edits below.
+- `lib/timeline/edits/createRegion.ts` — A detected silence as a region marked for removal.
+- `lib/timeline/edits/replaceRegions.ts` — New detection results: fresh regions, and any cut is dropped.
+- `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
+- `lib/timeline/edits/editRegion.ts` — Keep, delete or trim one silence; locked after a cut.
+- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal.
+- `lib/timeline/edits/editCut.ts` — Trim or delete one clip after a cut; never the last one.
+- `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.
+- `lib/timeline/findClips.ts` — The audio between regions.
+- `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
+- `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
+- `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
+- `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
+- `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.
+- `lib/timeline/snapFrame.ts` — The nearest target within the tolerance, else the frame itself.
+- `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
+- `lib/history/createHistory.ts` — An empty undo history around a first snapshot.
+- `lib/history/commit.ts` — Adds a snapshot as a new undo step (keeps the last 200).
+- `lib/history/replacePresent.ts` — Updates the current snapshot without adding a step.
+- `lib/history/undo.ts` — Steps back one snapshot.
+- `lib/history/redo.ts` — Steps forward one snapshot.
+- `lib/history/canUndo.ts` — Whether there's a step to undo.
+- `lib/history/canRedo.ts` — Whether there's a step to redo.
+
+**Waveform** (`lib/waveform`)
+- `lib/media/videoIndex/parsePacketLines.ts` — ffprobe's packet lines as typed arrays; null if any lacks a position.
+- `lib/media/videoIndex/parseExtradataHex.ts` — The bytes of ffprobe's extradata hex dump.
+- `lib/media/videoIndex/avcCodecString.ts` — The WebCodecs codec string (avc1.PPCCLL) from an H.264 avcC record.
+- `lib/media/videoIndex/encodeVideoIndex.ts` — The packet index as one binary file: a JSON header, then aligned arrays.
+- `lib/reverse/sortByPresentation.ts` — Maps decode order to display order (they differ with B-frames).
+- `lib/reverse/decodeVideoIndex.ts` — Reads the server's packet index back; null if damaged or not decodable.
+- `lib/reverse/fitPicture.ts` — A picture's letterboxed box inside the canvas, like object-contain.
+- `lib/reverse/pickKeptFrame.ts` — The held picture nearest a frame, when only every nth is kept.
+- `lib/reverse/planRun.ts` — The packets, byte range and kept frames to show a frame and the ones back to its keyframe.
+- `lib/tape/readSample.ts` — A sample between two stored ones, by linear interpolation.
+- `lib/tape/smoothRate.ts` — Eases the tape's rate towards a target with a 30 ms time constant.
+- `lib/tape/planChunks.ts` — Which 2 s chunks of scrub audio to fetch and drop around the tape's position.
+- `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
+- `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number maths.
+- `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number maths.
+- `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
+- `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
+- `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
+- `lib/tape/nextShuttleRate.ts` — J and L speeds: 1× from still or the other way, doubling up to 4×.
+- `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
+- `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.
+- `lib/tape/readTotalSamples.ts` — The file's length in samples, from a range reply's Content-Range.
+- `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
+- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
+- `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
+- `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
+- `lib/waveform/findSilentBars.ts` — Which bars start inside a silence, in one walk over the sorted silences.
+- `lib/waveform/getBarSpan.ts` — Which whole timeline bars of a clip are in view, numbered from the file's start.
+
+**Timecode** (`lib/timecode`)
+- `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.
+- `lib/timecode/timecodeToFrames.ts` — Timecode text back to a frame count.
+- `lib/timecode/getPlaybackTimebase.ts` — The rate, drop-frame flag and start frame a file's timecode uses.
+- `lib/timecode/isValidFrameRate.ts` — Whether a rate is usable (whole, positive numbers).
+- `lib/timecode/isDropFrameRate.ts` — Whether a rate is 29.97 or 59.94, where drop-frame applies.
+- `lib/timecode/getTimebase.ts` — The nominal frames per second (30 for 29.97).
+- `lib/timecode/getDroppedPerMinute.ts` — Labels dropped each minute in drop-frame (2 at 29.97, 4 at 59.94).
+- `lib/timecode/frameAtSeconds.ts` — The frame showing at a time: rounded down, with a nudge for floating-point error.
+- `lib/timecode/toFramesPerSecond.ts` — A frame rate as frames per second.
+- `lib/timecode/frameMiddleSeconds.ts` — The time halfway through a frame, so a seek shows exactly that frame.
+
+**Formatting and errors** (`lib/format`, `lib/errors`)
+- `lib/format/formatTimecode.ts` — Safe timecode: a placeholder instead of NaN or garbage.
+- `lib/format/formatPlaybackTime.ts` — The media clock's seconds as the frame on screen, with the start timecode.
+- `lib/format/formatTimelineFrame.ts` — A timeline frame as timecode, with the start timecode and drop-frame.
+- `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
+- `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
+- `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
+- `lib/padTwo.ts` — Pads a number to two digits for timecode.
+- `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
+- `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
+- `lib/errors/errorMessages.ts` — Every short, user-facing error message by code.
+- `lib/errors/getErrorMessage.ts` — The message for a code; anything unknown gets the generic one.
+- `lib/errors/errorResponse.ts` — A JSON error response with code and message.
+
+**Media** (`lib/media`)
+- `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress, can be cancelled by a signal, and validates the reply.
+- `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
+- `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
+- `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.
+- `lib/media/probe/readAudio.ts` — The first audio stream (the one used) and how many there are.
+- `lib/media/probe/findVideoStream.ts` — The first real video stream, skipping cover art.
+- `lib/media/probe/readVideo.ts` — The video's codec, size and frame rate.
+- `lib/media/probe/readFrameRates.ts` — The frame rate, and whether the video is variable frame rate.
+- `lib/media/probe/parseFrameRate.ts` — "30000/1001" to a frame rate.
+- `lib/media/probe/countVideoFrames.ts` — The video track's exact frame count: counted packets first.
+- `lib/media/probe/readDuration.ts` — A usable number of seconds from ffprobe's text.
+- `lib/media/probe/parseStartTimecode.ts` — A timecode tag to a start timecode, spotting drop-frame.
+- `lib/media/probe/buildMediaInfo.ts` — Puts the upload's details together; a video's length from its frames.
+- `lib/media/readWavDuration.ts` — A WAV's exact length from its header.
+- `lib/media/parseByteRange.ts` — Parses a `Range` header for seeking.
+- `lib/media/mimeTypeFor.ts` — The right content type for a container.
+- `lib/media/sanitizeFileName.ts` — Makes an uploaded file name safe to show and store.
+- `lib/media/describeChannels.ts` — The track badge: Mono, Stereo, or "6 ch · shown mixed".
+
+**Server** (`lib/server`, side effects)
+- `lib/server/storeUpload.ts` — The upload coordinator: check, save, inspect (probe and decode), record.
+- `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
+- `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
+- `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
+- `lib/server/writeMetadata.ts` — Saves an upload's details as `metadata.json`.
+- `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
+- `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
+- `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
+- `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
+- `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
+- `lib/server/removeMedia.ts` — Deletes an upload's folder.
+- `lib/server/createMediaId.ts` — Creates a new upload folder with a random id.
+- `lib/server/isMediaId.ts` — Whether a string is a valid upload id (guards file paths).
+- `lib/server/getMediaPaths.ts` — Where an upload's source, metadata and WAV live.
+- `lib/server/mediaRoot.ts` — The per-user temp folder for uploads.
+- `lib/server/resolveMediaRoot.ts` — Works out that folder from the environment and user id.
+- `lib/server/ensureMediaRoot.ts` — Creates the folder safely (owned by us, private, not a symlink).
+- `lib/server/readUploadLimit.ts` — The upload size limit (64 GiB unless configured).
+- `lib/server/streamFile.ts` — Streams a file with byte ranges; opens it first, so a deleted file is a clean 404.
+- `lib/server/streamSource.ts` — Streams an upload's original file.
+- `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
+- `lib/server/streamTool.ts` — Streams a command's output without a shell.
+- `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell.
+- `lib/server/toResponseBody.ts` — Converts a Node stream into a web response body.
+- `lib/server/rangeNotSatisfiable.ts` — The 416 response for a range past the end.
+- `lib/server/withLocalGuard.ts` — Wraps every API route so only requests from this computer are answered.
+- `lib/server/checkFfmpeg.ts` — Finds ffmpeg and ffprobe and reads their versions.
+- `lib/server/parseVersion.ts` — Reads a version number from a tool's output.
+- `lib/server/runStartupTasks.ts` — On start: check ffmpeg, prepare the media folder, sweep old uploads.
+- `lib/server/sweepStaleMedia.ts` — Deletes upload folders untouched for a day, so files left by a crash don't pile up.
+
+**Security** (`lib/security`)
+- `lib/security/isLocalRequest.ts` — Whether a request's host, origin and fetch site all point at this computer.
+- `lib/security/buildSecurityHeaders.ts` — The CSP and other security headers sent with every page.
+
+**Theme** (`lib/theme`)
+- `lib/theme/themes.ts` — The ten themes' colour tokens for light and dark.
+- `lib/theme/buildThemeCss.ts` — Turns the theme data into CSS variables.
+- `lib/theme/buildThemeScript.ts` — The inline script that applies the saved theme before first paint.
+- `lib/theme/parseThemeId.ts` — A known theme id, or the default.
+- `lib/theme/parseAppearance.ts` — A known appearance, or System.
+- `lib/theme/appearances.ts` — System, light and dark.
+- `lib/theme/defaultThemeId.ts` — The theme used until one is chosen.
+- `lib/theme/themeStorageKey.ts` — Where the chosen theme is saved.
+- `lib/theme/appearanceStorageKey.ts` — Where the chosen appearance is saved.
+
+**Shortcut table** (`lib/shortcuts`)
+- `lib/shortcuts/findAction.ts` — The action bound to a combo; Alt with a binding means the same action, ten times larger.
+- `lib/shortcuts/detectPlatform.ts` — macOS and iOS use ⌘, everyone else Ctrl.
+- `lib/shortcuts/defaultKeymap.ts` — Every action's default keys.
+- `lib/shortcuts/actionIds.ts` — The list of every action.
+- `lib/shortcuts/resolveKeymap.ts` — Merges saved overrides with the defaults, per platform, without conflicts.
+- `lib/shortcuts/normalizeCombo.ts` — Writes a key combo in one fixed form, so combos compare reliably.
+- `lib/shortcuts/comboFromPress.ts` — The combo a key press stands for.
+- `lib/shortcuts/getComboLabelParts.ts` — A combo as display labels (⌘ on Mac, Ctrl elsewhere).
+- `lib/shortcuts/findConflict.ts` — Which other action already uses a combo.
+- `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
+- `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
+- `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
+
+**Settings** (`lib/settings`)
+- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop.
+- `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
+
+## `scripts/` — command-line helpers
+
+- `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
+- `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.
+- `scripts/silenceRanges.ts` — Where those silences fall, for tests to compare against.
+- `scripts/totalSeconds.ts` — The fixture's length.
+- `scripts/fixtureDirectory.ts` — Where generated fixtures are written.
+- `scripts/fixturePath.ts` — The path to one fixture.
+- `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
+- `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
+- `scripts/buildWorklet.ts` — Bundles the tape worklet into `public/worklets/tape.js`; runs before dev and build.

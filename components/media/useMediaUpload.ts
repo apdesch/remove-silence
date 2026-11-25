@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import deleteMedia from "@/lib/media/deleteMedia";
 import uploadMedia, {
   type UploadedMedia,
@@ -14,29 +14,54 @@ type UploadState =
 const idle: UploadState = { status: "idle" };
 
 const toFinalState = (result: UploadResult): UploadState => {
-  if (result.ok) return { status: "ready", media: result.media };
-  return { status: "failed", message: result.message };
+  const { status } = result;
+  if (status === "stored") return { status: "ready", media: result.media };
+  if (result.status === "failed") return result;
+  return idle;
+};
+
+const discardReady = (state: UploadState) => {
+  if (state.status === "ready") deleteMedia(state.media.id);
+};
+
+// Only the newest upload may set the state: starting another, closing or
+// cancelling stops the running one, and its late answer is ignored.
+const useUploadController = () => {
+  const current = useRef<AbortController | null>(null);
+  const start = () => {
+    current.current?.abort();
+    const controller = new AbortController();
+    current.current = controller;
+    return controller;
+  };
+  const stop = () => {
+    current.current?.abort();
+    current.current = null;
+  };
+  const isCurrent = (controller: AbortController) => {
+    return current.current === controller;
+  };
+  return { start, stop, isCurrent };
 };
 
 const useMediaUpload = () => {
   const [uploadState, setUploadState] = useState<UploadState>(idle);
+  const controller = useUploadController();
 
-  const discardCurrent = () => {
-    if (uploadState.status === "ready") deleteMedia(uploadState.media.id);
-  };
-
-  // A new file replaces the open one, whose upload is cleaned up.
   const upload = async (file: File) => {
-    discardCurrent();
+    discardReady(uploadState);
+    const running = controller.start();
     const showProgress = (progress: number) => {
       setUploadState({ status: "uploading", fileName: file.name, progress });
     };
     showProgress(0);
-    setUploadState(toFinalState(await uploadMedia(file, showProgress)));
+    const result = await uploadMedia(file, showProgress, running.signal);
+    if (controller.isCurrent(running)) setUploadState(toFinalState(result));
   };
 
   const close = () => {
-    discardCurrent();
+    controller.stop();
+    discardReady(uploadState);
     setUploadState(idle);
   };
 

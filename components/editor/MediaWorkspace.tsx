@@ -1,53 +1,58 @@
 "use client";
 
-import { useRef, useState, type FC } from "react";
+import { useRef, type FC } from "react";
 import useAnalysis from "@/components/analysis/useAnalysis";
-import DetectionBottomSheet from "@/components/detection/DetectionBottomSheet";
 import DetectionPanel from "@/components/detection/DetectionPanel";
-import DetectionSideSheet from "@/components/detection/DetectionSideSheet";
+import DetectionToggle from "@/components/detection/DetectionToggle";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
 import AppHeader from "@/components/shell/AppHeader";
-import useScreenSize from "@/components/shell/useScreenSize";
+import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
 import WorkspaceLayout from "@/components/shell/WorkspaceLayout";
 import Timeline from "@/components/timeline/Timeline";
-import describeDetectionResult from "@/lib/detect/describeDetectionResult";
-import describeChannels from "@/lib/media/describeChannels";
+import TrackLabel from "@/components/timeline/TrackLabel";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
+import describeRemoval from "@/lib/timeline/describeRemoval";
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
+import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
+import useSequencePlayback from "./useSequencePlayback";
+import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
+import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
+import TapeClockContext from "@/components/player/tape/TapeClockContext";
+import useScrubAudio from "@/components/player/tape/useScrubAudio";
+import withTapeStops from "@/components/player/tape/withTapeStops";
+import useReversePlayback from "@/components/player/tape/useReversePlayback";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
   onOpenFile: (file: File) => void;
   onCloseFile: () => void;
+  drawer: DetectionDrawer;
 };
-type PendingDiscard = { kind: "close" } | { kind: "open"; file: File } | null;
 
-// Everything for one open file: its analysis worker, the editing history
-// (regions and settings, with undo), playback, and where the Detection
-// panel lives for this screen size.
 const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   media,
   onOpenFile,
   onCloseFile,
+  drawer,
 }) => {
   const { channels } = media.info.audio;
   const laneChannels = channels === 2 ? 2 : 1;
   const { analysis, ranges, detect } = useAnalysis(media.id, laneChannels);
-  const screenSize = useScreenSize();
   const timebase = getPlaybackTimebase(media.info);
   const { rate } = timebase;
+  const framesPerSecond = toFramesPerSecond(rate);
   const totalFrames = Math.round(
     (media.info.durationSeconds * rate.numerator) / rate.denominator,
   );
   const editor = useEditorHistory(totalFrames);
   const mediaRef = useRef<HTMLVideoElement>(null);
   const playback = usePlayback(mediaRef, rate);
-  const [pendingDiscard, setPendingDiscard] = useState<PendingDiscard>(null);
 
   useDetectionRuns({
     isReady: analysis.status === "ready",
@@ -59,100 +64,121 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     record: editor.recordDetection,
   });
 
-  const { regions } = editor.document;
-  const shownRanges = ranges === null ? null : regions;
+  const { regions, cuts } = editor.document;
+  const {
+    sequence,
+    sequenceMode,
+    setSequenceMode,
+    jumps,
+  } = useSequencePlayback({
+    mediaRef,
+    isPlaying: playback.isPlaying,
+    regions,
+    cuts,
+    totalFrames,
+    rate,
+  });
+  const discard = useDiscardGuard({
+    fileName: media.fileName,
+    hasEdits: editor.canUndo,
+    onOpenFile,
+    onCloseFile,
+  });
+  const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
-
-  // Closing or replacing the file asks first when there's anything to lose.
-  const requestClose = () => {
-    if (!editor.canUndo) return onCloseFile();
-    setPendingDiscard({ kind: "close" });
-  };
-  const requestOpen = (file: File) => {
-    if (!editor.canUndo) return onOpenFile(file);
-    setPendingDiscard({ kind: "open", file });
-  };
-  const confirmDiscard = () => {
-    if (pendingDiscard?.kind === "close") onCloseFile();
-    if (pendingDiscard?.kind === "open") onOpenFile(pendingDiscard.file);
-    setPendingDiscard(null);
-  };
+  const reversePlayback = useReversePlayback({
+    mediaRef,
+    mediaId: media.id,
+    rate,
+    hasVideo: media.info.video !== null,
+    jumps,
+  });
+  const steeredPlayback = withTapeStops(playback, reversePlayback.stopReverse);
+  const scrubAudio = useScrubAudio({
+    mediaRef,
+    mediaId: media.id,
+    stopReverse: reversePlayback.stopReverse,
+  });
+  useWorkspaceShortcuts({
+    mediaRef,
+    playback: steeredPlayback,
+    reversePlayback,
+    rate,
+    totalFrames,
+    silences: silences ?? [],
+    isCut: sequence.isCut,
+    onUndo: editor.undo,
+    onRedo: editor.redo,
+    onRippleDelete: () => editor.edit({ type: "rippleDelete" }),
+  });
 
   const panel = (
     <DetectionPanel
       values={editor.values}
       onChange={editor.changeValues}
-      ranges={shownRanges}
+      silences={silences}
       totalFrames={totalFrames}
       keptCount={keptCount}
-      showHeading={screenSize === "desktop"}
+      removal={describeRemoval(silences, totalFrames, framesPerSecond)}
+      isCut={sequence.isCut}
     />
   );
-  const summary = describeDetectionResult(shownRanges, totalFrames);
-  const sideSheet = <DetectionSideSheet>{panel}</DetectionSideSheet>;
-  const discardTitle = pendingDiscard?.kind === "open"
-    ? `Open another file instead of ${media.fileName}?`
-    : `Close ${media.fileName}?`;
-  const discardLabel =
-    pendingDiscard?.kind === "open" ? "Open file" : "Close file";
-
   return (
-    <>
-      <AppHeader
-        fileName={media.fileName}
-        fileActions={
-          <FileActions onOpenFile={requestOpen} onCloseFile={requestClose} />
-        }
-        actions={screenSize === "tablet" && sideSheet}
-        history={{
-          canUndo: editor.canUndo,
-          canRedo: editor.canRedo,
-          onUndo: editor.undo,
-          onRedo: editor.redo,
-        }}
-      />
-      <WorkspaceLayout
-        video={
-          <VideoStage
-            media={media}
-            analysis={analysis}
-            mediaRef={mediaRef}
-            playback={playback}
-          />
-        }
-        detection={screenSize === "desktop" ? panel : null}
-        timeline={
-          <Timeline
-            analysis={analysis}
-            ranges={shownRanges}
-            regions={regions}
-            timebase={timebase}
-            totalFrames={totalFrames}
-            mediaRef={mediaRef}
-            isPlaying={playback.isPlaying}
-            trackLabel={
-              <span className="flex items-center gap-2">
-                <span className="text-sm text-foreground">Track 1</span>
-                <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                  {describeChannels(channels)}
-                </span>
-              </span>
-            }
-            onSeek={playback.seekTo}
-            onEdit={editor.edit}
-          />
-        }
-      />
-      {screenSize === "phone" && (
-        <DetectionBottomSheet summary={summary}>{panel}</DetectionBottomSheet>
-      )}
-      <ConfirmDiscardDialog
-        title={pendingDiscard ? discardTitle : null}
-        confirmLabel={discardLabel}
-        onConfirm={confirmDiscard}
-        onCancel={() => setPendingDiscard(null)}
-      />
-    </>
+    <TapeClockContext value={reversePlayback.clock}>
+      <ScrubAudioContext value={scrubAudio}>
+        <AppHeader
+          fileName={media.fileName}
+          fileActions={
+            <FileActions
+              onOpenFile={discard.requestOpen}
+              onCloseFile={discard.requestClose}
+            />
+          }
+          actions={
+            <DetectionToggle isOpen={drawer.isOpen} onToggle={drawer.toggle} />
+          }
+          history={{
+            canUndo: editor.canUndo,
+            canRedo: editor.canRedo,
+            onUndo: editor.undo,
+            onRedo: editor.redo,
+          }}
+        />
+        <WorkspaceLayout
+          video={
+            <VideoStage
+              media={media}
+              analysis={analysis}
+              mediaRef={mediaRef}
+              playback={steeredPlayback}
+              sequence={sequence}
+              silences={silences ?? []}
+              reverseCanvasRef={reversePlayback.canvasRef}
+            />
+          }
+          detection={panel}
+          detectionChoice={drawer.choice}
+          timeline={
+            <Timeline
+              analysis={analysis}
+              silences={silences}
+              regions={regions}
+              cuts={cuts}
+              sequenceMode={sequenceMode}
+              onSequenceModeChange={setSequenceMode}
+              timebase={timebase}
+              totalFrames={totalFrames}
+              mediaRef={mediaRef}
+              isPlaying={playback.isPlaying}
+              trackLabel={<TrackLabel channels={channels} />}
+              onSeek={steeredPlayback.seekTo}
+              onEdit={editor.edit}
+            />
+          }
+        />
+        <ConfirmDiscardDialog {...discard.dialog} />
+      </ScrubAudioContext>
+    </TapeClockContext>
   );
 };
 

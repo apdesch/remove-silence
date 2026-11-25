@@ -11,7 +11,6 @@ type MoreMenuProps = { canRedo: boolean; onRedo: () => void };
 const triggerClassName = "inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 const itemClassName = "flex cursor-default items-center gap-2 rounded-md px-2 py-2 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted";
 
-// Phones only: the header actions that don't fit beside the file name.
 const MoreMenu: FC<MoreMenuProps> = ({ canRedo, onRedo }) => {
   const { isDark, setAppearance } = useTheme();
   return (

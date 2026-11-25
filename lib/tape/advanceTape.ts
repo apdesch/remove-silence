@@ -1,0 +1,72 @@
+import type { TapeJump, TapeState } from "./handleTapeMessage";
+import smoothRate from "./smoothRate";
+import tapeStep from "./tapeStep";
+
+type Advance = Readonly<{ state: TapeState; isDone: boolean }>;
+
+const fadeSeconds = 0.005;
+
+// Muting (a gap in a cut left with gaps) fades like stopping, but the
+// tape keeps moving.
+const nextGain = (state: TapeState, frames: number, contextRate: number) => {
+  const change = frames / (fadeSeconds * contextRate);
+  const isFadingOut = state.isStopping || state.isMuted;
+  if (isFadingOut) return Math.max(state.gain - change, 0);
+  return Math.min(state.gain + change, 1);
+};
+
+const nextPosition = (state: TapeState, frames: number, rate: number) => {
+  const position = state.position + tapeStep(state.rate, rate) * frames;
+  const isOffFile = position < 0 || position >= state.totalSamples;
+  const clamped = Math.min(Math.max(position, 0), state.totalSamples);
+  return { position: clamped, isOffFile };
+};
+
+// The faded-out tape picks up silent at the new place and fades back in.
+const jumpTo = (state: TapeState, jump: TapeJump): TapeState => ({
+  ...state,
+  position: jump.position,
+  rate: jump.rate,
+  targetRate: jump.rate,
+  gain: 0,
+  isStopping: false,
+  jump: null,
+});
+
+const moveOn = (state: TapeState, frames: number, contextRate: number) => {
+  const { position, isOffFile } = nextPosition(state, frames, contextRate);
+  const seconds = frames / contextRate;
+  return {
+    position,
+    isOffFile,
+    gain: nextGain(state, frames, contextRate),
+    rate: smoothRate(state.rate, state.targetRate, seconds),
+  };
+};
+
+// One block on: the position moves at this block's rate, then the rate
+// eases towards its target and the fade moves on. A finished fade-out
+// with a jump queued picks up at the jump; otherwise running off either
+// end of the file, or finishing a stop's fade, ends playback.
+const advanceTape = (
+  state: TapeState,
+  frames: number,
+  contextRate: number,
+): Advance => {
+  const next = moveOn(state, frames, contextRate);
+  const { position, isOffFile, gain, rate } = next;
+  const isFaded = state.isStopping && gain === 0;
+  const jumped = isFaded && state.jump ? jumpTo(state, state.jump) : null;
+  if (jumped) return { state: jumped, isDone: false };
+  const isDone = isOffFile || isFaded;
+  const moved = {
+    ...state,
+    position,
+    rate,
+    gain,
+    isPlaying: !isDone,
+  };
+  return { state: moved, isDone };
+};
+
+export default advanceTape;

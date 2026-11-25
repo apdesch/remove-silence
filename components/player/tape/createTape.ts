@@ -1,0 +1,181 @@
+import type { TapeReply } from "@/lib/tape/handleTapeMessage";
+import createChunkLoader, { type ChunkLoader } from "./createChunkLoader";
+import createPlayState, { type PlayState } from "./createPlayState";
+import createTapeConnection, {
+  type TapeConnection,
+} from "./createTapeConnection";
+
+type Tape = Readonly<{
+  play: (position: number, rate: number) => Promise<boolean>;
+  stop: () => Promise<number | null>;
+  isPlaying: () => boolean;
+  isStarting: () => boolean;
+  rate: () => number;
+  setRate: (rate: number) => void;
+  setMuted: (isMuted: boolean) => void;
+  close: () => void;
+}>;
+type Requests = Readonly<{
+  next: () => number;
+  isCurrent: (request: number) => boolean;
+}>;
+// Where the tape reports its motion: the shared tape clock while reversing,
+// or the scrub's own clock.
+type TapeMotion = Readonly<{
+  run: (position: number, rate: number) => void;
+}>;
+type Starting = Readonly<{
+  set: (rate: number) => void;
+  peek: () => number | null;
+  take: () => number | null;
+}>;
+type TapeParts = Readonly<{
+  loader: ChunkLoader;
+  playing: PlayState;
+  connection: TapeConnection;
+  requests: Requests;
+  clock: TapeMotion;
+  starting: Starting;
+}>;
+type TapeSetup = Readonly<{
+  mediaId: string;
+  onStopped: (position: number) => void;
+  clock: TapeMotion;
+}>;
+
+const isMoving = (parts: TapeParts) => parts.playing.rate() !== null;
+
+// Each play or stop is a new request, so a stop that comes while play is
+// still fetching its first chunk cancels that play.
+const createRequests = (): Requests => {
+  let latest = 0;
+  return {
+    next: () => {
+      latest += 1;
+      return latest;
+    },
+    isCurrent: (request) => request === latest,
+  };
+};
+
+// Opens the graph and waits for the chunk under the tape, which also
+// tells how long the file is.
+const prepareTape = async (
+  parts: TapeParts,
+  position: number,
+  rate: number,
+) => {
+  const port = await parts.connection.open();
+  const direction = Math.sign(rate);
+  await parts.loader.loadAround(port, { position, direction });
+  return { port, totalSamples: parts.loader.total() };
+};
+
+// The rate a tape still fetching its first chunk will start at: a second
+// J pressed in that moment raises it instead of being lost.
+const createStarting = (): Starting => {
+  let rate: number | null = null;
+  return {
+    set: (next) => {
+      rate = next;
+    },
+    peek: () => rate,
+    take: () => {
+      const taken = rate;
+      rate = null;
+      return taken;
+    },
+  };
+};
+
+type Start = Readonly<{
+  position: number;
+  rate: number;
+  totalSamples: number;
+}>;
+
+const playFrom = (parts: TapeParts, port: MessagePort, start: Start) => {
+  port.postMessage({ type: "play", ...start });
+  parts.playing.moving(start.rate);
+  parts.clock.run(start.position, start.rate);
+};
+
+const startTape = async (parts: TapeParts, position: number, rate: number) => {
+  const request = parts.requests.next();
+  parts.starting.set(rate);
+  const { port, totalSamples } = await prepareTape(parts, position, rate);
+  const isCurrent = parts.requests.isCurrent(request);
+  if (!isCurrent || !Number.isFinite(totalSamples)) return false;
+  const startRate = parts.starting.take() ?? rate;
+  playFrom(parts, port, { position, rate: startRate, totalSamples });
+  return true;
+};
+
+// The worklet eases into the new rate, so a shuttle press never clicks.
+const changeRate = (parts: TapeParts, rate: number) => {
+  const port = parts.connection.port();
+  if (parts.starting.peek() !== null) return parts.starting.set(rate);
+  if (!port || !isMoving(parts)) return;
+  port.postMessage({ type: "rate", rate });
+  parts.playing.moving(rate);
+};
+
+const stopTape = (parts: TapeParts) => {
+  parts.requests.next();
+  parts.starting.take();
+  const port = parts.connection.port();
+  if (!port || !isMoving(parts)) return Promise.resolve(null);
+  const stopped = parts.playing.waitForStop();
+  port.postMessage({ type: "stop" });
+  return stopped;
+};
+
+// Keeps the chunks and the clock moving with the tape, and passes
+// "stopped" on.
+const handleReply = (parts: TapeParts, reply: TapeReply) => {
+  const port = parts.connection.port();
+  if (reply.type === "held") parts.loader.setHeld(reply.starts);
+  if (reply.type === "stopped") parts.playing.finish(reply.position);
+  if (reply.type !== "position" || !port) return;
+  parts.clock.run(reply.position, reply.rate);
+  const place = { position: reply.position, direction: Math.sign(reply.rate) };
+  void parts.loader.loadAround(port, place);
+};
+
+const createParts = (setup: TapeSetup): TapeParts => {
+  const connection = createTapeConnection((reply) => {
+    handleReply(parts, reply);
+  });
+  const parts = {
+    loader: createChunkLoader(setup.mediaId),
+    playing: createPlayState(setup.onStopped),
+    connection,
+    requests: createRequests(),
+    starting: createStarting(),
+    clock: setup.clock,
+  };
+  return parts;
+};
+
+const createTape = (setup: TapeSetup): Tape => {
+  const parts = createParts(setup);
+  const { playing, requests, connection } = parts;
+  return {
+    play: (position, rate) => startTape(parts, position, rate),
+    stop: () => stopTape(parts),
+    isPlaying: () => isMoving(parts),
+    isStarting: () => parts.starting.peek() !== null,
+    rate: () => playing.rate() ?? parts.starting.peek() ?? 0,
+    setRate: (rate) => changeRate(parts, rate),
+    setMuted: (isMuted) => {
+      connection.port()?.postMessage({ type: "mute", isMuted });
+    },
+    close: () => {
+      requests.next();
+      connection.close();
+    },
+  };
+};
+
+export type { Tape, TapeMotion };
+export default createTape;

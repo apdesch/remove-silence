@@ -3,9 +3,7 @@ import getTimebase from "./getTimebase";
 import isDropFrameRate from "./isDropFrameRate";
 import isValidFrameRate from "./isValidFrameRate";
 import type { FrameRate } from "./isValidFrameRate";
-import secondsPerHour from "./secondsPerHour";
 import getDroppedPerMinute from "./getDroppedPerMinute";
-import hoursPerDay from "./hoursPerDay";
 
 type TimecodeParts = Readonly<{
   hours: number;
@@ -21,6 +19,10 @@ type DropFrameBlocks = Readonly<{
   framesPerMinute: number;
   framesPerTenMinutes: number;
 }>;
+
+const secondsPerHour = 3600;
+// Timecode wraps after a day.
+const hoursPerDay = 24;
 
 const isWholeNonNegative = (value: number) => {
   return Number.isSafeInteger(value) && value >= 0;

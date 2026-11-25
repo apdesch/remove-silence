@@ -6,8 +6,6 @@ type ZoomChange = {
   anchorX: number;
 };
 
-// The scroll position that keeps the point under anchorX (in pixels from
-// the viewport's left edge) in place when the zoom changes.
 const getZoomedScroll = (change: ZoomChange) => {
   const { scrollLeft, viewportWidth, fromZoom, toZoom, anchorX } = change;
   if (!(viewportWidth > 0) || !(fromZoom > 0)) return 0;

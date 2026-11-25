@@ -66,8 +66,6 @@ const toReplyHandler = (targets: ReplyTargets) => {
   };
 };
 
-// Stereo files are read as two channels so the timeline can draw a lane
-// per side; everything else is read mixed to mono.
 const startAnalysis = (
   mediaId: string,
   channels: number,

@@ -25,3 +25,19 @@ test("a file that isn't media shows a short message", async ({ page }) => {
   );
   await expect(page.getByText("No file open")).toBeVisible();
 });
+
+test("Cancel stops an upload and leaves no error", async ({ page }) => {
+  // Hold the upload open so it can be cancelled mid-way.
+  await page.route("**/api/media", () => new Promise(() => undefined));
+  await page.goto("/");
+  const chooser = page.getByLabel("Choose file");
+  await chooser.setInputFiles(fixturePath("tone-silence.wav"));
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Drop an audio or video file")).toBeVisible();
+  const video = page.getByRole("region", { name: "Video" });
+  await expect(video.getByRole("alert")).toHaveCount(0);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await chooser.setInputFiles(fixturePath("tone-silence.wav"));
+  const header = page.getByRole("banner");
+  await expect(header.getByText("tone-silence.wav")).toBeVisible();
+});

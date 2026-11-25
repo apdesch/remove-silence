@@ -1,4 +1,3 @@
-import audioOnlyFrameRate from "./audioOnlyFrameRate";
 import isDropFrameRate from "./isDropFrameRate";
 import type { FrameRate } from "./isValidFrameRate";
 import timecodeToFrames from "./timecodeToFrames";
@@ -12,6 +11,10 @@ type PlaybackTimebase = {
   isDropFrame: boolean;
   startFrame: number;
 };
+
+// Audio has no frames, so its timecode counts hundredths of a second,
+// the same step detection snaps audio-only edges to.
+const audioOnlyFrameRate: FrameRate = { numerator: 100, denominator: 1 };
 
 const getPlaybackTimebase = (source: PlaybackSource): PlaybackTimebase => {
   const rate = source.video?.frameRate ?? audioOnlyFrameRate;

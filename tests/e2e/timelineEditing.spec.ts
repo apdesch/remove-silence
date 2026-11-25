@@ -1,14 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import fixturePath from "../../scripts/fixturePath";
+import openFixture from "./openFixture";
 
-const openFixture = async (page: Page) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-  const chooser = page.getByLabel("Choose file");
-  await chooser.setInputFiles(fixturePath("tone-silence.wav"));
-  const silences = page.getByRole("button", { name: /^Silence \d/ });
-  await expect(silences).toHaveCount(3);
-};
 
 const silences = (page: Page) => {
   return page.getByRole("button", { name: /^Silence \d/ });
@@ -27,7 +19,7 @@ const framesIn = async (region: Locator) => {
 const header = (page: Page) => page.getByRole("banner");
 
 test("trimming with the keyboard is one undoable step", async ({ page }) => {
-  await openFixture(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
   const first = silences(page).first();
   const [, endBefore = 0] = await framesIn(first);
   await first.click();
@@ -41,7 +33,7 @@ test("trimming with the keyboard is one undoable step", async ({ page }) => {
 });
 
 test("a dragged edge stops at the next silence", async ({ page }) => {
-  await openFixture(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
   const [first, second] = [silences(page).nth(0), silences(page).nth(1)];
   const [secondStart = 0] = await framesIn(second);
   await first.click();
@@ -61,7 +53,7 @@ test("a dragged edge stops at the next silence", async ({ page }) => {
 });
 
 test("keep, delete marker, undo and redo", async ({ page }) => {
-  await openFixture(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
   await silences(page).first().click();
   await page.getByRole("button", { name: "Keep" }).click();
   await expect(silences(page).first()).toHaveAccessibleName(/will be kept$/);
@@ -75,14 +67,14 @@ test("keep, delete marker, undo and redo", async ({ page }) => {
 });
 
 test("deleting a clip marks it for removal", async ({ page }) => {
-  await openFixture(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("button", { name: /^Clip 2,/ }).click();
   await page.getByRole("button", { name: "Delete clip" }).click();
   await expect(silences(page)).toHaveCount(4);
 });
 
 test("undo restores old settings without re-detecting", async ({ page }) => {
-  await openFixture(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
   const minimum = page.getByLabel("Minimum to strip").first();
   await minimum.fill("60");
   await minimum.press("Enter");
@@ -99,7 +91,7 @@ test("undo restores old settings without re-detecting", async ({ page }) => {
 });
 
 test("closing a file with edits asks first", async ({ page }) => {
-  await openFixture(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
   await silences(page).first().click();
   await page.getByRole("button", { name: "Delete marker" }).click();
   await header(page).getByRole("button", { name: "Close file" }).click();

@@ -1,0 +1,40 @@
+import type { KeyboardEvent } from "react";
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+import type { TimelineSelection } from "./useTimelineSelection";
+
+type SelectionActions = {
+  toggleKeep: () => void;
+  deleteSelected: () => void;
+  handleKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
+};
+
+const createDelete = (
+  selection: TimelineSelection,
+  onEdit: (action: TimelineAction) => void,
+) => {
+  return () => {
+    const { region, clip, cutIndex } = selection;
+    if (region) onEdit({ type: "deleteRegion", id: region.id });
+    if (clip) onEdit({ type: "removeClip", ...clip });
+    if (cutIndex !== null) onEdit({ type: "removeCut", index: cutIndex });
+    selection.select(null);
+  };
+};
+
+const useSelectionActions = (
+  selection: TimelineSelection,
+  onEdit: (action: TimelineAction) => void,
+): SelectionActions => {
+  const { region } = selection;
+  const toggleKeep = () => {
+    if (region) onEdit({ type: "toggleKeep", id: region.id });
+  };
+  const deleteSelected = createDelete(selection, onEdit);
+  // Delete and T come from the shortcut table (useTimelineShortcuts).
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") selection.select(null);
+  };
+  return { toggleKeep, deleteSelected, handleKeyDown };
+};
+
+export default useSelectionActions;

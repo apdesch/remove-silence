@@ -5,12 +5,22 @@ import { Upload } from "lucide-react";
 import ProgressBar from "@/components/ui/ProgressBar";
 import type { UploadState } from "./useMediaUpload";
 
-type DropZoneProps = { state: UploadState; onFile: (file: File) => void };
+type DropZoneProps = {
+  state: UploadState;
+  onFile: (file: File) => void;
+  onCancel: () => void;
+};
+type DropPromptProps = { state: UploadState; onFile: (file: File) => void };
 type ChooseFileProps = { onFile: (file: File) => void };
-type UploadingNoticeProps = { fileName: string; progress: number };
+type UploadingNoticeProps = {
+  fileName: string;
+  progress: number;
+  onCancel: () => void;
+};
 
 const uploadFormats = "MP4, MOV, MKV, WebM, WAV, MP3, M4A, AAC, OGG or FLAC";
 const chooseClassName = "cursor-pointer rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 pointer-coarse:py-3";
+const cancelClassName = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
 const dropClassName = "flex size-full flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed border-border p-6 text-center data-[dragging=true]:border-ring data-[dragging=true]:bg-muted";
 
 const ChooseFile: FC<ChooseFileProps> = ({ onFile }) => {
@@ -32,7 +42,7 @@ const ChooseFile: FC<ChooseFileProps> = ({ onFile }) => {
   );
 };
 
-const DropPrompt: FC<DropZoneProps> = ({ state, onFile }) => (
+const DropPrompt: FC<DropPromptProps> = ({ state, onFile }) => (
   <>
     <Upload className="size-6 text-muted-foreground" aria-hidden />
     <p className="font-medium text-foreground">Drop an audio or video file</p>
@@ -46,16 +56,23 @@ const DropPrompt: FC<DropZoneProps> = ({ state, onFile }) => (
   </>
 );
 
-const UploadingNotice: FC<UploadingNoticeProps> = ({ fileName, progress }) => (
+const UploadingNotice: FC<UploadingNoticeProps> = ({
+  fileName,
+  progress,
+  onCancel,
+}) => (
   <>
     <p className="max-w-full truncate font-medium text-foreground">
       Uploading {fileName}
     </p>
     <ProgressBar label="Upload progress" fraction={progress} />
+    <button type="button" onClick={onCancel} className={cancelClassName}>
+      Cancel
+    </button>
   </>
 );
 
-const DropZone: FC<DropZoneProps> = ({ state, onFile }) => {
+const DropZone: FC<DropZoneProps> = ({ state, onFile, onCancel }) => {
   const [isDragging, setIsDragging] = useState(false);
   const isUploading = state.status === "uploading";
 
@@ -79,7 +96,9 @@ const DropZone: FC<DropZoneProps> = ({ state, onFile }) => {
       data-dragging={isDragging}
       className={dropClassName}
     >
-      {state.status === "uploading" && <UploadingNotice {...state} />}
+      {state.status === "uploading" && (
+        <UploadingNotice {...state} onCancel={onCancel} />
+      )}
       {state.status !== "uploading" && (
         <DropPrompt state={state} onFile={onFile} />
       )}

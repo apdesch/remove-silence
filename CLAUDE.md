@@ -10,15 +10,20 @@
 - Code style (PLAN.md §3, mostly enforced by ESLint). The goal: code that reads as if the user wrote it.
   - Arrow functions only. No classes.
   - One default export per module, declared first and exported last: `const makeFile = () => {}; export default makeFile;`.
-    Named exports only for types and Next.js-required names. Constants get their own module.
+    Named exports only for types and Next.js-required names.
+  - A constant lives in the module that uses it. It gets its own module only when two or more modules need it and it's
+    real data or configuration (theme tokens, a storage key, default settings). Shared markup or styling becomes a tiny
+    component (`PlayheadMarker.tsx`), never a module that only holds a class string.
   - A file has exactly the name of its default export: `AppShell.tsx`, `useTheme.ts`, `findSilentRuns.ts`.
-    Folders are lowercase. Tests mirror the file they cover (`findSilentRuns.test.ts`).
+    Folders are lowercase. Tests mirror the file they cover (`findSilentRuns.test.ts`), one test file per source
+    file; only repo-wide checks (`codeMap.test.ts`, `routesUseGuard.test.ts`) are named for what they check.
   - Constants are camelCase, like every other name.
   - Components are typed with `FC`: `const SiteHeader: FC<SiteHeaderProps> = (props) => …`.
   - Simple `if` on one line: `if (!file) return null;`. If it won't fit, name the condition first
     (`const isLocked = …; if (isLocked) return document;`) instead of breaking the line.
   - Plain types, no TypeScript tricks: no `as const`, `as` assertions, `satisfies`, non-null `!`, or derived types
-    (`Extract`, `ReturnType`, `keyof typeof`). Write a named type and annotate. `readonly` is welcome.
+    (`Extract`, `ReturnType`, `keyof typeof`). Write a named type and annotate (zod schemas are typed `z.ZodType<Named>`). `readonly` is welcome. Lint bans `keyof`,
+    indexed access (`T["a"]`) and `typeof` in types.
   - Few ternaries: prefer early returns, or `&&` in JSX. A ternary only picks between two simple values; never nested.
   - Lines are at most 80 columns (URLs, regexes, class strings and `eslint-disable` comments excepted).
   - Short objects (up to 3 simple properties) stay on one line when they fit; otherwise one property per line.
@@ -26,12 +31,19 @@
   - Trailing commas on every multi-line object, array, import, parameter list and call (Prettier's default).
   - An arrow function whose body doesn't fit beside the `=>` gets braces and `return`, never a
     bare expression on the next line.
+  - At most three parameters (lint enforces it). More inputs go in one object with a named type:
+    `useSequencePlayback({ mediaRef, isPlaying, regions, cuts, totalFrames, rate })`.
   - Clear, written-out names (`appendEmoji(text)`, not `f()` or `mk()`). `ctx` is acceptable.
   - Prefer `map`/`filter` for simple transforms. Use `for...of` when a loop reads clearer than `reduce` or index
     tricks, or on hot paths. Mutating local variables inside a function is fine (`let`, `push` onto a local result);
     never mutate arguments or shared data. Module-level `let` stays banned. Don't force a `while` loop.
   - `readonly` types for domain data in `lib/`; plain types for component props and state.
-  - Short, rare comments that explain why. No JSDoc.
+  - A comment only states a *why* the code can't show: a browser or ffmpeg quirk, a floating-point trap, a platform
+    bridge, or a decided trade-off. Never a *what*: that's the name's job. No JSDoc. Every file gets one plain line in `docs/CODE_MAP.md`, added,
+    changed or removed in the same commit as the file (a unit test checks it).
+  - Files stay small and do one job, like `lib/`. When a component starts collecting several independent jobs (state,
+    handlers, sub-sections of UI), split it by job: state and handlers into `use*.ts` hooks, UI sections into small
+    components, pure logic into `lib/`. The component that's left wires them together (`TimelineTrack.tsx`).
   - Functions do one job. A coordinator's job is running named steps in order (see `storeUpload`). Lint caps logic
     (`.ts`) at 20 lines, 8 statements and complexity 8; components (`.tsx`) and tests are exempt and are split by
     meaning, not to satisfy a counter.
@@ -57,7 +69,8 @@
 - Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
   ("add theme menu + toggle that applies it + its unit tests" is one commit; "add theme menu, fix typo" is two).
 - A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
-  per day (`sprint<N>/<day>-<topic>`), the user reviews the day's commits together (one diff, one approval), then they're committed and the branch is
-  merged into `main` with `--no-ff`.
+  per day (`sprint<N>/<day>-<topic>`). Commit as you go: show each small commit's diff, get approval, commit, then
+  start the next. Never let a day's work pile up into one big review. The branch is merged into `main` with `--no-ff`
+  at the end of the day.
   After each merge, run `pnpm clean:temp` to remove test leftovers from the temp folder.
 - Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.

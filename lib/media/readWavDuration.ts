@@ -24,7 +24,6 @@ const readBytesPerSecond = (header: Uint8Array, view: DataView) => {
   return view.getUint32(format.offset + 16, true);
 };
 
-// Exact to the sample: the size of the audio over bytes per second.
 const readWavDuration = (header: Uint8Array): number | null => {
   if (!isWav(header)) return null;
   const view = new DataView(header.buffer, header.byteOffset, header.length);

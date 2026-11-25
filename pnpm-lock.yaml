@@ -224,6 +224,9 @@ importers:
       knip:
         specifier: 6.47.0
         version: 6.47.0
+      rolldown:
+        specifier: 1.2.19
+        version: 1.2.19
       tailwindcss:
         specifier: 4.3.3
         version: 4.3.3

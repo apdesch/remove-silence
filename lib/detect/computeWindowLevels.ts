@@ -1,5 +1,7 @@
 import defaultWindowSeconds from "./defaultWindowSeconds";
-import silenceFloorDb from "./silenceFloorDb";
+
+// The level that stands in for digital silence, so log10(0) never shows.
+const silenceFloorDb = -120;
 
 const toDecibels = (rms: number) => {
   if (rms <= 0) return silenceFloorDb;

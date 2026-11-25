@@ -1,11 +1,28 @@
 import { z } from "zod";
 import getErrorMessage from "@/lib/errors/getErrorMessage";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+type UploadedMedia = Readonly<{
+  id: string;
+  fileName: string;
+  info: Readonly<{
+    durationSeconds: number;
+    audio: Readonly<{ channels: number }>;
+    video: Readonly<{ frameRate: FrameRate }> | null;
+    startTimecode: Readonly<{ text: string; dropFrame: boolean }> | null;
+  }>;
+}>;
+type UploadResult =
+  | Readonly<{ status: "stored"; media: UploadedMedia }>
+  | Readonly<{ status: "failed"; message: string }>
+  | Readonly<{ status: "cancelled" }>;
+type Settle = (result: UploadResult) => void;
 
 const frameRateSchema = z.object({
   numerator: z.number(),
   denominator: z.number(),
 });
-const uploadedMediaSchema = z.object({
+const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
   id: z.string(),
   fileName: z.string(),
   info: z.object({
@@ -18,34 +35,56 @@ const uploadedMediaSchema = z.object({
   }),
 });
 const errorBodySchema = z.object({ error: z.string() });
-
-type UploadedMedia = z.infer<typeof uploadedMediaSchema>;
-type UploadResult =
-  | { ok: true; media: UploadedMedia }
-  | { ok: false; message: string };
+const cancelled: UploadResult = { status: "cancelled" };
 
 const readResult = (request: XMLHttpRequest): UploadResult => {
   const body: unknown = request.response;
   const media = uploadedMediaSchema.safeParse(body);
   const isStored = request.status === 201 && media.success;
-  if (isStored) return { ok: true, media: media.data };
+  if (isStored) return { status: "stored", media: media.data };
   const errorBody = errorBodySchema.safeParse(body);
-  return { ok: false, message: getErrorMessage(errorBody.data?.error) };
+  return { status: "failed", message: getErrorMessage(errorBody.data?.error) };
 };
 
-const uploadMedia = (file: File, onProgress: (fraction: number) => void) => {
+const openRequest = (file: File) => {
+  const request = new XMLHttpRequest();
+  request.open("POST", "/api/media");
+  request.responseType = "json";
+  request.setRequestHeader("x-file-name", encodeURIComponent(file.name));
+  return request;
+};
+
+// Every way a request can end settles the promise, so it never hangs.
+// There's no timeout: a big upload to this computer is slow, not stuck.
+const settleOnEnd = (request: XMLHttpRequest, settle: Settle) => {
+  request.addEventListener("load", () => settle(readResult(request)));
+  request.addEventListener("error", () => {
+    settle({ status: "failed", message: getErrorMessage("offline") });
+  });
+  request.addEventListener("abort", () => settle(cancelled));
+};
+
+const abortOnSignal = (request: XMLHttpRequest, signal?: AbortSignal) => {
+  const abort = () => request.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  request.addEventListener("loadend", () => {
+    signal?.removeEventListener("abort", abort);
+  });
+};
+
+const uploadMedia = (
+  file: File,
+  onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
+) => {
+  if (signal?.aborted) return Promise.resolve(cancelled);
   return new Promise<UploadResult>((resolve) => {
-    const request = new XMLHttpRequest();
-    request.open("POST", "/api/media");
-    request.responseType = "json";
-    request.setRequestHeader("x-file-name", encodeURIComponent(file.name));
+    const request = openRequest(file);
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(event.loaded / event.total);
     };
-    request.onload = () => resolve(readResult(request));
-    request.onerror = () => {
-      resolve({ ok: false, message: getErrorMessage("offline") });
-    };
+    settleOnEnd(request, resolve);
+    abortOnSignal(request, signal);
     request.send(file);
   });
 };

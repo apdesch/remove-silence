@@ -1,41 +1,44 @@
 "use client";
 
-import {
-  useRef,
-  useState,
-  type FC,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
-import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
-import type { Ranges } from "@/components/analysis/useAnalysis";
-import getPointerFraction from "@/components/ui/getPointerFraction";
-import IconButton from "@/components/ui/IconButton";
+import { useRef, type FC, type ReactNode, type RefObject } from "react";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import formatTimecode from "@/lib/format/formatTimecode";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
-import findClips from "@/lib/timeline/findClips";
+import findSnapEdges from "@/lib/timeline/findSnapEdges";
+import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
+import getRippleState from "@/lib/timeline/getRippleState";
+import listTrackItems from "@/lib/timeline/listTrackItems";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
-import trimRegion from "@/lib/timeline/trimRegion";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
-import ClipOverlay from "./ClipOverlay";
-import RegionOverlay, { type TrimRequest } from "./RegionOverlay";
-import SelectionBar from "./SelectionBar";
+import EditControls from "./EditControls";
+import HoverPlayhead from "./HoverPlayhead";
+import SnappingToggle from "./SnappingToggle";
 import TimelineCanvas from "./TimelineCanvas";
 import TimelinePlayhead from "./TimelinePlayhead";
+import TimelineToolbar from "./TimelineToolbar";
+import TrackOverlays from "./TrackOverlays";
+import TrackSelectionBar from "./TrackSelectionBar";
+import useCutEditing from "./useCutEditing";
+import useRegionTrimDraft from "./useRegionTrimDraft";
+import useRulerScrub from "./useRulerScrub";
+import useSelectionActions from "./useSelectionActions";
+import useSnapping from "./useSnapping";
+import useTimelineSelection from "./useTimelineSelection";
+import useTimelineShortcuts from "./useTimelineShortcuts";
 import useTimelineZoom from "./useTimelineZoom";
+import useTrackTabbing from "./useTrackTabbing";
+import ZoomControls from "./ZoomControls";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
-type Selection =
-  | { kind: "silence"; id: string }
-  | { kind: "clip"; start: number; end: number }
-  | null;
 type TimelineTrackProps = {
   lanes: readonly (readonly PeakLevel[])[];
-  ranges: Ranges;
+  silences: readonly FrameRange[] | null;
   regions: readonly Region[];
+  cuts: readonly FrameRange[] | null;
+  sequenceMode: SequenceMode;
+  onSequenceModeChange: (mode: SequenceMode) => void;
   timebase: PlaybackTimebase;
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
@@ -47,19 +50,17 @@ type TimelineTrackProps = {
 
 const rulerClassName = "absolute inset-x-0 top-0 h-[22px] cursor-pointer";
 const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
-
-const formatRange = (range: FrameRange, timebase: PlaybackTimebase) => {
-  const options = { dropFrame: timebase.isDropFrame };
-  const format = (frame: number) => {
-    return formatTimecode(timebase.startFrame + frame, timebase.rate, options);
-  };
-  return `${format(range.start)} – ${format(range.end)}`;
-};
+// Clips the playhead's line and marker at the ends, so at the last frame
+// they can't widen the scroll area and add a scrollbar.
+const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
 
 const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
-  ranges,
+  silences,
   regions,
+  cuts,
+  sequenceMode,
+  onSequenceModeChange,
   timebase,
   totalFrames,
   mediaRef,
@@ -68,130 +69,104 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   onSeek,
   onEdit,
 }) => {
-  const [selection, setSelection] = useState<Selection>(null);
-  const [isScrubbing, setIsScrubbing] = useState(false);
-  const [trimDraft, setTrimDraft] = useState<TrimRequest | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const zoom = useTimelineZoom(scrollRef, totalFrames);
-  const framesPerSecond = timebase.rate.numerator / timebase.rate.denominator;
-  const durationSeconds = totalFrames / framesPerSecond;
+  const { settings } = usePlaybackSettings();
+  const { rate } = timebase;
+  const framesPerSecond = toFramesPerSecond(rate);
 
-  // While a handle is dragged, the regions are drawn with the trim applied
-  // through the same clamp the commit uses, so the preview never overlaps.
-  const shownRegions = trimDraft
-    ? trimRegion(
-        regions,
-        trimDraft.id,
-        trimDraft.edge,
-        trimDraft.frame,
-        totalFrames,
-      )
-    : regions;
-  const clips = findClips(shownRegions, totalFrames);
-  const selectedRegion = shownRegions.find((region) => {
-    return selection?.kind === "silence" && region.id === selection.id;
+  const cutEditing = useCutEditing({
+    cuts,
+    mode: sequenceMode,
+    totalFrames,
+    onEdit,
   });
-  const selectedClip = selection?.kind === "clip" ? selection : null;
-
-  const commitTrim = () => {
-    if (trimDraft) onEdit({ type: "trimRegion", ...trimDraft });
-    setTrimDraft(null);
-  };
-
-  const toggleKeep = () => {
-    if (selectedRegion) onEdit({ type: "toggleKeep", id: selectedRegion.id });
-  };
-
-  const deleteSelected = () => {
-    if (selectedRegion) onEdit({ type: "deleteRegion", id: selectedRegion.id });
-    if (selectedClip) onEdit({ type: "removeClip", ...selectedClip });
-    setSelection(null);
-  };
-
-  const seekToPointer = (event: PointerEvent<HTMLDivElement>) => {
-    onSeek(getPointerFraction(event) * durationSeconds);
-  };
-
-  const handleRulerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setIsScrubbing(true);
-    seekToPointer(event);
-  };
-
-  // Local keys while the timeline has focus; the app-wide shortcut handler
-  // arrives in Sprint 4.
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const isDelete = event.key === "Delete" || event.key === "Backspace";
-    if (event.key === "Escape") return setSelection(null);
-    if (isDelete && selection) return deleteSelected();
-    if (event.key.toLowerCase() === "t") toggleKeep();
-  };
-
-  const selectionBar = selectedRegion ? (
-    <SelectionBar
-      name={`Silence ${shownRegions.indexOf(selectedRegion) + 1}`}
-      range={formatRange(selectedRegion, timebase)}
-      keepState={selectedRegion.state}
-      onToggleKeep={toggleKeep}
-      onDelete={deleteSelected}
-      deleteLabel="Delete marker"
-    />
-  ) : (
-    selectedClip && (
-      <SelectionBar
-        name="Clip"
-        range={formatRange(selectedClip, timebase)}
-        keepState={null}
-        onToggleKeep={toggleKeep}
-        onDelete={deleteSelected}
-        deleteLabel="Delete clip"
-      />
-    )
-  );
+  const { sequence } = cutEditing;
+  const zoom = useTimelineZoom(scrollRef, sequence.totalFrames);
+  const snapTo = useSnapping(scrollRef, sequence.totalFrames);
+  const regionTrim = useRegionTrimDraft({
+    regions,
+    totalFrames,
+    mediaRef,
+    framesPerSecond,
+    snapTo,
+    onEdit,
+  });
+  const { shownRegions } = regionTrim;
+  const selection = useTimelineSelection(shownRegions, sequence);
+  const actions = useSelectionActions(selection, onEdit);
+  useTimelineShortcuts({
+    selection,
+    cutEditing,
+    onEdit,
+    toggleKeep: actions.toggleKeep,
+    deleteSelected: actions.deleteSelected,
+    zoom,
+  });
+  const items = listTrackItems(sequence, shownRegions, totalFrames);
+  const firstInView = items.find((item) => item.end >= zoom.view.firstFrame);
+  const handleTab = useTrackTabbing({
+    items,
+    selection,
+    scrollRef,
+    timelineFrames: sequence.totalFrames,
+  });
+  const rulerHandlers = useRulerScrub({
+    sequence,
+    snapEdges: findSnapEdges(sequence, shownRegions),
+    snapTo,
+    rate,
+    onSeek,
+  });
 
   return (
     <div
       className="flex size-full min-h-40 flex-col gap-1"
-      onKeyDown={handleKeyDown}
+      onKeyDown={(event) => handleTab(event) || actions.handleKeyDown(event)}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {trackLabel}
-        {selectionBar}
-        <span className="flex-1" />
-        <span className="flex items-center gap-1 max-sm:hidden">
-          <IconButton
-            label="Zoom out"
-            onClick={zoom.zoomOut}
-            disabled={!zoom.canZoomOut}
-          >
-            <ZoomOut className="size-4" />
-          </IconButton>
-          <IconButton
-            label="Zoom in"
-            onClick={zoom.zoomIn}
-            disabled={!zoom.canZoomIn}
-          >
-            <ZoomIn className="size-4" />
-          </IconButton>
-          <IconButton
-            label="Zoom to fit"
-            onClick={zoom.zoomToFit}
-            disabled={!zoom.canZoomOut}
-          >
-            <Maximize2 className="size-4" />
-          </IconButton>
-        </span>
-      </div>
+      <TimelineToolbar
+        trackLabel={trackLabel}
+        hasSelection={selection.key !== null}
+        selection={
+          <TrackSelectionBar
+            selection={selection}
+            regions={shownRegions}
+            sequence={sequence}
+            timebase={timebase}
+            onToggleKeep={actions.toggleKeep}
+            onDelete={actions.deleteSelected}
+          />
+        }
+        controls={
+          <>
+            <EditControls
+              ripple={getRippleState(regions, totalFrames, sequence.isCut)}
+              onRipple={() => onEdit({ type: "rippleDelete" })}
+              sequenceMode={sequenceMode}
+              onSequenceModeChange={onSequenceModeChange}
+            />
+            <SnappingToggle />
+            <ZoomControls
+              canZoomIn={zoom.canZoomIn}
+              canZoomOut={zoom.canZoomOut}
+              onZoomIn={zoom.zoomIn}
+              onZoomOut={zoom.zoomOut}
+              onZoomToFit={zoom.zoomToFit}
+            />
+          </>
+        }
+      />
       <div className="relative min-h-0 flex-1">
         <TimelineCanvas
           lanes={lanes}
-          ranges={ranges}
+          silences={silences}
           timebase={timebase}
-          totalFrames={totalFrames}
+          sequence={sequence}
+          sourceFrames={totalFrames}
           view={zoom.view}
         />
         <div
           ref={scrollRef}
+          data-timeline-scroller
           className={scrollClassName}
           {...zoom.pinchHandlers}
         >
@@ -199,47 +174,40 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
             className="relative h-full"
             style={{ width: `${zoom.zoom * 100}%` }}
           >
-            {clips.map((clip, index) => (
-              <ClipOverlay
-                key={clip.start}
-                clip={clip}
-                index={index}
-                totalFrames={totalFrames}
-                label={formatRange(clip, timebase)}
-                isSelected={selectedClip?.start === clip.start}
-                onSelect={(picked) => setSelection({ kind: "clip", ...picked })}
-              />
-            ))}
-            {shownRegions.map((region, index) => (
-              <RegionOverlay
-                key={region.id}
-                region={region}
-                index={index}
-                totalFrames={totalFrames}
-                timebase={timebase}
-                isSelected={region.id === selectedRegion?.id}
-                draggingEdge={
-                  trimDraft?.id === region.id ? trimDraft.edge : null
-                }
-                onSelect={(id) => setSelection({ kind: "silence", id })}
-                onTrimPreview={setTrimDraft}
-                onTrimRelease={commitTrim}
-                onTrim={(request) => onEdit({ type: "trimRegion", ...request })}
-              />
-            ))}
+            <TrackOverlays
+              totalFrames={totalFrames}
+              timebase={timebase}
+              selection={selection}
+              regionTrim={regionTrim}
+              cutEditing={cutEditing}
+              onEdit={onEdit}
+              overlayWindow={getOverlayWindow(zoom.view)}
+              tabStopKey={selection.key ?? firstInView?.key ?? null}
+            />
             <div
               aria-hidden
+              data-keeps-selection
               className={rulerClassName}
-              onPointerDown={handleRulerDown}
-              onPointerMove={(event) => isScrubbing && seekToPointer(event)}
-              onPointerUp={() => setIsScrubbing(false)}
-              onPointerCancel={() => setIsScrubbing(false)}
+              {...rulerHandlers}
             />
-            <TimelinePlayhead
-              mediaRef={mediaRef}
-              isPlaying={isPlaying}
-              durationSeconds={durationSeconds}
-            />
+            <div className={playheadClipClassName}>
+              {settings.hoverPlayhead && (
+                <HoverPlayhead
+                  scrollRef={scrollRef}
+                  totalFrames={sequence.totalFrames}
+                  timebase={timebase}
+                />
+              )}
+              <TimelinePlayhead
+                mediaRef={mediaRef}
+                isPlaying={isPlaying}
+                sequence={sequence}
+                framesPerSecond={framesPerSecond}
+                scrollRef={scrollRef}
+                contentWidth={zoom.contentWidth}
+                followMode={settings.follow}
+              />
+            </div>
           </div>
         </div>
       </div>

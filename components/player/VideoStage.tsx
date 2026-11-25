@@ -5,14 +5,20 @@ import type { Analysis } from "@/components/analysis/useAnalysis";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import AudioWaveform from "./AudioWaveform";
+import ReverseCanvas from "./ReverseCanvas";
 import Transport from "./Transport";
 import type { Playback } from "./usePlayback";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { Sequence } from "@/lib/timeline/buildSequence";
 
 type VideoStageProps = {
   media: UploadedMedia;
   analysis: Analysis;
   mediaRef: RefObject<HTMLVideoElement | null>;
   playback: Playback;
+  sequence: Sequence;
+  silences: readonly FrameRange[];
+  reverseCanvasRef: RefObject<HTMLCanvasElement | null>;
 };
 
 const playbackErrorMessage =
@@ -25,6 +31,9 @@ const VideoStage: FC<VideoStageProps> = ({
   analysis,
   mediaRef,
   playback,
+  sequence,
+  silences,
+  reverseCanvasRef,
 }) => {
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
@@ -46,6 +55,7 @@ const VideoStage: FC<VideoStageProps> = ({
           onError={() => setHasPlaybackError(true)}
           className="size-full object-contain"
         />
+        {!isAudioOnly && <ReverseCanvas canvasRef={reverseCanvasRef} />}
         {isAudioOnly && !hasPlaybackError && (
           <AudioWaveform
             analysis={analysis}
@@ -63,7 +73,9 @@ const VideoStage: FC<VideoStageProps> = ({
       <Transport
         mediaRef={mediaRef}
         timebase={timebase}
-        durationSeconds={media.info.durationSeconds}
+        sequence={sequence}
+        silences={silences}
+        onSeek={seekTo}
         isPlaying={isPlaying}
         onTogglePlay={togglePlay}
         onStepFrames={stepFrames}

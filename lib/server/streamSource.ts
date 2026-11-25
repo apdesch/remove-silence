@@ -3,11 +3,17 @@ import type { StreamableRange } from "@/lib/media/parseByteRange";
 import type { MediaRecord } from "./readMedia";
 import streamFile from "./streamFile";
 
+type SourceRequest = Readonly<{
+  range: StreamableRange;
+  signal: AbortSignal;
+}>;
+
 const streamSource = (
   record: MediaRecord,
   sourcePath: string,
-  range: StreamableRange,
+  request: SourceRequest,
 ) => {
+  const { range, signal } = request;
   const { formatName, video } = record.info;
   return streamFile(
     {
@@ -16,6 +22,7 @@ const streamSource = (
       contentType: mimeTypeFor(formatName, video !== null),
     },
     range,
+    signal,
   );
 };
 

@@ -99,12 +99,15 @@ const makeNoisyTrack = (cleanPath: string, path: string) => {
   ]);
 };
 
-const makeVideo = (
-  audioPath: string,
-  path: string,
-  rate: string,
-  extra: readonly string[],
-) => {
+type VideoSample = Readonly<{
+  audioPath: string;
+  path: string;
+  rate: string;
+  extra: readonly string[];
+}>;
+
+const makeVideo = (sample: VideoSample) => {
+  const { audioPath, path, rate, extra } = sample;
   runFfmpeg([
     "-f",
     "lavfi",
@@ -130,18 +133,38 @@ const makeVideo = (
 
 const samplePath = (name: string) => join(sampleDirectory, name);
 
+// The video samples: clean and noisy at 25 fps, and a 29.97 drop-frame file
+// that starts at 01:00:00;00.
+const interviewVideos = (clean: string, noisy: string): VideoSample[] => [
+  {
+    audioPath: clean,
+    path: samplePath("interview.mp4"),
+    rate: "25",
+    extra: [],
+  },
+  {
+    audioPath: noisy,
+    path: samplePath("interview-noisy.mp4"),
+    rate: "25",
+    extra: [],
+  },
+  {
+    audioPath: clean,
+    path: samplePath("interview-2997df.mov"),
+    rate: "30000/1001",
+    extra: ["-timecode", "01:00:00;00"],
+  },
+];
+
 const makeSamples = () => {
   const useFlite = hasFlite();
   const clean = samplePath("podcast.wav");
   const noisy = samplePath("podcast-noisy.wav");
-  const dropFrame = ["-timecode", "01:00:00;00"];
   mkdirSync(sampleDirectory, { recursive: true });
 
   makeSpeechTrack(clean, useFlite);
   makeNoisyTrack(clean, noisy);
-  makeVideo(clean, samplePath("interview.mp4"), "25", []);
-  makeVideo(noisy, samplePath("interview-noisy.mp4"), "25", []);
-  makeVideo(clean, samplePath("interview-2997df.mov"), "30000/1001", dropFrame);
+  for (const video of interviewVideos(clean, noisy)) makeVideo(video);
 
   const voice = useFlite ? "synthetic speech (flite)" : "tone bursts";
   console.log(`Samples written to ${sampleDirectory}/ using ${voice}.`);

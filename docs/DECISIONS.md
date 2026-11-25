@@ -109,7 +109,7 @@ shared data, no module-level `let`. Arguments are protected by `readonly` types 
 local array from shared data.
 **Supersedes:** the original "no loops, no mutation" rule.
 
-## 18. Hover docs in documented entry files
+## 18. Hover docs in documented entry files (superseded by #35)
 **Chose:** one `index.ts` per area that re-exports its public functions with descriptions and `@example`s; a lint rule
 makes other code import through it.
 **Considered:** a separate `.d.ts`; JSDoc directly on each function.
@@ -255,3 +255,168 @@ without covering its neighbours.
 **Why:** dragging one edge silently changing another region is the kind of surprise an editor never expects. Gaps
 let editors tighten by hand in their NLE. Two lanes show who is talking on a two-mic interview, while more than two
 lanes become unreadably thin.
+
+## 35. A code map instead of doc comments
+**Chose:** no JSDoc and no header comments. `docs/CODE_MAP.md` gives every source file one plain line (what it's for,
+where it fits), opens with the main flows, and is updated in the same commit as the file. A unit test fails if a file
+is missing or a listed file no longer exists. Sprint 6's hover-documentation plan is replaced by a code-map review.
+**Considered:** JSDoc on every function; one-line comments above functions; `.d.ts` files beside each module;
+documented barrel `index.ts` files per area (the old Sprint 6 plan).
+**Why:** the user finds comment blocks noisy and wants code that reads like theirs. `.d.ts` files are ignored when a
+`.ts` file of the same name exists, and barrel files break the one-default-export rule. A single map is easy to read
+before an interview, and the test keeps it from going stale.
+
+## 36. Playhead, selection and playback settings from hands-on use
+**Chose:** the audio-only stage uses the timeline's downward-triangle playhead (no round knob). An empty click on the
+track clears the selection; ruler clicks and scrubs keep it. While playing zoomed in, the timeline follows the
+playhead: Scroll at ¾ by default, Fixed playhead or Off in a new Playback settings group. Audio plays only while the
+user drags the playhead (Scrub audio, on by default); the FCP-style hover playhead is visual only and off by
+default. A Snapping toggle (on) snaps drags to region edges. Skip silences is a visible transport toggle, off by
+default. Detection has one header toggle at every size: a collapsible column on large screens, a drawer over the viewer below
+them, so the viewer keeps its size and the timeline is never covered.
+**Considered:** a draggable knob on the stage; audio on hover (FCP skimming); a slim sliders-only phone sheet; keeping
+the bottom bar (it looked like a drawer but wasn't one); Video / Detection tabs on phones (looked poor, and the
+layout rearranged itself as the window narrowed).
+**Why:** each came from using the app: a knob that looks draggable but isn't invites clicks, hover audio gets noisy,
+and the point of the sliders is seeing the silences change.
+
+## 37. The window is the app: no page scroll
+**Chose:** the shell is exactly the window's height (`h-dvh`, overflow hidden) at every size. The timeline keeps its
+height, the viewer takes what's left and letterboxes its picture, and panels scroll inside themselves.
+**Considered:** a minimum height with page scroll (the old behaviour, which let a tall Detection panel push the
+timeline below the fold); a fixed 16:9 viewer below 1024 px (it squeezed the timeline off screen on short windows).
+**Why:** an editor should behave like a desktop app, with every control in view. One rule for every size also keeps
+the layout from changing shape as the window narrows.
+
+## 38. After a cut, the timeline runs on sequence time
+**Chose:** a cut keeps the silence regions underneath and adds `cuts` (kept file ranges) to the undo snapshot. One
+mapping (`buildSequence`, `sequenceToSource`, `sourceToSequence`, whole frames only) turns them into sequence time for
+the ruler, waveform, playhead, timecode and clip edges. Playback keeps the media element as the clock: with ripple it
+seeks over removed material; with gaps it plays straight through and mutes outside the clips.
+**Considered:** rewriting regions into a new document on cut (undo would lose the original silences); holding still on
+a timer in gaps (the spec's first idea; a timer drifts from the media clock).
+**Why:** one mapping means one place for off-by-one bugs, pinned by tests at every clip boundary, and muting keeps
+gaps exact for free because gaps mode is file time.
+
+## 39. Tiny components over class-string modules; commit as you go
+**Chose:** a constant stays in the module that uses it. It gets its own module only when several modules share real
+data or configuration; shared markup or styling becomes a tiny component (`PlayheadMarker.tsx`). Commits go back to
+small, one-concern commits, each shown and approved before the next, instead of one review per day.
+**Considered:** keeping "constants get their own module" (it produced `playheadMarkerClassName.ts`, a file holding one
+string); a Tailwind `@utility`; one big review per day to save usage.
+**Why:** a file per string is bloat, and a component is the natural unit of shared UI. A whole day in one diff (68
+files) was too much to review well; small commits are easier to read and to trust.
+
+## 40. Split big components by job
+**Chose:** `TimelineTrack.tsx` (432 lines, 22 functions) is split like `lib/`: hooks for selection, actions, trim
+drafts, ruler scrubbing and snapping; small components for the toolbar, its controls, the selection bar and the
+overlay layer; pure helpers in `lib/`. The track now only wires them together. The rule in `CLAUDE.md` applies to any
+component that starts collecting jobs.
+**Considered:** leaving it (lint caps only `.ts` files, so components could grow unchecked); a line limit for `.tsx`.
+**Why:** one job per file is easier to read, review and test, and matches how `lib/` already reads. A hard line limit
+would split by count rather than meaning.
+
+## 41. No shared clock or canvas memoisation (measured)
+**Chose:** leave the timeline canvas and the playback time readers as they are.
+**Considered:** one shared animation-frame clock instead of each time display running its own; explicit memoised
+inputs for the canvas.
+**Why:** measured in the browser, selecting a silence repaints the canvas zero times and a second of playback twice:
+the React Compiler already skips unchanged children. A shared clock would still re-render every component that shows
+the time each frame, so it would only save three cheap frame callbacks. Revisit with a profile if playback stutters.
+
+## 42. Comments state a why, never a what
+**Chose:** comments only record what the code can't say: browser and ffmpeg quirks, floating-point traps, the
+platform type bridges and decided trade-offs (why undo never re-detects, why a file is opened before answering).
+Ninety-three comments that restated a name were removed (314 comment lines to 149). The code map explains each file.
+**Considered:** removing every comment; keeping a comment above every function.
+**Why:** a "what" comment repeats the name and drifts from the code; a "why" comment stops someone "simplifying"
+code that looks wrong but isn't, such as the frame-middle seek or the 1e-6 nudge.
+
+## 43. Waveform bars on a source grid; playhead on whole pixels
+
+**Chose:** timeline bars numbered from the file's start (bar *n* always shows the same audio at a zoom), each clip's
+offset rounded to a device pixel once, the canvas painted in the same frame as the scroll, and the playhead placed at
+the same whole pixel the follow scroll uses.
+**Considered:** binning from the view's left edge (the old way); drawing the waveform inside the scrolled content.
+**Why:** binning from the view's edge changed every bar on each scroll or trim, so the waveform boiled; a fractional
+playhead against a rounded scroll position wobbled by a pixel in Fixed mode. A canvas inside the scroll content would
+need to be as wide as the zoomed file.
+
+## 44. Reverse video through WebCodecs now, stepping as the fallback
+
+**Chose:** WebCodecs decodes a run of frames forwards and shows it backwards on a canvas, fed by an ffprobe packet
+index and byte ranges of the original file; stepping the media element is the fallback when WebCodecs, the codec or
+the index isn't available. The user asked for WebCodecs now rather than later.
+**Considered:** stepping only, WebCodecs later (the first draft); mp4box.js to demux in the browser.
+**Why:** stepping long-GOP video backwards is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
+which mp4box.js doesn't.
+
+## 45. Scrub audio as raw 48 kHz stereo, decoded on first use
+
+**Chose:** `scrub.pcm`, raw 16-bit 48 kHz stereo with no header, decoded by the first request to
+`/api/media/:id/scrub` and cached next to the upload.
+**Considered:** a WAV (the spec's first draft); keeping the file's own channel count; decoding at upload; ffmpeg
+`-ss` per chunk.
+**Why:** with no header, sample *n* is always at byte *n* × 4; fixed stereo means the browser needs no channel count;
+decoding at upload would slow every upload for a feature not every session uses; `-ss` seeks to packets, not samples.
+
+## 46. Uploads can be cancelled; cancelled is its own result
+
+**Chose:** `uploadMedia` takes an optional `AbortSignal`; its result is `stored`, `failed` or `cancelled`, and every
+way the request ends (load, error, abort) settles it. Cancel in the drop zone, opening another file or closing stops
+the running upload, and only the newest upload may set the state. No timeout.
+**Considered:** `onloadend` as a catch-all; keeping `ok` with an extra `isCancelled` shape; an upload timeout.
+**Why:** one handler per ending maps each outcome directly; a status field lets the UI tell cancelling from failing
+without comparing messages; a big upload to this computer is slow, not stuck. The server already removes a
+half-written upload when the request is aborted.
+
+## 47. The tape worklet is bundled by a rolldown build step
+
+**Chose:** `scripts/buildWorklet.ts` bundles `workers/tape.worklet.ts`, with the tested `lib/tape` code it imports,
+into `public/worklets/tape.js` using rolldown (already installed for vitest, now a direct dev dependency). It runs
+before `dev` and `build`; the output isn't committed. The processor is the one class in the app, behind a disabled
+lint line, because `registerProcessor` only takes a class.
+**Considered:** TypeScript's transpiler (can't bundle, so `lib/tape` would be copied, untested); no worklet, with
+reversed buffers on `AudioBufferSourceNode` (scrubbing and an exact position get fiddly); a blob URL (blocked by
+`script-src 'self'`, which stays).
+**Why:** Turbopack compiles `new Worker(new URL(…))` but not `audioWorklet.addModule`, so the worklet needs its own
+build; rolldown keeps one tested source for the tape's maths.
+
+## 48. The tape clock reaches time displays through a context
+
+**Chose:** one tape clock per open file, an external store (`createTapeClock`) that `useCurrentTime` reads with
+`useSyncExternalStore` through `TapeClockContext`, the app's first context. While the tape plays it is the time;
+otherwise the media element is. It anchors on the worklet's position reports and extrapolates with
+`performance.now()`, showing frame middles.
+**Considered:** passing the clock as a prop to the four time displays and the layers between; seeking the element
+along with the tape (each seek decodes a frame, and lags).
+**Why:** a context reaches every display without threading a prop through layouts that don't use it, and the
+display only needs frame accuracy, which a few milliseconds of message jitter can't affect.
+
+## 49. Scrub audio follows the pointer's position on a second tape
+
+**Chose:** dragging plays audio on a second tape whose rate is set every animation frame to reach the pointer in
+about 50 ms (`followPointerRate`), within ±4×. The playhead and picture follow the pointer itself; the scrub tape
+has its own clock that nothing displays.
+**Considered:** the spec's first draft, a rate from the pointer's speed between events; driving the playhead from the
+tape clock, as J does.
+**Why:** a rate from speed alone drifts from the pointer between events, while chasing the position can't drift and
+still plays fast drags fast and stops with the hand; the playhead driven by the tape would lag the hand.
+
+## 50. WebCodecs takes over the picture only once it has drawn
+
+**Chose:** stepping the element keeps going until the WebCodecs path draws its first picture, and a run that hasn't
+decoded within 5 s closes its decoder and falls back to stepping.
+**Considered:** switching to WebCodecs as soon as the index says the codec is supported.
+**Why:** Chromium reports H.264 4:4:4 as supported, then its decoder neither outputs nor fails; the picture froze.
+
+## 51. Scrubbing and shuttle speeds match DaVinci Resolve
+
+**Chose:** dragging plays ~200 ms snippets at normal speed and pitch from the playhead, back to back while the pointer
+moves, reversed when dragging backwards, silent when it pauses, with a 5 ms fade out and in at each join. J and L
+step through 1×, 1.25×, 1.5×, 2×, 3×, 4× instead of doubling. This replaces decision #49.
+**Considered:** the pointer-chasing tape of #49; one 40 ms frame per step (Kdenlive's way); keeping the doubling.
+**Why:** the user found tape-style scrubbing unintelligible ("everything sounds like a chipmunk") and asked to match
+Resolve. A screen recording of Resolve scrubbing speech showed normal-pitch snippets of about 150–250 ms however fast
+the playhead moved, gaps when the hand paused, and (from the user's own testing) reversed snippets on backward drags.
+In Resolve the audio only turns chipmunk-like around the fourth J press, so the steps below 2× are small.

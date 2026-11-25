@@ -17,6 +17,18 @@ const restrictedSyntax = [
     message: "Use functions and plain data, not classes."
   },
   {
+    selector: "TSTypeOperator[operator='keyof']",
+    message: "Plain types: write the union of keys as a named type."
+  },
+  {
+    selector: "TSIndexedAccessType",
+    message: "Plain types: give the part its own named type."
+  },
+  {
+    selector: "TSTypeQuery",
+    message: "Plain types: write the type out instead of typeof."
+  },
+  {
     selector:
       "ExportNamedDeclaration" +
       "[declaration.type=/^(VariableDeclaration|FunctionDeclaration)$/]",
@@ -80,6 +92,7 @@ const eslintConfig = defineConfig([
           ignorePattern: '^\\s*// eslint-disable|className="|ClassName = "'
         }
       ],
+      "max-params": ["error", 3],
       curly: ["error", "multi-or-nest", "consistent"],
       "nonblock-statement-body-position": ["error", "beside"],
       "implicit-arrow-linebreak": ["error", "beside"],
@@ -182,6 +195,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "test-results/**",
+    "public/worklets/**",
     "playwright-report/**"
   ])
 ]);

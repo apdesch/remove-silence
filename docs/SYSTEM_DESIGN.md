@@ -53,16 +53,18 @@ flowchart TB
     Stream["GET /api/media/:id<br/>range streaming"]
     Pcm["GET /api/media/:id/pcm<br/>16 kHz f32, mono or ?channels=2"]
     Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
+    Scrub["GET /api/media/:id/scrub<br/>48 kHz s16 stereo, decoded on first use"]
+    VideoIndex["GET /api/media/:id/video-index<br/>packet index, built on first use"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/export"]:::planned
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only)")]
+    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse)")]
   end
 
   UI -- "fetch" --> Guard
@@ -102,7 +104,7 @@ flowchart TD
   Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
   Adjust -- "updates live" --> Marked
   Marked --> Review[Review regions:<br/>keep, delete marker, trim edges]
-  Review --> Preview[Preview with silences skipped]
+  Review --> Preview[Skip silences preview]
   Preview --> Review
   Review --> Cut[Ripple delete]
   Cut -- "undo" --> Review
@@ -189,17 +191,53 @@ flowchart LR
   Source -- Yes --> Original["video src = /api/media/:id"]
   Source -- No --> Wav["video src = /api/media/:id/audio"]
   Original & Wav --> Element["&lt;video&gt; element"]
-  Element -- "seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
-  Clock --> Format["formatPlaybackTime<br/>floor to frame, add start TC"]
+  Element -- "seeking, seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
+  TapeClock["tape clock (J)<br/>TapeClockContext"] -- "while the tape plays" --> Clock
+  Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
   Timebase --> Format
-  Format --> Display["TimecodeDisplay"]
+  Format --> Display["TimecodeDisplay<br/>sequence time"]
+  Element -- "every frame while playing,<br/>after a cut or with Skip silences" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
+  Jumps --> Element
   Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
   Seek --> Element
 ```
 
+### Reverse playback (the tape)
+
+J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backwards
+(`REVERSE_PLAYBACK.md`). K, L, Space or Play hand it back at the frame where the tape stopped.
+
+```mermaid
+flowchart LR
+  J["J"] --> Reverse["useReversePlayback<br/>pause element, start at the<br/>frame's middle sample"]
+  Reverse --> Tape["createTape<br/>open graph on first use"]
+  Tape --> Loader["createChunkLoader<br/>planChunks around the tape"]
+  Loader -- "GET /api/media/:id/scrub<br/>byte ranges" --> Server["scrub.pcm<br/>decoded on first use"]
+  Loader -- "load / drop chunks" --> Worklet["tape worklet<br/>handleTapeMessage, advanceTape"]
+  Tape -- "play / stop" --> Worklet
+  Worklet -- "held, position, stopped" --> Tape
+  Stop["K, L, Space, Play"] --> Reverse
+  Drag["drag ruler or stage<br/>(Scrub audio on)"] --> Scrub["useScrubAudio<br/>a second tape: ~200 ms snippets<br/>at ±1× from the playhead"]
+  Scrub --> Worklet
+  Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
+  Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]
+  Clock --> Displays["timecode, playheads,<br/>silence stepper"]
+  Clock -- "while J plays" --> Jumps["useReverseJumps<br/>jump back over removed<br/>material, or mute in gaps"]
+  Jumps --> Tape
+  Clock --> Chooser{"useReverseVideo<br/>WebCodecs can decode<br/>this file?"}
+  Chooser -- "yes" --> Decoded["useDecodedVideo<br/>runs decoded forwards,<br/>drawn backwards on ReverseCanvas"]
+  Decoded -- "packets by byte range" --> Index["/api/media/:id/video-index<br/>+ /api/media/:id"]
+  Chooser -- "no, or a decode failed" --> Stepped["useSteppedVideo<br/>seek the element,<br/>skip while seeking"]
+```
+
+The tape clock anchors on each position report (about 30 a second) and moves at the tape's rate in between,
+showing the middle of the tape's current frame. At a handback it holds the stopped frame until the element's seek
+lands, so the time never flashes back.
+
 Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
-steps aim at the middle of the target frame so rounding can't land on a neighbour.
+steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbour. After a cut the
+timecode, ruler and playhead show sequence time (`TIMELINE.md` §11a).
 
 ## Timeline rendering
 
@@ -211,7 +249,7 @@ elements.
 
 ```mermaid
 flowchart LR
-  Peaks["Peak pyramid<br/>from the worker"] --> Columns["getWaveformColumns<br/>visible window only"]
+  Peaks["Peak pyramid<br/>from the worker"] --> Columns["getBarSpan + getWaveformColumns<br/>visible bars on a source grid"]
   Columns --> Canvas["TimelineCanvas<br/>ruler + bars, silent bars paler"]
   Ticks["getRulerTicks<br/>whole frames or TC seconds,<br/>labels ≥ 96 px apart"] --> Canvas
   Scroll["Scroll layer<br/>zoom × viewport wide"] -- "scrollLeft, width" --> View["getTimelineView<br/>first and last frame in view"]
@@ -334,6 +372,18 @@ flowchart TD
   Ignore --> Defaults["claimDefaults: every action without an override<br/>gets its default combos, minus any already claimed"]
   Defaults --> Platform["Mod → Ctrl on Linux and Windows, ⌘ on macOS"]
   Platform --> Keymap([Final keymap: no combo bound twice])
+```
+
+A key press reaches the keymap through `useShortcuts`, one window listener per part of the app:
+
+```mermaid
+flowchart LR
+  Press[keydown] --> Typing{"Typing in a field, a slider's own key,<br/>or Space / Enter on a button?"}
+  Typing -- Yes --> Leave[Leave it to the browser]
+  Typing -- No --> Find["comboFromPress → findAction<br/>(Alt + a binding = same action ×10)"]
+  Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, ripple, open"]
+  Find --> TimelineKeys["useTimelineShortcuts<br/>keep, delete, nudges, zoom"]
+  Workspace & TimelineKeys -- handled --> Prevent[preventDefault]
 ```
 
 ## Localhost guard

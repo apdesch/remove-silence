@@ -1,32 +1,39 @@
 import type { FC, RefObject } from "react";
-import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
+import formatTimecode from "@/lib/format/formatTimecode";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { Sequence } from "@/lib/timeline/buildSequence";
+import sourceToSequence from "@/lib/timeline/sourceToSequence";
 import useCurrentTime from "./useCurrentTime";
 
 type TimecodeDisplayProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
   timebase: PlaybackTimebase;
-  durationSeconds: number;
+  sequence: Sequence;
 };
 
 const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
   mediaRef,
   isPlaying,
   timebase,
-  durationSeconds,
+  sequence,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
+  const { rate, isDropFrame, startFrame } = timebase;
+  const sourceFrame = frameAtSeconds(currentTime, rate);
+  const frame = sourceToSequence(sequence, sourceFrame);
+  const options = { dropFrame: isDropFrame };
   return (
     <div className="flex items-baseline gap-2 font-mono tabular-nums">
       <output
         aria-label="Current timecode"
         className="text-xl font-semibold text-foreground max-sm:text-lg"
       >
-        {formatPlaybackTime(currentTime, timebase)}
+        {formatTimecode(startFrame + frame, rate, options)}
       </output>
       <span className="text-xs text-muted-foreground max-sm:hidden">
-        / {formatPlaybackTime(durationSeconds, timebase)}
+        / {formatTimecode(startFrame + sequence.totalFrames, rate, options)}
       </span>
     </div>
   );

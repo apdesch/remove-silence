@@ -1,23 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
-import fixturePath from "../../scripts/fixturePath";
 import uploadFixture from "./uploadFixture";
+import openFixture from "./openFixture";
 
-const openFixture = async (page: Page, name: string) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-  await page.getByLabel("Choose file").setInputFiles(fixturePath(name));
-  await expect(page.getByRole("banner").getByText(name)).toBeVisible();
-};
 
 const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });
 
 test("a mono file is labelled mono", async ({ page }) => {
-  await openFixture(page, "tone-silence.wav");
+  await openFixture(page, { name: "tone-silence.wav", width: 1280 });
   await expect(timeline(page).getByText("Mono", { exact: true })).toBeVisible();
 });
 
 test("a stereo file is labelled stereo", async ({ page }) => {
-  await openFixture(page, "tone-silence-stereo.wav");
+  await openFixture(page, { name: "tone-silence-stereo.wav", width: 1280 });
   const badge = timeline(page).getByText("Stereo", { exact: true });
   await expect(badge).toBeVisible();
   const silences = timeline(page).getByRole("button", { name: /^Silence/ });

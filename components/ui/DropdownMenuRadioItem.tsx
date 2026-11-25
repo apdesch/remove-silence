@@ -1,8 +1,8 @@
-import type { ComponentProps, FC } from "react";
+import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import type { DropdownMenuRadioItemProps } from "@radix-ui/react-dropdown-menu";
 import { Check } from "lucide-react";
 
-type DropdownMenuRadioItemProps = ComponentProps<typeof DropdownMenu.RadioItem>;
 
 const radioItemClassName = "relative flex cursor-default items-center gap-2 rounded-md py-1.5 pr-2 pl-8 text-sm outline-none select-none data-highlighted:bg-muted";
 

@@ -1,14 +1,19 @@
 import type { FC, ReactNode, RefObject } from "react";
-import type { Analysis, Ranges } from "@/components/analysis/useAnalysis";
+import type { Analysis } from "@/components/analysis/useAnalysis";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import TimelineTrack from "./TimelineTrack";
 
 type TimelineProps = {
   analysis: Analysis;
-  ranges: Ranges;
+  silences: readonly FrameRange[] | null;
   regions: readonly Region[];
+  cuts: readonly FrameRange[] | null;
+  sequenceMode: SequenceMode;
+  onSequenceModeChange: (mode: SequenceMode) => void;
   timebase: PlaybackTimebase;
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;

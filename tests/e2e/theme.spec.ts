@@ -22,7 +22,7 @@ test.describe("default theme", () => {
 test.describe("settings menu", () => {
   test("applies the chosen theme and appearance", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "Dark" }).click();
     await page.getByRole("menuitemradio", { name: "Everforest" }).click();
     const root = page.locator("html");
@@ -36,7 +36,7 @@ test.describe("settings menu", () => {
   test("keeps the choice after a reload", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "Light" }).click();
     await page.getByRole("menuitemradio", { name: "Nord" }).click();
     await page.reload({ waitUntil: "commit" });
@@ -48,7 +48,7 @@ test.describe("settings menu", () => {
 
   test("goes back to following the system", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "Dark" }).click();
     await page.getByRole("menuitemradio", { name: "System" }).click();
     await expect(page.locator("html")).not.toHaveClass(/\b(dark|light)\b/);

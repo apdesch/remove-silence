@@ -1,3 +1,8 @@
+type DetectionField =
+  | "thresholdDb"
+  | "preHeadFrames"
+  | "postTailFrames"
+  | "minimumFrames";
 type DetectionValues = {
   thresholdDb: number;
   preHeadFrames: number;
@@ -12,5 +17,5 @@ const defaultDetectionValues: DetectionValues = {
   minimumFrames: 12,
 };
 
-export type { DetectionValues };
+export type { DetectionField, DetectionValues };
 export default defaultDetectionValues;

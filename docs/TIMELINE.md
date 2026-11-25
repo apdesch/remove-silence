@@ -65,9 +65,11 @@ flowchart TB
 flowchart TD
   Workspace["MediaWorkspace<br/>owns: analysis worker, detection settings,<br/>timeline document, media element, playback"]
   Workspace --> Timeline["Timeline<br/>loading and error states"]
-  Timeline --> TrackC["TimelineTrack<br/>owns: selection, scrubbing, zoom (useTimelineZoom)"]
+  Timeline --> TrackC["TimelineTrack<br/>wires hooks and parts together"]
+  TrackC --> Hooks["hooks: useTimelineSelection, useSelectionActions,<br/>useRegionTrimDraft, useCutEditing, useRulerScrub,<br/>useSnapping, useTimelineZoom"]
+  TrackC --> ToolbarC["TimelineToolbar<br/>TrackSelectionBar · EditControls ·<br/>SnappingToggle · ZoomControls"]
   TrackC --> CanvasC["TimelineCanvas<br/>paints the view"]
-  TrackC --> RegionC["RegionOverlay × n"]
+  TrackC --> OverlaysC["TrackOverlays<br/>RegionOverlay, ClipOverlay or CutClipOverlay × n"]
   TrackC --> PlayheadC["TimelinePlayhead<br/>reads the clock (useCurrentTime)"]
 ```
 
@@ -77,7 +79,9 @@ flowchart TD
 | Detection runs | `useDetectionRuns` | Asks the worker when settings change; records each reply |
 | Detection result | `useAnalysis` | Comes from the worker; becomes regions via `replaceRegions` |
 | Media element + playback | `MediaWorkspace` (`usePlayback`) | The stage and the timeline share one clock |
-| Selection (a silence or a clip), trim draft, scrubbing | `TimelineTrack` | Only the timeline cares |
+| Selection (a silence, a clip, or a clip after a cut) | `useTimelineSelection` in `TimelineTrack` | Only the timeline cares |
+| Trim drafts | `useRegionTrimDraft`, `useCutEditing` | Drawn through the same clamp the commit uses |
+| Scrubbing and snapping | `useRulerScrub`, `useSnapping` | Only the timeline cares |
 | Zoom and scroll | `useTimelineZoom` inside `TimelineTrack` | Only the timeline cares |
 | Current time | `useCurrentTime`, used by the playhead alone | So only the playhead re-renders each frame |
 
@@ -108,8 +112,10 @@ sequenceDiagram
   playhead jump. Reading `currentTime` on each `requestAnimationFrame` (about 60 times a second) moves it smoothly.
 - **Why only the playhead re-renders:** `useCurrentTime` is called inside `TimelinePlayhead` (and the timecode
   display), not in the track. The track, canvas and regions don't re-render during playback.
-- **Seeking:** clicking or dragging the ruler converts the pointer to a fraction of the content width, then to
-  seconds, and calls `seekTo`. The media element seeks; its `seeked` event updates the playhead. One path, no special
+- **Clipped at the ends:** the playhead sits in an `overflow-hidden` layer the size of the content. At the last frame
+  its line and triangle would otherwise poke past the content and give the scroll box a scrollbar.
+- **Seeking:** clicking or dragging the ruler converts the pointer to a frame, snaps it (§15), and calls `seekTo`
+  with the middle of that frame. The media element seeks; its `seeked` event updates the playhead. One path, no special
   case for scrubbing.
 - **Exactness:** audio-only files play ffmpeg's decoded WAV and video uses the file's own frame timestamps, so the
   position the clock reports is the position detection and export use (decision #33).
@@ -125,6 +131,13 @@ $$\text{firstFrame} = \frac{\text{scrollLeft}}{\text{viewport} \times \text{zoom
 `getWaveformColumns` asks for one pair per bar for just the visible window. It picks the coarsest level that still has
 at least one pair per bar (`selectPeakLevel`), so zoomed out it reads a handful of coarse pairs, zoomed in the fine
 ones. Each bar's frame is checked against the regions; bars inside a silence use `--wave-silent`.
+
+Bars sit on a grid fixed to the source audio, not to the view's edge: bar *n* covers source frames *n* × 3/`pixelsPerFrame`
+up to the next bar (`getBarSpan`), and a clip draws only the whole bars inside it. Scrolling or trimming moves the bars
+but never changes what one shows, so the waveform doesn't "boil". Each clip's offset is rounded to a device pixel once,
+so all its bars move together. Bars are gathered into one path per colour and filled twice, and the canvas is
+resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
+once and the canvas paints in a layout effect), so it never lags the overlays.
 
 **Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
 (1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
@@ -174,7 +187,7 @@ flowchart LR
   Delete["Delete marker"] --> Reducer
   DeleteClip["Delete clip<br/>(range becomes a remove region)"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
-  Reducer["timelineReducer<br/>trimRegion · toggleKeep · deleteRegion · removeClip · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
+  Reducer["timelineReducer → edits/<br/>editRegion · removeClip · replaceRegions ·<br/>rippleDelete · editCut"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
   Commit --> Undo["Undo / Redo<br/>move between snapshots"]
 ```
 
@@ -195,7 +208,10 @@ flowchart LR
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
 - **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
   and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
-  Esc clears the selection. Closing or replacing a file with edits asks first.
+  Esc clears the selection, and so does a press anywhere outside the timeline's own controls
+  (`useClearOnOutsidePress`), a gap between clips included. The ruler, the clip and silence boxes (with their trim
+  handles), the bar, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing never drops
+  what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or replacing a file with edits asks first.
 
 ## 10. Channels (decided: lanes up to two)
 
@@ -243,11 +259,61 @@ its source material and never over another clip:
 Deleting a clip after a cut removes it from the sequence: later clips move up with ripple, or a gap is left. Both are
 undoable, one step per drag or delete.
 
+### 11a. After a cut: the sequence model
+
+A cut turns the document's `cuts` (kept source ranges, in order) into **clips**. Everything after a cut works in
+**sequence frames**, the timeline's own clock, and maps to **source frames** in the file only when it reads audio.
+
+| | Ripple (default) | Leave gaps |
+|---|---|---|
+| Clip *i* starts at (sequence) | sum of the lengths of clips before it | its source start (unchanged) |
+| Sequence length | sum of clip lengths | the file's length |
+| Between clips | nothing, clips touch | empty space |
+
+- **One mapping, in `lib/timeline`:** `buildSequence(cuts, mode)` lists each clip as `{ sourceStart, sourceEnd,
+  sequenceStart }`. `sequenceToSource(frame)` and `sourceToSequence(frame)` convert through it with whole-frame
+  arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
+- **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame, and on the
+  media's time updates while the tab is hidden, since hidden tabs get no animation frames). With
+  ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
+  and pauses after the last, or with **Loop** on starts again at the first clip. The first check after Play decides
+  where playback starts (`findPlayStart`): from the end it starts again at the first clip, from removed material at
+  the next clip. It's the same check that stops at the end, so one press of Play is always enough.
+  With Loop on, a seek stops at the middle of the last frame: a seek to the very end counts as reaching it, and the
+  browser's loop would jump to the start, so a drag held past the end flipped between the two.
+  With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays
+  exact with no timer. "Skip silences" before a cut uses the same module.
+- **The main timecode** shows sequence time too (`TimecodeDisplay` maps through `sourceToSequence`).
+- **Detection after a cut:** moving a slider starts over from freshly detected silences (the cut is dropped), and the
+  panel says so; Undo brings the cut back.
+- **Drawing:** the canvas draws each visible clip's slice of the waveform at its sequence position. Columns are found
+  per clip with the existing `getWaveformColumns`, so the peak pyramid is untouched.
+- **Clip edges** change a clip's source range, by whole frames. An edge can grow only into material that no other clip
+  uses (the removed silence beside it) and never past the file's ends. With ripple, later clips move with it; with
+  gaps, it stops at the neighbouring clip, which is the same rule there.
+- **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it. The last clip can't be deleted (an
+  empty sequence has no length); the bar says why.
+- **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
+  the cut brings back exactly the regions you had.
+- **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` checkbox sit in the timeline toolbar beside the zoom
+  buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard (with the global handler). There's no separate "uncut" button: Undo
+  does that. The toggle can change after a cut, and the view re-lays out at once.
+- **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
+  sliders move, `aria-live="polite"`, and `—` before detection finishes.
+
 ## 12. Growing to more tracks
 
 The layers already separate "where in time" (one shared axis: view, ruler, playhead) from "what's drawn per track".
 More tracks would mean the document holds a list of tracks, each with its own lanes and regions; the canvas paints
 each track's band; the ruler and playhead stay single and span them all, because there is still one clock.
+
+### Drawing only what's near the view
+
+`TrackOverlays` draws a button only for items within one view's width either side of the view
+(`getOverlayWindow`), plus the selected one, so a file with thousands of silences keeps a light page. The track has
+one tab stop: the selected item, or the first in view. `useTrackTabbing` makes Tab and ⇧Tab walk every item in time
+order (`listTrackItems`): the next is selected, scrolled into view and focused, drawn or not. At either end, Tab
+leaves the timeline as usual.
 
 ## 13. Performance budget
 
@@ -266,7 +332,8 @@ The canvas never exceeds the viewport, so a two-hour file costs the same to draw
 In this order; each file is short.
 
 1. **`lib/timecode/getPlaybackTimebase.ts`**: the rate and start frame everything else uses.
-2. **`lib/timeline/createTimelineDocument.ts`** and **`timelineReducer.ts`**: the regions and every edit.
+2. **`lib/timeline/createTimelineDocument.ts`** and **`timelineReducer.ts`**: the regions, and the switch that sends
+   each action to its edit in `lib/timeline/edits/`.
 3. **`components/player/usePlayback.ts`** and **`useCurrentTime.ts`**: the clock. `useCurrentTime` is the whole of
    §5 in about forty lines: event listeners for paused changes, an animation-frame loop while playing.
 4. **`lib/timeline/getTimelineView.ts`**, **`getZoomedScroll.ts`**, **`getMaxZoom.ts`**: the arithmetic of §6 and §7,
@@ -274,9 +341,10 @@ In this order; each file is short.
 5. **`components/timeline/useTimelineZoom.ts`**: zoom state and its inputs. Read `useZoomLevel` for the
    "zoom, then scroll in a layout effect" order.
 6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
-7. **`components/timeline/TimelineCanvas.tsx`**: `paintRuler` and `paintWaveform`, then the effect that resizes and
-   repaints.
-8. **`components/timeline/TimelineTrack.tsx`**: the layer stack of §3 in JSX, from canvas to playhead.
+7. **`components/timeline/TimelineCanvas.tsx`**: the effect that resizes and repaints; then `painting/`:
+   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one clip's bars).
+8. **`components/timeline/TimelineTrack.tsx`**: wires the hooks above to the layer stack of §3; then read its parts
+   (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with
    its handles (dragging previews through `trimRegion`, committing on release), and the only per-frame render.
 10. **`lib/timeline/findClips.ts`**, **`ClipOverlay.tsx`** and **`SelectionBar.tsx`**: clips and the actions bar.
@@ -287,3 +355,61 @@ In this order; each file is short.
 **Tests:** `tests/unit/timeline/*` pin the arithmetic (ticks, view, zoom anchor, max zoom, clamped trims, clips, the
 reducer); e2e specs check regions, selection, scrubbing and zoom (`timeline.spec.ts`), editing and undo
 (`timelineEditing.spec.ts`) and channel badges (`channels.spec.ts`) in a real browser.
+
+## 15. Following, hover playhead, snapping and scrub
+
+The settings these features use live in one place, `usePlaybackSettings`, saved to localStorage under
+`playbackSettings`. The stored text is read through `useSyncExternalStore`, so the settings menu and the timeline
+share it without a context. `parsePlaybackSettings` turns whatever is stored into valid settings, field by field,
+so anything unknown or broken falls back to the defaults. A setting appears in the menu in the same commit as the feature it controls,
+never as a control that does nothing yet.
+
+| Setting | Where | Default |
+|---|---|---|
+| Follow while playing: Scroll at ¾ / Fixed playhead / Off | Settings menu, Playback | Scroll at ¾ |
+| Hover playhead | Settings menu, Playback | Off |
+| Scrub audio | Settings menu, Playback | On |
+| Snapping | Magnet toggle beside the zoom buttons | On |
+| Skip silences (arrives with skip-silence preview) | Toggle beside the transport | Off |
+
+**Following.** All in content pixels: `x` is the playhead (`fraction × contentWidth`), `s` the scroll position, `W`
+the visible width. One pure function, `getFollowScroll`, returns the new `s` or `null` for no change, clamped to
+`0 … contentWidth − W`:
+
+- Scroll at ¾: when `x − s > 0.75 W`, `s = x − 0.75 W`. When the playhead is out of view behind (after a seek),
+  `s = x − 0.25 W`. Playing backwards (J) mirrors it: when `x − s < 0.25 W`, `s = x − 0.25 W`, and a playhead out of
+  view ahead is brought to ¾. Following also runs while the tape plays, not only the media element.
+- Fixed playhead: `s = x − 0.5 W`. At the very start and end the clamp wins, so the playhead moves there, as in NLEs.
+  `x` is rounded to a whole pixel and the playhead line is placed at that same `x`, so a fixed playhead stays on one
+  pixel instead of wobbling by rounding.
+- Off: always `null`.
+
+While a pointer is held on the timeline (dragging the playhead or a trim handle), following waits and picks up again
+on release. Scrolling under a held pointer moves it to a new time, which would scroll again and run the playhead off.
+
+It runs only while playing and zoomed in, inside the playhead's animation frame, and writes `scrollLeft` directly
+(no React state). The canvas then redraws the visible window each frame, which §13's budget already allows. Wheel,
+touch or a scrollbar drag during playback (real input events, not our own `scroll` events) pauses following until
+the next play.
+
+**Hover playhead.** A `HoverPlayhead` component owns the pointer position, so only it re-renders as the mouse moves.
+It is a 1 px line with the timecode of the frame under the pointer, shown for `pointerType === "mouse"` only. It is
+hidden while dragging, scrubbing or trimming, and when the pointer leaves. It is visual only and never plays audio.
+
+**Snapping.** `snapFrame(frame, targets, tolerance)` returns the nearest target within the tolerance, else the frame.
+The tolerance is 8 px in frames: `8 / (contentWidth / totalFrames)`, so it stays 8 px at every zoom. The playhead
+snaps to region edges; a trim handle snaps to the playhead (neighbouring edges are already hard stops). Holding ⇧
+during a drag ignores snapping.
+
+**Seeking lands on whole frames.** A ruler click or drag seeks to the middle of the frame under the pointer (after
+snapping), through `frameMiddleSeconds`, the same helper frame stepping uses. Seeking to a frame's very start can come
+back a hair early (2.05 s stored as 2.0499…) and show the frame before.
+
+**Scrub audio.** Dragging the ruler or the stage waveform (`useScrubDrag`) also plays ~200 ms snippets of the audio
+under the playhead at normal pitch, reversed when dragging backwards, on a second tape (`REVERSE_PLAYBACK.md` §5);
+with the setting off, a drag seeks silently.
+
+**Tests.** Unit tests pin `getFollowScroll` (each mode, both clamps, the out-of-view case), `snapFrame` (inside, at
+and past the tolerance; nearest of two) and `parsePlaybackSettings` (junk falls back). E2E: zoomed-in playback keeps
+the playhead in view; the hover line appears only with the setting on; a drag near an edge lands on it, and with ⇧
+it doesn't.

@@ -1,6 +1,8 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
-import timecodePlaceholder from "./timecodePlaceholder";
+
+// Shown when the timecode can't be computed, never NaN or garbage.
+const timecodePlaceholder = "--:--:--:--";
 
 const formatTimecode = (
   frameCount?: number | null,

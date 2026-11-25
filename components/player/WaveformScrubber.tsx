@@ -1,14 +1,9 @@
-import {
-  useState,
-  type FC,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import type { FC, KeyboardEvent, ReactNode, RefObject } from "react";
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import getPointerFraction from "@/components/ui/getPointerFraction";
+import PlayheadMarker from "./PlayheadMarker";
+import useScrubDrag from "./tape/useScrubDrag";
 import useCurrentTime from "./useCurrentTime";
 
 type WaveformScrubberProps = {
@@ -23,7 +18,6 @@ type WaveformScrubberProps = {
 
 const scrubberClassName = "absolute inset-x-4 inset-y-6 cursor-pointer touch-pan-y rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-muted";
 const playheadClassName = "pointer-events-none absolute -inset-y-3 w-0.5 -translate-x-1/2 rounded-full bg-playhead";
-const handleClassName = "absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-playhead";
 
 const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
@@ -32,9 +26,6 @@ const getProgressPercent = (seconds: number, durationSeconds: number) => {
   return Math.min(Math.max(seconds / durationSeconds, 0), 1) * 100;
 };
 
-// The waveform is the seek bar: click or tap to jump, drag to scrub, arrow
-// keys for a second at a time. Playback carries on if it was running. Only
-// this component re-renders each frame; the canvases arrive as layers.
 const WaveformScrubber: FC<WaveformScrubberProps> = ({
   mediaRef,
   isPlaying,
@@ -45,18 +36,12 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
   playedLayer,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
-  const [isScrubbing, setIsScrubbing] = useState(false);
   const percent = getProgressPercent(currentTime, durationSeconds);
-
-  const seekToPointer = (event: PointerEvent<HTMLDivElement>) => {
-    onSeek(getPointerFraction(event) * durationSeconds);
-  };
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setIsScrubbing(true);
-    seekToPointer(event);
-  };
+  const drag = useScrubDrag((event) => {
+    const seconds = getPointerFraction(event) * durationSeconds;
+    onSeek(seconds);
+    return seconds;
+  });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = keySteps[event.key];
@@ -77,11 +62,9 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
       aria-valuemax={Math.round(durationSeconds)}
       aria-valuenow={Math.round(currentTime)}
       aria-valuetext={formatPlaybackTime(currentTime, timebase)}
-      onPointerDown={handlePointerDown}
-      onPointerMove={(event) => isScrubbing && seekToPointer(event)}
-      onPointerUp={() => setIsScrubbing(false)}
-      onPointerCancel={() => setIsScrubbing(false)}
+      {...drag}
       onKeyDown={handleKeyDown}
+      data-keeps-selection
       className={scrubberClassName}
     >
       {upcomingLayer}
@@ -96,7 +79,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         className={playheadClassName}
         style={{ left: `${percent}%` }}
       >
-        <span className={handleClassName} />
+        <PlayheadMarker />
       </div>
     </div>
   );

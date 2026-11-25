@@ -1,18 +1,43 @@
 import type { FC, ReactNode } from "react";
+import type { DrawerChoice } from "./useDetectionDrawer";
 import SectionBoundary from "./SectionBoundary";
 
 type WorkspaceLayoutProps = {
   video: ReactNode;
-  detection: ReactNode | null;
+  detection: ReactNode;
+  detectionChoice: DrawerChoice;
   timeline: ReactNode;
 };
-type SectionProps = { label: string; className: string; children: ReactNode };
+type SectionProps = {
+  label: string;
+  className: string;
+  children: ReactNode;
+};
 
 const sectionClassName = "flex min-w-0 items-center justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground";
-const mainClassName = "grid flex-1 gap-3 p-3 max-sm:pb-24 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)_auto]";
+// The app fills the window and never scrolls as a page, at every size: the
+// timeline keeps its height, the viewer takes the rest, and a panel that
+// needs more room scrolls inside itself.
+const mainClassName = "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3 p-3";
+const stageClassName = "relative grid min-h-0 grid-rows-[minmax(0,1fr)] gap-3 max-lg:overflow-hidden";
+const columnClassName = "lg:grid-cols-[minmax(0,1fr)_320px]";
+// Below lg the same section slides in over the viewer from the right (the
+// whole viewer on phones), so the viewer keeps its size and the timeline
+// stays in view. It's moved off and made invisible rather than removed, so
+// it can animate both ways.
+const drawerClassName = "absolute inset-y-0 right-0 z-20 min-h-0 w-80 overflow-y-auto shadow-lg transition-[translate,visibility] duration-200 ease-out max-lg:items-start max-sm:w-full motion-reduce:transition-none lg:static lg:w-auto lg:translate-x-0 lg:shadow-none lg:transition-none";
+const visibilityClassNames = {
+  default: "max-lg:invisible max-lg:translate-x-full",
+  open: "translate-x-0",
+  closed: "invisible translate-x-full lg:hidden",
+};
 
 const Section: FC<SectionProps> = ({ label, className, children }) => (
-  <section aria-label={label} className={`${sectionClassName} ${className}`}>
+  <section
+    id={`${label.toLowerCase()}-section`}
+    aria-label={label}
+    className={`${sectionClassName} ${className}`}
+  >
     <SectionBoundary name={label.toLowerCase()}>{children}</SectionBoundary>
   </section>
 );
@@ -20,21 +45,29 @@ const Section: FC<SectionProps> = ({ label, className, children }) => (
 const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
   video,
   detection,
+  detectionChoice,
   timeline,
-}) => (
-  <main className={mainClassName}>
-    <Section label="Video" className="aspect-video p-2 lg:aspect-auto">
-      {video}
-    </Section>
-    {detection && (
-      <Section label="Detection" className="min-h-40">
-        {detection}
+}) => {
+  const hasColumn = detectionChoice !== "closed";
+  const detectionClassName = [
+    drawerClassName,
+    visibilityClassNames[detectionChoice],
+  ].join(" ");
+  return (
+    <main className={mainClassName}>
+      <div className={`${stageClassName} ${hasColumn ? columnClassName : ""}`}>
+        <Section label="Video" className="min-h-0 p-2">
+          {video}
+        </Section>
+        <Section label="Detection" className={detectionClassName}>
+          {detection}
+        </Section>
+      </div>
+      <Section label="Timeline" className="min-h-48">
+        {timeline}
       </Section>
-    )}
-    <Section label="Timeline" className="min-h-48 lg:col-span-2">
-      {timeline}
-    </Section>
-  </main>
-);
+    </main>
+  );
+};
 
 export default WorkspaceLayout;

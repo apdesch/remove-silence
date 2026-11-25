@@ -7,19 +7,19 @@ type ClipOverlayProps = {
   totalFrames: number;
   label: string;
   isSelected: boolean;
+  isTabStop: boolean;
   onSelect: (clip: FrameRange) => void;
 };
 
 const clipClassName = "absolute top-[22px] bottom-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-// The audio between silences, selectable so it can be deleted when
-// detection kept a pop or a burst of noise.
 const ClipOverlay: FC<ClipOverlayProps> = ({
   clip,
   index,
   totalFrames,
   label,
   isSelected,
+  isTabStop,
   onSelect,
 }) => {
   const left = (clip.start / totalFrames) * 100;
@@ -30,6 +30,9 @@ const ClipOverlay: FC<ClipOverlayProps> = ({
       type="button"
       aria-label={`Clip ${index + 1}, ${label}`}
       aria-pressed={isSelected}
+      tabIndex={isTabStop ? 0 : -1}
+      data-overlay-key={`clip-${clip.start}`}
+      data-keeps-selection
       onClick={() => onSelect(clip)}
       className={`${clipClassName} ${selectedClassName}`}
       style={{ left: `${left}%`, width: `${width}%` }}

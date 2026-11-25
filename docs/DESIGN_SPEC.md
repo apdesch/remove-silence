@@ -41,13 +41,15 @@ Every UI change must follow this spec. To change the spec, edit this file first,
 
 ## 3. Theme
 
-Two independent settings, both in the **Settings menu** (gear button in the header) and persisted to localStorage:
+Independent settings, all in the **Settings menu** (gear button in the header) and persisted to localStorage:
 
 1. **Appearance**: System (follows `prefers-color-scheme`) / Light / Dark. The moon/sun button in the header is a quick
    toggle between Light and Dark.
 2. **Theme**: one of 10 palette families, each with a light and a dark variant:
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on).
+   Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:
 - A theme is **only a token set**. It is applied as `data-theme="<id>"` plus a `.dark` class on `<html>`, and each theme is one CSS
@@ -84,10 +86,18 @@ Rules:
 
 | Breakpoint | Layout |
 |---|---|
-| `< 640px` (phone) | Single column: header → video (16:9, full bleed) → transport + TC → timeline → stats. Detection settings and Cut live in a **bottom sheet** (peek with the Cut button visible, drag up for the sliders). |
-| `640–1023px` (tablet) | Video and timeline full width. The Detection sidebar becomes a right side sheet (shadcn `Sheet`) opened from a header button. |
+| `< 640px` (phone) | Single column: header → viewer (takes the remaining height, picture letterboxed) → timeline. Detection is a **drawer** over the viewer, closed by default (see the rule below the table). |
+| `640–1023px` (tablet) | Video and timeline full width. Same drawer as phones, 320 px wide from the right. |
 | `≥ 1024px` (desktop) | Header · video + transport (left) · Detection sidebar 320 px (right) · timeline full width at the bottom. |
 
+- **It's an app, not a page.** The layout fills the window exactly at every size and never scrolls as a page: the
+  timeline keeps its height, the viewer takes the rest, and a panel that needs more room (Detection on a short
+  window) scrolls inside itself. An e2e test checks several window sizes.
+- **One Detection toggle at every size**, in the same place in the header (panel icon, `Show/Hide detection settings`).
+  On large screens it collapses the column (the viewer widens), open by default. Below 1024 px the same panel slides
+  in over the viewer from the right (200 ms, none with reduced motion), closed by default: 320 px wide on tablets and
+  covering the whole viewer on phones, never half of it; the viewer keeps its size and the timeline stays visible
+  and unchanged, so slider changes show on it live. No tabs and no layout that rearranges as the window narrows.
 - No horizontal page scroll at 320 px. Only the timeline scrolls horizontally inside its own box.
 - **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
 - Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom.
@@ -109,9 +119,22 @@ Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames,
 Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every change
 once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
 
+### Control sizes and spacing
+One scale for every toolbar, so controls line up and nothing touches:
+- **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. A text toggle (`Skip silences`) is the
+  same height as an icon button, with 12 px side padding.
+- **Text:** control labels are 14 px (`text-sm`), toggle labels `font-medium`; counts use tabular numbers.
+- **Spacing:** 4 px between controls in a group, 12 px between groups (8 px on phones) with a 1 px divider.
+- **Groups with a border** (the silence stepper) use small icon buttons (28 px, 40 px on touch) inset 1 px inside the
+  border, so a hover or focus background never touches the edge.
+- **Pressed toggles** fill with the primary colour and its foreground; so do show/hide buttons while their panel shows
+  (the Detection settings button).
+
 ### Transport and silence stepper
-- Transport: Back one frame · Play/Pause · Forward one frame, then the timecode. Go to start and end are Home and End on
-  the keyboard, not buttons.
+- Transport: Back one frame · Play/Pause · Forward one frame · **Loop** (a toggle, off by default and remembered: at
+  the end, playback starts again from the top instead of stopping) · a visible **Skip silences** toggle (off by
+  default, remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence
+  stepper, then the timecode. Go to start and end are Home and End on the keyboard, not buttons.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
   marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
   The number is the silence under the playhead, otherwise the next one ahead.
@@ -127,8 +150,22 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 ### Timeline
 - Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
 - One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
-- Playhead: 2 px `--playhead` line with a head marker on the ruler. Click or drag the ruler to scrub. While dragging,
-  the audio plays at the drag's speed and direction, backwards included, like moving a record by hand.
+- Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
+  It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
+  on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
+  when dragging backwards, as in DaVinci Resolve; audio plays only while you drag, never on hover.
+- Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
+  or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout: below `lg` (and
+  on touch screens) the toolbar's first row shows the track label, or the selection bar in its place, at one fixed
+  height, with the controls on the row below; from `lg` with a mouse it all fits on one row.
+- Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
+  timeline under it; **Fixed playhead** keeps it centred from the start; **Off** never scrolls. Scrolling by hand
+  during playback pauses following until the next play.
+- **Hover playhead** (off by default): a thin second line that follows the mouse with its timecode, visual only.
+  Never on touch.
+- **Snapping** (on by default; a magnet toggle beside zoom, filled with the primary colour while on, like every
+  pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
+  ignores snapping for that drag.
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
 - Trimming never overlaps: an edge stops at the neighbouring region's (or clip's) edge and at the file's ends.
 - Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
@@ -141,7 +178,9 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 
 ### Empty, loading and error states
 - Empty: centered drop zone ("Drop an audio or video file", button "Choose file", accepted formats line).
-- Loading: progress bar with a step label (Uploading → Reading audio → Detecting silence).
+- Loading: progress bar with a step label (Uploading → Reading audio → Detecting silence). While uploading, a
+  **Cancel** button stops the upload and returns to the empty drop zone with no error; opening another file or
+  closing also cancels a running upload, so an older upload can never finish over a newer one.
 - Errors: inline alert with plain cause and fix ("No audio stream found in this file").
 
 ## 9. Accessibility
@@ -178,13 +217,13 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | File | Ctrl+O | Open file |
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
-| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×). Reverse plays the audio genuinely backwards |
+| | J / K / L | Shuttle reverse / stop / forward (each press again speeds up: 1.25×, 1.5×, 2×, 3×, 4×, as in Resolve). Reverse plays the audio genuinely backwards |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
 | | ↑ / ↓ | Jump to previous / next silence |
-| | S | Toggle "Preview with silences skipped" |
-| Regions | Tab / Shift+Tab | Select next / previous region (built in, not reassignable) |
+| | S | Toggle "Skip silences" |
+| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in, not reassignable) |
 | | Esc | Clear selection (built in, not reassignable) |
 | | T | Toggle selected region: remove ↔ keep |
 | | Delete / Backspace | Delete the selected region's marker (that audio stays) |
@@ -197,6 +236,9 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | View | = / − | Zoom timeline in / out (also Ctrl+scroll, pinch on touch) |
 | | Shift+Z | Zoom to fit the whole clip |
 | Help | ? | Open the shortcut editor |
+
+Live now: everything above except Ctrl+E (with the export menu) and `?`
+(with the shortcut editor), which arrive with their features.
 
 ## 12. Shortcut editor
 
@@ -212,7 +254,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
    "Press keys…". The keys show live as you press them.
 2. On key-up of a complete combo (at least one non-modifier key):
    - **Free**: saved immediately. The row shows "· changed" and a reset button.
-   - **Already used**: an inline alert under the row, "S is already used by “Preview with silences skipped”", with
+   - **Already used**: an inline alert under the row, "S is already used by “Skip silences”", with
      **Replace** (assigns it here and leaves the other action unassigned) or **Cancel**. Nothing changes until you choose.
    - **Reserved**: rejected inline with the reason (see below).
 3. **Esc** cancels recording. **Backspace** (with no modifiers) clears the binding, which shows "Not set".
@@ -246,7 +288,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Situation | What the user sees |
 |---|---|
 | No media loaded | Drop zone: "Please add a media file", a "Choose file" button, accepted formats |
-| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colours (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
+| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colours (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
 | Media still loading / analysing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |

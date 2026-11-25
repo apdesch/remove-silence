@@ -1,17 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import fixturePath from "../../scripts/fixturePath";
+import openFixture from "./openFixture";
 
-const openFixture = async (page: Page, name: string) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-  await page.getByLabel("Choose file").setInputFiles(fixturePath(name));
-  await expect(page.getByRole("banner").getByText(name)).toBeVisible();
-};
 
 const panel = (page: Page) => page.getByRole("region", { name: "Detection" });
 
 test("detection runs on open and follows the sliders", async ({ page }) => {
-  await openFixture(page, "tone-silence.wav");
+  await openFixture(page, { name: "tone-silence.wav", width: 1280 });
   await expect(panel(page).getByText("3 silences found")).toBeVisible();
   const minimum = page.getByLabel("Minimum to strip").first();
   await minimum.fill("60");
@@ -20,7 +14,7 @@ test("detection runs on open and follows the sliders", async ({ page }) => {
 });
 
 test("the number box steps, clamps and rejects junk", async ({ page }) => {
-  await openFixture(page, "tone-silence.wav");
+  await openFixture(page, { name: "tone-silence.wav", width: 1280 });
   const threshold = page.getByLabel("Threshold").first();
   await expect(threshold).toHaveValue("-40.0");
   await threshold.press("ArrowUp");

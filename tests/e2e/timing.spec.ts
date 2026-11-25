@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import fixturePath from "../../scripts/fixturePath";
+import { expect, test } from "@playwright/test";
+import openFixture from "./openFixture";
 import uploadFixture from "./uploadFixture";
 
 // The fixture's container claims 10.944 s, but ffmpeg decodes exactly
@@ -37,14 +37,9 @@ test("a video is as long as its own frames", async ({ request }) => {
   expect(media.info.durationSeconds).toBe(272 / 25);
 });
 
-const openFixture = async (page: Page, name: string) => {
-  await page.goto("/");
-  await page.getByLabel("Choose file").setInputFiles(fixturePath(name));
-  await expect(page.getByRole("banner").getByText(name)).toBeVisible();
-};
 
 test("the end of an MP3 lands on its exact length", async ({ page }) => {
-  await openFixture(page, "tone-silence.mp3");
+  await openFixture(page, { name: "tone-silence.mp3" });
   await page.getByRole("slider", { name: "Playhead position" }).focus();
   await page.keyboard.press("End");
   await expect(page.getByLabel("Current timecode")).toHaveText("00:00:10:90");

@@ -132,11 +132,20 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 **Goal:** the full daily-use loop: detect, adjust, cut, export to an NLE.
 
 ### Mon — Editing workflow
+- `fix(player): give the audio-only stage the timeline's playhead marker` (no round knob)
+- `fix(timeline): clear the selection on an empty click, keep it while scrubbing`
+- `fix(timeline): keep the playhead inside the track at the last frame`
+- `fix(layout): keep the timeline visible while detection settings are open` (one header toggle at every
+  size: collapsible column on large screens, a drawer over the viewer below them)
+- `docs: spec following, hover playhead, snapping and scrub settings` (TIMELINE.md, approved before the build)
+- `feat(timeline): follow the playhead while playing` (Scroll at ¾ default, Fixed playhead, Off; Playback settings)
+- `feat(timeline): add the hover playhead setting and snapping toggle`
 - `feat(edit): add ripple delete action and stats line`
   - With a **Leave gaps** toggle (ripple by default), and clip edges that extend or trim without ever overlapping
     (ripple trim when rippling; clamped to neighbours with gaps). TIMELINE.md §11.
   - Proposed: mark part of a clip for removal by dragging across the waveform or setting in/out points.
 - `feat(playback): add skip-silence preview and silence navigation`
+  - A visible **Skip silences** toggle beside the transport, off by default and remembered.
   - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
 - `feat(shortcuts): add global keyboard handler`
 - `docs: write the reverse playback spec`
@@ -146,8 +155,9 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
     playback rate, the click-free handover, reverse video by frame stepping and the WebCodecs upgrade, and how to
     test it. Code samples in plain TypeScript and Web Audio, then a short section on how it maps onto this repo.
 - `feat(playback): add real reverse playback and tape-style scrub audio`
-  - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing), with a
-    chunked 48 kHz stream and frame-stepped reverse video. See PLAN.md §4.
+  - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing behind the
+    **Scrub audio** setting, on by default), with a chunked 48 kHz stream and WebCodecs reverse video (frame stepping as the fallback).
+    See PLAN.md §4.
 
 ### Tue — Shortcut editor and presets
 - `feat(shortcuts): add shortcut editor dialog`
@@ -175,6 +185,15 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
+- `feat(playback): slow shuttle with Shift+J and Shift+L`
+  - Shift+J plays backwards and Shift+L forwards at half speed (0.5×) for listening closely, as a slow step below the
+    J/L ladder. To decide then: whether holding K while tapping J or L also plays slowly, as in some NLEs, and
+    whether repeated Shift presses step down further (0.25×).
+- `feat(timeline): resize the timeline by dragging its top edge`
+  - A drag handle on the boundary between the stage and the timeline makes the timeline taller or shorter, so the
+    waveform is easier to read, especially stereo with two lanes. Keyboard-accessible (a focusable separator moved
+    with the arrow keys), with sensible minimum and maximum heights, remembered per browser, and never pushing the
+    page past the window (the app doesn't scroll as a page).
 
 **Sprint review:** import each NLE export into Premiere, Resolve and Avid (manual), then `/security-review` and `/code-review`.
 
@@ -210,23 +229,16 @@ every change merged through a reviewed pull request.
 
 ---
 
-## Sprint 6 — Hover docs, final audit and release
+## Sprint 6 — Code map review, final audit and release
 
-**Goal:** the code explains itself in VS Code hovers, carries no bloat, and ships as v1.0.0.
+**Goal:** anyone can find and explain any part of the code, it carries no bloat, and it ships as v1.0.0.
 
-### Mon — Hover documentation
-- `docs: add hover documentation for timecode and detection`
-- `docs: add hover documentation for media, ffmpeg and timeline`
-  - Every **public** function of a module gets a short description and an `@example` that shows real input and
-    output (e.g. frame 1800 at 29.97 DF → `00:01:00;02`). Math-heavy code (drop-frame, RMS/dBFS, snapping, ranges,
-    ffmpeg arguments) also gets a line on *why* it works that way.
-  - Small internal helpers stay undocumented; their names already say what they do.
-  - **Where:** one documented entry file per area (`lib/timecode/index.ts`, `lib/detect/index.ts`,
-    `lib/media/index.ts`, `lib/timeline/index.ts`, `lib/server/index.ts`). Each re-exports the area's public
-    functions as `const` aliases with the docs attached, so VS Code shows them on hover wherever they're used.
-    Implementation files stay comment-free.
-  - A `no-restricted-imports` rule makes code outside an area import through its entry file, so hovers always come
-    from the documented version. Unit tests may still import internals directly.
+### Mon — Code map review
+- `docs: review the code map against the finished code`
+  - Read `docs/CODE_MAP.md` top to bottom: every line still true, the main flows still match the code, and each
+    area's lines read as one story. `tests/unit/codeMap.test.ts` already guarantees every file is listed.
+  - Math-heavy areas (drop-frame, RMS/dBFS, snapping, ffmpeg arguments) get a worked example in `SYSTEM_DESIGN.md`
+    if their one line isn't enough, e.g. frame 1800 at 29.97 DF → `00:01:00;02`.
 
 ### Tue — Final audit
 - `chore: audit report` (posted for review, not committed)
@@ -246,8 +258,18 @@ every change merged through a reviewed pull request.
 - Feature to discuss (not planned): a transcript view with timestamps and markers at every pause, plus SRT export.
   It's close to a separate app, so the discussion covers whether it belongs here, how it would reuse detection
   (pauses already are the silences), and what it needs (speech-to-text such as Whisper, running locally).
+- How commits and PRs work in the real world, compared with ours. Ours: a branch per day, small commits approved in
+  chat, git hooks in place of CI, a `--no-ff` merge to `main`, and GitHub used only as a backup, with no PRs. Typical
+  startups: a branch and PR per feature or fix, CI and preview deploys on the PR, line-by-line review, branch
+  protection, squash or rebase merges, and feature flags for unfinished work. Questions: should each roadmap item be
+  its own PR, should the hooks move to GitHub Actions, squash or merge commits, and what PRs give a solo developer
+  (a record of each change, CI history, practice for working in a team).
 - Next time, planning runs like an early-stage startup of two to five people: features, user flows, architecture
   diagrams and flow charts are drawn and agreed before any code is written.
+- Anti-pattern audit, after the end-of-project audit of the app: look for anti-patterns in the code and in the
+  user's own guidelines (CLAUDE.md, PLAN.md §3, the lint rules) that are worth improving or rewriting. The house
+  style is deliberately different from most codebases, so the bar is real harm (bugs it invites, code it makes
+  harder to read or change), not difference from convention. Each finding is discussed before anything changes.
 
 ---
 
@@ -257,3 +279,8 @@ Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit
 cap simultaneous ffmpeg processes (Sprint 2 security review, low) · **proxies for files the browser can't play**
 (ProRes, DNxHR, MXF…; frame-exact H.264 playback copy, originals still used for detection and export; clear message
 for BRAW/R3D, which ffmpeg can't read). Design in PLAN.md §5, copy in DESIGN_SPEC.md §10.
+
+**Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): reuse bars between
+frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on scroll · skip
+repaints when the view's frames haven't changed. Not planned: painting in a worker (brings back the scroll lag) or
+WebGL.

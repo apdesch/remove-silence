@@ -26,10 +26,30 @@ describe("getWaveformColumns", () => {
     expect(getWaveformColumns(peaks, -5).maximums.length).toBe(0);
   });
 
-  it("reads only the part of the file a window covers", () => {
+  it("reads only the columns a grid asks for", () => {
     const peaks = buildPeakPyramid(loudThenQuiet);
-    const quietHalf = getWaveformColumns(peaks, 2, { start: 0.75, end: 1 });
+    const grid = { firstColumn: 6, columnShare: 1 / 8 };
+    const quietHalf = getWaveformColumns(peaks, 2, grid);
     expect(quietHalf.maximums[0]).toBeCloseTo(0.1);
     expect(quietHalf.maximums[1]).toBeCloseTo(0.1);
+  });
+
+  it("gives a column the same value wherever reading starts", () => {
+    const ramp = Float32Array.from({ length: 48_000 }, (_, index) => {
+      return index / 48_000;
+    });
+    const peaks = buildPeakPyramid(ramp);
+    const columnShare = 1 / 300;
+    const fromStart = getWaveformColumns(peaks, 40, {
+      firstColumn: 0,
+      columnShare,
+    });
+    const fromLater = getWaveformColumns(peaks, 20, {
+      firstColumn: 17,
+      columnShare,
+    });
+    expect([...fromLater.maximums]).toEqual([
+      ...fromStart.maximums.slice(17, 37),
+    ]);
   });
 });
