@@ -141,6 +141,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shortcuts**
 - `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
+- `components/shortcuts/ShortcutEditor.tsx` — The shortcut editor dialog: search, the actions grouped by area, Done.
+- `components/shortcuts/ShortcutRow.tsx` — One action in the editor with its keys, or "Not set".
+- `components/shortcuts/ComboKeys.tsx` — A combo shown as key caps with this platform's key names.
+- `components/shortcuts/OpenShortcutsContext.ts` — Opens the shortcut editor from the Settings menu.
+- `components/shortcuts/useShortcutEditor.ts` — Whether the shortcut editor is open; ? opens it from anywhere.
+- `components/shortcuts/useKeymap.ts` — The editor's view of the saved shortcuts, with saving, in step with other tabs.
+- `components/shortcuts/readStoredShortcuts.ts` — The saved shortcut changes as stored text.
 - `components/shortcuts/readKeymap.ts` — The keymap in use: saved changes over the defaults, invalid ones dropped.
 - `components/shortcuts/shortcutsStorageKey.ts` — The versioned storage key for changed shortcuts.
 - `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.

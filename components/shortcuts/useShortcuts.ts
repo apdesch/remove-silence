@@ -8,9 +8,16 @@ import readKeymap from "./readKeymap";
 // browser behaviour.
 type ActionHandler = (found: FoundAction) => boolean;
 
+// While the shortcut editor is open it owns the keyboard, so pressing a key
+// never triggers an action behind it.
+const isEditorOpen = () => {
+  return document.querySelector("[data-shortcut-editor]") !== null;
+};
+
 const readAction = (event: KeyboardEvent) => {
   const combo = comboFromPress(event);
   if (!combo || event.defaultPrevented || isTypingTarget(event)) return null;
+  if (isEditorOpen()) return null;
   return findAction(readKeymap(), combo);
 };
 
