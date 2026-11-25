@@ -33,7 +33,8 @@ describe("planChunks", () => {
   });
 
   it("skips held chunks and drops the farthest to stay within ten", () => {
-    const held = [0, 1, 2, 3, 4, 5, 6, 20, 21, 22];
+    // Held chunks are named by their first sample, as the worklet keys them.
+    const held = [0, 1, 2, 3, 4, 5, 6, 20, 21, 22].map((at) => at * 96_000);
     const plan = planChunks({
       position: 20 * 96_000,
       direction: 1,
@@ -41,6 +42,6 @@ describe("planChunks", () => {
       held,
     });
     expect(plan.fetch.map((chunk) => chunk.index)).toEqual([23, 19]);
-    expect(plan.drop).toEqual([0, 1]);
+    expect(plan.drop).toEqual([0, 96_000]);
   });
 });

@@ -78,7 +78,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.
 - `components/player/tape/createPlayState.ts` — Whether the tape plays, and who hears where it stopped.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
-- `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet and learns the file's length.
+- `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
 - `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.

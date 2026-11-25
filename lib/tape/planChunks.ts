@@ -53,12 +53,16 @@ const findDrops = (
   return farthestFirst.slice(0, Math.max(excess, 0));
 };
 
+// Held chunks come in, and drops go out, as their first samples: that's
+// how the worklet keys them. Planning counts chunks by index.
 const planChunks = (tape: TapeAt): ChunkPlan => {
   const wanted = wantedChunks(tape);
-  const missing = wanted.filter((index) => !tape.held.includes(index));
+  const held = tape.held.map((start) => Math.floor(start / chunkSamples));
+  const missing = wanted.filter((index) => !held.includes(index));
+  const drops = findDrops({ ...tape, held }, wanted, missing.length);
   return {
     fetch: missing.map((index) => toChunk(index, tape.totalSamples)),
-    drop: findDrops(tape, wanted, missing.length),
+    drop: drops.map((index) => index * chunkSamples),
   };
 };
 
