@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+} from "react";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 import getFollowScroll from "@/lib/timeline/getFollowScroll";
 
@@ -89,11 +95,28 @@ const nextScroll = (element: HTMLDivElement, place: Place) => {
   });
 };
 
+// A changed follow mode applies at once, even paused or after scrolling by
+// hand: switching to Fixed centres the playhead now, not on the next play.
+const useApplyModeChange = (
+  scrollRef: ScrollRef,
+  mode: FollowMode,
+  playheadX: number,
+) => {
+  const apply = useEffectEvent(() => {
+    const element = scrollRef.current;
+    const place = { mode, direction: 1, playheadX };
+    const next = element ? nextScroll(element, place) : null;
+    if (element && next !== null) element.scrollLeft = next;
+  });
+  useLayoutEffect(() => apply(), [mode]);
+};
+
 const useFollowPlayhead = (follow: FollowPlayhead) => {
   const { scrollRef, playheadX, isPlaying, mode } = follow;
   const isPaused = usePauseOnManualScroll(scrollRef, isPlaying);
   const isHeld = useHeldPointer(scrollRef);
   const previousX = useRef(playheadX);
+  useApplyModeChange(scrollRef, mode, playheadX);
   useLayoutEffect(() => {
     const direction = playheadX < previousX.current ? -1 : 1;
     previousX.current = playheadX;

@@ -227,3 +227,35 @@ test("with Loop on, a drag held past the end stays at the end", async ({
     "00:00:00:00",
   );
 });
+
+test("switching to Fixed playhead centres it at once, while paused", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  for (let press = 0; press < 3; press += 1) await zoomIn.click();
+  const canvas = await timeline(page).locator("canvas").boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  // Near the right edge of the view, so centring has to scroll.
+  await page.mouse.click(canvas.x + canvas.width * 0.9, canvas.y + 10);
+  const playhead = page.getByTestId("timeline-playhead");
+  const scroller = playhead.locator(
+    "xpath=ancestor::*[@data-timeline-scroller]",
+  );
+  const offsetInView = () => {
+    return playhead.evaluate((element) => {
+      const view = element.closest("[data-timeline-scroller]");
+      const box = element.getBoundingClientRect();
+      const viewBox = view?.getBoundingClientRect();
+      return viewBox ? (box.x - viewBox.x) / viewBox.width : -1;
+    });
+  };
+  const before = await scroller.evaluate((element) => element.scrollLeft);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "Fixed playhead" }).click();
+  await page.keyboard.press("Escape");
+  await expect.poll(offsetInView).toBeCloseTo(0.5, 1);
+  expect(await scroller.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(before);
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
