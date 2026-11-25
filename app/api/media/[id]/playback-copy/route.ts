@@ -1,0 +1,58 @@
+import errorResponse from "@/lib/errors/errorResponse";
+import parseByteRange from "@/lib/media/parseByteRange";
+import playbackCopies from "@/lib/server/playbackCopies";
+import rangeNotSatisfiable from "@/lib/server/rangeNotSatisfiable";
+import readCopyStatus from "@/lib/server/readCopyStatus";
+import readFileSize from "@/lib/server/readFileSize";
+import readMedia from "@/lib/server/readMedia";
+import streamFile from "@/lib/server/streamFile";
+import withLocalGuard from "@/lib/server/withLocalGuard";
+
+type Context = RouteContext<"/api/media/[id]/playback-copy">;
+
+const streamCopy = (request: Request, path: string, sizeBytes: number) => {
+  const range = parseByteRange(request.headers.get("range"), sizeBytes);
+  if (range.kind === "invalid") return rangeNotSatisfiable(sizeBytes);
+  const file = { path, sizeBytes, contentType: "video/mp4" };
+  return streamFile(file, range, request.signal);
+};
+
+// The finished copy, for the video element; 404 until it's made.
+const GET = withLocalGuard<Context>(async (request, context) => {
+  const { id } = await context.params;
+
+  const media = await readMedia(id);
+  if (!media) return errorResponse("not-found", 404);
+
+  const sizeBytes = await readFileSize(media.paths.playbackCopy);
+  if (sizeBytes === null) return errorResponse("not-found", 404);
+
+  return streamCopy(request, media.paths.playbackCopy, sizeBytes);
+});
+
+// Starts the copy, or joins the one already queued or running.
+const POST = withLocalGuard<Context>(async (_request, context) => {
+  const { id } = await context.params;
+
+  const media = await readMedia(id);
+  if (!media) return errorResponse("not-found", 404);
+
+  const { paths } = media;
+  const status = await readCopyStatus(id, paths.playbackCopy);
+  if (status.state === "done") return Response.json(status);
+
+  const started = playbackCopies.start({
+    id,
+    sourcePath: paths.source,
+    outputPath: paths.playbackCopy,
+  });
+  return Response.json(started, { status: 202 });
+});
+
+const DELETE = withLocalGuard<Context>(async (_request, context) => {
+  const { id } = await context.params;
+  playbackCopies.cancel(id);
+  return new Response(null, { status: 204 });
+});
+
+export { DELETE, GET, POST };

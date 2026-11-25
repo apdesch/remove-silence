@@ -434,3 +434,33 @@ playback copy straight away instead of asking first. Considered: the "Create a p
 prompt adds friction, and a black viewer (what a ProRes test showed when the browser loads the file but can't draw
 it) looks broken. Also: H.264 over H.265 (Firefox and some Chrome builds can't play it) and WebM/VP9 (slower to
 encode). Detection now also treats "loaded but no picture" as unplayable, since the browser raises no error then.
+
+**Playability is asked, then watched.** Before playback the stage asks `MediaCapabilities.decodingInfo` about the
+exact codec string built from the probe (profile, level, bit depth, ProRes fourcc), falling back to `canPlayType`;
+during playback an error, or a load with `videoWidth` 0, overrules a "yes". Considered: `canPlayType` alone (too
+coarse: it answers "maybe" for most codec strings) and waiting for the element alone (Chrome raises no error for
+ProRes, and we'd only know after loading). Why: the probe answer is instant and precise, and the element check catches
+browsers that claim a codec they can't draw (Chromium's H.264 4:4:4).
+
+**The playback copy proves it's frame-exact.** ffmpeg keeps every frame (`-fps_mode passthrough`), and after the
+encode the copy's packets are counted against the original's; a mismatch throws the copy away. Encoders: VideoToolbox
+on macOS or NVENC elsewhere, falling back to libx264, since a missing encoder fails within a second. Considered: VAAPI
+and Quick Sync (each needs device setup and upload filters that differ per machine) and listing `ffmpeg -encoders`
+first (NVENC is listed even without an NVIDIA card). Why: a cheap check beats trusting the encoder, and two hardware
+paths cover most editing machines without per-device setup.
+
+**Playback copies run in an in-process queue, polled for progress.** One queue on `globalThis` runs copies one at a
+time; the stage polls a status route. Considered: server-sent events (one more long-lived stream per upload, and the
+status must survive a page reload anyway) and a job file on disk (more moving parts for a single-user app). Why: polling
+twice a second is trivial on localhost, and a finished copy is just `playback.mp4` on disk, so a restart loses only a
+copy in progress. `globalThis` because Next can load a module more than once (per route bundle, and on dev reloads).
+
+**The copy swaps in on the element, not through React.** When the copy is ready, `useCopySource` sets the video's
+`src` directly after reading its time and play state, and puts them back once the copy loads. Considered: changing the
+`src` prop. Why: the browser resets the element to 0 the moment `src` changes, before any effect can read the time,
+so playback that continued on the original's audio would jump back to the start.
+
+**Camera raw is caught by extension, in the browser.** `.braw` and `.r3d` get the way-forward message before the
+upload starts, and the file picker lists them. Considered: uploading and waiting for ffprobe to fail (the server's
+generic "isn't a file this app can read"). Why: raw clips are often tens of gigabytes, and ffmpeg can't read them in
+any case, so the extension alone is a safe test; the server still turns them away if they arrive another way.

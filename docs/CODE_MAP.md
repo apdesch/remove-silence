@@ -19,8 +19,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/page.tsx` — The one page: renders the app shell.
 - `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
-- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload.
+- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (cancelling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
+- `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
+- `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the stage to poll.
 - `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
@@ -55,6 +57,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Player**
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
+- `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
+- `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
+- `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
+- `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
+- `components/player/PlaybackCopyMessage.tsx` — "Making a playback copy… 42%" with Cancel, or the failure with Try again.
 - `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
@@ -309,11 +316,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Media** (`lib/media`)
 - `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress, can be cancelled by a signal, and validates the reply.
 - `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
+- `lib/media/describeVendorFormat.ts` — The way forward for Blackmagic RAW or RED R3D, which ffmpeg can't open; null otherwise.
 - `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
 - `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.
 - `lib/media/probe/readAudio.ts` — The first audio stream (the one used) and how many there are.
 - `lib/media/probe/findVideoStream.ts` — The first real video stream, skipping cover art.
-- `lib/media/probe/readVideo.ts` — The video's codec, size and frame rate.
+- `lib/media/probe/readVideo.ts` — The video's codec (with profile, level, tag and bit depth), size and frame rate.
 - `lib/media/probe/readFrameRates.ts` — The frame rate, and whether the video is variable frame rate.
 - `lib/media/probe/parseFrameRate.ts` — "30000/1001" to a frame rate.
 - `lib/media/probe/countVideoFrames.ts` — The video track's exact frame count: counted packets first.
@@ -322,6 +330,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/probe/buildMediaInfo.ts` — Puts the upload's details together; a video's length from its frames.
 - `lib/media/readWavDuration.ts` — A WAV's exact length from its header.
 - `lib/media/parseByteRange.ts` — Parses a `Range` header for seeking.
+- `lib/media/playback/toDecodingQuery.ts` — The content type naming the exact codec (avc1.640029, apch…) to ask the browser about.
+- `lib/media/playback/buildCopyArgs.ts` — ffmpeg's arguments for a frame-exact H.264/AAC copy at up to 1080p.
+- `lib/media/playback/readProgressFrame.ts` — The last whole frame count in a chunk of ffmpeg's progress output.
+- `lib/media/playback/describeVideoCodec.ts` — The codec as an editor names it: "ProRes 422 HQ", "H.264".
 - `lib/media/mimeTypeFor.ts` — The right content type for a container.
 - `lib/media/sanitizeFileName.ts` — Makes an uploaded file name safe to show and store.
 - `lib/media/describeChannels.ts` — The track badge: Mono, Stereo, or "6 ch · shown mixed".
@@ -335,6 +347,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
+- `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
+- `lib/server/createCopyQueue.ts` — Runs playback copies one at a time, tracking each one's state, progress and cancel signal.
+- `lib/server/playbackCopies.ts` — The server's one copy queue, kept on globalThis so every route shares it.
+- `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
+- `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; cancelled by a signal.
+- `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
 - `lib/server/removeMedia.ts` — Deletes an upload's folder.

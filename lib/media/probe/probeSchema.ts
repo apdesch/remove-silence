@@ -5,6 +5,11 @@ type ProbeStream = Readonly<{
   index?: number;
   codec_type?: string;
   codec_name?: string;
+  codec_tag_string?: string;
+  profile?: string;
+  level?: number;
+  pix_fmt?: string;
+  bits_per_raw_sample?: string;
   width?: number;
   height?: number;
   coded_width?: number;
@@ -35,6 +40,11 @@ const streamSchema = z.object({
   index: z.number().optional(),
   codec_type: z.string().optional(),
   codec_name: z.string().optional(),
+  codec_tag_string: z.string().optional(),
+  profile: z.string().optional(),
+  level: z.number().optional(),
+  pix_fmt: z.string().optional(),
+  bits_per_raw_sample: z.string().optional(),
   width: z.number().optional(),
   height: z.number().optional(),
   coded_width: z.number().optional(),

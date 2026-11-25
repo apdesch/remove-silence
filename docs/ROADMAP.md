@@ -302,7 +302,8 @@ every change merged through a reviewed pull request.
 ## Phase 2 backlog
 
 Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
-cap simultaneous ffmpeg processes (Sprint 2 security review, low).
+cap simultaneous ffmpeg processes (Sprint 2 security review, low) · reverse video (WebCodecs) from the playback copy;
+files with a copy reverse by stepping today.
 
 **Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): reuse bars between
 frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on scroll · skip

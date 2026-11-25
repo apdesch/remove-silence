@@ -41,3 +41,25 @@ test("Cancel stops an upload and leaves no error", async ({ page }) => {
   const header = page.getByRole("banner");
   await expect(header.getByText("tone-silence.wav")).toBeVisible();
 });
+
+test("Blackmagic RAW explains the way forward without uploading", async ({
+  page,
+}) => {
+  const uploads: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/media")) uploads.push(request.method());
+  });
+  await page.goto("/");
+  await page.getByLabel("Choose file").setInputFiles({
+    name: "interview.braw",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("camera raw"),
+  });
+  const video = page.getByRole("region", { name: "Video" });
+  await expect(video.getByRole("alert")).toHaveText(
+    "interview.braw can’t be opened here. Blackmagic RAW needs Blackmagic’s "
+      + "own software. Export a ProRes or H.264 copy from DaVinci Resolve, "
+      + "then add that file.",
+  );
+  expect(uploads).toEqual([]);
+});

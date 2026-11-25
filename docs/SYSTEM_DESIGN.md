@@ -55,16 +55,18 @@ flowchart TB
     Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
     Scrub["GET /api/media/:id/scrub<br/>48 kHz s16 stereo, decoded on first use"]
     VideoIndex["GET /api/media/:id/video-index<br/>packet index, built on first use"]
+    Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
+    CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/export"]:::planned
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Copy & CopyStatus & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse)")]
+    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
   end
 
   UI -- "fetch" --> Guard
@@ -73,6 +75,8 @@ flowchart TB
   Stream --> Temp
   Audio --> Temp
   Pcm -- "decode" --> Ffmpeg
+  Copy -- "transcode" --> Ffmpeg
+  Copy --> Temp
   Delete --> Temp
   Export -.-> Ffmpeg
   Startup --> Temp
@@ -121,7 +125,9 @@ flowchart TD
 
 `storeUpload` is the model for the code style: named steps, each with an early return, and each step cleans up after
 its own failure. Inspection also fixes the file's exact length (see "Exact lengths" under Formulas): audio-only files
-are decoded once into `playback.wav`, and video is measured by its own frames.
+are decoded once into `playback.wav`, and video is measured by its own frames. Before any of this, the browser turns
+away Blackmagic RAW and RED R3D by extension (`describeVendorFormat`): ffmpeg can't decode them, so the user gets the
+way forward at once instead of after a long upload.
 
 ```mermaid
 sequenceDiagram
@@ -202,6 +208,46 @@ flowchart LR
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
   Seek --> Element
 ```
+
+### Can this browser play it?
+
+Some uploads load without an error yet show no picture (ProRes in Chrome), so the stage asks before playback and
+watches during it. Unplayable video gets a playback copy automatically (PLAN §5); detection and export always read the
+original.
+
+```mermaid
+flowchart LR
+  Probe["Upload info<br/>codec, profile, level,<br/>bit depth, tag"] --> Query["toDecodingQuery<br/>video/mp4; codecs=avc1.640029"]
+  Query -- "no query<br/>(DNxHD, MPEG-2…)" --> Unplayable
+  Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
+  Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
+  Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
+  Unplayable -- "queued, running" --> Progress["PlaybackCopyMessage<br/>Making a playback copy… 42%<br/>Cancel"]
+  Unplayable -- "failed, cancelled" --> Retry["The playback copy couldn’t be made.<br/>Try again"]
+  Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
+  Swap --> Element
+```
+
+### The playback copy
+
+```mermaid
+flowchart LR
+  Source["source<br/>(the original)"] --> Count["countVideoPackets<br/>original's frames"]
+  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames, ≤1080p,<br/>keyframe each second, AAC, +faststart"]
+  Encode -- "fails (no GPU)" --> Software["libx264"]
+  Encode & Software -- "frame=N" --> Progress["progress = N / frames"]
+  Encode & Software --> Check{"copy's frames<br/>= original's?"}
+  Check -- No --> Discard["delete the partial file"]
+  Check -- Yes --> Keep["rename to playback.mp4"]
+```
+
+The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
+over. Detection and exports never read the copy.
+
+`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way); copies run one at a time, in order.
+The stage polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
+`cancelled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
+folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.
 
 ### Reverse playback (the tape)
 

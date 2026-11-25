@@ -47,6 +47,10 @@ describe("parseProbeOutput", () => {
       },
       video: {
         codec: "h264",
+        profile: null,
+        codecTag: null,
+        level: null,
+        bitDepth: 8,
         width: 1920,
         height: 1080,
         frameRate: { numerator: 24000, denominator: 1001 },
@@ -162,6 +166,35 @@ describe("parseProbeOutput", () => {
       };
       const info = infoOf([ntsc, audioStream], paddedAudio);
       expect(info.durationSeconds * 30000 / 1001).toBeCloseTo(326, 9);
+    });
+  });
+
+  it("reads the codec details the browser check needs", () => {
+    const prores = {
+      ...videoStream,
+      codec_name: "prores",
+      codec_tag_string: "apch",
+      profile: "HQ",
+      level: -99,
+      pix_fmt: "yuv422p10le",
+    };
+    expect(infoOf([prores, audioStream]).video).toMatchObject({
+      codec: "prores",
+      profile: "HQ",
+      codecTag: "apch",
+      level: null,
+      bitDepth: 10,
+    });
+    const h264 = {
+      ...videoStream,
+      profile: "High",
+      level: 41,
+      pix_fmt: "yuv420p",
+    };
+    expect(infoOf([h264, audioStream]).video).toMatchObject({
+      level: 41,
+      bitDepth: 8,
+      codecTag: null,
     });
   });
 });

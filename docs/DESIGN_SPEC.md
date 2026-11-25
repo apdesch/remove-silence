@@ -218,7 +218,9 @@ everyone else.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy
-from DaVinci Resolve, then add that file.`
+from DaVinci Resolve, then add that file.` RED R3D reads the same with `RED R3D needs RED's own software` and
+`from REDCINE-X PRO or DaVinci Resolve`. The file picker lists `.braw` and `.r3d` so these files reach the message, and
+it appears before any upload.
 
 ## 11. Keyboard shortcuts
 

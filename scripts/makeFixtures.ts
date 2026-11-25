@@ -73,6 +73,13 @@ const makeFixtures = () => {
   makeVideoFile("reverse-420.mp4", "25", decodable);
   const dropFrameTimecode = ["-timecode", "01:00:00;00"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);
+  // ProRes 422 HQ with PCM, as cameras record it: Chrome loads the file but
+  // shows no picture. A coarse quality keeps it under the test upload limit.
+  const proresHq = [
+    ...["-c:v", "prores_ks", "-profile:v", "3", "-qscale:v", "24"],
+    ...["-pix_fmt", "yuv422p10le", "-c:a", "pcm_s16le"],
+  ];
+  makeVideoFile("prores-hq.mov", "25", proresHq);
 };
 
 if (import.meta.main) makeFixtures();

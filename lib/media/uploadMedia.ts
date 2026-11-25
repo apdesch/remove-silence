@@ -2,13 +2,23 @@ import { z } from "zod";
 import getErrorMessage from "@/lib/errors/getErrorMessage";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
+type UploadedVideo = Readonly<{
+  frameRate: FrameRate;
+  codec: string;
+  profile: string | null;
+  codecTag: string | null;
+  level: number | null;
+  bitDepth: number;
+  width: number;
+  height: number;
+}>;
 type UploadedMedia = Readonly<{
   id: string;
   fileName: string;
   info: Readonly<{
     durationSeconds: number;
     audio: Readonly<{ channels: number }>;
-    video: Readonly<{ frameRate: FrameRate }> | null;
+    video: UploadedVideo | null;
     startTimecode: Readonly<{ text: string; dropFrame: boolean }> | null;
   }>;
 }>;
@@ -28,7 +38,18 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
   info: z.object({
     durationSeconds: z.number(),
     audio: z.object({ channels: z.number() }),
-    video: z.object({ frameRate: frameRateSchema }).nullable(),
+    video: z
+      .object({
+        frameRate: frameRateSchema,
+        codec: z.string(),
+        profile: z.string().nullable(),
+        codecTag: z.string().nullable(),
+        level: z.number().nullable(),
+        bitDepth: z.number(),
+        width: z.number(),
+        height: z.number(),
+      })
+      .nullable(),
     startTimecode: z
       .object({ text: z.string(), dropFrame: z.boolean() })
       .nullable(),
@@ -89,5 +110,5 @@ const uploadMedia = (
   });
 };
 
-export type { UploadedMedia, UploadResult };
+export type { UploadedMedia, UploadedVideo, UploadResult };
 export default uploadMedia;
