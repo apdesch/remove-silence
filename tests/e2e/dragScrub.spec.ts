@@ -32,30 +32,55 @@ const readTapeMessages = (page: Page): Promise<TapeMessage[]> => {
   return page.evaluate(() => Reflect.get(window, "tapeMessages"));
 };
 
-const dragRuler = async (page: Page) => {
+const dragRuler = async (page: Page, from: number, to: number) => {
   const timeline = page.getByRole("region", { name: "Timeline" });
   const canvas = await timeline.locator("canvas").boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   const y = canvas.y + 10;
-  await page.mouse.move(canvas.x + canvas.width * 0.3, y);
+  await page.mouse.move(canvas.x + canvas.width * from, y);
   await page.mouse.down();
-  await page.waitForTimeout(400);
-  await page.mouse.move(canvas.x + canvas.width * 0.6, y, { steps: 20 });
+  // The first drag opens the audio and loads the scrub audio.
+  await page.waitForTimeout(1500);
+  // About a second of movement, so several snippets play.
+  for (let step = 1; step <= 30; step += 1) {
+    const x = from + ((to - from) * step) / 30;
+    await page.mouse.move(canvas.x + canvas.width * x, y);
+    await page.waitForTimeout(30);
+  }
   await page.waitForTimeout(300);
   await page.mouse.up();
 };
 
-test("dragging the ruler scrubs the audio", async ({ page }) => {
+const plays = async (page: Page) => {
+  const messages = await readTapeMessages(page);
+  return messages.filter((message) => message.type === "play");
+};
+
+test("dragging scrubs in normal-speed snippets, as in Resolve", async ({
+  page,
+}) => {
   await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  await dragRuler(page);
+  await dragRuler(page, 0.3, 0.6);
+  await expect.poll(async () => (await plays(page)).length).toBeGreaterThan(2);
+  const forward = await plays(page);
+  expect(forward.every((message) => message.rate === 1)).toBe(true);
+  const loads = (await readTapeMessages(page)).filter((message) => {
+    return message.type === "load";
+  });
+  // Each chunk is fetched once; the drag stays within a few of them.
+  expect(loads.length).toBeLessThan(12);
+  const types = (await readTapeMessages(page)).map((message) => message.type);
+  expect(types).not.toContain("rate");
+});
+
+test("dragging backwards plays the snippets reversed", async ({ page }) => {
+  await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await dragRuler(page, 0.6, 0.3);
   await expect.poll(async () => {
-    return (await readTapeMessages(page)).map((message) => message.type);
-  }).toContain("stop");
-  const messages = await readTapeMessages(page);
-  expect(messages).toContainEqual({ type: "play", rate: 0 });
-  const rates = messages.filter((message) => message.type === "rate");
-  expect(rates.some((message) => (message.rate ?? 0) > 0.2)).toBe(true);
+    return (await plays(page)).map((message) => message.rate);
+  }).toContain(-1);
 });
 
 test("with Scrub audio off, a drag plays nothing", async ({ page }) => {
@@ -68,7 +93,7 @@ test("with Scrub audio off, a drag plays nothing", async ({ page }) => {
   await expect(scrubAudio).toHaveAttribute("aria-checked", "true");
   await scrubAudio.click();
   await page.keyboard.press("Escape");
-  await dragRuler(page);
+  await dragRuler(page, 0.3, 0.6);
   const types = (await readTapeMessages(page)).map((message) => message.type);
   expect(types).not.toContain("play");
 });

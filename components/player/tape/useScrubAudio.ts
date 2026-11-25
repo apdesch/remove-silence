@@ -1,7 +1,6 @@
 import { useState, type RefObject } from "react";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import tapeSampleRate from "@/lib/tape/tapeSampleRate";
-import createScrubClock from "./createScrubClock";
 import createScrubber from "./createScrubber";
 import useTape from "./useTape";
 
@@ -18,6 +17,8 @@ type ScrubAudio = Readonly<{
 
 const toSample = (seconds: number) => Math.round(seconds * tapeSampleRate);
 const ignore = () => undefined;
+// Nothing shows the scrub tape's time: the playhead follows the pointer.
+const noMotion = { run: ignore };
 
 // Dragging the playhead plays the audio under it at the drag's speed and
 // direction, backwards included, like moving a record by hand (Scrub
@@ -25,9 +26,12 @@ const ignore = () => undefined;
 // and picture keep following the pointer itself.
 const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
   const { settings } = usePlaybackSettings();
-  const [clock] = useState(createScrubClock);
-  const tape = useTape({ mediaId: setup.mediaId, clock, onStopped: ignore });
-  const [scrubber] = useState(() => createScrubber(() => tape.current, clock));
+  const tape = useTape({
+    mediaId: setup.mediaId,
+    clock: noMotion,
+    onStopped: ignore,
+  });
+  const [scrubber] = useState(() => createScrubber(() => tape.current));
   if (!settings.scrubAudio) return { start: ignore, move: ignore, end: ignore };
   return {
     start: (seconds) => {

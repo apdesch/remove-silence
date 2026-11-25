@@ -409,3 +409,14 @@ still plays fast drags fast and stops with the hand; the playhead driven by the 
 decoded within 5 s closes its decoder and falls back to stepping.
 **Considered:** switching to WebCodecs as soon as the index says the codec is supported.
 **Why:** Chromium reports H.264 4:4:4 as supported, then its decoder neither outputs nor fails; the picture froze.
+
+## 51. Scrubbing and shuttle speeds match DaVinci Resolve
+
+**Chose:** dragging plays ~200 ms snippets at normal speed and pitch from the playhead, back to back while the pointer
+moves, reversed when dragging backwards, silent when it pauses, with a 5 ms fade out and in at each join. J and L
+step through 1×, 1.25×, 1.5×, 2×, 3×, 4× instead of doubling. This replaces decision #49.
+**Considered:** the pointer-chasing tape of #49; one 40 ms frame per step (Kdenlive's way); keeping the doubling.
+**Why:** the user found tape-style scrubbing unintelligible ("everything sounds like a chipmunk") and asked to match
+Resolve. A screen recording of Resolve scrubbing speech showed normal-pitch snippets of about 150–250 ms however fast
+the playhead moved, gaps when the hand paused, and (from the user's own testing) reversed snippets on backward drags.
+In Resolve the audio only turns chipmunk-like around the fourth J press, so the steps below 2× are small.

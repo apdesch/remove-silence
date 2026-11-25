@@ -1,7 +1,8 @@
-import followPointerRate from "@/lib/tape/followPointerRate";
-import type { Tape } from "./createTape";
-import type { ScrubClock } from "./createScrubClock";
 import createFrameLoop from "./createFrameLoop";
+import createSnippetPlayer, {
+  type SnippetPlayer,
+} from "./createSnippetPlayer";
+import type { Tape } from "./createTape";
 
 type Scrubber = Readonly<{
   start: (sample: number) => void;
@@ -9,31 +10,48 @@ type Scrubber = Readonly<{
   end: () => void;
 }>;
 
-const steer = (tape: Tape | null, clock: ScrubClock, aim: number | null) => {
-  const position = clock.position();
-  if (aim === null || !tape) return false;
-  if (position !== null) tape.setRate(followPointerRate(aim, position));
-  return true;
+// When a snippet ends: the next one plays from where the pointer is now,
+// in the direction it moved (reversed when dragging back); if it hasn't
+// moved, the sound stops until it does.
+const followPointer = (snippets: SnippetPlayer, pointer: number) => {
+  const direction = Math.sign(pointer - snippets.from());
+  if (direction === 0) return snippets.hush();
+  snippets.play(pointer, direction);
 };
 
-// Drag scrubbing: the tape starts still under the pointer, and every
-// animation frame its rate is set to catch up with where the pointer is
-// (followPointerRate); the worklet eases each change.
-const createScrubber = (readTape: () => Tape | null, clock: ScrubClock) => {
+// Each animation frame while the drag lasts (readPointer gives null once
+// it ends), checks whether the snippet is over.
+const loopSnippets = (
+  snippets: SnippetPlayer,
+  readPointer: () => number | null,
+) => {
+  return createFrameLoop(() => {
+    const pointer = readPointer();
+    if (pointer === null) return false;
+    if (snippets.isOver()) followPointer(snippets, pointer);
+    return true;
+  });
+};
+
+// Scrubbing as in DaVinci Resolve: snippets of normal-speed audio from the
+// playhead, back to back while the pointer moves, and silence once it
+// pauses. The first snippet plays forward from where the drag starts.
+const createScrubber = (readTape: () => Tape | null) => {
+  const snippets = createSnippetPlayer(readTape);
   let pointer: number | null = null;
-  const loop = createFrameLoop(() => steer(readTape(), clock, pointer));
-  const start = (sample: number) => {
-    pointer = sample;
-    void readTape()?.play(sample, 0).then((ok) => ok && loop.start());
-  };
+  const loop = loopSnippets(snippets, () => pointer);
   const scrubber: Scrubber = {
-    start,
+    start: (sample) => {
+      pointer = sample;
+      snippets.play(sample, 1);
+      loop.start();
+    },
     move: (sample) => {
       pointer = sample;
     },
     end: () => {
       pointer = null;
-      void readTape()?.stop();
+      snippets.hush();
     },
   };
   return scrubber;

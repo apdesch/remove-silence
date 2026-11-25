@@ -218,7 +218,7 @@ flowchart LR
   Tape -- "play / stop" --> Worklet
   Worklet -- "held, position, stopped" --> Tape
   Stop["K, L, Space, Play"] --> Reverse
-  Drag["drag ruler or stage<br/>(Scrub audio on)"] --> Scrub["useScrubAudio<br/>a second tape, rate set each<br/>frame to catch the pointer"]
+  Drag["drag ruler or stage<br/>(Scrub audio on)"] --> Scrub["useScrubAudio<br/>a second tape: ~200 ms snippets<br/>at ±1× from the playhead"]
   Scrub --> Worklet
   Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
   Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]

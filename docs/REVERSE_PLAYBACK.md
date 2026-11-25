@@ -72,36 +72,31 @@ seconds in the direction it's moving:
   seeking, so a chunk starts exactly where it says it does. Mono is doubled and surround folded down, so the browser
   never needs a channel count (two hours take about 1.4 GB on disk, removed with the upload). (ffmpeg's `-ss` seeks to the nearest packet, which can be several ms off.)
 
-## 5. Scrubbing: turning a drag into a rate
+## 5. Scrubbing: snippets, as in DaVinci Resolve
 
-While the playhead is dragged, a second tape plays the audio under the pointer. Every animation frame its rate is
-set to catch up with the pointer in about 50 ms (`followPointerRate`), within ±4×:
+Dragging the playhead plays the audio under it in snippets, matching Resolve (measured from a screen recording of
+Resolve scrubbing speech):
 
-```ts
-const followPointerRate = (pointer: number, tape: number) => {
-  const rate = (pointer - tape) / (0.05 * 48_000);
-  return Math.min(Math.max(rate, -4), 4);
-};
-```
+- **Normal speed and pitch, whatever the drag speed.** Even when the playhead jumps tens of seconds per moment,
+  every snippet is ordinary-pitch audio; only J and L change speed.
+- **Snippets of about 200 ms, back to back.** While the pointer moves, a snippet plays from the playhead; when it
+  ends, the next one starts from wherever the playhead is now. Short enough to follow the hand, long enough to
+  hear words (one 40 ms frame is too short to recognise).
+- **In the drag's direction.** Dragging backwards plays each snippet reversed, like a short burst of J.
+- **Silence when the hand pauses.** The current snippet finishes, then nothing plays until the pointer moves again.
+- **Clean joins.** Between snippets the tape fades out over 5 ms, jumps, and fades back in, so cuts don't click.
+- **The playhead and picture follow the pointer itself**; the snippets are audio only, on a tape of their own.
 
-- **Following the pointer's position, not its speed**: a fast drag plays fast, a still pointer slows the sound to
-  silence like a tape under a held reel, and the tape never drifts from where the pointer is (a rate from pointer
-  speed alone accumulates error between events).
-- **Smoothing** in the worklet moves the rate towards each target over about 30 ms, so jerky pointer events don't
-  become zipper noise.
-- **The playhead and picture follow the pointer itself**, as a silent drag does: the scrub tape is audio only, with
-  its own clock that nothing displays, so the playhead never lags the hand.
-- **A drag ends exactly on a frame**: the ruler snaps to the frame under the pointer (and to an edge when snapping is
-  on), and the scrub tape fades out. Playback and a J tape stop when a drag starts.
+The snippet length is one constant (`snippetMilliseconds`) so it can be tuned by ear.
 
 ## 6. Handover between the element and the tape
 
 | Input | Who plays | Rate |
 |---|---|---|
 | Space, L once | `<video>` | 1× |
-| L again, again | `<video>` (`playbackRate` 2, 4; `preservesPitch = false`, so it sounds like fast tape) | 2×, 4× |
-| J once, again, again | tape | −1×, −2×, −4× |
-| Dragging the playhead or ruler (Scrub audio on) | tape | the drag's speed |
+| L again (each press) | `<video>` (`playbackRate`; `preservesPitch = false`, so it sounds like fast tape) | 1.25×, 1.5×, 2×, 3×, 4× |
+| J once, then again | tape | −1×, then −1.25×, −1.5×, −2×, −3×, −4× |
+| Dragging the playhead or ruler (Scrub audio on) | a second tape | ±1× snippets (§5) |
 | K, or releasing the drag | stops; the position is kept | 0 |
 
 Every switch happens at one position, in whole samples: the element pauses, the tape starts at the frame-middle
@@ -227,7 +222,7 @@ Built so far: steps 1–9.
 
 ## 12. Decisions for you
 
-1. **Forward shuttle (L at 2×, 4×) stays on the media element** with pitch not preserved, so it sounds like fast tape,
+1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with pitch not preserved, so it sounds like fast tape,
    as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than

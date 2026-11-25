@@ -152,8 +152,8 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 - One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
-  on (the default), dragging plays the audio at the drag's speed and direction, backwards included, like moving a
-  record by hand; audio plays only while you drag, never on hover.
+  on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
+  when dragging backwards, as in DaVinci Resolve; audio plays only while you drag, never on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
   or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout: below `lg` (and
   on touch screens) the toolbar's first row shows the track label, or the selection bar in its place, at one fixed
@@ -217,7 +217,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | File | Ctrl+O | Open file |
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
-| | J / K / L | Shuttle reverse / stop / forward (press J or L again for 2×, 4×). Reverse plays the audio genuinely backwards |
+| | J / K / L | Shuttle reverse / stop / forward (each press again speeds up: 1.25×, 1.5×, 2×, 3×, 4×, as in Resolve). Reverse plays the audio genuinely backwards |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
