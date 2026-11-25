@@ -222,7 +222,7 @@ flowchart LR
   Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
   Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
   Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
-  Unplayable -- "queued, running" --> Progress["PlaybackCopyMessage<br/>Making a playback copy… 42%<br/>Cancel"]
+  Unplayable -- "queued, running" --> Progress["PlaybackCopyMessage<br/>Making a playback copy<br/>progress bar, Cancel"]
   Unplayable -- "failed, cancelled" --> Retry["The playback copy couldn’t be made.<br/>Try again"]
   Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
   Swap --> Element
