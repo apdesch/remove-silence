@@ -82,10 +82,13 @@ test("J again speeds up the reverse, gently", async ({ page }) => {
   const readTapeMessages = await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await seekToMiddle(page);
-  const timecode = page.getByLabel("Current timecode");
-  const before = (await timecode.textContent()) ?? "";
   await page.keyboard.press("j");
-  await expect(timecode).not.toHaveText(before);
+  // Once the tape has started; presses before that raise its start speed.
+  const hasStarted = async () => {
+    const messages = await readTapeMessages();
+    return messages.some((message) => message.type === "play");
+  };
+  await expect.poll(hasStarted).toBe(true);
   await page.keyboard.press("j");
   await page.keyboard.press("j");
   const rates = async () => {
