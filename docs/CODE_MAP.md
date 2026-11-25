@@ -99,6 +99,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Detection**
 - `components/detection/DetectionPanel.tsx` — The four sliders and the result line.
+- `components/detection/PresetPicker.tsx` — Save and recall detection settings: the preset select, Save as and Delete.
+- `components/detection/PresetNameField.tsx` — Naming a new preset: Enter saves, Esc cancels.
+- `components/detection/useDetectionPresets.ts` — Saved detection presets in localStorage, shared with other tabs.
 - `components/detection/DetectionToggle.tsx` — The header button that shows or hides Detection at every size.
 
 **Timeline** (in depth: `TIMELINE.md`)
@@ -141,6 +144,18 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shortcuts**
 - `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
+- `components/shortcuts/ShortcutEditor.tsx` — The shortcut editor dialog: search, Reset all, the list, Done.
+- `components/shortcuts/ShortcutSections.tsx` — The editor's list by area, with the recording row and any choice it needs.
+- `components/shortcuts/ShortcutRow.tsx` — One action: its keys to click and record, "+", "Not set", reset.
+- `components/shortcuts/BindingButton.tsx` — One key cell; shows "Press keys…" while recording.
+- `components/shortcuts/useRecording.ts` — Records a key for a slot: saves a free one, holds the rest for a choice.
+- `components/shortcuts/ComboKeys.tsx` — A combo shown as key caps with this platform's key names.
+- `components/shortcuts/OpenShortcutsContext.ts` — Opens the shortcut editor from the Settings menu.
+- `components/shortcuts/useShortcutEditor.ts` — Whether the shortcut editor is open; ? opens it from anywhere.
+- `components/shortcuts/useKeymap.ts` — The editor's view of the saved shortcuts, with saving, in step with other tabs.
+- `components/shortcuts/readStoredShortcuts.ts` — The saved shortcut changes as stored text.
+- `components/shortcuts/readKeymap.ts` — The keymap in use: saved changes over the defaults, invalid ones dropped.
+- `components/shortcuts/shortcutsStorageKey.ts` — The versioned storage key for changed shortcuts.
 - `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
 - `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
 - `components/editor/createShuttle.ts` — J, K, L and Space: reverse on the tape, forward on the element, speeds and stop.
@@ -156,6 +171,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
+- `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
@@ -175,6 +191,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
 - `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
 - `lib/detect/defaultDetectionValues.ts` — The sliders' starting values.
+- `lib/detect/detectionFields.ts` — The four detection sliders: ranges and wording, shared by the panel and presets.
+- `lib/presets/parseDetectionPresets.ts` — Saved presets read back: broken entries dropped, values clamped, at most 20.
+- `lib/presets/savePreset.ts` — Replaces a preset with the same name, or adds one.
+- `lib/presets/findMatchingPreset.ts` — The preset the sliders are on, if any.
+- `lib/presets/decideSaveName.ts` — What saving under a name does: save, ask to replace, full, or refuse.
+- `lib/presets/presetLimits.ts` — At most 20 presets, names up to 40 characters.
 - `lib/detect/describeDetectionResult.ts` — The result sentence ("3 silences found", or the empty-state messages).
 - `lib/detect/defaultWindowSeconds.ts` — The loudness window length (10 ms).
 
@@ -361,6 +383,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/comboFromPress.ts` — The combo a key press stands for.
 - `lib/shortcuts/getComboLabelParts.ts` — A combo as display labels (⌘ on Mac, Ctrl elsewhere).
 - `lib/shortcuts/findConflict.ts` — Which other action already uses a combo.
+- `lib/shortcuts/shortcutCatalog.ts` — Every reassignable action, named and grouped for the shortcut editor.
+- `lib/shortcuts/filterShortcuts.ts` — The editor's search over action names and keys.
+- `lib/shortcuts/checkRecordedCombo.ts` — A recorded key is free, taken, reserved (built in or the browser's) or risky.
+- `lib/shortcuts/decideRecordedKey.ts` — A key while recording: cancel, clear, wait for more, save or ask.
+- `lib/shortcuts/describeRecordedCheck.ts` — The wording and button for a recorded key that needs a choice.
+- `lib/shortcuts/resetBinding.ts` — Drops an action's saved change so it goes back to its defaults.
+- `lib/shortcuts/changeBinding.ts` — Sets or clears one of an action's bindings, taking the combo from its holder.
 - `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
 - `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.

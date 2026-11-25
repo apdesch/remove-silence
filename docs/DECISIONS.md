@@ -420,3 +420,11 @@ step through 1×, 1.25×, 1.5×, 2×, 3×, 4× instead of doubling. This replace
 Resolve. A screen recording of Resolve scrubbing speech showed normal-pitch snippets of about 150–250 ms however fast
 the playhead moved, gaps when the hand paused, and (from the user's own testing) reversed snippets on backward drags.
 In Resolve the audio only turns chipmunk-like around the fourth J press, so the steps below 2× are small.
+
+## 52. The shortcut editor confirms inline, without toasts
+
+**Chose:** "Reset all" asks to confirm in an inline alert, and a corrupt shortcut store quietly falls back to the
+defaults. Recording is skipped on touch-only devices (read-only list with a note).
+**Considered:** the spec's undo-able "Shortcuts reset" toast and a toast for a corrupt store.
+**Why:** the app has no toast system yet; adding one for two messages isn't worth it now, and an inline confirmation
+prevents the mistake an undo would fix. Worth revisiting if more features want toasts.

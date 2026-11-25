@@ -255,6 +255,18 @@ every change merged through a reviewed pull request.
 ### After release — Postmortem
 - A discussion, not code. What worked and what didn't, then recommendations for the next project: which skills,
   agents, workflows and processes to use, and how to plan better from the brainstorming stage.
+- Feature to discuss (not planned): a blade (cut / add edit) tool, as a toolbar button and the shortcut B, that
+  splits a clip at the playhead, so a user can cut out a part of a clip by hand and delete it, instead of only
+  trimming edges by dragging. Deleting a piece ripples (closes the gap) unless Leave gaps is on. Proposed design: a
+  split is a zero-length region marked `kind: "split"` (silences are `kind: "silence"`; a missing kind reads as a
+  silence). Clips are already the spaces between regions, so a split divides a clip in two and Delete clip works as
+  it does now; undo needs nothing new. Splits are drawn as a thin cut line, left out of silence counts and the
+  stepper, and kept when detection reruns. To check when building: whether Delete clip works before a ripple delete.
+- Feature to discuss (not planned): keyboard shortcut presets, chosen in the shortcut editor: Default, Pro Tools,
+  Logic, Audacity, Premiere, Resolve, Avid Media Composer and CapCut layouts, plus creating and saving user presets
+  (a named set of the editor's changes). Where an app has no equivalent action, or its key is one the browser keeps
+  or would conflict, the preset leaves that shortcut as it is. Open questions: Mac versus Windows variants, and
+  keeping each layout accurate as the apps change.
 - Feature to discuss (not planned): a transcript view with timestamps and markers at every pause, plus SRT export.
   It's close to a separate app, so the discussion covers whether it belongs here, how it would reuse detection
   (pauses already are the silences), and what it needs (speech-to-text such as Whisper, running locally).

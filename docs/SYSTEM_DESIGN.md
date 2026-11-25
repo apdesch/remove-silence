@@ -380,10 +380,13 @@ A key press reaches the keymap through `useShortcuts`, one window listener per p
 flowchart LR
   Press[keydown] --> Typing{"Typing in a field, a slider's own key,<br/>or Space / Enter on a button?"}
   Typing -- Yes --> Leave[Leave it to the browser]
-  Typing -- No --> Find["comboFromPress → findAction<br/>(Alt + a binding = same action ×10)"]
+  Typing -- No --> Editor{"Shortcut editor open?"}
+  Editor -- Yes --> Leave
+  Editor -- No --> Find["comboFromPress → findAction on readKeymap()<br/>(saved changes over the defaults;<br/>Alt + a binding = same action ×10)"]
   Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, ripple, open"]
   Find --> TimelineKeys["useTimelineShortcuts<br/>keep, delete, nudges, zoom"]
-  Workspace & TimelineKeys -- handled --> Prevent[preventDefault]
+  Find --> EditorKey["useShortcutEditor<br/>? opens the shortcut editor"]
+  Workspace & TimelineKeys & EditorKey -- handled --> Prevent[preventDefault]
 ```
 
 ## Localhost guard

@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import checkRecordedCombo from "@/lib/shortcuts/checkRecordedCombo";
+import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
+
+const keymap = resolveKeymap({}, "other");
+
+describe("checkRecordedCombo", () => {
+  it("lets a free combo through", () => {
+    expect(checkRecordedCombo(keymap, "toggleKeep", "E")).toEqual({
+      kind: "free",
+    });
+  });
+
+  it("names the action already holding a combo", () => {
+    expect(checkRecordedCombo(keymap, "toggleKeep", "S")).toEqual({
+      kind: "taken",
+      holder: "toggleSkipPreview",
+    });
+  });
+
+  it("rejects built-in and browser combos, and warns on risky ones", () => {
+    expect(checkRecordedCombo(keymap, "zoomIn", "Tab")).toEqual({
+      kind: "reserved",
+      isBuiltIn: true,
+    });
+    expect(checkRecordedCombo(keymap, "zoomIn", "Ctrl+W")).toEqual({
+      kind: "reserved",
+      isBuiltIn: false,
+    });
+    expect(checkRecordedCombo(keymap, "zoomIn", "Ctrl+R")).toEqual({
+      kind: "warn",
+    });
+  });
+});
