@@ -5,6 +5,7 @@ import type {
 import type { Playback } from "@/components/player/usePlayback";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
+import createShuttle from "./createShuttle";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
@@ -37,25 +38,6 @@ const createSeeks = (shortcuts: WorkspaceShortcuts) => {
     return findSilenceStep(silences, now);
   };
   return { seekToFrame, step };
-};
-
-// J plays backwards on the tape; K, L and Space stop it first, handing
-// playback back to the media element at the frame it stopped in.
-const createShuttle = (shortcuts: WorkspaceShortcuts) => {
-  const { mediaRef, playback, reversePlayback } = shortcuts;
-  const { reverse, stopReverse } = reversePlayback;
-  const play = () => void mediaRef.current?.play().catch(() => null);
-  return {
-    reverse,
-    stop: () => {
-      mediaRef.current?.pause();
-      void stopReverse();
-    },
-    forward: () => void stopReverse().then(play),
-    playPause: () => void stopReverse().then((wasReversing) => {
-      if (!wasReversing) playback.togglePlay();
-    }),
-  };
 };
 
 const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {

@@ -6,6 +6,7 @@ import {
   type RefObject,
 } from "react";
 import frameAtSample from "@/lib/tape/frameAtSample";
+import nextShuttleRate from "@/lib/tape/nextShuttleRate";
 import sampleAtFrameMiddle from "@/lib/tape/sampleAtFrameMiddle";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
@@ -71,23 +72,37 @@ const handBack = (handover: Handover, position: number) => {
   media.currentTime = frameMiddleSeconds(frameAtSample(position, rate), rate);
 };
 
+type Shuttle = Readonly<{
+  mediaRef: MediaRef;
+  tape: RefObject<Tape | null>;
+  rate: FrameRate;
+}>;
+
+// From still or forward, J starts the tape at 1× reverse from the frame on
+// screen; pressed again while reversing, it speeds up.
+const shuttleBack = ({ mediaRef, tape, rate }: Shuttle) => {
+  const media = mediaRef.current;
+  const current = tape.current;
+  if (!media || !current) return;
+  const faster = nextShuttleRate(current.rate(), "reverse");
+  if (current.isPlaying()) return current.setRate(faster);
+  media.pause();
+  const frame = frameAtSeconds(media.currentTime, rate);
+  void current.play(sampleAtFrameMiddle(frame, rate), -1);
+};
+
 // J hands playback to the tape at the middle sample of the frame on
 // screen; stopping hands it back at the middle of the frame the tape
 // stopped in, so the timecode never jumps at a handover.
 const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
   const { mediaRef, mediaId, rate } = setup;
   const [clock] = useState(() => createTapeClock(rate));
-  const settle = (position: number) => {
-    handBack({ mediaRef, clock, rate }, position);
-  };
-  const tape = useTape({ mediaId, clock, onStopped: settle });
-  const reverse = () => {
-    const media = mediaRef.current;
-    if (!media || !tape.current || tape.current.isPlaying()) return;
-    media.pause();
-    const frame = frameAtSeconds(media.currentTime, rate);
-    void tape.current.play(sampleAtFrameMiddle(frame, rate), -1);
-  };
+  const tape = useTape({
+    mediaId,
+    clock,
+    onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
+  });
+  const reverse = () => shuttleBack({ mediaRef, tape, rate });
   const stopReverse = async () => {
     return ((await tape.current?.stop()) ?? null) !== null;
   };

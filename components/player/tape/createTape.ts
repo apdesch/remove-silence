@@ -10,6 +10,8 @@ type Tape = Readonly<{
   play: (position: number, rate: number) => Promise<boolean>;
   stop: () => Promise<number | null>;
   isPlaying: () => boolean;
+  rate: () => number;
+  setRate: (rate: number) => void;
   close: () => void;
 }>;
 type Requests = Readonly<{
@@ -28,6 +30,8 @@ type TapeSetup = Readonly<{
   onStopped: (position: number) => void;
   clock: TapeClock;
 }>;
+
+const isMoving = (parts: TapeParts) => parts.playing.rate() !== 0;
 
 // Each play or stop is a new request, so a stop that comes while play is
 // still fetching its first chunk cancels that play.
@@ -66,15 +70,23 @@ const startTape = async (parts: TapeParts, position: number, rate: number) => {
     rate,
     totalSamples,
   });
-  parts.playing.started();
+  parts.playing.moving(rate);
   parts.clock.run(position, rate);
   return true;
+};
+
+// The worklet eases into the new rate, so a shuttle press never clicks.
+const changeRate = (parts: TapeParts, rate: number) => {
+  const port = parts.connection.port();
+  if (!port || !isMoving(parts)) return;
+  port.postMessage({ type: "rate", rate });
+  parts.playing.moving(rate);
 };
 
 const stopTape = (parts: TapeParts) => {
   parts.requests.next();
   const port = parts.connection.port();
-  if (!port || !parts.playing.isPlaying()) return Promise.resolve(null);
+  if (!port || !isMoving(parts)) return Promise.resolve(null);
   const stopped = parts.playing.waitForStop();
   port.postMessage({ type: "stop" });
   return stopped;
@@ -112,7 +124,9 @@ const createTape = (setup: TapeSetup): Tape => {
   return {
     play: (position, rate) => startTape(parts, position, rate),
     stop: () => stopTape(parts),
-    isPlaying: playing.isPlaying,
+    isPlaying: () => isMoving(parts),
+    rate: playing.rate,
+    setRate: (rate) => changeRate(parts, rate),
     close: () => {
       requests.next();
       connection.close();
