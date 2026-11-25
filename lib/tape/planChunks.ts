@@ -62,4 +62,5 @@ const planChunks = (tape: TapeAt): ChunkPlan => {
   };
 };
 
+export type { Chunk };
 export default planChunks;
