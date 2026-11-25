@@ -25,4 +25,5 @@ const findPlayedRanges = (state: PlaybackState): PlayedRanges => {
   return { ranges: kept, mode: "jump" };
 };
 
+export type { PlayedRanges };
 export default findPlayedRanges;

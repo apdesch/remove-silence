@@ -8,7 +8,9 @@ import buildSequence, {
   type SequenceMode,
 } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
-import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
+import findPlayedRanges, {
+  type PlayedRanges,
+} from "@/lib/timeline/findPlayedRanges";
 
 type SequencePlayback = {
   mediaRef: RefObject<HTMLMediaElement | null>;
@@ -22,6 +24,7 @@ type SequenceState = {
   sequence: Sequence;
   sequenceMode: SequenceMode;
   setSequenceMode: (mode: SequenceMode) => void;
+  jumps: PlayedRanges;
 };
 
 const useSequencePlayback = (playback: SequencePlayback): SequenceState => {
@@ -40,6 +43,7 @@ const useSequencePlayback = (playback: SequencePlayback): SequenceState => {
     sequence: buildSequence(cuts, totalFrames, sequenceMode),
     sequenceMode,
     setSequenceMode,
+    jumps,
   };
 };
 

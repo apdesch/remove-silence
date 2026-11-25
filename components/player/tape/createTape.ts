@@ -9,8 +9,10 @@ type Tape = Readonly<{
   play: (position: number, rate: number) => Promise<boolean>;
   stop: () => Promise<number | null>;
   isPlaying: () => boolean;
+  isStarting: () => boolean;
   rate: () => number;
   setRate: (rate: number) => void;
+  setMuted: (isMuted: boolean) => void;
   close: () => void;
 }>;
 type Requests = Readonly<{
@@ -22,12 +24,18 @@ type Requests = Readonly<{
 type TapeMotion = Readonly<{
   run: (position: number, rate: number) => void;
 }>;
+type Starting = Readonly<{
+  set: (rate: number) => void;
+  peek: () => number | null;
+  take: () => number | null;
+}>;
 type TapeParts = Readonly<{
   loader: ChunkLoader;
   playing: PlayState;
   connection: TapeConnection;
   requests: Requests;
   clock: TapeMotion;
+  starting: Starting;
 }>;
 type TapeSetup = Readonly<{
   mediaId: string;
@@ -63,25 +71,50 @@ const prepareTape = async (
   return { port, totalSamples: parts.loader.total() };
 };
 
+// The rate a tape still fetching its first chunk will start at: a second
+// J pressed in that moment raises it instead of being lost.
+const createStarting = (): Starting => {
+  let rate: number | null = null;
+  return {
+    set: (next) => {
+      rate = next;
+    },
+    peek: () => rate,
+    take: () => {
+      const taken = rate;
+      rate = null;
+      return taken;
+    },
+  };
+};
+
+type Start = Readonly<{
+  position: number;
+  rate: number;
+  totalSamples: number;
+}>;
+
+const playFrom = (parts: TapeParts, port: MessagePort, start: Start) => {
+  port.postMessage({ type: "play", ...start });
+  parts.playing.moving(start.rate);
+  parts.clock.run(start.position, start.rate);
+};
+
 const startTape = async (parts: TapeParts, position: number, rate: number) => {
   const request = parts.requests.next();
+  parts.starting.set(rate);
   const { port, totalSamples } = await prepareTape(parts, position, rate);
   const isCurrent = parts.requests.isCurrent(request);
   if (!isCurrent || !Number.isFinite(totalSamples)) return false;
-  port.postMessage({
-    type: "play",
-    position,
-    rate,
-    totalSamples,
-  });
-  parts.playing.moving(rate);
-  parts.clock.run(position, rate);
+  const startRate = parts.starting.take() ?? rate;
+  playFrom(parts, port, { position, rate: startRate, totalSamples });
   return true;
 };
 
 // The worklet eases into the new rate, so a shuttle press never clicks.
 const changeRate = (parts: TapeParts, rate: number) => {
   const port = parts.connection.port();
+  if (parts.starting.peek() !== null) return parts.starting.set(rate);
   if (!port || !isMoving(parts)) return;
   port.postMessage({ type: "rate", rate });
   parts.playing.moving(rate);
@@ -89,6 +122,7 @@ const changeRate = (parts: TapeParts, rate: number) => {
 
 const stopTape = (parts: TapeParts) => {
   parts.requests.next();
+  parts.starting.take();
   const port = parts.connection.port();
   if (!port || !isMoving(parts)) return Promise.resolve(null);
   const stopped = parts.playing.waitForStop();
@@ -117,6 +151,7 @@ const createParts = (setup: TapeSetup): TapeParts => {
     playing: createPlayState(setup.onStopped),
     connection,
     requests: createRequests(),
+    starting: createStarting(),
     clock: setup.clock,
   };
   return parts;
@@ -129,8 +164,12 @@ const createTape = (setup: TapeSetup): Tape => {
     play: (position, rate) => startTape(parts, position, rate),
     stop: () => stopTape(parts),
     isPlaying: () => isMoving(parts),
-    rate: () => playing.rate() ?? 0,
+    isStarting: () => parts.starting.peek() !== null,
+    rate: () => playing.rate() ?? parts.starting.peek() ?? 0,
     setRate: (rate) => changeRate(parts, rate),
+    setMuted: (isMuted) => {
+      connection.port()?.postMessage({ type: "mute", isMuted });
+    },
     close: () => {
       requests.next();
       connection.close();

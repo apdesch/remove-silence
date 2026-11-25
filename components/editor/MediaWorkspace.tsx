@@ -64,7 +64,12 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
 
   const { regions, cuts } = editor.document;
-  const { sequence, sequenceMode, setSequenceMode } = useSequencePlayback({
+  const {
+    sequence,
+    sequenceMode,
+    setSequenceMode,
+    jumps,
+  } = useSequencePlayback({
     mediaRef,
     isPlaying: playback.isPlaying,
     regions,
@@ -85,6 +90,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     mediaId: media.id,
     rate,
     hasVideo: media.info.video !== null,
+    jumps,
   });
   const scrubAudio = useScrubAudio({
     mediaRef,
@@ -93,7 +99,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   useWorkspaceShortcuts({
     mediaRef,
-    playback,
+    playback: playback,
     reversePlayback,
     rate,
     totalFrames,

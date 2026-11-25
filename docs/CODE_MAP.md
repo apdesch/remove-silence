@@ -66,6 +66,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createRunCache.ts` — Holds the run on screen and the one before, closing other runs' pictures.
 - `components/player/tape/drawPicture.ts` — Sizes the canvas to the stage and draws a picture centred.
 - `components/player/tape/measureStage.ts` — The stage's size in device pixels.
+- `components/player/tape/useReverseJumps.ts` — While J plays, skips or mutes removed material, as forward playback does.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
 - `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then plays snippets on a tape of its own.
@@ -194,6 +195,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: clips and silences, or cut clips.
 - `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
+- `lib/timeline/findReverseAction.ts` — What reverse playback does at a frame: stay, jump back, stop, or mute.
 - `lib/timeline/findReverseJump.ts` — The same rule played backwards: stay, jump to the previous range's end, or the start.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
