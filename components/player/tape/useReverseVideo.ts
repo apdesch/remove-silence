@@ -33,13 +33,14 @@ const useReverseIndex = (setup: ReverseVideo) => {
 };
 
 // The picture during reverse: WebCodecs pictures on a canvas when this
-// browser can decode the file, otherwise (and until the index arrives, or
-// for the rest of the session after a decode fails) stepping the element.
+// browser can decode the file; stepping the element until the first one
+// is drawn, and for the rest of the session after a decode fails.
 const useReverseVideo = (setup: ReverseVideo) => {
   const index = useReverseIndex(setup);
   const [hasFailed, setHasFailed] = useState(false);
+  const [isDrawing, setIsDrawing] = useState(false);
   const decodable = hasFailed ? null : index;
-  useSteppedVideo(setup.mediaRef, setup.clock, decodable === null);
+  useSteppedVideo(setup.mediaRef, setup.clock, !decodable || !isDrawing);
   useDecodedVideo({
     canvasRef: setup.canvasRef,
     clock: setup.clock,
@@ -47,6 +48,7 @@ const useReverseVideo = (setup: ReverseVideo) => {
     mediaId: setup.mediaId,
     rate: setup.rate,
     onFailure: () => setHasFailed(true),
+    onShown: () => setIsDrawing(true),
   });
 };
 

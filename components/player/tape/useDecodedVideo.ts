@@ -20,6 +20,7 @@ type DecodedVideo = Readonly<{
   mediaId: string;
   rate: FrameRate;
   onFailure: () => void;
+  onShown: () => void;
 }>;
 type Shown = Readonly<{
   canvasRef: CanvasRef;
@@ -32,6 +33,7 @@ type Follow = Readonly<{
   rate: FrameRate;
   cache: RunCache;
   fail: () => void;
+  shown: () => void;
 }>;
 
 const setHidden = (canvasRef: CanvasRef, isHidden: boolean) => {
@@ -51,6 +53,11 @@ const show = async (shown: Shown, cached: CachedRun) => {
   return true;
 };
 
+const report = (follow: Follow, isFine: boolean) => {
+  if (isFine) return follow.shown();
+  follow.fail();
+};
+
 const followClock = (follow: Follow) => {
   let wanted: number | null = null;
   const showFrame = (frame: number) => {
@@ -58,7 +65,7 @@ const followClock = (follow: Follow) => {
     const isCurrent = () => wanted === frame;
     const shown = { canvasRef: follow.canvasRef, frame, isCurrent };
     if (!cached) return;
-    void show(shown, cached).then((isFine) => isFine || follow.fail());
+    void show(shown, cached).then((isFine) => report(follow, isFine));
   };
   const { clock, rate } = follow;
   return clock.subscribe(() => {
@@ -78,6 +85,7 @@ type DecodedSession = Readonly<{
   mediaId: string;
   rate: FrameRate;
   fail: () => void;
+  shown: () => void;
 }>;
 
 // Pictures are decoded at the stage's size when each run starts, so a
@@ -95,7 +103,7 @@ const cacheRuns = (session: DecodedSession, stage: HTMLElement) => {
 };
 
 const startSession = (session: DecodedSession, stage: HTMLElement) => {
-  const { canvasRef, clock, rate, fail } = session;
+  const { canvasRef, clock, rate, fail, shown } = session;
   const cache = cacheRuns(session, stage);
   const unsubscribe = followClock({
     canvasRef,
@@ -103,6 +111,7 @@ const startSession = (session: DecodedSession, stage: HTMLElement) => {
     rate,
     cache,
     fail,
+    shown,
   });
   return () => {
     unsubscribe();
@@ -118,6 +127,7 @@ const startSession = (session: DecodedSession, stage: HTMLElement) => {
 const useDecodedVideo = (setup: DecodedVideo) => {
   const { canvasRef, clock, index, mediaId, rate } = setup;
   const fail = useEffectEvent(setup.onFailure);
+  const shown = useEffectEvent(setup.onShown);
   useEffect(() => {
     const stage = canvasRef.current?.parentElement;
     if (!index || !stage) return;
@@ -128,6 +138,7 @@ const useDecodedVideo = (setup: DecodedVideo) => {
       mediaId,
       rate,
       fail,
+      shown,
     };
     return startSession(session, stage);
   }, [canvasRef, clock, index, mediaId, rate]);

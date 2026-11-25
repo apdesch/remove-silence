@@ -392,3 +392,10 @@ otherwise the media element is. It anchors on the worklet's position reports and
 along with the tape (each seek decodes a frame, and lags).
 **Why:** a context reaches every display without threading a prop through layouts that don't use it, and the
 display only needs frame accuracy, which a few milliseconds of message jitter can't affect.
+
+## 50. WebCodecs takes over the picture only once it has drawn
+
+**Chose:** stepping the element keeps going until the WebCodecs path draws its first picture, and a run that hasn't
+decoded within 5 s closes its decoder and falls back to stepping.
+**Considered:** switching to WebCodecs as soon as the index says the codec is supported.
+**Why:** Chromium reports H.264 4:4:4 as supported, then its decoder neither outputs nor fails; the picture froze.

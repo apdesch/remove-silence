@@ -55,6 +55,11 @@ const toPicture = async (
   return bitmap ? [frameNumber, bitmap] : null;
 };
 
+const decodeLimitMilliseconds = 5000;
+
+// Some decoders accept a config (isConfigSupported says yes) and then
+// never output or fail, as Chromium does for H.264 4:4:4. Closing one that
+// hasn't finished in time rejects its flush, so the caller falls back.
 const feedDecoder = (
   decoder: VideoDecoder,
   job: RunJob,
@@ -65,7 +70,9 @@ const feedDecoder = (
   const count = lastPacket - firstPacket + 1;
   const packets = Array.from({ length: count }, (_, at) => firstPacket + at);
   for (const packet of packets) decoder.decode(chunkAt(job, bytes, packet));
-  return decoder.flush().then(() => true, () => false);
+  const limit = setTimeout(() => decoder.close(), decodeLimitMilliseconds);
+  const flushed = decoder.flush().then(() => true, () => false);
+  return flushed.finally(() => clearTimeout(limit));
 };
 
 const decodeChunks = async (job: RunJob, bytes: ArrayBuffer) => {
