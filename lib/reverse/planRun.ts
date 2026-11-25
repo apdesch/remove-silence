@@ -65,4 +65,5 @@ const planRun = (index: RunIndex, frame: number): Run | null => {
   };
 };
 
+export type { Run };
 export default planRun;

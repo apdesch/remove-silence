@@ -67,6 +67,10 @@ const makeFixtures = () => {
   makeAudioFile("tone-silence.mp3", false);
   makeStereoFile("tone-silence-stereo.wav");
   makeVideoFile("tone-silence.mp4", "25", []);
+  // 4:2:0 with a keyframe every second, which browsers' WebCodecs decoders
+  // accept (the default 4:4:4 above usually isn't).
+  const decodable = ["-pix_fmt", "yuv420p", "-g", "25", "-sc_threshold", "0"];
+  makeVideoFile("reverse-420.mp4", "25", decodable);
   const dropFrameTimecode = ["-timecode", "01:00:00;00"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);
 };
