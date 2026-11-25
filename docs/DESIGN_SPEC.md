@@ -119,6 +119,20 @@ Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames,
 Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every change
 once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
 
+### Detection presets
+Save and recall the four slider settings, at the top of the Detection panel:
+- **Preset** select: `Default` (the defaults above), then the saved presets by name. It shows `Custom` whenever the
+  sliders match none of them. Choosing one sets all four sliders at once, as one change that Undo reverts, and reruns
+  detection like moving a slider (after a cut, the same "starts over" note applies).
+- **Save as…** opens an inline name field (1–40 characters) with Save and Cancel; Enter saves, Esc cancels. Saving
+  under a name that exists asks inline: `Replace “Podcast”?` with Replace / Cancel. At most 20 presets; at the limit
+  Save explains that one must be deleted first.
+- **Delete** (trash icon, shown for a saved preset): asks inline, `Delete “Podcast”?` with Delete / Cancel. The
+  sliders keep their values (the select then shows `Custom` unless they match another preset).
+- **Storage**: localStorage under a versioned key, checked on load: entries without a valid name or values are
+  dropped, values are clamped to the slider ranges, duplicate names keep the first. Unreadable storage means no saved
+  presets, never an error.
+
 ### Control sizes and spacing
 One scale for every toolbar, so controls line up and nothing touches:
 - **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. A text toggle (`Skip silences`) is the

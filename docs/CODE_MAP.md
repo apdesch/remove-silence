@@ -99,6 +99,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Detection**
 - `components/detection/DetectionPanel.tsx` — The four sliders and the result line.
+- `components/detection/PresetPicker.tsx` — Save and recall detection settings: the preset select, Save as and Delete.
+- `components/detection/PresetNameField.tsx` — Naming a new preset: Enter saves, Esc cancels.
+- `components/detection/useDetectionPresets.ts` — Saved detection presets in localStorage, shared with other tabs.
 - `components/detection/DetectionToggle.tsx` — The header button that shows or hides Detection at every size.
 
 **Timeline** (in depth: `TIMELINE.md`)

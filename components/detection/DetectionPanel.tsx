@@ -2,6 +2,7 @@ import type { FC } from "react";
 import SliderField from "@/components/ui/SliderField";
 import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
 import detectionFields from "@/lib/detect/detectionFields";
+import PresetPicker from "./PresetPicker";
 import describeDetectionResult from "@/lib/detect/describeDetectionResult";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
@@ -26,6 +27,7 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
 }) => (
   <div className="grid w-full content-start gap-4 self-stretch">
     <h2 className="text-sm font-semibold text-foreground">Detection</h2>
+    <PresetPicker values={values} onApply={onChange} />
     {detectionFields.map(({ key, ...field }) => (
       <SliderField
         key={key}
