@@ -55,6 +55,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Player**
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
+- `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
+- `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
+- `components/player/UnplayableMessage.tsx` — "This browser can't play ProRes 422 HQ video", over the stage.
 - `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
@@ -313,7 +316,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.
 - `lib/media/probe/readAudio.ts` — The first audio stream (the one used) and how many there are.
 - `lib/media/probe/findVideoStream.ts` — The first real video stream, skipping cover art.
-- `lib/media/probe/readVideo.ts` — The video's codec, size and frame rate.
+- `lib/media/probe/readVideo.ts` — The video's codec (with profile, level, tag and bit depth), size and frame rate.
 - `lib/media/probe/readFrameRates.ts` — The frame rate, and whether the video is variable frame rate.
 - `lib/media/probe/parseFrameRate.ts` — "30000/1001" to a frame rate.
 - `lib/media/probe/countVideoFrames.ts` — The video track's exact frame count: counted packets first.
@@ -322,6 +325,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/probe/buildMediaInfo.ts` — Puts the upload's details together; a video's length from its frames.
 - `lib/media/readWavDuration.ts` — A WAV's exact length from its header.
 - `lib/media/parseByteRange.ts` — Parses a `Range` header for seeking.
+- `lib/media/playback/toDecodingQuery.ts` — The content type naming the exact codec (avc1.640029, apch…) to ask the browser about.
+- `lib/media/playback/describeVideoCodec.ts` — The codec as an editor names it: "ProRes 422 HQ", "H.264".
 - `lib/media/mimeTypeFor.ts` — The right content type for a container.
 - `lib/media/sanitizeFileName.ts` — Makes an uploaded file name safe to show and store.
 - `lib/media/describeChannels.ts` — The track badge: Mono, Stereo, or "6 ch · shown mixed".

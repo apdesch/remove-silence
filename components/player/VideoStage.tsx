@@ -7,7 +7,9 @@ import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import AudioWaveform from "./AudioWaveform";
 import ReverseCanvas from "./ReverseCanvas";
 import Transport from "./Transport";
+import UnplayableMessage from "./UnplayableMessage";
 import type { Playback } from "./usePlayback";
+import usePlayability from "./usePlayability";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 
@@ -38,7 +40,19 @@ const VideoStage: FC<VideoStageProps> = ({
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
   const { isPlaying, togglePlay, stepFrames, seekTo } = playback;
-  const isAudioOnly = media.info.video === null;
+  const video = media.info.video;
+  const isAudioOnly = video === null;
+  const { playability, markUnplayable } = usePlayability(video);
+  const isUnplayable = video !== null && playability === "unplayable";
+  const handleError = () => {
+    if (isAudioOnly) setHasPlaybackError(true);
+    else markUnplayable();
+  };
+  // A file can load without error and still decode no picture (ProRes in
+  // Chrome): its video size then stays 0.
+  const handleMetadata = (element: HTMLVideoElement) => {
+    if (!isAudioOnly && element.videoWidth === 0) markUnplayable();
+  };
   const stageColor = isAudioOnly ? "bg-muted" : "bg-black";
   const playbackSource = isAudioOnly
     ? `/api/media/${media.id}/audio`
@@ -52,7 +66,8 @@ const VideoStage: FC<VideoStageProps> = ({
           src={playbackSource}
           preload="metadata"
           playsInline
-          onError={() => setHasPlaybackError(true)}
+          onError={handleError}
+          onLoadedMetadata={(event) => handleMetadata(event.currentTarget)}
           className="size-full object-contain"
         />
         {!isAudioOnly && <ReverseCanvas canvasRef={reverseCanvasRef} />}
@@ -66,6 +81,7 @@ const VideoStage: FC<VideoStageProps> = ({
             onSeek={seekTo}
           />
         )}
+        {isUnplayable && <UnplayableMessage video={video} />}
         {hasPlaybackError && (
           <p className={overlayClassName}>{playbackErrorMessage}</p>
         )}

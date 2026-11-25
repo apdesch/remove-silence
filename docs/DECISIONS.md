@@ -434,3 +434,10 @@ playback copy straight away instead of asking first. Considered: the "Create a p
 prompt adds friction, and a black viewer (what a ProRes test showed when the browser loads the file but can't draw
 it) looks broken. Also: H.264 over H.265 (Firefox and some Chrome builds can't play it) and WebM/VP9 (slower to
 encode). Detection now also treats "loaded but no picture" as unplayable, since the browser raises no error then.
+
+**Playability is asked, then watched.** Before playback the stage asks `MediaCapabilities.decodingInfo` about the
+exact codec string built from the probe (profile, level, bit depth, ProRes fourcc), falling back to `canPlayType`;
+during playback an error, or a load with `videoWidth` 0, overrules a "yes". Considered: `canPlayType` alone (too
+coarse: it answers "maybe" for most codec strings) and waiting for the element alone (Chrome raises no error for
+ProRes, and we'd only know after loading). Why: the probe answer is instant and precise, and the element check catches
+browsers that claim a codec they can't draw (Chromium's H.264 4:4:4).

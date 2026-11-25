@@ -203,6 +203,21 @@ flowchart LR
   Seek --> Element
 ```
 
+### Can this browser play it?
+
+Some uploads load without an error yet show no picture (ProRes in Chrome), so the stage asks before playback and
+watches during it. Unplayable video gets a message now and a playback copy next (PLAN §5); detection and export always
+read the original.
+
+```mermaid
+flowchart LR
+  Probe["Upload info<br/>codec, profile, level,<br/>bit depth, tag"] --> Query["toDecodingQuery<br/>video/mp4; codecs=avc1.640029"]
+  Query -- "no query<br/>(DNxHD, MPEG-2…)" --> Unplayable
+  Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
+  Ask -- "not supported" --> Unplayable["UnplayableMessage<br/>This browser can’t play ProRes 422 HQ video."]
+  Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
+```
+
 ### Reverse playback (the tape)
 
 J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backwards
