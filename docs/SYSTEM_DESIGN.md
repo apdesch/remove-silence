@@ -125,7 +125,9 @@ flowchart TD
 
 `storeUpload` is the model for the code style: named steps, each with an early return, and each step cleans up after
 its own failure. Inspection also fixes the file's exact length (see "Exact lengths" under Formulas): audio-only files
-are decoded once into `playback.wav`, and video is measured by its own frames.
+are decoded once into `playback.wav`, and video is measured by its own frames. Before any of this, the browser turns
+away Blackmagic RAW and RED R3D by extension (`describeVendorFormat`): ffmpeg can't decode them, so the user gets the
+way forward at once instead of after a long upload.
 
 ```mermaid
 sequenceDiagram

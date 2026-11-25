@@ -30,7 +30,7 @@ const FileActions: FC<FileActionsProps> = ({ onOpenFile, onCloseFile }) => {
       <input
         ref={inputRef}
         type="file"
-        accept="audio/*,video/*"
+        accept="audio/*,video/*,.braw,.r3d"
         tabIndex={-1}
         aria-hidden
         className="hidden"

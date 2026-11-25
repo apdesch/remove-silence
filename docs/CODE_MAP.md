@@ -316,6 +316,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Media** (`lib/media`)
 - `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress, can be cancelled by a signal, and validates the reply.
 - `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
+- `lib/media/describeVendorFormat.ts` — The way forward for Blackmagic RAW or RED R3D, which ffmpeg can't open; null otherwise.
 - `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
 - `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.
 - `lib/media/probe/readAudio.ts` — The first audio stream (the one used) and how many there are.

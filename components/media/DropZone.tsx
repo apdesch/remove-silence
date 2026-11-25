@@ -34,7 +34,7 @@ const ChooseFile: FC<ChooseFileProps> = ({ onFile }) => {
       Choose file
       <input
         type="file"
-        accept="audio/*,video/*"
+        accept="audio/*,video/*,.braw,.r3d"
         className="sr-only"
         onChange={handleChange}
       />

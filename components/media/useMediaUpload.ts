@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import deleteMedia from "@/lib/media/deleteMedia";
+import describeVendorFormat from "@/lib/media/describeVendorFormat";
 import uploadMedia, {
   type UploadedMedia,
   type UploadResult,
@@ -20,13 +21,23 @@ const toFinalState = (result: UploadResult): UploadState => {
   return idle;
 };
 
+const failedWith = (message: string): UploadState => {
+  return { status: "failed", message };
+};
+
 const discardReady = (state: UploadState) => {
   if (state.status === "ready") deleteMedia(state.media.id);
 };
 
 // Only the newest upload may set the state: starting another, closing or
 // cancelling stops the running one, and its late answer is ignored.
-const useUploadController = () => {
+type UploadController = Readonly<{
+  start: () => AbortController;
+  stop: () => void;
+  isCurrent: (controller: AbortController) => boolean;
+}>;
+
+const useUploadController = (): UploadController => {
   const current = useRef<AbortController | null>(null);
   const start = () => {
     current.current?.abort();
@@ -44,25 +55,36 @@ const useUploadController = () => {
   return { start, stop, isCurrent };
 };
 
+type UploadRun = Readonly<{
+  file: File;
+  uploads: UploadController;
+  setUploadState: (state: UploadState) => void;
+}>;
+
+const runUpload = async ({ file, uploads, setUploadState }: UploadRun) => {
+  const controller = uploads.start();
+  const showProgress = (progress: number) => {
+    setUploadState({ status: "uploading", fileName: file.name, progress });
+  };
+  showProgress(0);
+  const result = await uploadMedia(file, showProgress, controller.signal);
+  if (uploads.isCurrent(controller)) setUploadState(toFinalState(result));
+};
+
+// Camera raw that ffmpeg can't read fails before a long upload starts.
 const useMediaUpload = () => {
   const [uploadState, setUploadState] = useState<UploadState>(idle);
   const controller = useUploadController();
-
-  const upload = async (file: File) => {
-    discardReady(uploadState);
-    const running = controller.start();
-    const showProgress = (progress: number) => {
-      setUploadState({ status: "uploading", fileName: file.name, progress });
-    };
-    showProgress(0);
-    const result = await uploadMedia(file, showProgress, running.signal);
-    if (controller.isCurrent(running)) setUploadState(toFinalState(result));
-  };
-
   const close = () => {
     controller.stop();
     discardReady(uploadState);
     setUploadState(idle);
+  };
+  const upload = async (file: File) => {
+    const vendorMessage = describeVendorFormat(file.name);
+    close();
+    if (vendorMessage) return setUploadState(failedWith(vendorMessage));
+    await runUpload({ file, uploads: controller, setUploadState });
   };
 
   return { uploadState, upload, close };

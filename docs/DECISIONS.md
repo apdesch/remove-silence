@@ -459,3 +459,8 @@ copy in progress. `globalThis` because Next can load a module more than once (pe
 `src` directly after reading its time and play state, and puts them back once the copy loads. Considered: changing the
 `src` prop. Why: the browser resets the element to 0 the moment `src` changes, before any effect can read the time,
 so playback that continued on the original's audio would jump back to the start.
+
+**Camera raw is caught by extension, in the browser.** `.braw` and `.r3d` get the way-forward message before the
+upload starts, and the file picker lists them. Considered: uploading and waiting for ffprobe to fail (the server's
+generic "isn't a file this app can read"). Why: raw clips are often tens of gigabytes, and ffmpeg can't read them in
+any case, so the extension alone is a safe test; the server still turns them away if they arrive another way.
