@@ -59,6 +59,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
+- `components/player/tape/useReverseVideo.ts` — The reverse picture: WebCodecs when this browser can decode the file, else stepping.
+- `components/player/tape/useDecodedVideo.ts` — Draws decoded pictures backwards on the canvas as the tape clock moves.
 - `components/player/tape/fetchReverseIndex.ts` — The video index, or null when WebCodecs can't take this file.
 - `components/player/tape/decodeRun.ts` — Fetches a run's packets and decodes them forwards into stage-sized pictures.
 - `components/player/tape/createRunCache.ts` — Holds the run on screen and the one before, closing other runs' pictures.
@@ -72,6 +74,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet and learns the file's length.
 - `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
+- `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.

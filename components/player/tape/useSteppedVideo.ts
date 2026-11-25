@@ -11,9 +11,15 @@ const hasPicture = (media: HTMLMediaElement | null) => {
 // tape's frame each time the clock moves on. A seek that hasn't landed yet
 // means frames are skipped, so the picture keeps up with the sound instead
 // of queueing behind it (backward seeks in long-GOP video decode from the
-// last keyframe). Audio-only files have no picture to step.
-const useSteppedVideo = (mediaRef: MediaRef, clock: TapeClock) => {
+// last keyframe). Audio-only files have no picture to step. Used whenever
+// the WebCodecs path isn't (see useReverseVideo).
+const useSteppedVideo = (
+  mediaRef: MediaRef,
+  clock: TapeClock,
+  isEnabled: boolean,
+) => {
   useEffect(() => {
+    if (!isEnabled) return;
     let shown: number | null = null;
     return clock.subscribe(() => {
       const media = mediaRef.current;
@@ -23,7 +29,7 @@ const useSteppedVideo = (mediaRef: MediaRef, clock: TapeClock) => {
       shown = seconds;
       media.currentTime = seconds;
     });
-  }, [mediaRef, clock]);
+  }, [mediaRef, clock, isEnabled]);
 };
 
 export default useSteppedVideo;

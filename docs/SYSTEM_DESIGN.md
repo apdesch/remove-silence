@@ -221,7 +221,10 @@ flowchart LR
   Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
   Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]
   Clock --> Displays["timecode, playheads,<br/>silence stepper"]
-  Clock -- "each new frame,<br/>unless a seek is pending" --> Stepped["useSteppedVideo<br/>seek the element"]
+  Clock --> Chooser{"useReverseVideo<br/>WebCodecs can decode<br/>this file?"}
+  Chooser -- "yes" --> Decoded["useDecodedVideo<br/>runs decoded forwards,<br/>drawn backwards on ReverseCanvas"]
+  Decoded -- "packets by byte range" --> Index["/api/media/:id/video-index<br/>+ /api/media/:id"]
+  Chooser -- "no, or a decode failed" --> Stepped["useSteppedVideo<br/>seek the element,<br/>skip while seeking"]
 ```
 
 The tape clock anchors on each position report (about 30 a second) and moves at the tape's rate in between,

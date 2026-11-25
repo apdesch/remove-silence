@@ -82,6 +82,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     mediaRef,
     mediaId: media.id,
     rate,
+    hasVideo: media.info.video !== null,
   });
   useWorkspaceShortcuts({
     mediaRef,
@@ -136,6 +137,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             playback={playback}
             sequence={sequence}
             silences={silences ?? []}
+            reverseCanvasRef={reversePlayback.canvasRef}
           />
         }
         detection={panel}

@@ -13,18 +13,20 @@ import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import createTape, { type Tape } from "./createTape";
 import createTapeClock, { type TapeClock } from "./createTapeClock";
-import useSteppedVideo from "./useSteppedVideo";
+import useReverseVideo from "./useReverseVideo";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type ReverseSetup = Readonly<{
   mediaRef: MediaRef;
   mediaId: string;
   rate: FrameRate;
+  hasVideo: boolean;
 }>;
 type ReversePlayback = Readonly<{
   reverse: () => void;
   stopReverse: () => Promise<boolean>;
   clock: TapeClock;
+  canvasRef: RefObject<HTMLCanvasElement | null>;
 }>;
 type TapeHook = Readonly<{
   mediaId: string;
@@ -92,6 +94,18 @@ const shuttleBack = ({ mediaRef, tape, rate }: Shuttle) => {
   void current.play(sampleAtFrameMiddle(frame, rate), -1);
 };
 
+// True when the tape was playing (and is now stopped and handed back).
+const stopTape = async (tape: RefObject<Tape | null>) => {
+  return ((await tape.current?.stop()) ?? null) !== null;
+};
+
+// The picture while reversing, on the canvas the stage puts over the video.
+const useReversePicture = (setup: ReverseSetup, clock: TapeClock) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useReverseVideo({ ...setup, canvasRef, clock });
+  return canvasRef;
+};
+
 // J hands playback to the tape at the middle sample of the frame on
 // screen; stopping hands it back at the middle of the frame the tape
 // stopped in, so the timecode never jumps at a handover.
@@ -104,12 +118,15 @@ const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
     onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
   });
   const reverse = () => shuttleBack({ mediaRef, tape, rate });
-  const stopReverse = async () => {
-    return ((await tape.current?.stop()) ?? null) !== null;
-  };
+  const stopReverse = () => stopTape(tape);
   useStopOnPlay(mediaRef, () => void stopReverse());
-  useSteppedVideo(mediaRef, clock);
-  return { reverse, stopReverse, clock };
+  const canvasRef = useReversePicture(setup, clock);
+  return {
+    reverse,
+    stopReverse,
+    clock,
+    canvasRef,
+  };
 };
 
 export type { ReversePlayback };
