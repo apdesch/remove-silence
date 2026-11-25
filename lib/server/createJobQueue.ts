@@ -1,26 +1,27 @@
-import type { CopyJob } from "./makePlaybackCopy";
-
-type CopyState =
+type JobState =
   | "none"
   | "queued"
   | "running"
   | "done"
   | "failed"
   | "cancelled";
-type CopyStatus = Readonly<{ state: CopyState; progress: number }>;
-type CopyRequest = Readonly<{
-  id: string;
-  sourcePath: string;
-  outputPath: string;
+type JobStatus = Readonly<{ state: JobState; progress: number }>;
+type JobControls = Readonly<{
+  signal: AbortSignal;
+  onProgress: (fraction: number) => void;
 }>;
-type CopyRunner = (job: CopyJob) => Promise<boolean>;
-type CopyQueue = Readonly<{
-  start: (request: CopyRequest) => CopyStatus;
-  status: (id: string) => CopyStatus | null;
+// True when the job made its file; false when it failed or was cancelled.
+type QueuedJob = Readonly<{
+  id: string;
+  run: (controls: JobControls) => Promise<boolean>;
+}>;
+type JobQueue = Readonly<{
+  start: (job: QueuedJob) => JobStatus;
+  status: (id: string) => JobStatus | null;
   cancel: (id: string) => void;
 }>;
 type Entry = Readonly<{
-  state: CopyState;
+  state: JobState;
   progress: number;
   controller: AbortController;
 }>;
@@ -30,13 +31,13 @@ type Entries = Readonly<{
   replace: (id: string, makeNext: (entry: Entry) => Entry) => void;
 }>;
 type Chain = Readonly<{ add: (task: () => Promise<void>) => void }>;
-type QueueParts = Readonly<{ entries: Entries; run: CopyRunner }>;
+type QueueParts = Readonly<{ entries: Entries }>;
 
 const isActive = (entry?: Entry): entry is Entry => {
   return entry?.state === "queued" || entry?.state === "running";
 };
 
-const toStatus = (entry: Entry): CopyStatus => {
+const toStatus = (entry: Entry): JobStatus => {
   return { state: entry.state, progress: entry.progress };
 };
 
@@ -63,43 +64,42 @@ const createChain = (): Chain => {
   };
 };
 
-const finalState = (signal: AbortSignal, isMade: boolean): CopyState => {
+const finalState = (signal: AbortSignal, isMade: boolean): JobState => {
   if (isMade) return "done";
   return signal.aborted ? "cancelled" : "failed";
 };
 
-// The controller comes from when the copy was queued, so a copy cancelled
+// The controller comes from when the job was queued, so a job cancelled
 // and started again never runs twice.
 const runEntry = async (
   parts: QueueParts,
-  request: CopyRequest,
+  job: QueuedJob,
   controller: AbortController,
 ) => {
   const { signal } = controller;
   if (signal.aborted) return;
   const update = (makeNext: (entry: Entry) => Entry) => {
-    parts.entries.replace(request.id, makeNext);
+    parts.entries.replace(job.id, makeNext);
   };
   update((entry) => ({ ...entry, state: "running" }));
   const onProgress = (progress: number) => {
     update((entry) => ({ ...entry, progress }));
   };
-  const job = { ...request, signal, onProgress };
-  const isMade = await parts.run(job).catch(() => false);
+  const isMade = await job.run({ signal, onProgress }).catch(() => false);
   update((entry) => ({ ...entry, state: finalState(signal, isMade) }));
 };
 
-const startCopy = (parts: QueueParts, chain: Chain, request: CopyRequest) => {
-  const existing = parts.entries.get(request.id);
+const startJob = (parts: QueueParts, chain: Chain, job: QueuedJob) => {
+  const existing = parts.entries.get(job.id);
   if (isActive(existing)) return toStatus(existing);
   const controller = new AbortController();
   const entry: Entry = { state: "queued", progress: 0, controller };
-  parts.entries.put(request.id, entry);
-  chain.add(() => runEntry(parts, request, controller));
+  parts.entries.put(job.id, entry);
+  chain.add(() => runEntry(parts, job, controller));
   return toStatus(entry);
 };
 
-const cancelCopy = (entries: Entries, id: string) => {
+const cancelJob = (entries: Entries, id: string) => {
   const entry = entries.get(id);
   if (!isActive(entry)) return;
   entry.controller.abort();
@@ -107,20 +107,22 @@ const cancelCopy = (entries: Entries, id: string) => {
   if (isWaiting) entries.put(id, { ...entry, state: "cancelled" });
 };
 
-// One transcode at a time (PLAN §5): each new copy waits for the one
-// before it. A cancelled copy still waiting is skipped when its turn comes.
-const createCopyQueue = (run: CopyRunner): CopyQueue => {
-  const parts = { entries: createEntries(), run };
+// One ffmpeg encode at a time, playback copies and exports alike (PLAN §5):
+// each job waits for the one before it. A cancelled job still waiting is
+// skipped when its turn comes. Joining an id already under way returns
+// that job instead of starting another.
+const createJobQueue = (): JobQueue => {
+  const parts = { entries: createEntries() };
   const chain = createChain();
   return {
-    start: (request) => startCopy(parts, chain, request),
+    start: (job) => startJob(parts, chain, job),
     status: (id) => {
       const entry = parts.entries.get(id);
       return entry ? toStatus(entry) : null;
     },
-    cancel: (id) => cancelCopy(parts.entries, id),
+    cancel: (id) => cancelJob(parts.entries, id),
   };
 };
 
-export type { CopyQueue, CopyStatus };
-export default createCopyQueue;
+export type { JobControls, JobQueue, JobStatus };
+export default createJobQueue;

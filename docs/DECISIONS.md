@@ -480,3 +480,7 @@ fit), one input per clip with `-ss` (hundreds of inputs and threads on a long in
 flat, and a test pins 93 frames and 148,949 samples at 29.97 fps across every format. QuickTime and WAV use 24-bit
 PCM so a 24-bit source loses nothing; Same as source maps DNxHD to DNxHR HQ, since DNxHD's bitrates are tied to
 frame sizes.
+
+**Copies and exports share one job queue.** The copy queue became `createJobQueue`, where each job brings its own run
+function, keyed `copy:<upload>` or by export. Considered: a second queue for exports. Why: both are full ffmpeg
+encodes, so running them together would only slow both; an export started during a copy waits its turn.

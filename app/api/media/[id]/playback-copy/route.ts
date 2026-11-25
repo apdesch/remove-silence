@@ -1,6 +1,8 @@
 import errorResponse from "@/lib/errors/errorResponse";
 import parseByteRange from "@/lib/media/parseByteRange";
-import playbackCopies from "@/lib/server/playbackCopies";
+import copyJobId from "@/lib/server/copyJobId";
+import jobQueue from "@/lib/server/jobQueue";
+import makePlaybackCopy from "@/lib/server/makePlaybackCopy";
 import rangeNotSatisfiable from "@/lib/server/rangeNotSatisfiable";
 import readCopyStatus from "@/lib/server/readCopyStatus";
 import readFileSize from "@/lib/server/readFileSize";
@@ -41,17 +43,20 @@ const POST = withLocalGuard<Context>(async (_request, context) => {
   const status = await readCopyStatus(id, paths.playbackCopy);
   if (status.state === "done") return Response.json(status);
 
-  const started = playbackCopies.start({
-    id,
-    sourcePath: paths.source,
-    outputPath: paths.playbackCopy,
+  const started = jobQueue.start({
+    id: copyJobId(id),
+    run: (controls) => makePlaybackCopy({
+      ...controls,
+      sourcePath: paths.source,
+      outputPath: paths.playbackCopy,
+    }),
   });
   return Response.json(started, { status: 202 });
 });
 
 const DELETE = withLocalGuard<Context>(async (_request, context) => {
   const { id } = await context.params;
-  playbackCopies.cancel(id);
+  jobQueue.cancel(copyJobId(id));
   return new Response(null, { status: 204 });
 });
 

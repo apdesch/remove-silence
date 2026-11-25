@@ -244,7 +244,8 @@ flowchart LR
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
 over. Detection and exports never read the copy.
 
-`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way); copies run one at a time, in order.
+`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way) on the server's one job queue,
+which runs copies and exports one at a time, in order.
 The stage polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
 `cancelled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
 folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.

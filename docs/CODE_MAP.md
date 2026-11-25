@@ -357,8 +357,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
-- `lib/server/createCopyQueue.ts` — Runs playback copies one at a time, tracking each one's state, progress and cancel signal.
-- `lib/server/playbackCopies.ts` — The server's one copy queue, kept on globalThis so every route shares it.
+- `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies and exports) one at a time, tracking each one's state, progress and cancel signal.
+- `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
+- `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
 - `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; cancelled by a signal.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
