@@ -19,8 +19,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/page.tsx` — The one page: renders the app shell.
 - `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
-- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload.
+- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (cancelling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
+- `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
+- `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the stage to poll.
 - `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
@@ -343,6 +345,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
+- `lib/server/createCopyQueue.ts` — Runs playback copies one at a time, tracking each one's state, progress and cancel signal.
+- `lib/server/playbackCopies.ts` — The server's one copy queue, kept on globalThis so every route shares it.
+- `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; cancelled by a signal.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.

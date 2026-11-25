@@ -448,3 +448,9 @@ on macOS or NVENC elsewhere, falling back to libx264, since a missing encoder fa
 and Quick Sync (each needs device setup and upload filters that differ per machine) and listing `ffmpeg -encoders`
 first (NVENC is listed even without an NVIDIA card). Why: a cheap check beats trusting the encoder, and two hardware
 paths cover most editing machines without per-device setup.
+
+**Playback copies run in an in-process queue, polled for progress.** One queue on `globalThis` runs copies one at a
+time; the stage polls a status route. Considered: server-sent events (one more long-lived stream per upload, and the
+status must survive a page reload anyway) and a job file on disk (more moving parts for a single-user app). Why: polling
+twice a second is trivial on localhost, and a finished copy is just `playback.mp4` on disk, so a restart loses only a
+copy in progress. `globalThis` because Next can load a module more than once (per route bundle, and on dev reloads).

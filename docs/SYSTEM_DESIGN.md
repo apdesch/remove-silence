@@ -55,16 +55,18 @@ flowchart TB
     Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
     Scrub["GET /api/media/:id/scrub<br/>48 kHz s16 stereo, decoded on first use"]
     VideoIndex["GET /api/media/:id/video-index<br/>packet index, built on first use"]
+    Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
+    CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/export"]:::planned
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Copy & CopyStatus & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse)")]
+    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
   end
 
   UI -- "fetch" --> Guard
@@ -73,6 +75,8 @@ flowchart TB
   Stream --> Temp
   Audio --> Temp
   Pcm -- "decode" --> Ffmpeg
+  Copy -- "transcode" --> Ffmpeg
+  Copy --> Temp
   Delete --> Temp
   Export -.-> Ffmpeg
   Startup --> Temp
@@ -233,6 +237,11 @@ flowchart LR
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
 over. Detection and exports never read the copy.
+
+`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way); copies run one at a time, in order.
+The stage polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
+`cancelled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
+folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.
 
 ### Reverse playback (the tape)
 
