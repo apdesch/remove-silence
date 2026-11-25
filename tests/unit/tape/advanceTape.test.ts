@@ -38,4 +38,23 @@ describe("advanceTape", () => {
     expect(isDone).toBe(true);
     expect(state.position).toBe(0);
   });
+
+  it("picks up at a queued jump once faded out, silent", () => {
+    const jumping = {
+      ...playing,
+      gain: 0.1,
+      isStopping: true,
+      jump: { position: 20_000, rate: 1 },
+    };
+    const { state, isDone } = advanceTape(jumping, 128, 48_000);
+    expect(isDone).toBe(false);
+    expect(state).toMatchObject({
+      isPlaying: true,
+      isStopping: false,
+      position: 20_000,
+      rate: 1,
+      gain: 0,
+      jump: null,
+    });
+  });
 });

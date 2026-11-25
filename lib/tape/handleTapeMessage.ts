@@ -3,6 +3,7 @@ type TapeChunk = Readonly<{
   left: Float32Array;
   right: Float32Array;
 }>;
+type TapeJump = Readonly<{ position: number; rate: number }>;
 type TapeState = Readonly<{
   isPlaying: boolean;
   isStopping: boolean;
@@ -12,6 +13,7 @@ type TapeState = Readonly<{
   gain: number;
   totalSamples: number;
   chunks: ReadonlyMap<number, TapeChunk>;
+  jump: TapeJump | null;
 }>;
 type TapePlay = Readonly<{
   type: "play";
@@ -49,9 +51,23 @@ const changeChunks = (state: TapeState, request: TapeRequest) => {
 
 const quiet = (state: TapeState): TapeResult => ({ state, reply: null });
 
+// A play while sounding (the next scrub snippet) fades out first, then
+// jumps (advanceTape), so the join doesn't click.
+const queueJump = (state: TapeState, request: TapePlay) => {
+  const { position, rate, totalSamples } = request;
+  const jump = { position, rate };
+  return quiet({
+    ...state,
+    isStopping: true,
+    totalSamples,
+    jump,
+  });
+};
+
 // Play starts silent and fades in; stop fades out first, and the render
 // loop reports "stopped" once the fade is done.
 const startPlaying = (state: TapeState, request: TapePlay) => {
+  if (state.isPlaying && state.gain > 0) return queueJump(state, request);
   const { position, rate, totalSamples } = request;
   const playing = { isPlaying: true, isStopping: false, gain: 0 };
   const motion = {
@@ -68,7 +84,7 @@ const setRate = (state: TapeState, rate: number) => {
 };
 
 const startStopping = (state: TapeState) => {
-  return quiet({ ...state, isStopping: state.isPlaying });
+  return quiet({ ...state, isStopping: state.isPlaying, jump: null });
 };
 
 const handleTapeMessage = (
@@ -81,5 +97,5 @@ const handleTapeMessage = (
   return changeChunks(state, request);
 };
 
-export type { TapeChunk, TapeReply, TapeRequest, TapeState };
+export type { TapeChunk, TapeJump, TapeReply, TapeRequest, TapeState };
 export default handleTapeMessage;

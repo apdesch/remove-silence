@@ -9,6 +9,7 @@ const initialTapeState: TapeState = {
   gain: 0,
   totalSamples: 0,
   chunks: new Map(),
+  jump: null,
 };
 
 export default initialTapeState;

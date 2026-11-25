@@ -51,4 +51,16 @@ describe("handleTapeMessage", () => {
     const stopped = handleTapeMessage(initialTapeState, { type: "stop" });
     expect(stopped.state.isStopping).toBe(false);
   });
+
+  it("queues a jump when asked to play while sounding", () => {
+    const sounding = { ...initialTapeState, isPlaying: true, gain: 1 };
+    const { state } = handleTapeMessage(sounding, {
+      type: "play",
+      position: 5000,
+      rate: -1,
+      totalSamples: 48_000,
+    });
+    expect(state.isStopping).toBe(true);
+    expect(state.jump).toEqual({ position: 5000, rate: -1 });
+  });
 });

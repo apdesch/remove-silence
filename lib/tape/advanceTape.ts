@@ -1,4 +1,4 @@
-import type { TapeState } from "./handleTapeMessage";
+import type { TapeJump, TapeState } from "./handleTapeMessage";
 import smoothRate from "./smoothRate";
 import tapeStep from "./tapeStep";
 
@@ -19,19 +19,43 @@ const nextPosition = (state: TapeState, frames: number, rate: number) => {
   return { position: clamped, isOffFile };
 };
 
+// The faded-out tape picks up silent at the new place and fades back in.
+const jumpTo = (state: TapeState, jump: TapeJump): TapeState => ({
+  ...state,
+  position: jump.position,
+  rate: jump.rate,
+  targetRate: jump.rate,
+  gain: 0,
+  isStopping: false,
+  jump: null,
+});
+
+const moveOn = (state: TapeState, frames: number, contextRate: number) => {
+  const { position, isOffFile } = nextPosition(state, frames, contextRate);
+  const seconds = frames / contextRate;
+  return {
+    position,
+    isOffFile,
+    gain: nextGain(state, frames, contextRate),
+    rate: smoothRate(state.rate, state.targetRate, seconds),
+  };
+};
+
 // One block on: the position moves at this block's rate, then the rate
-// eases towards its target and the fade moves on. Running off either end
-// of the file, or finishing a stop's fade, ends playback.
+// eases towards its target and the fade moves on. A finished fade-out
+// with a jump queued picks up at the jump; otherwise running off either
+// end of the file, or finishing a stop's fade, ends playback.
 const advanceTape = (
   state: TapeState,
   frames: number,
   contextRate: number,
 ): Advance => {
-  const { position, isOffFile } = nextPosition(state, frames, contextRate);
-  const gain = nextGain(state, frames, contextRate);
-  const seconds = frames / contextRate;
-  const rate = smoothRate(state.rate, state.targetRate, seconds);
-  const isDone = isOffFile || (state.isStopping && gain === 0);
+  const next = moveOn(state, frames, contextRate);
+  const { position, isOffFile, gain, rate } = next;
+  const isFaded = state.isStopping && gain === 0;
+  const jumped = isFaded && state.jump ? jumpTo(state, state.jump) : null;
+  if (jumped) return { state: jumped, isDone: false };
+  const isDone = isOffFile || isFaded;
   const moved = {
     ...state,
     position,
