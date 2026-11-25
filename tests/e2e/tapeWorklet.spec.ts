@@ -15,9 +15,13 @@ test("the tape worklet plays a ramp backwards exactly", async ({ page }) => {
     node.connect(context.destination);
     const left = Float32Array.from({ length }, (_, index) => index / length);
     const right = left.map((value) => -value);
+    // Both load and the drop below answer "held"; the second answer means
+    // play, sent in between, has been handled too.
     const settled = new Promise((resolve) => {
+      let answers = 0;
       node.port.onmessage = (event) => {
-        if (event.data.type === "held") resolve(null);
+        if (event.data.type === "held") answers += 1;
+        if (answers === 2) resolve(null);
       };
     });
     node.port.postMessage({ type: "load", chunk: { start: 0, left, right } });
