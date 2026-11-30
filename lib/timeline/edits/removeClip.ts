@@ -19,8 +19,8 @@ const isTouchingRemoval = (region: Region, range: FrameRange) => {
 };
 
 // Silences marked remove on either side join the removed clip, so three
-// regions in a row become one, as trimming an edge into a neighbour does.
-// The leftmost keeps its id; a neighbour marked keep stays its own region.
+// regions in a row become one, as trimming an edge into a neighbor does.
+// The leftmost keeps its id; a neighbor marked keep stays its own region.
 const mergeRemoval = (
   range: FrameRange,
   touching: readonly Region[],
@@ -43,7 +43,7 @@ const isExactClip = (document: TimelineDocument, range: FrameRange) => {
 };
 
 // Marks a whole clip for removal. Only an exact clip (the full gap between
-// regions) is accepted, so the new region can only touch its neighbours.
+// regions) is accepted, so the new region can only touch its neighbors.
 const removeClip = (
   document: TimelineDocument,
   action: RemoveClipAction,

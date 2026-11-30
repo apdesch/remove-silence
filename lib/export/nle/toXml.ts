@@ -31,7 +31,7 @@ const toLines = (node: XmlNode, depth: number): string[] => {
   return [`${open}>`, ...inner, `${pad}</${node.name}>`];
 };
 
-// Serialises an element tree, two spaces per level, with an XML
+// Serializes an element tree, two spaces per level, with an XML
 // declaration and an optional doctype.
 const toXml = (root: XmlNode, doctype?: string) => {
   const head = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>"];

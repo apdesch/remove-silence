@@ -32,7 +32,7 @@ const sendStatus = (stream: Stream, jobId: string) => {
 
 // One JSON line of { state, progress } every quarter second until the job
 // ends. If the page goes away (tab closed, reload) while the job is still
-// queued or running, the job is cancelled, which kills ffmpeg (PLAN §6).
+// queued or running, the job is canceled, which kills ffmpeg (PLAN §6).
 const streamJobProgress = (jobId: string, signal: AbortSignal) => {
   const ticker = createTicker();
   const stop = () => {

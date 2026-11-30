@@ -79,7 +79,7 @@ describe("makeExport", () => {
     expect(names.filter((name) => /partial|filter/.test(name))).toEqual([]);
   });
 
-  it("stops when cancelled and keeps nothing", async () => {
+  it("stops when canceled and keeps nothing", async () => {
     const controller = new AbortController();
     const { done } = exportAs("wav", controller.signal);
     controller.abort();

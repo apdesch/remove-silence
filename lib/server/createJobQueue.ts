@@ -4,13 +4,13 @@ type JobState =
   | "running"
   | "done"
   | "failed"
-  | "cancelled";
+  | "canceled";
 type JobStatus = Readonly<{ state: JobState; progress: number }>;
 type JobControls = Readonly<{
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 }>;
-// True when the job made its file; false when it failed or was cancelled.
+// True when the job made its file; false when it failed or was canceled.
 type QueuedJob = Readonly<{
   id: string;
   run: (controls: JobControls) => Promise<boolean>;
@@ -66,10 +66,10 @@ const createChain = (): Chain => {
 
 const finalState = (signal: AbortSignal, isMade: boolean): JobState => {
   if (isMade) return "done";
-  return signal.aborted ? "cancelled" : "failed";
+  return signal.aborted ? "canceled" : "failed";
 };
 
-// The controller comes from when the job was queued, so a job cancelled
+// The controller comes from when the job was queued, so a job canceled
 // and started again never runs twice.
 const runEntry = async (
   parts: QueueParts,
@@ -104,11 +104,11 @@ const cancelJob = (entries: Entries, id: string) => {
   if (!isActive(entry)) return;
   entry.controller.abort();
   const isWaiting = entry.state === "queued";
-  if (isWaiting) entries.put(id, { ...entry, state: "cancelled" });
+  if (isWaiting) entries.put(id, { ...entry, state: "canceled" });
 };
 
 // One ffmpeg encode at a time, playback copies and exports alike (PLAN §5):
-// each job waits for the one before it. A cancelled job still waiting is
+// each job waits for the one before it. A canceled job still waiting is
 // skipped when its turn comes. Joining an id already under way returns
 // that job instead of starting another.
 const createJobQueue = (): JobQueue => {

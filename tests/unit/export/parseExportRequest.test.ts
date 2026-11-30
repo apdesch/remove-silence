@@ -23,8 +23,8 @@ describe("parseExportRequest", () => {
     expect(parseExportRequest({ ...wav, mode: "both", kept: [range] }))
       .toBeNull();
     expect(parseExportRequest({ ...wav, kept: [] })).toBeNull();
-    const backwards = { start: 9, end: 3 };
-    expect(parseExportRequest({ ...wav, kept: [backwards] })).toBeNull();
+    const backward = { start: 9, end: 3 };
+    expect(parseExportRequest({ ...wav, kept: [backward] })).toBeNull();
     const fraction = { start: 0.5, end: 3 };
     expect(parseExportRequest({ ...wav, kept: [fraction] })).toBeNull();
     expect(parseExportRequest("wav")).toBeNull();

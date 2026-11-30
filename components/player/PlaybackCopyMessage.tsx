@@ -21,7 +21,7 @@ const PlaybackCopyMessage: FC<PlaybackCopyMessageProps> = ({
   onRetry,
 }) => {
   const state = status?.state;
-  const hasFailed = state === "failed" || state === "cancelled";
+  const hasFailed = state === "failed" || state === "canceled";
   return (
     <div role="status" className={messageClassName}>
       {hasFailed && (

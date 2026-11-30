@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The real worklet, rendered offline over a known ramp at rate -1: its
 // output must be the ramp reversed, sample for sample.
-test("the tape worklet plays a ramp backwards exactly", async ({ page }) => {
+test("the tape worklet plays a ramp backward exactly", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const length = 9600;
@@ -50,7 +50,7 @@ test("the tape worklet plays a ramp backwards exactly", async ({ page }) => {
   expect(result.worst).toBeLessThan(1e-6);
 });
 
-// A 440 Hz tone played backwards at 2×: normal pitch keeps 440 Hz, and
+// A 440 Hz tone played backward at 2×: normal pitch keeps 440 Hz, and
 // Tape-style pitch doubles it, like tape run fast.
 const measurePitch = async (
   page: Page,

@@ -21,7 +21,7 @@ const ignore = () => undefined;
 const noMotion = { run: ignore };
 
 // Dragging the playhead plays the audio under it at the drag's speed and
-// direction, backwards included, like moving a record by hand (Scrub
+// direction, backward included, like moving a record by hand (Scrub
 // audio, on by default). Playback and a J tape stop first; the playhead
 // and picture keep following the pointer itself.
 const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {

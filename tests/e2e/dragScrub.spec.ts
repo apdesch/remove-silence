@@ -47,7 +47,7 @@ test("dragging scrubs in normal-speed snippets, as in Resolve", async ({
   expect(types).not.toContain("rate");
 });
 
-test("dragging backwards plays the snippets reversed", async ({ page }) => {
+test("dragging backward plays the snippets reversed", async ({ page }) => {
   const readTapeMessages = await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await dragRuler(page, 0.6, 0.3);

@@ -46,7 +46,7 @@ const keepFrames = (firstFrame: number, lastFrame: number) => {
   return Array.from({ length: count }, (_, at) => lastFrame - at * step);
 };
 
-// The packets to decode, forwards, to show a frame and the ones before it
+// The packets to decode, forward, to show a frame and the ones before it
 // back to its keyframe. Frames shown before the keyframe but decoded after
 // it (open GOPs) need the previous GOP, so they belong to the run before.
 const planRun = (index: RunIndex, frame: number): Run | null => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import themes from "@/lib/theme/themes";
 
-// WCAG contrast between two hex colours; only these tests need it.
+// WCAG contrast between two hex colors; only these tests need it.
 const hexPattern = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
 
 const toLinear = (channel: number) => {
@@ -122,8 +122,8 @@ const readChannels = (hex: string) => {
   });
 };
 
-// Hue in degrees, or null for greys (low saturation), which always read as
-// different from a coloured accent.
+// Hue in degrees, or null for grays (low saturation), which always read as
+// different from a colored accent.
 const readHue = (hex: string) => {
   const [red = 0, green = 0, blue = 0] = readChannels(hex);
   const maximum = Math.max(red, green, blue);
@@ -146,7 +146,7 @@ const areDistinct = (first: string, second: string) => {
   return isOtherHue || (contrastRatio(first, second) ?? 0) >= 1.5;
 };
 
-describe("waveform progress colours", () => {
+describe("waveform progress colors", () => {
   for (const theme of themes) {
     for (const mode of modes) {
       const colors = theme[mode];

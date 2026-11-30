@@ -3,7 +3,7 @@ import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
 import recordTapeMessages from "./recordTapeMessages";
 
-test("J plays backwards and K hands back where it stopped", async ({
+test("J plays backward and K hands back where it stopped", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
@@ -120,7 +120,7 @@ test("L again speeds up forward play, K goes back to 1×", async ({
   expect(await rate()).toBe(1);
 });
 
-test("the picture steps backwards with the tape", async ({ page }) => {
+test("the picture steps backward with the tape", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4", width: 1280 });
   await expect(page.getByRole("button", { name: /^Silence 1/ })).toBeVisible();
   await seekToMiddle(page);

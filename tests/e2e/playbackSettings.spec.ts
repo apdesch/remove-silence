@@ -228,7 +228,7 @@ test("with Loop on, a drag held past the end stays at the end", async ({
   );
 });
 
-test("switching to Fixed playhead centres it at once, while paused", async ({
+test("switching to Fixed playhead centers it at once, while paused", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
@@ -236,7 +236,7 @@ test("switching to Fixed playhead centres it at once, while paused", async ({
   for (let press = 0; press < 3; press += 1) await zoomIn.click();
   const canvas = await timeline(page).locator("canvas").boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
-  // Near the right edge of the view, so centring has to scroll.
+  // Near the right edge of the view, so centering has to scroll.
   await page.mouse.click(canvas.x + canvas.width * 0.9, canvas.y + 10);
   const playhead = page.getByTestId("timeline-playhead");
   const scroller = playhead.locator(

@@ -7,7 +7,7 @@ type FfmpegJob = Readonly<{
 }>;
 
 // Runs ffmpeg, passing each chunk of its -progress output on. True when it
-// finished; false if it failed, couldn't start or was cancelled through
+// finished; false if it failed, couldn't start or was canceled through
 // the signal, which kills the process.
 const runFfmpegJob = ({ args, signal, onProgress }: FfmpegJob) => {
   const child = spawn("ffmpeg", [...args], {

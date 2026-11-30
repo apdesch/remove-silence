@@ -66,16 +66,16 @@ describe("createJobQueue", () => {
     expect(runningAt(0).controls.signal.aborted).toBe(true);
     runningAt(0).finish(false);
     await settle();
-    expect(queue.status("a")?.state).toBe("cancelled");
+    expect(queue.status("a")?.state).toBe("canceled");
   });
 
-  it("skips a waiting job that was cancelled", async () => {
+  it("skips a waiting job that was canceled", async () => {
     const { job, running, runningAt } = createFakeJobs();
     const queue = createJobQueue();
     queue.start(job("a"));
     queue.start(job("b"));
     queue.cancel("b");
-    expect(queue.status("b")?.state).toBe("cancelled");
+    expect(queue.status("b")?.state).toBe("canceled");
     await settle();
     runningAt(0).finish(true);
     await settle();

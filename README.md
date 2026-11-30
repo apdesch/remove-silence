@@ -20,7 +20,7 @@ ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve
 | Timeline | Waveform with zoom and snapping, trim region edges, keep or remove regions, delete clips, ripple delete or leave gaps, undo/redo |
 | Playback | Skip silences, silence stepper, loop, frame steps, fixed or follow playhead |
 | Shuttle | J/K/L like an NLE: reverse playback with real reversed audio, speeds 1× to 4×, smooth reverse video |
-| Scrubbing | Resolve-style scrub: normal-pitch audio snippets, reversed when dragging backwards |
+| Scrubbing | Resolve-style scrub: normal-pitch audio snippets, reversed when dragging backward |
 | Any format | Files the browser can't play (ProRes, DNxHR, 10-bit HEVC…) get a frame-exact playback copy automatically; BRAW and R3D get a clear way forward |
 | Shortcuts | Every shortcut rebindable, with conflict checks |
 | Media export | Same as source, MP4 (H.264/AAC), QuickTime (ProRes 422/PCM), WAV, Ogg, cut to the exact frame and sample *(in progress)* |

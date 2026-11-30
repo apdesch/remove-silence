@@ -25,7 +25,7 @@ describe("getFollowScroll", () => {
     expect(getFollowScroll(behind)).toBe(950);
   });
 
-  it("fixed keeps the playhead centred, clamped at both ends", () => {
+  it("fixed keeps the playhead centered, clamped at both ends", () => {
     const mode: FollowMode = "fixed";
     const fixed = { ...base, mode };
     expect(getFollowScroll({ ...fixed, playheadX: 300 })).toBeNull();
@@ -39,7 +39,7 @@ describe("getFollowScroll", () => {
     expect(getFollowScroll({ ...off, playheadX: 3900 })).toBeNull();
   });
 
-  it("mirrors it backwards: kept a quarter in from the left", () => {
+  it("mirrors it backward: kept a quarter in from the left", () => {
     const back = { ...base, direction: -1, scrollLeft: 1000 };
     expect(getFollowScroll({ ...back, playheadX: 1250 })).toBeNull();
     expect(getFollowScroll({ ...back, playheadX: 1249 })).toBe(999);

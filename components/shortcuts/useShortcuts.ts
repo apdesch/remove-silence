@@ -5,7 +5,7 @@ import isTypingTarget from "./isTypingTarget";
 import readKeymap from "./readKeymap";
 
 // Returns whether the action was handled; unhandled keys keep their
-// browser behaviour.
+// browser behavior.
 type ActionHandler = (found: FoundAction) => boolean;
 
 // While the shortcut editor is open it owns the keyboard, so pressing a key

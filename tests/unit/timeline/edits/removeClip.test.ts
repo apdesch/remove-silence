@@ -39,7 +39,7 @@ describe("removeClip", () => {
     ]);
   });
 
-  it("leaves a neighbour marked keep as its own region", () => {
+  it("leaves a neighbor marked keep as its own region", () => {
     const first = detected.regions[0]?.id ?? "";
     const kept = timelineReducer(detected, { type: "toggleKeep", id: first });
     const next = timelineReducer(kept, {

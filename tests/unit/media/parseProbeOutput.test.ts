@@ -103,7 +103,7 @@ describe("parseProbeOutput", () => {
     expect(startTimecode).toEqual({ text: "01:00:00;00", dropFrame: true });
   });
 
-  it("reads start timecode from the container and normalises dots", () => {
+  it("reads start timecode from the container and normalizes dots", () => {
     const tags = { tags: { timecode: "10:00:00.12" } };
     expect(infoOf([audioStream], tags).startTimecode).toEqual({
       text: "10:00:00;12",

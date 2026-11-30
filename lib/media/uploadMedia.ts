@@ -27,7 +27,7 @@ type UploadedMedia = Readonly<{
 type UploadResult =
   | Readonly<{ status: "stored"; media: UploadedMedia }>
   | Readonly<{ status: "failed"; message: string }>
-  | Readonly<{ status: "cancelled" }>;
+  | Readonly<{ status: "canceled" }>;
 type Settle = (result: UploadResult) => void;
 
 const frameRateSchema = z.object({
@@ -62,7 +62,7 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
   }),
 });
 const errorBodySchema = z.object({ error: z.string() });
-const cancelled: UploadResult = { status: "cancelled" };
+const canceled: UploadResult = { status: "canceled" };
 
 const readResult = (request: XMLHttpRequest): UploadResult => {
   const body: unknown = request.response;
@@ -88,7 +88,7 @@ const settleOnEnd = (request: XMLHttpRequest, settle: Settle) => {
   request.addEventListener("error", () => {
     settle({ status: "failed", message: getErrorMessage("offline") });
   });
-  request.addEventListener("abort", () => settle(cancelled));
+  request.addEventListener("abort", () => settle(canceled));
 };
 
 const abortOnSignal = (request: XMLHttpRequest, signal?: AbortSignal) => {
@@ -104,7 +104,7 @@ const uploadMedia = (
   onProgress: (fraction: number) => void,
   signal?: AbortSignal,
 ) => {
-  if (signal?.aborted) return Promise.resolve(cancelled);
+  if (signal?.aborted) return Promise.resolve(canceled);
   return new Promise<UploadResult>((resolve) => {
     const request = openRequest(file);
     request.upload.onprogress = (event) => {

@@ -57,7 +57,7 @@ const expectClose = (
   });
 };
 
-const analyse = async (
+const analyze = async (
   request: APIRequestContext,
   fixture: string,
   thresholdDb: number,
@@ -74,7 +74,7 @@ const analyse = async (
 test.describe("silence detection on fixtures with known silences", () => {
   test("finds the silences in clean audio", async ({ request }) => {
     const fixture = "tone-silence.wav";
-    const { actual, expected } = await analyse(request, fixture, -40);
+    const { actual, expected } = await analyze(request, fixture, -40);
     expect(expected).toEqual([
       {
         start: 50,
@@ -90,19 +90,19 @@ test.describe("silence detection on fixtures with known silences", () => {
 
   test("ignores a noise floor below the threshold", async ({ request }) => {
     const fixture = "tone-silence-noisy.wav";
-    const { actual, expected } = await analyse(request, fixture, -40);
+    const { actual, expected } = await analyze(request, fixture, -40);
     expectClose(actual, expected, 1);
   });
 
   test("treats the noise floor as sound below it", async ({ request }) => {
     const fixture = "tone-silence-noisy.wav";
-    const { actual } = await analyse(request, fixture, -60);
+    const { actual } = await analyze(request, fixture, -60);
     expect(actual).toEqual([]);
   });
 
   test("finds the silences in a video file", async ({ request }) => {
     const fixture = "tone-silence.mp4";
-    const { actual, expected } = await analyse(request, fixture, -40);
+    const { actual, expected } = await analyze(request, fixture, -40);
     expectClose(actual, expected, 2);
   });
 });

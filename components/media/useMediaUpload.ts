@@ -30,7 +30,7 @@ const discardReady = (state: UploadState) => {
 };
 
 // Only the newest upload may set the state: starting another, closing or
-// cancelling stops the running one, and its late answer is ignored.
+// canceling stops the running one, and its late answer is ignored.
 type UploadController = Readonly<{
   start: () => AbortController;
   stop: () => void;

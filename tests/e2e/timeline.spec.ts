@@ -92,7 +92,7 @@ test("zoomed in, Tab walks clips and silences drawn or not", async ({
   while (await zoomIn.isEnabled()) await zoomIn.click();
   const silences = timeline(page).getByRole("button", { name: /^Silence \d/ });
   await expect(silences).toHaveCount(0);
-  // Zooming keeps the centre still, so only the middle clip is drawn.
+  // Zooming keeps the center still, so only the middle clip is drawn.
   await timeline(page).getByRole("button", { name: /^Clip 2,/ }).click();
   const focused = () => {
     return page.evaluate(() => document.activeElement?.ariaLabel ?? "");

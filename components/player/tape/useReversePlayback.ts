@@ -87,7 +87,7 @@ const shuttleBack = ({ mediaRef, tape, rate }: Shuttle, speed: number) => {
   void current.play(sampleAtFrameMiddle(frame, rate), -speed);
 };
 
-// Shift+J: the tape at half speed backwards, from still, forward or while
+// Shift+J: the tape at half speed backward, from still, forward or while
 // already reversing at another speed.
 const slowBack = ({ mediaRef, tape, rate }: Shuttle) => {
   const media = mediaRef.current;

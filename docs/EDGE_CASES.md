@@ -35,7 +35,7 @@ each with a test, and the row moves to "Handled".
 | Thousands of silences | Only buttons within one view's width of the view (and the selected one) are drawn; the track has one tab stop, and Tab / ⇧Tab walk every item in time order, scrolling and focusing ones not yet drawn. |
 | Silence at the very start or end | Clips and cuts are computed from the edges; tested. |
 | Pre head and post tail larger than a silence | The region drops out (`hasLength`); tested. |
-| Trims that would overlap or invert | Clamped to neighbours and at least one frame; tested. |
+| Trims that would overlap or invert | Clamped to neighbors and at least one frame; tested. |
 | Undo after a cut, sliders after a cut | Snapshots hold the cut; sliders start over and the panel says Undo brings the cut back. |
 | Play at the end, Play in removed material | Starts again at the first clip, or the next one; one press. |
 | Storage blocked (private windows) | Settings fall back to defaults; nothing throws. |

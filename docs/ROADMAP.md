@@ -4,11 +4,11 @@ Four one-week sprints, five working days each. Each day ends with `pnpm verify` 
 Commits are small and focused (one concern, ≤ ~10 files, ≤ ~300 hand-written lines), and from Day 2 on **every commit
 passes `pnpm verify` on its own**. A commit ships its tests with it.
 
-**What a commit is:** one completed feature, one real bug fix, or one optimisation of a section of code. Not a whole
+**What a commit is:** one completed feature, one real bug fix, or one optimization of a section of code. Not a whole
 milestone, and not half a feature. The day/week schedule is a planning lens only: commits keep real timestamps, and
 `fix:` / `perf:` / `refactor:` commits are added as they come up.
 Related work goes together (a feature, the control that applies it and its tests). Unrelated work never does: a typo
-fix or a small colour tweak found along the way is its own commit, however small.
+fix or a small color tweak found along the way is its own commit, however small.
 
 **Flow:** each day's work goes on a branch named `sprint<N>/<day>-<topic>` (for example `sprint1/tue-timecode`). The
 user reviews each commit's diff, and the branch is merged into `main` with `--no-ff` only after approval, so `main`
@@ -46,7 +46,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 
 ### Fri — Undo and shortcuts core
 - `feat(history): add immutable undo/redo history`
-- `feat(shortcuts): normalise, parse and label key combos`
+- `feat(shortcuts): normalize, parse and label key combos`
 - `feat(shortcuts): add default keymap, overrides and conflict detection`
 
 **Sprint review:** demo the core through unit tests (detection on synthetic signals, ripple delete, undo).
@@ -97,7 +97,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(security): send security headers with every page`
   - `frame-ancestors 'none'` (blocks clickjacking), a CSP following Next 16's guide, `X-Content-Type-Options`,
     `Referrer-Policy`. From the Sprint 2 security review; lands with the first page.
-- `chore(ui): initialise shadcn and enable React Compiler`
+- `chore(ui): initialize shadcn and enable React Compiler`
 - `feat(theme): add theme token data with a contrast test`
 - `feat(theme): add settings menu with appearance and theme`
 
@@ -142,7 +142,7 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 - `feat(timeline): add the hover playhead setting and snapping toggle`
 - `feat(edit): add ripple delete action and stats line`
   - With a **Leave gaps** toggle (ripple by default), and clip edges that extend or trim without ever overlapping
-    (ripple trim when rippling; clamped to neighbours with gaps). TIMELINE.md §11.
+    (ripple trim when rippling; clamped to neighbors with gaps). TIMELINE.md §11.
   - Proposed: mark part of a clip for removal by dragging across the waveform or setting in/out points.
 - `feat(playback): add skip-silence preview and silence navigation`
   - A visible **Skip silences** toggle beside the transport, off by default and remembered.
@@ -357,7 +357,7 @@ range, pointing at the original), written from scratch in TypeScript: a minimal 
 objects a sequence needs, so no Python runtime; about a day or two, verified by importing into Pro Tools. Replaces the
 earlier "Avid AAF (pyaaf2)" idea; Avid reads the same AAF.
 
-**Accent colour.** A choice of accent colour for the theme (the primary used by buttons, the playhead and pressed
+**Accent color.** A choice of accent color for the theme (the primary used by buttons, the playhead and pressed
 toggles), alongside the existing themes and light/dark appearance.
 
 **Audio fades at cuts.** Short fades (a few milliseconds, or a crossfade) where kept pieces meet, so a cut never
@@ -367,7 +367,7 @@ could carry the same fades as audio transitions. Lengths stay exact: fades shape
 
 **Real waveforms (discuss first).** The timeline draws the audio as separated bars, which hides where a word
 starts or ends. Draw it like an editor or DAW instead: a continuous filled shape from each pixel column's minimum
-and maximum sample, mirrored around the centre line, turning into the sample line itself when zoomed in far enough,
+and maximum sample, mirrored around the center line, turning into the sample line itself when zoomed in far enough,
 so a cut can be placed by eye on the exact attack or tail. To decide: the same look for the viewer's waveform on
 audio files, how silences tint the shape, and the cost of drawing at deep zoom (peaks per zoom level, built from the
 decoded samples detection already uses, so timing stays exact).

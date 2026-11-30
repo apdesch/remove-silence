@@ -42,7 +42,7 @@ describe("buildPeakPyramid", () => {
     expect(spans).toEqual([160, 320, 640, 1280, 2560]);
   });
 
-  it("combines neighbours when halving", () => {
+  it("combines neighbors when halving", () => {
     const samples = filled(samplesPerPeak * 2, (index) => {
       return index < samplesPerPeak ? -0.3 : 0.7;
     });

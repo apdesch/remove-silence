@@ -60,7 +60,7 @@ describe("buildThemeScript", () => {
     expect(root.classes.size).toBe(0);
   });
 
-  it("ignores saved values it doesn't recognise", () => {
+  it("ignores saved values it doesn't recognize", () => {
     const root = runScript({ "remove-silence.theme": "unknown" });
     expect(root.dataset.theme).toBe("default");
   });

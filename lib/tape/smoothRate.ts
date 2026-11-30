@@ -1,6 +1,6 @@
 const timeConstantSeconds = 0.03;
 
-// Moves the rate towards the target with a 30 ms time constant, so jerky
+// Moves the rate toward the target with a 30 ms time constant, so jerky
 // pointer moves don't become zipper noise. Exponential, so the result is
 // the same however the time is split into blocks.
 const smoothRate = (current: number, target: number, seconds: number) => {

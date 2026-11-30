@@ -50,7 +50,7 @@ const moveOn = (state: TapeState, frames: number, contextRate: number) => {
 };
 
 // One block on: the position moves at this block's rate, then the rate
-// eases towards its target and the fade moves on. A finished fade-out
+// eases toward its target and the fade moves on. A finished fade-out
 // with a jump queued picks up at the jump; otherwise running off either
 // end of the file, or finishing a stop's fade, ends playback.
 const advanceTape = (

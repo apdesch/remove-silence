@@ -2,7 +2,7 @@ import type { FC, RefObject } from "react";
 
 type ReverseCanvasProps = { canvasRef: RefObject<HTMLCanvasElement | null> };
 
-// Covers the video while WebCodecs pictures play backwards; the reverse
+// Covers the video while WebCodecs pictures play backward; the reverse
 // hooks show and hide it, so it never re-renders per frame.
 const ReverseCanvas: FC<ReverseCanvasProps> = ({ canvasRef }) => (
   <canvas

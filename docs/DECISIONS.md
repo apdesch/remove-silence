@@ -31,10 +31,10 @@ has looser timestamps. Whisper stays in the backlog for filler-word detection.
 and risky.
 
 ## 5. Design A, Classic NLE
-**Chose:** settings sidebar, video above, full-width timeline; bottom sheet on phones. Neutral grey dark mode, green
+**Chose:** settings sidebar, video above, full-width timeline; bottom sheet on phones. Neutral gray dark mode, green
 accent, no purple.
 **Considered:** B (single focused column), C (inspector plus region list).
-**Why:** it matches the NLE layout the user works in daily. Purple and blue-tinted greys were rejected on look.
+**Why:** it matches the NLE layout the user works in daily. Purple and blue-tinted grays were rejected on look.
 
 ## 6. Themes are token sets only
 **Chose:** 10 themes (Default, Everforest, Gruvbox, Catppuccin, Nord, One Half, Rosé Pine, Windows-, macOS- and
@@ -51,7 +51,7 @@ region state, which would fight our single immutable document and undo.
 ## 8. Libraries only for big or risky problems
 **Chose:** ffmpeg, shadcn/Radix (accessible primitives), zod (validating external data), onnxruntime (AI model).
 **Considered:** more libraries for convenience.
-**Why:** each of these solves something large, standardised or security-sensitive. Everything else stays small and
+**Why:** each of these solves something large, standardized or security-sensitive. Everything else stays small and
 readable in the repo.
 
 ## 9. Times stored as integer frames
@@ -93,7 +93,7 @@ limit, then ffprobe decides whether to keep it.
 written-out names; 80-column lines; arrow bodies beside the `=>` or in braces with `return`; one property per line for
 2+ properties; no trailing commas; short, rare comments.
 **Considered:** Prettier; leaving style to review.
-**Why:** this is how the user writes JavaScript. Lint makes it automatic and keeps reviews about behaviour.
+**Why:** this is how the user writes JavaScript. Lint makes it automatic and keeps reviews about behavior.
 
 ## 16. Functions do one job
 **Chose:** coordinators read as named steps with early returns (the `storeUpload` style). App functions are capped at
@@ -208,7 +208,7 @@ without making it clearer.
 file says so). Audio-only files count hundredths of a second (`00:00:12:34`), the same step their edges snap to. The
 current frame is read every animation frame while playing, and a file the browser can't decode shows a short notice
 while detection and export keep working. Audio-only files show their waveform on the theme's muted surface, in
-the theme's wave and accent colours, with a playhead. Clicking, tapping or dragging the waveform seeks (as in Premiere's source monitor); the peaks come
+the theme's wave and accent colors, with a playhead. Clicking, tapping or dragging the waveform seeks (as in Premiere's source monitor); the peaks come
 from the same worker detection will use.
 **Considered:** always starting at `00:00:00:00`; a fixed 30 fps clock for audio; using only the `timeupdate` event.
 **Why:** editors match the timecode they see against their NLE, so it has to agree with the source. `timeupdate` fires
@@ -220,7 +220,7 @@ decoded samples at any speed and direction, with frame-stepped reverse video and
 `<video>` for normal playback (PLAN.md §4).
 **Considered:** a negative `playbackRate` (only Safari supports it); jumping back a frame and playing a short forward
 snippet at each stop, which is how most web editors fake it; full WebCodecs reverse video from the start.
-**Why:** the user wants reverse to sound like a record spun backwards, the way a desktop NLE behaves, and it should
+**Why:** the user wants reverse to sound like a record spun backward, the way a desktop NLE behaves, and it should
 work in every browser. Audio carries the meaning in speech edits, so it gets the real treatment first. Smooth
 reverse video is worth doing, but costs far more memory and code, so it waits. A standalone spec
 (`docs/REVERSE_PLAYBACK.md`) comes first, because the user wants to understand the technique and share it.
@@ -246,11 +246,11 @@ position differently on each load. Video files had the same flaw in their totals
 NLE exports depend on exact frames, so timing has one source: ffmpeg's exact counts.
 
 ## 34. Edits never overlap; ripple by default; stereo in two lanes
-**Chose:** region and clip edges clamp to their neighbours and the file's ends, so a trim never shortens, merges or
+**Chose:** region and clip edges clamp to their neighbors and the file's ends, so a trim never shortens, merges or
 overwrites anything else. Ripple delete is the default, with a Leave gaps toggle; after a cut, clip edges ripple
-later clips (ripple mode) or stop at the neighbour (gaps mode). The track shows a Mono/Stereo badge and two lanes
+later clips (ripple mode) or stop at the neighbor (gaps mode). The track shows a Mono/Stereo badge and two lanes
 for stereo; 3+ channels show one mixed lane. A clip detection kept can be deleted, which marks its range for removal
-without covering its neighbours.
+without covering its neighbors.
 **Considered:** merging regions an edge is dragged into (what trimRegion did); ripple only; showing every channel.
 **Why:** dragging one edge silently changing another region is the kind of surprise an editor never expects. Gaps
 let editors tighten by hand in their NLE. Two lanes show who is talking on a two-mic interview, while more than two
@@ -283,7 +283,7 @@ and the point of the sliders is seeing the silences change.
 ## 37. The window is the app: no page scroll
 **Chose:** the shell is exactly the window's height (`h-dvh`, overflow hidden) at every size. The timeline keeps its
 height, the viewer takes what's left and letterboxes its picture, and panels scroll inside themselves.
-**Considered:** a minimum height with page scroll (the old behaviour, which let a tall Detection panel push the
+**Considered:** a minimum height with page scroll (the old behavior, which let a tall Detection panel push the
 timeline below the fold); a fixed 16:9 viewer below 1024 px (it squeezed the timeline off screen on short windows).
 **Why:** an editor should behave like a desktop app, with every control in view. One rule for every size also keeps
 the layout from changing shape as the window narrows.
@@ -316,9 +316,9 @@ component that starts collecting jobs.
 **Why:** one job per file is easier to read, review and test, and matches how `lib/` already reads. A hard line limit
 would split by count rather than meaning.
 
-## 41. No shared clock or canvas memoisation (measured)
+## 41. No shared clock or canvas memoization (measured)
 **Chose:** leave the timeline canvas and the playback time readers as they are.
-**Considered:** one shared animation-frame clock instead of each time display running its own; explicit memoised
+**Considered:** one shared animation-frame clock instead of each time display running its own; explicit memoized
 inputs for the canvas.
 **Why:** measured in the browser, selecting a silence repaints the canvas zero times and a second of playback twice:
 the React Compiler already skips unchanged children. A shared clock would still re-render every component that shows
@@ -344,11 +344,11 @@ need to be as wide as the zoomed file.
 
 ## 44. Reverse video through WebCodecs now, stepping as the fallback
 
-**Chose:** WebCodecs decodes a run of frames forwards and shows it backwards on a canvas, fed by an ffprobe packet
+**Chose:** WebCodecs decodes a run of frames forward and shows it backward on a canvas, fed by an ffprobe packet
 index and byte ranges of the original file; stepping the media element is the fallback when WebCodecs, the codec or
 the index isn't available. The user asked for WebCodecs now rather than later.
 **Considered:** stepping only, WebCodecs later (the first draft); mp4box.js to demux in the browser.
-**Why:** stepping long-GOP video backwards is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
+**Why:** stepping long-GOP video backward is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
 which mp4box.js doesn't.
 
 ## 45. Scrub audio as raw 48 kHz stereo, decoded on first use
@@ -360,13 +360,13 @@ which mp4box.js doesn't.
 **Why:** with no header, sample *n* is always at byte *n* × 4; fixed stereo means the browser needs no channel count;
 decoding at upload would slow every upload for a feature not every session uses; `-ss` seeks to packets, not samples.
 
-## 46. Uploads can be cancelled; cancelled is its own result
+## 46. Uploads can be canceled; canceled is its own result
 
-**Chose:** `uploadMedia` takes an optional `AbortSignal`; its result is `stored`, `failed` or `cancelled`, and every
+**Chose:** `uploadMedia` takes an optional `AbortSignal`; its result is `stored`, `failed` or `canceled`, and every
 way the request ends (load, error, abort) settles it. Cancel in the drop zone, opening another file or closing stops
 the running upload, and only the newest upload may set the state. No timeout.
-**Considered:** `onloadend` as a catch-all; keeping `ok` with an extra `isCancelled` shape; an upload timeout.
-**Why:** one handler per ending maps each outcome directly; a status field lets the UI tell cancelling from failing
+**Considered:** `onloadend` as a catch-all; keeping `ok` with an extra `isCanceled` shape; an upload timeout.
+**Why:** one handler per ending maps each outcome directly; a status field lets the UI tell canceling from failing
 without comparing messages; a big upload to this computer is slow, not stuck. The server already removes a
 half-written upload when the request is aborted.
 
@@ -380,7 +380,7 @@ lint line, because `registerProcessor` only takes a class.
 reversed buffers on `AudioBufferSourceNode` (scrubbing and an exact position get fiddly); a blob URL (blocked by
 `script-src 'self'`, which stays).
 **Why:** Turbopack compiles `new Worker(new URL(…))` but not `audioWorklet.addModule`, so the worklet needs its own
-build; rolldown keeps one tested source for the tape's maths.
+build; rolldown keeps one tested source for the tape's math.
 
 ## 48. The tape clock reaches time displays through a context
 
@@ -413,7 +413,7 @@ decoded within 5 s closes its decoder and falls back to stepping.
 ## 51. Scrubbing and shuttle speeds match DaVinci Resolve
 
 **Chose:** dragging plays ~200 ms snippets at normal speed and pitch from the playhead, back to back while the pointer
-moves, reversed when dragging backwards, silent when it pauses, with a 5 ms fade out and in at each join. J and L
+moves, reversed when dragging backward, silent when it pauses, with a 5 ms fade out and in at each join. J and L
 step through 1×, 1.25×, 1.5×, 2×, 3×, 4× instead of doubling. This replaces decision #49.
 **Considered:** the pointer-chasing tape of #49; one 40 ms frame per step (Kdenlive's way); keeping the doubling.
 **Why:** the user found tape-style scrubbing unintelligible ("everything sounds like a chipmunk") and asked to match
@@ -504,7 +504,7 @@ iPhone the lanes were a squiggly line; a fixed minimum fixes that everywhere wit
 lines; when it drops, the server cancels the job. Considered: polling a status route like the playback copy, with a
 time-out for abandoned jobs. Why: PLAN §6 says closing the tab stops ffmpeg, and Chrome slows timers in background
 tabs to about once a minute, so polling can't tell a closed tab from a hidden one. Checked on a real server: dropping
-the stream at 24% left the job cancelled, no ffmpeg running and no partial file.
+the stream at 24% left the job canceled, no ffmpeg running and no partial file.
 
 **Leave gaps in a media export mutes, it doesn't cut.** With gaps, the export keeps every frame at the original
 length and silences the audio inside removed parts, split at exact sample edges. Reverses the earlier "media files are
@@ -559,7 +559,7 @@ from the list. Why: a simpler list of the common project rates; this replaces th
 
 **Three text levels, and one shape for menu rows.** Titles 16 px semibold; section headings in menus and lists 12 px
 semibold, uppercase and muted; rows 14 px regular. Every menu row is 32 px (44 px on touch) with the same inset and
-radius, and toolbar controls sit 8 px apart, like the Detection panel's. Considered: headings at 12 px medium in the text colour (what we had) and 14 px semibold headings. Why: the
+radius, and toolbar controls sit 8 px apart, like the Detection panel's. Considered: headings at 12 px medium in the text color (what we had) and 14 px semibold headings. Why: the
 old headings read like items, and uneven row shapes let hover backgrounds touch; the user asked for a clear hierarchy.
 
 **Transport rethink: no frame-step buttons; speed, volume and one mute.** Agreed from a mockup at three widths. The ‹ ›

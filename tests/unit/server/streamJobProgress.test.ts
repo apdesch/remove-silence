@@ -5,7 +5,7 @@ import streamJobProgress from "@/lib/server/streamJobProgress";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-// A job that runs until it's cancelled.
+// A job that runs until it's canceled.
 const startEndlessJob = (id: string) => {
   const seen: JobControls[] = [];
   jobQueue.start({
@@ -41,6 +41,6 @@ describe("streamJobProgress", () => {
     page.abort();
     await settle();
     expect(seen[0]?.signal.aborted).toBe(true);
-    expect(jobQueue.status("export:closed")?.state).toBe("cancelled");
+    expect(jobQueue.status("export:closed")?.state).toBe("canceled");
   });
 });

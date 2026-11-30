@@ -12,7 +12,7 @@ const openVideo = async (page: Page) => {
   await expect.poll(() => readMediaTime(page)).toBeGreaterThan(5);
 };
 
-// The test pattern is bright and colourful, so a drawn picture has pixels
+// The test pattern is bright and colorful, so a drawn picture has pixels
 // well above black.
 const brightness = (page: Page) => {
   return page.getByTestId("reverse-canvas").evaluate((element) => {
@@ -38,7 +38,7 @@ test("reverse video plays decoded pictures on the canvas", async ({
   await expect(reverseCanvas).toBeHidden();
 });
 
-test("without WebCodecs the element steps backwards", async ({ page }) => {
+test("without WebCodecs the element steps backward", async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "VideoDecoder");
   });

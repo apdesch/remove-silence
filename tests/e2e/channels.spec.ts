@@ -5,12 +5,12 @@ import openFixture from "./openFixture";
 
 const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });
 
-test("a mono file is labelled mono", async ({ page }) => {
+test("a mono file is labeled mono", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.wav", width: 1280 });
   await expect(timeline(page).getByText("Mono", { exact: true })).toBeVisible();
 });
 
-test("a stereo file is labelled stereo", async ({ page }) => {
+test("a stereo file is labeled stereo", async ({ page }) => {
   await openFixture(page, { name: "tone-silence-stereo.wav", width: 1280 });
   const badge = timeline(page).getByText("Stereo", { exact: true });
   await expect(badge).toBeVisible();

@@ -33,7 +33,7 @@ const perform = (tape: Tape, action: ReverseAction, rate: FrameRate) => {
   void tape.play(sampleAtFrameMiddle(action.frame, rate), tape.rate());
 };
 
-// Null unless the tape is playing backwards.
+// Null unless the tape is playing backward.
 const readAction = (setup: ReverseRules) => {
   const seconds = setup.clock.read();
   const tape = setup.tape.current;
