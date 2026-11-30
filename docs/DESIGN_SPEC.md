@@ -187,8 +187,9 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 - Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
   badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
-- Ripple delete sits with a **Leave gaps** toggle (off by default). Copy: `Ripple delete` / `Leave gaps`, with the
-  hint `Media files are always rippled.` when a media export is chosen.
+- Ripple delete sits with a **Leave gaps** toggle (off by default). Copy: `Ripple delete` / `Leave gaps`. Media
+  exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length
+  and only the audio in the removed parts is muted.
 - Keyboard: see §11.
 
 ### Empty, loading and error states

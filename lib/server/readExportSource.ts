@@ -7,10 +7,12 @@ type ExportSource = Readonly<{
   rate: FrameRate;
   sampleRate: number;
   startTimecode: string | null;
+  durationSeconds: number;
 }>;
 type StoredDetails = Readonly<{
   fileName: string;
   info: Readonly<{
+    durationSeconds: number;
     audio: Readonly<{ codec: string; sampleRate: number }>;
     video: Readonly<{
       codec: string;
@@ -24,6 +26,7 @@ type StoredDetails = Readonly<{
 const storedDetailsSchema: z.ZodType<StoredDetails> = z.object({
   fileName: z.string(),
   info: z.object({
+    durationSeconds: z.number().positive(),
     audio: z.object({ codec: z.string(), sampleRate: z.number().positive() }),
     video: z
       .object({
@@ -62,6 +65,7 @@ const readExportSource = (record: unknown): ExportSource | null => {
     rate: info.video?.frameRate ?? hundredths,
     sampleRate: info.audio.sampleRate,
     startTimecode: info.startTimecode?.text ?? null,
+    durationSeconds: info.durationSeconds,
   };
 };
 

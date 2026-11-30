@@ -1,4 +1,4 @@
-import { mkdir, rm, stat } from "node:fs/promises";
+import { mkdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -6,6 +6,7 @@ import buildCutFilter from "@/lib/export/buildCutFilter";
 import buildExportArgs from "@/lib/export/buildExportArgs";
 import chooseEncoding, { type MediaFormat } from "@/lib/export/chooseEncoding";
 import runTool from "@/lib/server/runTool";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 
 const directory = join(tmpdir(), `remove-silence-export-${process.pid}`);
 const pathTo = (name: string) => join(directory, name);
@@ -21,14 +22,19 @@ const source = {
   audioCodec: "pcm_s16le",
 };
 
-const exportAs = async (format: MediaFormat) => {
+const ripple: SequenceMode = "ripple";
+const gaps: SequenceMode = "gaps";
+
+const exportAs = async (format: MediaFormat, mode: SequenceMode = ripple) => {
   const encoding = chooseEncoding(format, source);
   const filter = buildCutFilter(kept, {
     rate: ntsc,
     sampleRate: 48_000,
     hasVideo: encoding.video !== null,
+    mode,
   });
-  const outputPath = pathTo(`cut-${format}.${encoding.extension}`);
+  const name = mode === ripple ? `cut-${format}` : `gaps-${format}`;
+  const outputPath = pathTo(`${name}.${encoding.extension}`);
   const result = await runTool("ffmpeg", buildExportArgs({
     sourcePath: pathTo("take.mov"),
     outputPath,
@@ -75,6 +81,15 @@ const trackLengths = async (path: string) => {
   return streams.map((stream: { codec_type: string; duration_ts: number }) => {
     return [stream.codec_type, stream.duration_ts];
   });
+};
+
+// The loudest sample in [from, to) of a file decodedSamples has read.
+const peakIn = async (path: string, from: number, to: number) => {
+  const pcm = await readFile(`${path}.pcm`);
+  const levels = Array.from({ length: to - from }, (_, index) => {
+    return Math.abs(pcm.readInt16LE((from + index) * 2));
+  });
+  return levels.reduce((peak, level) => Math.max(peak, level), 0);
 };
 
 beforeAll(async () => {
@@ -136,5 +151,18 @@ describe("buildExportArgs", () => {
     expect(await decodedSamples(await exportAs("wav"))).toBe(keptSamples);
     expect(await decodedSamples(await exportAs("mp3"))).toBe(keptSamples);
     expect(await decodedSamples(await exportAs("ogg"))).toBe(keptSamples);
+  }, 60_000);
+
+  it("with gaps keeps every frame and sample, muting gaps", async () => {
+    const original = pathTo("take.mov");
+    const path = await exportAs("mov", gaps);
+    expect(await countVideoFrames(path))
+      .toBe(await countVideoFrames(original));
+    expect(await decodedSamples(path)).toBe(await decodedSamples(original));
+    expect(await peakIn(path, 0, 16_016)).toBe(0);
+    expect(await peakIn(path, 16_016, 64_064)).toBeGreaterThan(1000);
+    expect(await peakIn(path, 64_064, 160_160)).toBe(0);
+    expect(await peakIn(path, 160_160, 261_061)).toBeGreaterThan(1000);
+    expect(await peakIn(path, 261_061, 300_000)).toBe(0);
   }, 60_000);
 });

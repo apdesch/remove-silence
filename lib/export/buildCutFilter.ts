@@ -1,11 +1,13 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import sampleAtFrameStart from "./sampleAtFrameStart";
 
 type CutSource = Readonly<{
   rate: FrameRate;
   sampleRate: number;
   hasVideo: boolean;
+  mode: SequenceMode;
 }>;
 type StreamKind = Readonly<{
   input: string;
@@ -70,6 +72,33 @@ const cutStream = (
   ];
 };
 
+// With gaps the audio keeps every piece, in order, and the removed ones
+// are silenced: muting by sample edges, not by timestamps, stays exact
+// (a volume filter's time switch acts on whole audio frames).
+const muteStream = (points: readonly number[], kept: readonly FrameRange[]) => {
+  const pieces = [...points, null].map((_, index) => `[a${index}]`);
+  const split = `${audio.input}${audio.splitter}=${points.join("|")}`;
+  const quieted = pieces.map((piece, index) => {
+    const mute = isKeptPiece(index, kept) ? "" : "volume=0,";
+    return `${piece}${mute}${audio.restart}${piece.replace("]", "k]")}`;
+  });
+  const restarted = pieces.map((piece) => piece.replace("]", "k]")).join("");
+  const join = `concat=n=${pieces.length}:${audio.concat}[a]`;
+  return [`${split}${pieces.join("")}`, ...quieted, `${restarted}${join}`];
+};
+
+// Leave gaps: every frame of the picture, untouched in length, with the
+// removed parts' audio muted.
+const buildGapFilter = (
+  samples: readonly number[],
+  kept: readonly FrameRange[],
+  hasVideo: boolean,
+) => {
+  const audioPart = muteStream(samples, kept);
+  if (!hasVideo) return audioPart.join(";");
+  return ["[0:v:0]null[v]", ...audioPart].join(";");
+};
+
 // The filter graph keeping only these ranges (tidied, in frames), with
 // video cut at exact frames and audio at each frame's first sample. Video
 // and audio are joined by separate concats, since one shared concat pads
@@ -79,6 +108,8 @@ const buildCutFilter = (kept: readonly FrameRange[], source: CutSource) => {
   const samples = edges.map((edge) => {
     return sampleAtFrameStart(edge, source.rate, source.sampleRate);
   });
+  const { mode, hasVideo } = source;
+  if (mode === "gaps") return buildGapFilter(samples, kept, hasVideo);
   const audioPart = cutStream(audio, samples, kept);
   if (!source.hasVideo) return audioPart.join(";");
   return [...cutStream(video, edges, kept), ...audioPart].join(";");

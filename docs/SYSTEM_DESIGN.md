@@ -648,6 +648,10 @@ flowchart LR
   Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate)"]
 ```
 
+With **Leave gaps** the export keeps the original's length instead: the picture passes through untouched
+(`[0:v:0]null[v]`) and the audio is split at the same sample edges, with each removed piece run through `volume=0`
+and every piece joined back in order, so silence starts and ends on the exact sample.
+
 Four traps, each pinned by a test: one `concat` for both streams pads audio to its guess of each video piece's
 length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
 1/1000 s clock (5 samples short) unless the movie timescale is set; and `split` + `trim` per clip would hold decoded

@@ -505,3 +505,9 @@ lines; when it drops, the server cancels the job. Considered: polling a status r
 time-out for abandoned jobs. Why: PLAN §6 says closing the tab stops ffmpeg, and Chrome slows timers in background
 tabs to about once a minute, so polling can't tell a closed tab from a hidden one. Checked on a real server: dropping
 the stream at 24% left the job cancelled, no ffmpeg running and no partial file.
+
+**Leave gaps in a media export mutes, it doesn't cut.** With gaps, the export keeps every frame at the original
+length and silences the audio inside removed parts, split at exact sample edges. Reverses the earlier "media files are
+always rippled" rule. Considered: always rippling (the user's gapped exports came out cut) and `volume`'s time switch
+(acts on whole audio frames of about 1,024 samples, so the silence would start early or late). Why: a gapped file
+stays in sync with other cameras and audio, and its silences land on the exact samples detection marked.

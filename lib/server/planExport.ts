@@ -38,7 +38,9 @@ const toFiles = (input: ExportInput, extension: string): ExportFiles => {
   };
 };
 
+// With gaps the file keeps the original's length.
 const sumKeptSeconds = (input: ExportInput, source: ExportSource) => {
+  if (input.request.mode === "gaps") return source.durationSeconds;
   const { numerator, denominator } = source.rate;
   const frames = input.request.kept.reduce((total, range) => {
     return total + range.end - range.start;
@@ -55,6 +57,7 @@ const writeFilter = async (
     rate: source.rate,
     sampleRate: source.sampleRate,
     hasVideo: encoding.video !== null,
+    mode: input.request.mode,
   });
   const files = toFiles(input, encoding.extension);
   await mkdir(input.exportsDirectory, { recursive: true, mode: 0o700 });

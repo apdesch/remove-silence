@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import makeExport from "@/lib/server/makeExport";
 import runTool from "@/lib/server/runTool";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 
 const directory = join(tmpdir(), `remove-silence-make-export-${process.pid}`);
 const exportsDirectory = join(directory, "exports");
@@ -13,6 +14,7 @@ const exportId = "3f2a7c1e-9b4d-4e8a-a1c2-5d6e7f8a9b0c";
 const record = {
   fileName: "take 1.mp4",
   info: {
+    durationSeconds: 10,
     audio: { codec: "aac", sampleRate: 48_000 },
     video: {
       codec: "h264",
@@ -24,6 +26,7 @@ const record = {
 };
 
 const kept = [{ start: 25, end: 75 }, { start: 150, end: 200 }];
+const ripple: SequenceMode = "ripple";
 
 const exportAs = (
   format: "mp4" | "wav",
@@ -35,7 +38,7 @@ const exportAs = (
     record,
     sourcePath,
     exportsDirectory,
-    request: { format, kept },
+    request: { format, mode: ripple, kept },
   }, { signal, onProgress: (fraction) => progress.push(fraction) });
   return { done, progress };
 };

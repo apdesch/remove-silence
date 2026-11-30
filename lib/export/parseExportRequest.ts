@@ -1,10 +1,12 @@
 import { z } from "zod";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { MediaFormat } from "./chooseEncoding";
 import tidyKeptRanges from "./tidyKeptRanges";
 
 type ExportRequest = Readonly<{
   format: MediaFormat;
+  mode: SequenceMode;
   kept: readonly FrameRange[];
 }>;
 
@@ -16,6 +18,7 @@ const keptRangeSchema: z.ZodType<FrameRange> = z
   .refine((range) => range.end > range.start);
 const exportRequestSchema: z.ZodType<ExportRequest> = z.object({
   format: z.enum(["source", "mp4", "mov", "wav", "mp3", "ogg"]),
+  mode: z.enum(["ripple", "gaps"]),
   kept: z.array(keptRangeSchema).min(1).max(100_000),
 });
 

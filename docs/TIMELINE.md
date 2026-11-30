@@ -247,8 +247,8 @@ Ripple is the default.
   their original times.
 - **NLE exports:** ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors
   can tighten by hand.
-- **Media exports** always ripple (a file with gaps is just the original), and the toggle says so when a media
-  format is chosen.
+- **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
+  length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
 
 **Clip edges after a cut.** Each kept piece becomes a clip whose edges can be dragged to extend or trim it, never past
 its source material and never over another clip:
