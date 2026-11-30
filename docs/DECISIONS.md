@@ -494,3 +494,8 @@ best understood license on GitHub, and the note makes clear nothing was copied a
 a printed link and kept in an HttpOnly, SameSite=Strict cookie that the guard checks. Considered: binding `0.0.0.0`
 (opens every interface, VPN and Docker included) and a tunnel service (sends the app through a third party). Why:
 the phone test needs only the local network, and the token keeps everyone else on it out.
+
+**Taller lanes instead of a resizable timeline.** Every waveform lane gets at least 64 px (two for stereo), and the
+viewer takes the rest of the window. Considered: dragging the timeline's top edge, and letting the timeline fill the
+space under the viewer on phones (the transport's text changes would then nudge the track on selection). Why: on an
+iPhone the lanes were a squiggly line; a fixed minimum fixes that everywhere with no new control.

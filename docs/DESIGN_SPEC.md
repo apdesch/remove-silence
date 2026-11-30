@@ -186,6 +186,7 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
   noise burst detection missed.
 - Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
   badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
+  Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
 - Ripple delete sits with a **Leave gaps** toggle (off by default). Copy: `Ripple delete` / `Leave gaps`, with the
   hint `Media files are always rippled.` when a media export is chosen.
 - Keyboard: see §11.
@@ -216,12 +217,14 @@ everyone else.
 - If cancelled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
   `Try again`. Detection and export still work.
 
-**Export formats.** Each media format has one short hint about what it's for, never which app or OS it suits:
-- `Same as source`: `Same codec and container as your file.`
-- `MP4 (H.264/AAC)`: `Smaller file that plays almost anywhere.`
-- `QuickTime (ProRes 422/PCM)`: `Larger file for editing. Opens in every major editor.`
-- `WAV`: `Uncompressed audio.` `Ogg (Vorbis)`: `Smaller audio file.`
-- The menu remembers the last format chosen. Audio-only files list only the audio formats and Same as source.
+**Export menu.** Three groups of plain buttons, named for what people know, never for file types:
+- `Export video`: `Same as source` (`Same format as your file.`), `MP4` (`Smaller file that plays almost anywhere.`),
+  `QuickTime` (`Larger file for editing. Opens in every major editor.`).
+- `Export audio`: `WAV` (`Uncompressed audio.`), `MP3` (`Plays almost anywhere.`), `Ogg` (`Smaller audio file.`).
+- `Export to editor`: `Adobe Premiere Pro`, `DaVinci Resolve`, `Final Cut Pro`, `Avid Media Composer`,
+  `OpenTimelineIO`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
+  it. Each editor gets the format it imports best.
+- The menu remembers the last choice. Audio-only files show `Export audio` and `Export to editor` only.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy

@@ -176,6 +176,9 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(upload): explain BRAW and R3D, which ffmpeg can't read`
 
 ### Thu — Media export
+- `feat(timeline): give every waveform lane at least 64 px` (first). On the iPhone the lanes were a squiggly line;
+  instead of a drag handle, each lane (two for stereo) gets a fixed minimum height and the viewer takes what's left,
+  so nothing shifts when selecting.
 - `feat(export): build ffmpeg arguments for media formats`
 - `feat(api): run export jobs with progress and cancel`
 - `feat(ui): add export menu and progress`
@@ -193,19 +196,41 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     than Resolve's. Shares the Resolve writer where the versions overlap; the exact version is confirmed by importing
     into the app (nle-formats skill).
 
+### After Fri — Optional BRAW and R3D support
+Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
+`braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
+before uploading, lazily, cached in memory per format, with a Re-check; other files never run the check. Missing tool:
+a not-supported view with Re-check and Choose another file. Audio decodes through the tool at upload; video frames
+pipe from the tool into ffmpeg only for playback copies and media exports (no mezzanine). Tool paths must be
+absolute executables; arguments hold only server-made paths, never the user's file name.
+- `docs: plan optional BRAW and R3D support` (PLAN §5 step 4, DESIGN_SPEC §10 states, DECISIONS)
+- `feat(server): find BRAW and RED tools lazily, cached, with re-check`
+- `feat(upload): check BRAW and R3D support before uploading`
+- `feat(media): read BRAW and R3D through their tools at upload` (exact frame counts pinned by tests)
+- `feat(media): decode BRAW and R3D frames for playback copies and media exports`
+- `docs(readme): set up the optional BRAW and RED tools`
+
 ### Mon (overflow) — AI detection and polish
+- `fix(audio): play scrub and reverse audio on iPhone` (from the iPhone test: scrub audio is silent). If silent
+  mode is the cause, set `navigator.audioSession.type = "playback"`; otherwise unlock audio on the first touch.
+  Built and stashed (`stash@{0}`); the real cause is that AudioWorklet needs a secure page, so LAN mode needs
+  HTTPS (`--experimental-https`, mkcert root certificate trusted on the phone).
+- Discuss first, then build: **transport and playback rethink**, one design for the media buttons and playback,
+  agreed before any of it is coded, then built in small commits.
+  - Drop the ‹ › frame-step buttons: on a phone they read as "next silence". ←/→ keep stepping frames. Then see
+    whether the silence stepper (on a second line on phones today) fits beside play.
+  - A playback speed button: `1×`, opening 0.5× to 2× in quarter steps; forward playback keeps its pitch, and J/L
+    presses start from the chosen speed.
+  - J/L in quarter steps: 1, 1.25, 1.5, 1.75, 2× instead of 1, 1.25, 1.5, 2, 3, 4×, since speech turns chipmunk too
+    soon. To decide: stop at 2×, or add bigger steps after it for skimming.
+  - Slow shuttle with Shift+J and Shift+L at 0.5×, below the J/L ladder. To decide: whether holding K while tapping
+    J or L also plays slowly, and whether repeated Shift presses step down to 0.25×.
+  - Mute and volume: an `M` toggle on the track header and a volume slider by the transport, for playback only
+    (exports never change), applied to the video element and the tape (scrub and reverse), remembered per browser.
+    iPhone Safari ignores a media element's volume, so there the slider is hidden and mute still works.
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
-- `feat(playback): slow shuttle with Shift+J and Shift+L`
-  - Shift+J plays backwards and Shift+L forwards at half speed (0.5×) for listening closely, as a slow step below the
-    J/L ladder. To decide then: whether holding K while tapping J or L also plays slowly, as in some NLEs, and
-    whether repeated Shift presses step down further (0.25×).
-- `feat(timeline): resize the timeline by dragging its top edge`
-  - A drag handle on the boundary between the stage and the timeline makes the timeline taller or shorter, so the
-    waveform is easier to read, especially stereo with two lanes. Keyboard-accessible (a focusable separator moved
-    with the arrow keys), with sensible minimum and maximum heights, remembered per browser, and never pushing the
-    page past the window (the app doesn't scroll as a page).
 - `feat(ui): number the upload and playback copy as steps`
   - `1/2 Uploading interview.mov…`, then `2/2 Making a playback copy…`, when a copy follows; a file the browser plays
     shows plain `Uploading…`. The copy already shares the upload notice's look. To decide then: whether a copy is
@@ -284,6 +309,14 @@ every change merged through a reviewed pull request.
   silence). Clips are already the spaces between regions, so a split divides a clip in two and Delete clip works as
   it does now; undo needs nothing new. Splits are drawn as a thin cut line, left out of silence counts and the
   stepper, and kept when detection reruns. To check when building: whether Delete clip works before a ripple delete.
+- Discussed, not building: video thumbnails, a thin picture track above the waveform, as NLEs show. Off by
+  default (a `Thumbnails` toggle by the track badge); hidden for audio-only files. How it would work: after upload,
+  a background job on the job queue has ffmpeg write one small frame (about 96 px tall) every second into a sprite
+  sheet kept in the upload's folder; the timeline draws, for each thumbnail-wide tile in view, the nearest stored
+  frame, so it costs nothing extra while zooming or scrolling, and a dense zoom repeats frames rather than decoding
+  more. Is it needed? For talking-head interviews, the app's main use, the picture barely changes, so the waveform
+  does the work; thumbnails help mainly with multi-camera or b-roll footage. Cost: an extra encode per upload, disk
+  space and timeline height (tight on a phone). Decided: not needed for this app, which already covers its job.
 - Feature to discuss (not planned): keyboard shortcut presets, chosen in the shortcut editor: Default, Pro Tools,
   Logic, Audacity, Premiere, Resolve, Avid Media Composer and CapCut layouts, plus creating and saving user presets
   (a named set of the editor's changes). Where an app has no equivalent action, or its key is one the browser keeps
