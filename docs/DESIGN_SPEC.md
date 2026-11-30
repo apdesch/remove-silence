@@ -81,6 +81,8 @@ Rules:
 - Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
 - Nothing shifts unless the person expects it (opening a panel or a list): a value that changes length goes after
   fixed parts, never before them, and controls keep their place whatever they show.
+- A panel that scrolls does so inside its padding: the scroll area is inset from the border on every side, so
+  text is never seen cut off by a visible edge.
 - Timeline regions and clips have square corners and 1 px edges; only the selected one gets the 2 px outline.
 
 ## 6. Icons

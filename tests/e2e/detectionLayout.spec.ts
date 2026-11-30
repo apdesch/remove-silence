@@ -58,3 +58,30 @@ test("the detection toggle looks pressed while the panel shows", async ({
   await page.mouse.move(0, 0);
   await expect.poll(background).not.toBe(shown);
 });
+
+// The panel scrolls inside its padding: text never meets the visible
+// border, it disappears at an invisible edge 16 px in from it.
+test("a short window scrolls the panel inside its padding", async ({
+  page,
+}) => {
+  await openFixture(page, {
+    width: 1280,
+    height: 560,
+    silenceCount: 3,
+  });
+  const detection = page.getByRole("region", { name: "Detection" });
+  const insets = await detection.evaluate((panel) => {
+    const area = panel.querySelector(":scope > div");
+    const outer = panel.getBoundingClientRect();
+    const inner = area?.getBoundingClientRect();
+    const scrolls = (area?.scrollHeight ?? 0) > (area?.clientHeight ?? 0);
+    return {
+      top: (inner?.top ?? 0) - outer.top,
+      bottom: outer.bottom - (inner?.bottom ?? 0),
+      scrolls,
+    };
+  });
+  expect(insets.scrolls).toBe(true);
+  expect(insets.top).toBeGreaterThanOrEqual(16);
+  expect(insets.bottom).toBeGreaterThanOrEqual(16);
+});

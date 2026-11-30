@@ -238,6 +238,8 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - Toolbars mixed 4 px and 12 px between controls: 8 px everywhere, matching the Detection panel.
   - Panels keep the spec's 12 px padding on phones (was 16 px). The Leave gaps checkbox becomes an icon toggle,
     so the timeline toolbar fits on one row on a phone; on narrower screens its buttons wrap instead of being cut off.
+  - A panel that scrolls (Detection in a short window) scrolls inside its padding, so text is never seen cut off
+    by the panel's border; it disappears at an invisible edge 16 px in.
 - `fix(export): remove the silences even when Cut wasn't pressed`
   - Reported by the user: someone who sees silences skipped and exports without pressing Cut gets the file back
     unchanged and thinks the app is broken. Exports now apply the regions marked remove (muted with Leave gaps).
