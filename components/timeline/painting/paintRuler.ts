@@ -5,6 +5,7 @@ import getRulerTicks, { type RulerTick } from "@/lib/timeline/getRulerTicks";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { Painter } from "./createPainter";
 import rulerHeight from "./rulerHeight";
+import toCanvasFont from "./toCanvasFont";
 
 type RulerScene = Readonly<{
   timebase: PlaybackTimebase;
@@ -49,7 +50,7 @@ const paintRuler = (painter: Painter, ruler: RulerScene) => {
   const { timebase, view, pixelsPerFrame } = ruler;
   const ticks = ticksInView(ruler);
   paintBaseline(painter);
-  context.font = `${10 * ratio}px var(--font-mono), monospace`;
+  context.font = toCanvasFont(10 * ratio, painter.monoFont);
   for (const tick of ticks) {
     const offset = (tick.frame - view.firstFrame) * pixelsPerFrame;
     paintTick(painter, { ...tick, x: Math.round(offset * ratio) }, timebase);

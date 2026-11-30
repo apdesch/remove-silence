@@ -126,6 +126,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
 - `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colours.
 - `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
+- `components/timeline/painting/toCanvasFont.ts` — A canvas font string in device pixels, never holding var(), which canvas would reject.
 - `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
 - `components/timeline/painting/paintSlice.ts` — Mirrored bars for one slice of one lane; paler inside silences.
 - `components/timeline/painting/rulerHeight.ts` — The ruler band's height (22 px); overlays start below it.
