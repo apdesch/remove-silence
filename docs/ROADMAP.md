@@ -387,6 +387,16 @@ alongside the dB threshold, for noisy rooms where loudness alone misses pauses. 
 today's detection already does the core job. To decide: its own worker or the detection worker, and the default
 way VAD and the threshold combine (PLAN says either can mark silence).
 
+**Syncing several sources (likely out of scope; discuss first).** Lining up separate recordings of one take (a
+camera with scratch audio, a recorder, a lav per speaker) by their audio or timecode, then removing silence across
+all of them. For: two- and three-person podcasts and interviews where each voice has its own mic, so a cut should
+only fall where everyone is quiet, and recorder-plus-camera shoots. Against: every editor already syncs (Resolve,
+Premiere, Final Cut); recorders drift apart, so matching by sound means stretching audio, which breaks the
+exact-timing rule; and it turns a one-file, one-track app into a multi-file editor. Middle ground: open already
+synced material (a multitrack WAV, or files that share timecode or a Broadcast Wave start) and detect silence across
+the tracks, with no sound matching. To decide: whether to do the middle ground at all, and how the tracks combine
+(silent only when every track is silent).
+
 **Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
 Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
 `braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
