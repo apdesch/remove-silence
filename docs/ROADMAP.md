@@ -182,7 +182,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(export): build ffmpeg arguments for media formats`
 - `feat(api): run export jobs with progress and cancel`
 - `feat(ui): add export menu and progress` (lean: video and audio groups, progress and Cancel in the button's place,
-  Try again on failure). The "Export to editor" group grows as each of Friday's writers lands; Ctrl+E and
+  Try again on failure), and "Export to editor" with all five editors from Friday. Ctrl+E and
   remembering the last format come with the split button on the polish day.
 
 ### Fri — NLE export

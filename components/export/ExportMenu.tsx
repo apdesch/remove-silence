@@ -12,6 +12,7 @@ import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 import writeEdl from "@/lib/export/nle/writeEdl";
 import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
 import writeFcpxml from "@/lib/export/nle/writeFcpxml";
+import writeOtio from "@/lib/export/nle/writeOtio";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import downloadText from "./downloadText";
 import ExportProgress from "./ExportProgress";
@@ -63,6 +64,7 @@ const editorFormats: readonly EditorOption[] = [
     write: (timeline) => writeFcpxml(timeline, "1.11"),
   },
   { label: "Avid Media Composer", extension: "edl", write: writeEdl },
+  { label: "OpenTimelineIO", extension: "otio", write: writeOtio },
 ];
 
 const saveForEditor = (option: EditorOption, timeline: NleTimeline) => {

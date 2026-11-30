@@ -312,6 +312,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/nle/toXml.ts` — Serialises an element tree as indented XML, escaping &, <, > and quotes.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel.
 - `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times.
+- `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate.
 - `lib/export/nle/writeEdl.ts` — A CMX3600 EDL: one cut event per kept clip, with legal reel names and drop-frame timecode.
 - `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
 - `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".

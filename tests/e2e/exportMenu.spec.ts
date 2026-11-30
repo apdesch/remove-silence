@@ -75,3 +75,14 @@ test("Final Cut Pro saves FCPXML at its newer version", async ({ page }) => {
   const xml = readFileSync(await download.path(), "utf8");
   expect(xml).toContain("<fcpxml version=\"1.11\">");
 });
+
+test("OpenTimelineIO saves an .otio timeline", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "OpenTimelineIO" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("tone-silence-cut.otio");
+  const otio = JSON.parse(readFileSync(await download.path(), "utf8"));
+  expect(otio.OTIO_SCHEMA).toBe("Timeline.1");
+});

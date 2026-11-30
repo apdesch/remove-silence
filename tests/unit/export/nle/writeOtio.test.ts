@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
+import writeOtio from "@/lib/export/nle/writeOtio";
+
+const timeline: NleTimeline = {
+  name: "interview",
+  fileName: "interview.mov",
+  rate: { numerator: 30000, denominator: 1001 },
+  isDropFrame: true,
+  startFrame: 107_892,
+  sourceFrames: 300,
+  recordFrames: 300,
+  clips: [
+    { sourceIn: 0, sourceOut: 50, recordIn: 0 },
+    { sourceIn: 100, sourceOut: 175, recordIn: 100 },
+  ],
+  video: { width: 1920, height: 1080 },
+  channels: 2,
+};
+
+type Item = {
+  OTIO_SCHEMA: string;
+  source_range: { start_time: { value: number }; duration: { value: number } };
+};
+
+const parse = (text: string) => JSON.parse(text);
+
+describe("writeOtio", () => {
+  it("writes a timeline at the file's rate and start", () => {
+    const otio = parse(writeOtio(timeline));
+    expect(otio.OTIO_SCHEMA).toBe("Timeline.1");
+    expect(otio.name).toBe("interview-cut");
+    expect(otio.global_start_time).toEqual({
+      OTIO_SCHEMA: "RationalTime.1",
+      rate: 30000 / 1001,
+      value: 107_892,
+    });
+    const kinds = otio.tracks.children.map((track: { kind: string }) => {
+      return track.kind;
+    });
+    expect(kinds).toEqual(["Video", "Audio"]);
+  });
+
+  it("orders clips with a gap where Leave gaps keeps space", () => {
+    const [video] = parse(writeOtio(timeline)).tracks.children;
+    const items: Item[] = video.children;
+    expect(items.map((item) => item.OTIO_SCHEMA))
+      .toEqual(["Clip.1", "Gap.1", "Clip.1"]);
+    expect(items[1]?.source_range.duration.value).toBe(50);
+    expect(items[2]?.source_range.start_time.value).toBe(107_992);
+    expect(items[2]?.source_range.duration.value).toBe(75);
+  });
+
+  it("points the clip at the file by name", () => {
+    const [video] = parse(writeOtio(timeline)).tracks.children;
+    const reference = video.children[0].media_reference;
+    expect(reference.target_url).toBe("file:///interview.mov");
+    expect(reference.available_range.duration.value).toBe(300);
+  });
+
+  it("writes only audio for an audio file", () => {
+    const otio = parse(writeOtio({ ...timeline, video: null }));
+    expect(otio.tracks.children).toHaveLength(1);
+    expect(otio.tracks.children[0].kind).toBe("Audio");
+  });
+});
