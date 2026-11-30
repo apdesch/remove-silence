@@ -579,3 +579,7 @@ same answer.
 remove; a neighbor marked keep stays separate. Considered: three touching regions (what we had) and a rule that
 merges any touching removals after every edit. Why: one long silence is what the person meant, it's easier to trim
 and select, and trimming an edge into a neighbor already merges; the general rule waits until a case needs it.
+
+**Silero VAD moves to Phase 2.** The opt-in AI speech detection (DECISIONS #3 still holds for how) is now a backlog
+item. Why: it adds a runtime, settings and exact-timing tests, about a day, for an opt-in feature; the dB detection
+already does the core job, and the sprint's remaining polish matters more.

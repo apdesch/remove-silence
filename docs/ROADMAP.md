@@ -198,7 +198,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     than Resolve's. Shares the Resolve writer where the versions overlap; the exact version is confirmed by importing
     into the app (nle-formats skill).
 
-### Mon (overflow) — AI detection and polish
+### Mon (overflow) — polish
 - `fix(audio): play scrub and reverse audio on iPhone` (from the iPhone test: scrub audio is silent). If silent
   mode is the cause, set `navigator.audioSession.type = "playback"`; otherwise unlock audio on the first touch.
   Built and stashed (`stash@{0}`); the real cause is that AudioWorklet needs a secure page, so LAN mode needs
@@ -215,7 +215,6 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     transport, for playback only (exports never change), applied to the video element and the tape (scrub and
     reverse). iPhone Safari ignores a media element's volume, so there the slider is hidden and mute still works.
   - Agreed from the mockup (DESIGN_SPEC §8 Transport): no K-hold or 0.25× slow shuttle for now; mute stays green.
-- `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
 - `feat(settings): fold the theme list into one Theme select`
@@ -371,6 +370,13 @@ and maximum sample, mirrored around the center line, turning into the sample lin
 so a cut can be placed by eye on the exact attack or tail. To decide: the same look for the viewer's waveform on
 audio files, how silences tint the shape, and the cost of drawing at deep zoom (peaks per zoom level, built from the
 decoded samples detection already uses, so timing stays exact).
+
+**AI speech detection (Silero VAD).** An opt-in "AI speech detection" checkbox that marks non-speech as silence
+alongside the dB threshold, for noisy rooms where loudness alone misses pauses. The model (about 2 MB, ONNX) ships in
+`/public` with a checksum and runs locally through `onnxruntime-web`, loaded only when the box is ticked
+(DECISIONS #3). Moved out of Sprint 4: a new runtime, its own settings and frame-exact tests are about a day, and
+today's detection already does the core job. To decide: its own worker or the detection worker, and the default
+way VAD and the threshold combine (PLAN says either can mark silence).
 
 **Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
 Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
