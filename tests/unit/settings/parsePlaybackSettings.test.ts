@@ -10,6 +10,7 @@ const defaults = {
   scrubAudio: true,
   tapePitch: false,
   speed: 1,
+  volume: 1,
 };
 
 describe("parsePlaybackSettings", () => {
@@ -27,6 +28,7 @@ describe("parsePlaybackSettings", () => {
       scrubAudio: false,
       tapePitch: true,
       speed: 1.5,
+      volume: 0.4,
     };
     const stored = JSON.stringify(settings);
     expect(parsePlaybackSettings(stored)).toEqual(settings);
@@ -42,5 +44,10 @@ describe("parsePlaybackSettings", () => {
   it("only takes a speed from the speed menu", () => {
     expect(parsePlaybackSettings('{"speed":3}').speed).toBe(1);
     expect(parsePlaybackSettings('{"speed":0.75}').speed).toBe(0.75);
+  });
+
+  it("keeps the volume between silent and full", () => {
+    expect(parsePlaybackSettings('{"volume":2}').volume).toBe(1);
+    expect(parsePlaybackSettings('{"volume":0}').volume).toBe(0);
   });
 });

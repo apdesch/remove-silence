@@ -16,6 +16,7 @@ type ActionId =
   | "previousSilence"
   | "nextSilence"
   | "toggleSkipPreview"
+  | "toggleMute"
   | "toggleKeep"
   | "deleteMarker"
   | "nudgeStartBack"
@@ -48,6 +49,7 @@ const defaultKeymap: Record<ActionId, readonly string[]> = {
   previousSilence: ["ArrowUp"],
   nextSilence: ["ArrowDown"],
   toggleSkipPreview: ["S"],
+  toggleMute: ["M"],
   toggleKeep: ["T"],
   deleteMarker: ["Delete", "Backspace"],
   nudgeStartBack: ["BracketLeft"],

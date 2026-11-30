@@ -35,6 +35,7 @@ const shortcutCatalog: readonly ShortcutSection[] = [
       { action: "previousSilence", name: "Previous silence" },
       { action: "nextSilence", name: "Next silence" },
       { action: "toggleSkipPreview", name: "Skip silences" },
+      { action: "toggleMute", name: "Mute / unmute" },
     ],
   },
   {

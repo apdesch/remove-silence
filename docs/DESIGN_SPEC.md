@@ -170,11 +170,12 @@ One scale for every toolbar, so controls line up and nothing touches:
   `Playback speed`, offers 0.5×, 0.75×, 1× (`Normal`), 1.25×, 1.5×, 1.75× and 2×. Forward playback keeps its pitch.
   Remembered per browser. J and L start from the chosen speed and step up the shuttle ladder from there.
 - **Volume** (playback only; exports never change): a 96 px slider after Speed on screens with a mouse, remembered per
-  browser. On touch screens a speaker button opens the slider in a popover; it never mutes. Hidden on iPhone, whose
-  Safari ignores a media element's volume. Applies to the video element and the tape (scrub and reverse).
-- **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track` /
-  `Unmute track`, also the M key). Muted, it crosses out and fills with the primary color like every pressed
-  toggle. Not remembered, so a reload never starts silent without a reason on screen.
+  browser. On touch screens a speaker button opens the slider in a popover; it never mutes. Hidden on phones, which
+  have volume buttons and no room in the row, and on iPhone and iPad Safari, which ignore a media element's volume.
+  Applies to the video element and the tape (scrub and reverse).
+- **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track`, also
+  the M key). Muted, it crosses out and fills with the primary color like every pressed toggle; the name stays the
+  same and its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts silent without a reason on screen.
 - Below `lg` the stepper shows `‹ 1/2 ›` so the row and the timecode fit on a tablet. On phones the transport takes
   two rows: Play · Loop · Speed · timecode, then Skip silences · stepper.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep

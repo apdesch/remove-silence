@@ -26,6 +26,7 @@ type ReverseSetup = Readonly<{
   rate: FrameRate;
   hasVideo: boolean;
   jumps: PlayedRanges;
+  isMuted: boolean;
 }>;
 type ReversePlayback = Readonly<{
   reverse: () => void;
@@ -137,6 +138,7 @@ const useReverseTape = (setup: ReverseSetup, clock: TapeClock) => {
     mediaId,
     clock,
     isTapePitch: settings.tapePitch,
+    level: setup.isMuted ? 0 : settings.volume,
     onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
   });
 };

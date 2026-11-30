@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type FC } from "react";
+import { useRef, useState, type FC } from "react";
 import useAnalysis from "@/components/analysis/useAnalysis";
 import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
@@ -31,6 +31,7 @@ import useScrubAudio from "@/components/player/tape/useScrubAudio";
 import withTapeStops from "@/components/player/tape/withTapeStops";
 import useReversePlayback from "@/components/player/tape/useReversePlayback";
 import usePlaybackSpeed from "@/components/player/usePlaybackSpeed";
+import usePlaybackVolume from "@/components/player/usePlaybackVolume";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
@@ -91,18 +92,23 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
   usePlaybackSpeed(mediaRef);
+  const [isMuted, setIsMuted] = useState(false);
+  const toggleMute = () => setIsMuted((wasMuted) => !wasMuted);
+  usePlaybackVolume(mediaRef, isMuted);
   const reversePlayback = useReversePlayback({
     mediaRef,
     mediaId: media.id,
     rate,
     hasVideo: media.info.video !== null,
     jumps,
+    isMuted,
   });
   const steeredPlayback = withTapeStops(playback, reversePlayback.stopReverse);
   const scrubAudio = useScrubAudio({
     mediaRef,
     mediaId: media.id,
     stopReverse: reversePlayback.stopReverse,
+    isMuted,
   });
   useWorkspaceShortcuts({
     mediaRef,
@@ -115,6 +121,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     onUndo: editor.undo,
     onRedo: editor.redo,
     onRippleDelete: () => editor.edit({ type: "rippleDelete" }),
+    onToggleMute: toggleMute,
   });
 
   const panel = (
@@ -193,7 +200,13 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               totalFrames={totalFrames}
               mediaRef={mediaRef}
               isPlaying={playback.isPlaying}
-              trackLabel={<TrackLabel channels={channels} />}
+              trackLabel={
+                <TrackLabel
+                  channels={channels}
+                  isMuted={isMuted}
+                  onToggleMute={toggleMute}
+                />
+              }
               onSeek={steeredPlayback.seekTo}
               onEdit={editor.edit}
             />

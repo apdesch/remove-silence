@@ -25,6 +25,7 @@ type WorkspaceShortcuts = Readonly<{
   onUndo: () => void;
   onRedo: () => void;
   onRippleDelete: () => void;
+  onToggleMute: () => void;
   // From Settings; filled in here, so callers leave it out.
   isTapePitch?: boolean;
   speed?: number;
@@ -91,6 +92,7 @@ const createEditActions = (
   ["undo", shortcuts.onUndo],
   ["redo", shortcuts.onRedo],
   ["rippleDelete", shortcuts.onRippleDelete],
+  ["toggleMute", shortcuts.onToggleMute],
 ]);
 
 // Playback and edit keys for the open file. Timeline keys (keep, delete,

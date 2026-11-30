@@ -1,6 +1,10 @@
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
 
-type TapeNode = Readonly<{ context: AudioContext; node: AudioWorkletNode }>;
+type TapeNode = Readonly<{
+  context: AudioContext;
+  node: AudioWorkletNode;
+  gain: GainNode;
+}>;
 
 // Built by `pnpm worklet` (scripts/buildWorklet.ts) from workers/.
 const workletUrl = "/worklets/tape.js";
@@ -20,8 +24,10 @@ const openTapeNode = async (
     onReply(event.data);
   });
   node.port.start();
-  node.connect(context.destination);
-  return { context, node };
+  // Volume and mute: playback only, so a gain before the speakers.
+  const gain = new GainNode(context);
+  node.connect(gain).connect(context.destination);
+  return { context, node, gain };
 };
 
 export type { TapeNode };

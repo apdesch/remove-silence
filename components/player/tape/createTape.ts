@@ -13,6 +13,7 @@ type Tape = Readonly<{
   rate: () => number;
   setRate: (rate: number) => void;
   setMuted: (isMuted: boolean) => void;
+  setLevel: (level: number) => void;
   close: () => void;
 }>;
 type Requests = Readonly<{
@@ -174,6 +175,7 @@ const createTape = (setup: TapeSetup): Tape => {
     setMuted: (isMuted) => {
       connection.port()?.postMessage({ type: "mute", isMuted });
     },
+    setLevel: (level) => connection.setLevel(level),
     close: () => {
       requests.next();
       connection.close();

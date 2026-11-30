@@ -203,7 +203,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   mode is the cause, set `navigator.audioSession.type = "playback"`; otherwise unlock audio on the first touch.
   Built and stashed (`stash@{0}`); the real cause is that AudioWorklet needs a secure page, so LAN mode needs
   HTTPS (`--experimental-https`, mkcert root certificate trusted on the phone).
-- Discuss first, then build: **transport and playback rethink**, one design for the media buttons and playback,
+- Discuss first, then build: **transport and playback rethink** (done), one design for the media buttons and playback,
   agreed before any of it is coded, then built in small commits.
   - Drop the ‹ › frame-step buttons: on a phone they read as "next silence". ←/→ keep stepping frames. Then see
     whether the silence stepper (on a second line on phones today) fits beside play.

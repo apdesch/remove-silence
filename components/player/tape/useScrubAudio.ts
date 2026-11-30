@@ -8,6 +8,7 @@ type ScrubSetup = Readonly<{
   mediaRef: RefObject<HTMLMediaElement | null>;
   mediaId: string;
   stopReverse: () => Promise<boolean>;
+  isMuted: boolean;
 }>;
 type ScrubAudio = Readonly<{
   start: (seconds: number) => void;
@@ -30,6 +31,7 @@ const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
     mediaId: setup.mediaId,
     clock: noMotion,
     onStopped: ignore,
+    level: setup.isMuted ? 0 : settings.volume,
   });
   const [scrubber] = useState(() => createScrubber(() => tape.current));
   if (!settings.scrubAudio) return { start: ignore, move: ignore, end: ignore };

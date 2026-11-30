@@ -1,0 +1,58 @@
+import { expect, test, type Page } from "@playwright/test";
+import openFixture from "./openFixture";
+
+const readMedia = (page: Page) => {
+  return page.locator("video").first().evaluate((element) => {
+    if (!(element instanceof HTMLMediaElement)) return null;
+    return { volume: element.volume, muted: element.muted };
+  });
+};
+
+const isTouch = () => test.info().project.name === "mobile-pixel";
+
+const volumeSlider = async (page: Page) => {
+  if (!isTouch()) return page.getByRole("slider", { name: "Volume" });
+  await page.getByRole("button", { name: "Volume" }).click();
+  return page.getByRole("dialog").getByRole("slider", { name: "Volume" });
+};
+
+test("the volume slider sets playback volume and is remembered", async ({
+  page,
+}) => {
+  // Tablet width or wider: a phone shows no volume control.
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  const slider = await volumeSlider(page);
+  await slider.fill("40");
+  await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.4);
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.4);
+});
+
+test("the track's speaker and the M key mute playback", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.mp4" });
+  const mute = page.getByRole("button", { name: "Mute track" });
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => (await readMedia(page))?.muted).toBe(true);
+  await page.keyboard.press("m");
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(async () => (await readMedia(page))?.muted).toBe(false);
+});
+
+test("mute isn't remembered across a reload", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.mp4" });
+  await page.getByRole("button", { name: "Mute track" }).click();
+  await openFixture(page, { name: "tone-silence.mp4" });
+  const mute = page.getByRole("button", { name: "Mute track" });
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a phone shows no volume control; mute is on the track", async ({
+  page,
+}) => {
+  await openFixture(page, { name: "tone-silence.mp4", width: 390 });
+  await expect(page.getByRole("slider", { name: "Volume" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Volume" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Mute track" })).toBeVisible();
+});

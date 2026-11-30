@@ -78,6 +78,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
+- `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
+- `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
+- `components/player/VolumeControl.tsx` — The volume slider by the transport, or a speaker that opens it on touch screens.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
 - `components/player/tape/useReverseVideo.ts` — The reverse picture: WebCodecs when this browser can decode the file, else stepping.
@@ -98,8 +101,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createScrubber.ts` — Scrubs as in Resolve: ~200 ms snippets from the playhead while the pointer moves.
 - `components/player/tape/createSnippetPlayer.ts` — Plays a scrub snippet at ±1× and fades it out once it's over.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
-- `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use and resumes it each play.
-- `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.
+- `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use, resumes it each play, and sets its volume.
+- `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode, through a gain for volume.
 - `components/player/tape/createPlayState.ts` — Whether the tape plays, and who hears where it stopped.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
@@ -128,7 +131,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
 - `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
-- `components/timeline/TrackLabel.tsx` — "Track 1" and its Mono / Stereo badge.
+- `components/timeline/TrackLabel.tsx` — "Track 1", its Mono / Stereo badge and the mute toggle.
 - `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
 - `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
 - `components/timeline/EditControls.tsx` — Ripple delete and the Leave gaps checkbox.
@@ -465,7 +468,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)
-- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop, 1× speed.
+- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop, 1× speed, full volume.
 - `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
 - `lib/settings/playbackSpeeds.ts` — The speed menu's choices, 0.5× to 2× in quarter steps.
 

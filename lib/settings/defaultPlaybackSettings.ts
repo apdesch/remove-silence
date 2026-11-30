@@ -8,6 +8,7 @@ type PlaybackSettings = Readonly<{
   scrubAudio: boolean;
   tapePitch: boolean;
   speed: number;
+  volume: number;
 }>;
 
 const defaultPlaybackSettings: PlaybackSettings = {
@@ -19,6 +20,7 @@ const defaultPlaybackSettings: PlaybackSettings = {
   scrubAudio: true,
   tapePitch: false,
   speed: 1,
+  volume: 1,
 };
 
 export type { FollowMode, PlaybackSettings };

@@ -7,6 +7,8 @@ type TapeHook = Readonly<{
   onStopped: (position: number) => void;
   // Read at each play, so a changed setting applies to the next one.
   isTapePitch?: boolean;
+  // Volume, or 0 while muted.
+  level?: number;
 }>;
 
 // One tape per open file and use (reversing, scrubbing); it only opens
@@ -26,6 +28,9 @@ const useTape = (hook: TapeHook) => {
     tape.current = created;
     return () => created.close();
   }, [mediaId, clock]);
+  useEffect(() => {
+    tape.current?.setLevel(hook.level ?? 1);
+  }, [hook.level, mediaId, clock]);
   return tape;
 };
 
