@@ -10,6 +10,7 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 import writeEdl from "@/lib/export/nle/writeEdl";
+import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import downloadText from "./downloadText";
 import ExportProgress from "./ExportProgress";
@@ -48,6 +49,7 @@ const audioFormats: readonly FormatOption[] = [
 
 // No file types here: each editor gets the format it imports best.
 const editorFormats: readonly EditorOption[] = [
+  { label: "Adobe Premiere Pro", extension: "xml", write: writeFcp7Xml },
   { label: "Avid Media Composer", extension: "edl", write: writeEdl },
 ];
 

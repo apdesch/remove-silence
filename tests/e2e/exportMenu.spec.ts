@@ -42,3 +42,14 @@ test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
   expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: NON-DROP FRAME\n/);
   expect(edl).toContain("* FROM CLIP NAME: tone-silence.wav");
 });
+
+test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Adobe Premiere Pro" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("tone-silence-cut.xml");
+  const xml = readFileSync(await download.path(), "utf8");
+  expect(xml).toContain("<xmeml version=\"4\">");
+});
