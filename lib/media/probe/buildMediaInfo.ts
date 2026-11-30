@@ -14,6 +14,7 @@ type MediaInfo = Readonly<{
   audio: AudioInfo;
   video: VideoInfo | null;
   startTimecode: StartTimecode | null;
+  timeReference: number | null;
 }>;
 
 const findTimecodeTag = (
@@ -29,6 +30,13 @@ const readVideoDuration = (stream?: ProbeStream, rate?: FrameRate) => {
   const frames = countVideoFrames(stream, rate);
   if (frames === null) return null;
   return (frames * rate.denominator) / rate.numerator;
+};
+
+// A Broadcast Wave file's start, in samples since midnight: field
+// recorders write it so editors and DAWs place the audio at its timecode.
+const readTimeReference = (data: ProbeData) => {
+  const samples = Number(data.format?.tags?.time_reference);
+  return Number.isSafeInteger(samples) && samples >= 0 ? samples : null;
 };
 
 // The upload's details. A video's length comes from its own counted
@@ -50,6 +58,7 @@ const buildMediaInfo = (
     audio,
     video,
     startTimecode: parseStartTimecode(timecodeTag),
+    timeReference: readTimeReference(data),
   };
 };
 

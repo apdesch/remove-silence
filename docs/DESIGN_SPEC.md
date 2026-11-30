@@ -227,7 +227,10 @@ everyone else.
   `OpenTimelineIO`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
   it. Each editor gets the format it imports best.
 - The menu remembers the last choice. Audio-only files show `Export audio` and `Export to editor` only; an audio
-  file goes to an editor on a 29.97 drop-frame timeline, with each kept clip rounded outward to whole frames.
+  file has no frame rate, so `Export to editor` starts with `Frame rate ›` (29.97 DF by default, remembered; 29.97,
+  23.976, 24, 25, 30, 50, 59.94, 60), and each kept clip is rounded outward to whole frames. A Broadcast Wave file's
+  time reference sets the timeline's start; otherwise it starts at zero. Video files keep their own rate, with no
+  choice.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy

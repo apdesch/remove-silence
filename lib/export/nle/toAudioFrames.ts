@@ -1,34 +1,33 @@
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import tidyKeptRanges from "../tidyKeptRanges";
+import type { EditorFrameRate } from "./editorFrameRates";
 import type { NleClip } from "./toNleTimeline";
 
-type AudioPlacement = Readonly<{
-  rate: FrameRate;
-  isDropFrame: boolean;
-  startFrame: number;
-  sourceFrames: number;
-  recordFrames: number;
-  clips: readonly NleClip[];
+type AudioTarget = Readonly<{
+  editorRate: EditorFrameRate;
+  // A Broadcast Wave start: samples since midnight, at the file's rate.
+  timeReference: number | null;
+  sampleRate: number;
 }>;
 
-// An audio file has no frame rate, but an editor's timeline does: 29.97
-// drop-frame, the most common for video work.
-const editorRate: FrameRate = { numerator: 30000, denominator: 1001 };
-
-// Hundredths of a second to 29.97 frames: × 30000 / (1001 × 100), in
-// whole numbers so nothing drifts.
-const toFrames = (hundredths: number, round: (value: number) => number) => {
-  return round((hundredths * 300) / 1001);
+// Hundredths of a second to frames: × numerator / (100 × denominator),
+// in whole numbers so nothing drifts.
+const toFrames = (
+  hundredths: number,
+  target: AudioTarget,
+  round: (value: number) => number,
+) => {
+  const { numerator, denominator } = target.editorRate.rate;
+  return round((hundredths * numerator) / (100 * denominator));
 };
 
 // Kept clips round outward to whole frames, so no word is clipped;
 // clips that now touch merge. Record places are counted again in frames:
 // back to back for ripple, at the source place with gaps.
-const placeClips = (sequence: Sequence): NleClip[] => {
+const placeClips = (sequence: Sequence, target: AudioTarget): NleClip[] => {
   const ranges = tidyKeptRanges(sequence.clips.map((clip) => ({
-    start: toFrames(clip.sourceStart, Math.floor),
-    end: toFrames(clip.sourceEnd, Math.ceil),
+    start: toFrames(clip.sourceStart, target, Math.floor),
+    end: toFrames(clip.sourceEnd, target, Math.ceil),
   })));
   let at = 0;
   return ranges.map(({ start, end }) => {
@@ -38,21 +37,32 @@ const placeClips = (sequence: Sequence): NleClip[] => {
   });
 };
 
-// An audio-only edit (counted in hundredths) as a 29.97 drop-frame
-// editor timeline starting at 00:00:00;00.
+// A recorder's Broadcast Wave start becomes the timeline's start, on the
+// nearest frame, so the audio lines up with camera footage; without one
+// the timeline starts at zero.
+const toStartFrame = (target: AudioTarget) => {
+  if (target.timeReference === null) return 0;
+  const { numerator, denominator } = target.editorRate.rate;
+  const frames = target.timeReference * numerator;
+  return Math.round(frames / (target.sampleRate * denominator));
+};
+
+// An audio-only edit (counted in hundredths) on an editor timeline at the
+// chosen frame rate.
 const toAudioFrames = (
   sequence: Sequence,
   sourceHundredths: number,
-): AudioPlacement => {
-  const clips = placeClips(sequence);
-  const sourceFrames = toFrames(sourceHundredths, Math.ceil);
+  target: AudioTarget,
+) => {
+  const clips = placeClips(sequence, target);
+  const sourceFrames = toFrames(sourceHundredths, target, Math.ceil);
   const rippled = clips.reduce((total, clip) => {
     return total + clip.sourceOut - clip.sourceIn;
   }, 0);
   return {
-    rate: editorRate,
-    isDropFrame: true,
-    startFrame: 0,
+    rate: target.editorRate.rate,
+    isDropFrame: target.editorRate.isDropFrame,
+    startFrame: toStartFrame(target),
     sourceFrames,
     recordFrames: sequence.mode === "gaps" ? sourceFrames : rippled,
     clips,

@@ -546,3 +546,10 @@ rate choice could follow if people ask.
 hundredths after a dot) everywhere a timecode appears, through one formatter. Considered: frame-style
 `00:00:12:34` (looks like video timecode but counts hundredths) and milliseconds (suggest a precision the hundredths
 edit grid doesn't have). Why: Pro Tools' Min:Secs and Logic's Time read this way, and the dot says these aren't frames.
+
+**Audio files choose their editor frame rate; Broadcast Wave sets the start.** "Export to editor" offers a Frame rate
+submenu for audio files only (29.97 DF by default, remembered per browser), and a Broadcast Wave time reference
+becomes the timeline's start. Considered: a fixed 29.97 DF (wrong for 25 fps and 23.976 projects), a rate dialog
+after choosing an editor (an extra step every time) and offering the choice for video too (a different rate would
+make the editor conform the clip, breaking frame-exact cuts). Why: the rate should match the project, recorder audio
+should line up with the camera footage it was recorded with, and a remembered choice costs nothing after the first.

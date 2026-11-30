@@ -57,7 +57,14 @@ describe("parseProbeOutput", () => {
         isVariableFrameRate: false,
       },
       startTimecode: null,
+      timeReference: null,
     });
+  });
+
+  it("reads a Broadcast Wave file's time reference", () => {
+    const tags = { time_reference: "172800000" };
+    const info = infoOf([audioStream], { tags });
+    expect(info.timeReference).toBe(172_800_000);
   });
 
   it("treats cover art as audio only", () => {

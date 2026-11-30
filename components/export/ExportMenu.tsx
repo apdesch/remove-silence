@@ -8,6 +8,7 @@ import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
+import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 import writeEdl from "@/lib/export/nle/writeEdl";
 import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
@@ -15,7 +16,9 @@ import writeFcpxml from "@/lib/export/nle/writeFcpxml";
 import writeOtio from "@/lib/export/nle/writeOtio";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import downloadText from "./downloadText";
+import EditorFrameRateMenu from "./EditorFrameRateMenu";
 import ExportProgress from "./ExportProgress";
+import useEditorFrameRate from "./useEditorFrameRate";
 import useMediaExport from "./useMediaExport";
 
 type ExportMenuProps = {
@@ -23,8 +26,9 @@ type ExportMenuProps = {
   hasVideo: boolean;
   mode: SequenceMode;
   kept: readonly FrameRange[];
-  // Built when chosen, from the timeline as it is then.
-  readTimeline: () => NleTimeline;
+  // Built when chosen, from the timeline as it is then; an audio file goes
+  // on the chosen editor rate.
+  readTimeline: (editorRate: EditorFrameRate) => NleTimeline;
 };
 type EditorOption = {
   label: string;
@@ -83,6 +87,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
   readTimeline,
 }) => {
   const { state, start, cancel, dismiss } = useMediaExport(mediaId);
+  const { editorRate, chooseRate } = useEditorFrameRate();
   if (state.status !== "idle") {
     const retry = () => {
       if (state.status === "failed") start(state.request);
@@ -126,11 +131,14 @@ const ExportMenu: FC<ExportMenuProps> = ({
         {audioFormats.map(renderItem)}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Export to editor</DropdownMenuLabel>
+        {!hasVideo && (
+          <EditorFrameRateMenu editorRate={editorRate} onChoose={chooseRate} />
+        )}
         {editorFormats.map((option) => (
           <DropdownMenu.Item
             key={option.label}
             className={itemClassName}
-            onSelect={() => saveForEditor(option, readTimeline())}
+            onSelect={() => saveForEditor(option, readTimeline(editorRate))}
           >
             {option.label}
           </DropdownMenu.Item>

@@ -156,8 +156,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               hasVideo={media.info.video !== null}
               mode={sequence.mode}
               kept={keptRanges}
-              readTimeline={() => {
-                return toNleTimeline(media, sequence, totalFrames);
+              readTimeline={(editorRate) => {
+                const options = { sourceFrames: totalFrames, editorRate };
+                return toNleTimeline(media, sequence, options);
               }}
             />
           }

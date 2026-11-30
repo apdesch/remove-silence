@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import editorFrameRates from "@/lib/export/nle/editorFrameRates";
 import toNleTimeline from "@/lib/export/nle/toNleTimeline";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import buildSequence from "@/lib/timeline/buildSequence";
@@ -8,7 +9,7 @@ const media: UploadedMedia = {
   fileName: "interview.mov",
   info: {
     durationSeconds: 10,
-    audio: { channels: 2 },
+    audio: { channels: 2, sampleRate: 48_000 },
     video: {
       frameRate: { numerator: 25, denominator: 1 },
       codec: "prores",
@@ -20,14 +21,16 @@ const media: UploadedMedia = {
       height: 1080,
     },
     startTimecode: { text: "01:00:00:00", dropFrame: false },
+    timeReference: null,
   },
 };
 const kept = [{ start: 0, end: 50 }, { start: 100, end: 175 }];
+const options = { sourceFrames: 250, editorRate: editorFrameRates.fallback };
 
 describe("toNleTimeline", () => {
   it("places ripple clips back to back from the file's start", () => {
     const sequence = buildSequence(kept, 250, "ripple");
-    const timeline = toNleTimeline(media, sequence, 250);
+    const timeline = toNleTimeline(media, sequence, options);
     expect(timeline).toMatchObject({
       name: "interview",
       startFrame: 90_000,
@@ -43,7 +46,7 @@ describe("toNleTimeline", () => {
 
   it("keeps each clip at its own place with gaps", () => {
     const sequence = buildSequence(kept, 250, "gaps");
-    const timeline = toNleTimeline(media, sequence, 250);
+    const timeline = toNleTimeline(media, sequence, options);
     expect(timeline.recordFrames).toBe(250);
     expect(timeline.clips.map((clip) => clip.recordIn)).toEqual([0, 100]);
   });

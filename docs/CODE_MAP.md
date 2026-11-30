@@ -63,6 +63,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/export/ExportMenu.tsx` — The header's Export menu: video and audio formats with short hints, and editors by name.
 - `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels.
 - `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.
+- `components/export/EditorFrameRateMenu.tsx` — For audio files, the editor timeline's frame rate, as a submenu of the Export menu.
+- `components/export/useEditorFrameRate.ts` — The chosen editor frame rate for audio files, remembered per browser.
 - `components/export/ExportProgress.tsx` — "Exporting MP4… 42%" with Cancel, or the failure with Try again, in the Export button's place.
 
 **Player**
@@ -313,7 +315,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel.
 - `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times.
 - `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate.
-- `lib/export/nle/toAudioFrames.ts` — An audio-only edit on a 29.97 drop-frame editor timeline, clips rounded outward to frames.
+- `lib/export/nle/toAudioFrames.ts` — An audio-only edit on the chosen editor rate, from its Broadcast Wave start, clips rounded outward.
+- `lib/export/nle/editorFrameRates.ts` — The editor timeline rates an audio file can go out at, 29.97 drop-frame by default.
 - `lib/export/nle/writeEdl.ts` — A CMX3600 EDL: one cut event per kept clip, with legal reel names and drop-frame timecode.
 - `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
 - `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".

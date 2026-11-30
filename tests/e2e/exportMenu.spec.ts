@@ -87,3 +87,34 @@ test("OpenTimelineIO saves an .otio timeline", async ({ page }) => {
   const otio = JSON.parse(readFileSync(await download.path(), "utf8"));
   expect(otio.OTIO_SCHEMA).toBe("Timeline.1");
 });
+
+test("an audio file's editor timeline uses the chosen frame rate", async ({
+  page,
+}) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  // By keyboard, as a submenu should work: → opens it, Enter chooses.
+  const frameRate = page.getByRole("menuitem", { name: /^Frame rate/ });
+  await frameRate.focus();
+  await page.keyboard.press("ArrowRight");
+  const pal = page.getByRole("menuitemradio", { name: "25", exact: true });
+  const first = page.getByRole("menuitemradio", { name: "29.97 DF" });
+  await expect(first).toBeFocused();
+  await pal.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowLeft");
+  await expect(frameRate).toContainText("25");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Avid Media Composer" }).click();
+  const edl = readFileSync(await (await downloading).path(), "utf8");
+  expect(edl).toContain("FCM: NON-DROP FRAME");
+});
+
+test("a video file keeps its own rate, with no choice", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.mp4" });
+  await page.getByRole("button", { name: "Export" }).click();
+  await expect(page.getByRole("menuitem", { name: "Avid Media Composer" }))
+    .toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /^Frame rate/ }))
+    .toHaveCount(0);
+});
