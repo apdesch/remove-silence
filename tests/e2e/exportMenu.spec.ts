@@ -53,3 +53,14 @@ test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
   const xml = readFileSync(await download.path(), "utf8");
   expect(xml).toContain("<xmeml version=\"4\">");
 });
+
+test("DaVinci Resolve saves FCPXML", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "DaVinci Resolve" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("tone-silence-cut.fcpxml");
+  const xml = readFileSync(await download.path(), "utf8");
+  expect(xml).toContain("<fcpxml version=\"1.9\">");
+});

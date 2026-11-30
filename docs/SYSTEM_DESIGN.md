@@ -677,7 +677,9 @@ edit once: the original file's name, frame rate, drop-frame flag and start timec
 source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
 starts at the file's own start timecode. Each writer is a pure function from that description to a file:
 `writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
-serialises and escapes), with the Resolve, Final Cut Pro and OpenTimelineIO writers to come.
+serialises and escapes) and `writeFcpxml` (Resolve at version 1.9: an asset for the file and a spine of clips, the
+stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`), with the Final Cut Pro and
+OpenTimelineIO writers to come.
 Editors open the file and find the media by name; the browser never sees the original's folder, so the editor asks
 to relink it once.
 
