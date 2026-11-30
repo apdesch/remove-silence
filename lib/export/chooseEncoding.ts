@@ -1,6 +1,6 @@
 import sourceEncoding, { type SourceCodecs } from "./sourceEncoding";
 
-type MediaFormat = "source" | "mp4" | "mov" | "wav" | "ogg";
+type MediaFormat = "source" | "mp4" | "mov" | "wav" | "mp3" | "ogg";
 type Encoding = Readonly<{
   extension: string;
   muxer: string;
@@ -36,6 +36,15 @@ const fixedEncodings: Readonly<Record<string, Encoding>> = {
     muxer: "wav",
     video: null,
     audio: ["-c:a", "pcm_s24le"],
+    extra: [],
+  },
+  // LAME writes its delay and padding in the file, so decoders (ffmpeg's
+  // included) trim them and the length stays exact.
+  mp3: {
+    extension: "mp3",
+    muxer: "mp3",
+    video: null,
+    audio: ["-c:a", "libmp3lame", "-q:a", "2"],
     extra: [],
   },
   ogg: {

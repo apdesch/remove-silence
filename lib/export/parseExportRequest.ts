@@ -15,7 +15,7 @@ const keptRangeSchema: z.ZodType<FrameRange> = z
   })
   .refine((range) => range.end > range.start);
 const exportRequestSchema: z.ZodType<ExportRequest> = z.object({
-  format: z.enum(["source", "mp4", "mov", "wav", "ogg"]),
+  format: z.enum(["source", "mp4", "mov", "wav", "mp3", "ogg"]),
   kept: z.array(keptRangeSchema).min(1).max(100_000),
 });
 

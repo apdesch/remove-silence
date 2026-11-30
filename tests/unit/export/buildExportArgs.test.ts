@@ -132,8 +132,9 @@ describe("buildExportArgs", () => {
     expect(codecs.slice(0, 2)).toEqual(["prores", "pcm_s16le"]);
   }, 60_000);
 
-  it("cuts WAV and Ogg audio to exact samples", async () => {
+  it("cuts WAV, MP3 and Ogg audio to exact samples", async () => {
     expect(await decodedSamples(await exportAs("wav"))).toBe(keptSamples);
+    expect(await decodedSamples(await exportAs("mp3"))).toBe(keptSamples);
     expect(await decodedSamples(await exportAs("ogg"))).toBe(keptSamples);
   }, 60_000);
 });

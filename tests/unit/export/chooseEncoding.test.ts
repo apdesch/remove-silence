@@ -25,6 +25,10 @@ describe("chooseEncoding", () => {
   it("gives audio formats no picture", () => {
     expect(chooseEncoding("wav", prores).video).toBeNull();
     expect(chooseEncoding("ogg", prores).audio).toContain("libvorbis");
+    expect(chooseEncoding("mp3", prores)).toMatchObject({
+      muxer: "mp3",
+      video: null,
+    });
   });
 
   it("never adds a picture to an audio-only file", () => {
