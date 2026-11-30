@@ -255,6 +255,10 @@ everyone else.
   default, remembered), and each kept clip is rounded outward to whole frames. A Broadcast Wave file's
   time reference sets the timeline's start; otherwise it starts at zero. Video files keep their own rate, with no
   choice.
+- **Every export removes the silences.** Playback already skips them, so an export made without pressing Cut
+  applies the regions marked remove anyway: cut out, or muted in place with Leave gaps on. After a Cut, the export
+  is exactly the cut sequence, trims and deleted clips included. Only a file with nothing marked remove exports
+  whole.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy

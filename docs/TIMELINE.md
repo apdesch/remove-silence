@@ -250,6 +250,9 @@ Ripple is the default.
   can tighten by hand.
 - **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
   length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
+- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the regions marked remove as if
+  Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
+  After a cut, exports use the cut sequence as it is.
 
 **Clip edges after a cut.** Each kept piece becomes a clip whose edges can be dragged to extend or trim it, never past
 its source material and never over another clip:

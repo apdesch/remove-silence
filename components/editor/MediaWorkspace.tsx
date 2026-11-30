@@ -6,6 +6,7 @@ import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import ExportMenu from "@/components/export/ExportMenu";
 import toNleTimeline from "@/lib/export/nle/toNleTimeline";
+import buildExportSequence from "@/lib/timeline/buildExportSequence";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
@@ -127,7 +128,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   );
   // The kept source ranges, in order; the sequence's mode says whether the
   // export closes the gaps or mutes them.
-  const keptRanges = sequence.clips.map((clip) => {
+  const exportSequence = buildExportSequence(editor.document, sequenceMode);
+  const keptRanges = exportSequence.clips.map((clip) => {
     return { start: clip.sourceStart, end: clip.sourceEnd };
   });
   return (
@@ -154,11 +156,11 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             <ExportMenu
               mediaId={media.id}
               hasVideo={media.info.video !== null}
-              mode={sequence.mode}
+              mode={exportSequence.mode}
               kept={keptRanges}
               readTimeline={(editorRate) => {
                 const options = { sourceFrames: totalFrames, editorRate };
-                return toNleTimeline(media, sequence, options);
+                return toNleTimeline(media, exportSequence, options);
               }}
             />
           }

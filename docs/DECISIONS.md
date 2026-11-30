@@ -568,3 +568,9 @@ touch, hidden on iPhone) and a mute icon on the track header, filled green like 
 `M` text button (unclear to anyone new to editors and DAWs), mute on both the transport and the track (two identical
 speaker buttons), and red or amber for mute (red already means "silence to remove"; amber left for a later talk).
 Mute isn't remembered across reloads; volume and speed are.
+
+**Exports remove the silences even without Cut.** An export made before pressing Cut applies the regions marked
+remove (cut out, or muted with Leave gaps); after a Cut it exports the cut sequence as it is. Considered: exporting
+the timeline as shown (the whole file until Cut is pressed) and a prompt asking to cut first. Why: playback already
+skips the silences, so a file coming back unchanged looks like the app failed; a prompt is one more step for the
+same answer.

@@ -228,6 +228,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
 
 **Timeline and history** (`lib/timeline`, `lib/history`)
+- `lib/timeline/buildExportSequence.ts` — What exports use: the cut sequence, or before a cut, the regions marked remove applied as if cut.
 - `lib/timeline/buildSequence.ts` — The timeline's clock: the file before a cut, clips back to back (ripple) or in place (gaps) after.
 - `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.

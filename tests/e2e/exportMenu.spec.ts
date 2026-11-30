@@ -118,3 +118,23 @@ test("a video file keeps its own rate, with no choice", async ({ page }) => {
   await expect(page.getByRole("menuitem", { name: /^Frame rate/ }))
     .toHaveCount(0);
 });
+
+// Playback skips the silences, so an export made without pressing Cut must
+// remove them too, or the file would come back unchanged.
+test("an export without Cut still removes the silences", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  const exportWav = async () => {
+    await page.getByRole("button", { name: "Export" }).click();
+    const sent = page.waitForRequest(/\/exports$/);
+    await page.getByRole("menuitem", { name: /^WAV/ }).click();
+    return (await sent).postDataJSON();
+  };
+  const ripple = await exportWav();
+  expect(ripple.mode).toBe("ripple");
+  expect(ripple.kept.length).toBeGreaterThan(1);
+  await expect(page.getByRole("button", { name: "Export" })).toBeVisible();
+  await page.getByRole("button", { name: "Leave gaps" }).click();
+  const gaps = await exportWav();
+  expect(gaps.mode).toBe("gaps");
+  expect(gaps.kept).toEqual(ripple.kept);
+});
