@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type DragEvent, type FC } from "react";
 import { Upload } from "lucide-react";
 import ProgressBar from "@/components/ui/ProgressBar";
+import StepNumber from "@/components/ui/StepNumber";
 import type { UploadState } from "./useMediaUpload";
 
 type DropZoneProps = {
@@ -15,6 +16,7 @@ type ChooseFileProps = { onFile: (file: File) => void };
 type UploadingNoticeProps = {
   fileName: string;
   progress: number;
+  isStepped: boolean;
   onCancel: () => void;
 };
 
@@ -59,13 +61,23 @@ const DropPrompt: FC<DropPromptProps> = ({ state, onFile }) => (
 const UploadingNotice: FC<UploadingNoticeProps> = ({
   fileName,
   progress,
+  isStepped,
   onCancel,
 }) => (
   <>
     <p className="max-w-full truncate font-medium text-foreground">
-      Uploading {fileName}
+      {isStepped && <StepNumber step={1} />}
+      Uploading {fileName}…
     </p>
-    <ProgressBar label="Upload progress" fraction={progress} />
+    <ProgressBar
+      label="Upload progress"
+      fraction={isStepped ? progress / 2 : progress}
+    />
+    {isStepped && (
+      <p className="text-xs text-muted-foreground">
+        This browser can’t play this video, so a playback copy follows.
+      </p>
+    )}
     <button type="button" onClick={onCancel} className={cancelClassName}>
       Cancel
     </button>

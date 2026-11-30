@@ -81,5 +81,5 @@ const usePlaybackCopy = (mediaId: string, isNeeded: boolean): PlaybackCopy => {
   return { status: isNeeded ? status : null, cancel, retry };
 };
 
-export type { CopyStatus };
+export type { CopyStatus, PlaybackCopy };
 export default usePlaybackCopy;

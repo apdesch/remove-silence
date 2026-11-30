@@ -214,7 +214,10 @@ flowchart LR
 
 Some uploads load without an error yet show no picture (ProRes in Chrome), so the stage asks before playback and
 watches during it. Unplayable video gets a playback copy automatically (PLAN §5); detection and export always read the
-original.
+original. `useMediaPlayback` runs in `MediaLoader`, in front of the workspace: while a copy runs, the upload's screen
+stays with its notice in the same place, and the workspace opens all at once when the copy is done (or failed, so Try
+again, detection and export are reachable). The viewer reads the same result through `MediaPlaybackContext`; an
+element that overrules the check after opening shows the copy notice in the viewer instead.
 
 ```mermaid
 flowchart LR
@@ -223,8 +226,8 @@ flowchart LR
   Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
   Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
   Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
-  Unplayable -- "queued, running" --> Progress["PlaybackCopyMessage<br/>Making a playback copy<br/>progress bar, Cancel"]
-  Unplayable -- "failed, canceled" --> Retry["The playback copy couldn’t be made.<br/>Try again"]
+  Unplayable -- "queued, running" --> Progress["MediaLoader keeps the upload's screen<br/>2/2 Making a playback copy…<br/>one bar from 50%, Cancel"]
+  Unplayable -- "failed, canceled" --> Retry["workspace opens; the viewer says<br/>The playback copy couldn’t be made.<br/>Try again"]
   Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
   Swap --> Element
 ```

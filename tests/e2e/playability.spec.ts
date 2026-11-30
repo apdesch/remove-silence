@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import fixturePath from "../../scripts/fixturePath";
 import openFixture from "./openFixture";
 
 const readVideoWidth = (page: Page) => {
@@ -18,25 +19,40 @@ test("a ProRes upload plays from a playback copy", async ({ page }) => {
   await expect(page.getByText("Making a playback copy")).toHaveCount(0);
 });
 
-test("the stage shows the copy's progress", async ({ page }) => {
+// The header shows the file only once the copy is done, so these start the
+// upload themselves instead of waiting for it (openFixture does).
+const chooseProRes = async (page: Page) => {
+  await page.goto("/");
+  await page.getByLabel("Choose file").setInputFiles(
+    fixturePath("prores-hq.mov"),
+  );
+};
+
+test("the copy's progress shows where the upload's did", async ({
+  page,
+}) => {
   await page.route("**/playback-copy/status", (route) => {
     return route.fulfill({ json: { state: "running", progress: 0.42 } });
   });
   await page.route("**/playback-copy", (route) => {
     return route.fulfill({ json: { state: "running", progress: 0.42 } });
   });
-  await openFixture(page, { name: "prores-hq.mov" });
+  await chooseProRes(page);
   const message = page.getByRole("status").filter({
     hasText: "Making a playback copy",
   });
   const bar = message.getByRole("progressbar", {
     name: "Playback copy progress",
   });
-  await expect(bar).toHaveAttribute("aria-valuenow", "42");
+  // The upload was step 1 of 2, so the copy's 42% is 71% of the whole.
+  await expect(bar).toHaveAttribute("aria-valuenow", "71");
   await expect(message).toContainText(
     "This browser can’t play ProRes 422 HQ video.",
   );
   await expect(message.getByRole("button", { name: "Cancel" })).toBeVisible();
+  // The workspace waits for the copy: nothing else has opened yet.
+  await expect(page.getByText("The timeline appears here.")).toBeVisible();
+  await expect(page.getByText("No file open")).toBeVisible();
 });
 
 test("a failed copy offers Try again", async ({ page }) => {
@@ -61,4 +77,40 @@ test("an H.264 upload plays with no message", async ({ page }) => {
   await expect(page.getByText("This browser can’t play")).toHaveCount(0);
   const source = await page.locator("video").getAttribute("src");
   expect(source).not.toContain("playback-copy");
+});
+
+const holdUpload = (page: Page) => {
+  return page.route("**/api/media", () => new Promise(() => undefined));
+};
+
+test("a file this browser can't play uploads as step 1 of 2", async ({
+  page,
+}) => {
+  await holdUpload(page);
+  await page.goto("/");
+  const chooser = page.getByLabel("Choose file");
+  await chooser.setInputFiles(fixturePath("prores-hq.mov"));
+  await expect(page.getByText("1/2 Uploading prores-hq.mov…"))
+    .toBeVisible();
+});
+
+test("a file this browser plays uploads with no step number", async ({
+  page,
+}) => {
+  await holdUpload(page);
+  await page.goto("/");
+  const chooser = page.getByLabel("Choose file");
+  await chooser.setInputFiles(fixturePath("tone-silence.mp4"));
+  await expect(page.getByText("Uploading tone-silence.mp4…", { exact: true }))
+    .toBeVisible();
+});
+
+test("the playback copy is step 2 after a stepped upload", async ({
+  page,
+}) => {
+  await page.route("**/playback-copy**", (route) => {
+    return route.fulfill({ json: { state: "running", progress: 0.42 } });
+  });
+  await chooseProRes(page);
+  await expect(page.getByText("2/2 Making a playback copy…")).toBeVisible();
 });

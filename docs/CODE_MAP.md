@@ -36,6 +36,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shell**
 - `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
+- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: drop zone, upload and playback copy.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
 - `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
@@ -46,6 +47,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Editor**
 - `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
+- `components/editor/MediaLoader.tsx` — Keeps the upload's screen while the playback copy is made, then opens the workspace.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useHistoryLog.ts` — Development only: logs each undo snapshot, the whole stack and the index.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
@@ -55,7 +57,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Media and analysis**
 - `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress, Cancel and errors.
-- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
+- `components/media/checkLocalPlayback.ts` — Before uploading, whether this browser can play the picked video, from its header.
+- `components/media/UploadStepsContext.ts` — Whether the open file's upload was step 1 of 2, so the playback copy shows as step 2.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether it's step 1 of 2); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
 
@@ -79,6 +83,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
+- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
+- `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — The volume slider by the transport, or a speaker that opens it on touch screens.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
@@ -196,6 +202,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
+- `components/ui/StepNumber.tsx` — The light `1/2` or `2/2` before an upload or playback copy title.
 - `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labeled progress bar that never shows a broken percentage.

@@ -220,7 +220,8 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(settings): fold the theme list into one Theme select`
   - The Settings menu's Theme section takes too much room: one row, `Theme  [Default ▾]`, opening the themes as a
     submenu or select, like the other one-line settings.
-- `feat(ui): number the upload and playback copy as steps`
+- `feat(ui): number the upload and playback copy as steps` (done: the browser checks the picked file first, one bar
+  runs across both steps, and the workspace waits for the copy)
   - `1/2 Uploading interview.mov…`, then `2/2 Making a playback copy…`, when a copy follows; a file the browser plays
     shows plain `Uploading…`. The copy already shares the upload notice's look. To decide then: whether a copy is
     needed is only known once the server has probed the file, after the upload, so step 1 needs an early guess (the

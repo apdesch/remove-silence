@@ -242,10 +242,21 @@ Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", 
 **Proxy progress.** Shown when ffmpeg can read a file but this browser can't play it. The proxy is made
 automatically, with no prompt to confirm. "Proxy" is the word editors already use; the line explains it for
 everyone else.
-- In the stage, while it runs, in the upload notice's style: the title `Making a playback copy`, the progress bar with
-  its percent, one short line `This browser can't play ProRes 422 HQ video.` and `Cancel`.
-- The timeline, waveform and detection are usable while it runs; only the picture waits. When done the video
-  appears in place; no success toast.
+- In the stage, while it runs, in the upload notice's style: the title `Making a playback copy…`, the progress bar
+  with its percent, one short line `This browser can't play ProRes 422 HQ video.` and `Cancel`.
+- **Steps.** When a copy will follow, the upload and the copy count as two steps: `1/2 Uploading interview.mov…`,
+  then `2/2 Making a playback copy…`, the number in a lighter weight. The stepped upload notice has a line under its
+  bar, `This browser can't play this video, so a playback copy follows.`, matching the copy notice's line, so the
+  bar doesn't move between the steps. One progress bar runs across both: the upload
+  fills its first half and the copy its second, with no break between them, and the percent counts the whole load. The viewer keeps the upload notice's look, the panel's color with the dashed edge, until the video is
+  ready; only then does it turn black. Whether a copy will follow is guessed before
+  the upload starts by opening the picked file in a hidden video element (only its header is read, from this
+  computer). Audio files and video the browser plays show plain `Uploading interview.mov…`. The server's check after
+  the upload still decides; if it makes a copy after a plain upload, the copy shows without a number, so the count
+  is never wrong.
+- While it runs, the upload's screen stays as it was, with the notice in the same place; the header, transport,
+  timeline and detection open all at once when the copy is done, with no success toast. If it fails or is canceled,
+  the workspace opens and the viewer offers `Try again`.
 - If canceled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
   `Try again`. Detection and export still work.
 
