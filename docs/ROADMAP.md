@@ -198,20 +198,6 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     than Resolve's. Shares the Resolve writer where the versions overlap; the exact version is confirmed by importing
     into the app (nle-formats skill).
 
-### After Fri — Optional BRAW and R3D support
-Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
-`braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
-before uploading, lazily, cached in memory per format, with a Re-check; other files never run the check. Missing tool:
-a not-supported view with Re-check and Choose another file. Audio decodes through the tool at upload; video frames
-pipe from the tool into ffmpeg only for playback copies and media exports (no mezzanine). Tool paths must be
-absolute executables; arguments hold only server-made paths, never the user's file name.
-- `docs: plan optional BRAW and R3D support` (PLAN §5 step 4, DESIGN_SPEC §10 states, DECISIONS)
-- `feat(server): find BRAW and RED tools lazily, cached, with re-check`
-- `feat(upload): check BRAW and R3D support before uploading`
-- `feat(media): read BRAW and R3D through their tools at upload` (exact frame counts pinned by tests)
-- `feat(media): decode BRAW and R3D frames for playback copies and media exports`
-- `docs(readme): set up the optional BRAW and RED tools`
-
 ### Mon (overflow) — AI detection and polish
 - `fix(audio): play scrub and reverse audio on iPhone` (from the iPhone test: scrub audio is silent). If silent
   mode is the cause, set `navigator.audioSession.type = "playback"`; otherwise unlock audio on the first touch.
@@ -341,6 +327,20 @@ every change merged through a reviewed pull request.
 ---
 
 ## Phase 2 backlog
+
+**Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
+Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
+`braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
+before uploading, lazily, cached in memory per format, with a Re-check; other files never run the check. Missing tool:
+a not-supported view with Re-check and Choose another file. Audio decodes through the tool at upload; video frames
+pipe from the tool into ffmpeg only for playback copies and media exports (no mezzanine). Tool paths must be
+absolute executables; arguments hold only server-made paths, never the user's file name.
+- `docs: plan optional BRAW and R3D support` (PLAN §5 step 4, DESIGN_SPEC §10 states, DECISIONS)
+- `feat(server): find BRAW and RED tools lazily, cached, with re-check`
+- `feat(upload): check BRAW and R3D support before uploading`
+- `feat(media): read BRAW and R3D through their tools at upload` (exact frame counts pinned by tests)
+- `feat(media): decode BRAW and R3D frames for playback copies and media exports`
+- `docs(readme): set up the optional BRAW and RED tools`
 
 Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
 cap simultaneous ffmpeg processes (Sprint 2 security review, low) · reverse video (WebCodecs) from the playback copy;
