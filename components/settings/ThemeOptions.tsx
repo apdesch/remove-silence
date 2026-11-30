@@ -28,7 +28,7 @@ const ThemeSwatches: FC<ThemeSwatchesProps> = ({ theme }) => (
 const triggerClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none select-none data-[highlighted]:bg-muted data-[state=open]:bg-muted pointer-coarse:h-11";
 const contentClassName = "z-50 min-w-48 rounded-lg border border-border bg-card p-1 text-foreground shadow-md";
 
-// One row, "Theme  Default ›", opening the themes beside the menu, so the
+// One row, "Theme  Default ● ● ● ›", opening the themes beside the menu, so the
 // Settings menu stays short.
 const ThemeOptions: FC = () => {
   const { themeId, setThemeId } = useTheme();
@@ -38,8 +38,8 @@ const ThemeOptions: FC = () => {
       <DropdownMenu.SubTrigger className={triggerClassName}>
         Theme
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          {current && <ThemeSwatches theme={current} />}
           {current?.label}
+          {current && <ThemeSwatches theme={current} />}
           <ChevronRight className="size-3.5" aria-hidden />
         </span>
       </DropdownMenu.SubTrigger>

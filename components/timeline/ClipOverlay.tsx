@@ -11,7 +11,7 @@ type ClipOverlayProps = {
   onSelect: (clip: FrameRange) => void;
 };
 
-const clipClassName = "absolute top-[22px] bottom-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const clipClassName = "absolute top-[22px] bottom-0 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const ClipOverlay: FC<ClipOverlayProps> = ({
   clip,

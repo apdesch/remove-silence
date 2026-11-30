@@ -241,7 +241,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `fix(export): remove the silences even when Cut wasn't pressed`
   - Reported by the user: someone who sees silences skipped and exports without pressing Cut gets the file back
     unchanged and thinks the app is broken. Exports now apply the regions marked remove (muted with Leave gaps).
-- `fix(timeline): thin silence borders until a region is selected`
+- `fix(ui): square, 1 px region edges; theme swatches after the name` (done)
   - The red silence regions draw a 2 px border on both edges all the time, which reads heavy across a long file.
     Unselected regions get a hairline (1 px) edge; the selected region keeps the 2 px border (and its trim handles),
     so the selection stands out.

@@ -48,7 +48,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
 2. **Theme**: one of 10 palette families, each with a light and a dark variant:
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
-   In the Settings menu it's one row, `Theme  Default ›` with the current theme's swatches, opening the list beside it.
+   In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it.
 3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
@@ -79,6 +79,9 @@ Rules:
 - 4 px grid. Panel padding 16–20 px (12 px on mobile). Gaps between controls 8 / 12 / 16 px.
 - Radius: 6 px for inputs and small buttons, 8–10 px for buttons and cards, 12 px for app frames, 16 px for top corners of mobile sheets.
 - Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
+- Nothing shifts unless the person expects it (opening a panel or a list): a value that changes length goes after
+  fixed parts, never before them, and controls keep their place whatever they show.
+- Timeline regions and clips have square corners and 1 px edges; only the selected one gets the 2 px outline.
 
 ## 6. Icons
 

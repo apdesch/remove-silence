@@ -21,9 +21,9 @@ type RegionOverlayProps = {
 };
 
 const boxClassName = "absolute top-[22px] bottom-0";
-const regionClassName = "absolute inset-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const removeClassName = "border-x-2 border-silence bg-silence-background hover:bg-silence/25";
-const keepClassName = "border-2 border-dashed border-kept-border hover:bg-muted/40";
+const regionClassName = "absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const removeClassName = "border-x border-silence bg-silence-background hover:bg-silence/25";
+const keepClassName = "border border-dashed border-kept-border hover:bg-muted/40";
 const stateClassNames = { remove: removeClassName, keep: keepClassName };
 const outcomes = { remove: "will be removed", keep: "will be kept" };
 
