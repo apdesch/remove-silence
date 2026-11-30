@@ -41,7 +41,7 @@ const VideoStage: FC<VideoStageProps> = ({
 }) => {
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
-  const { isPlaying, togglePlay, stepFrames, seekTo } = playback;
+  const { isPlaying, togglePlay, seekTo } = playback;
   const video = media.info.video;
   const isAudioOnly = video === null;
   const { playability, markUnplayable } = usePlayability(video);
@@ -107,7 +107,6 @@ const VideoStage: FC<VideoStageProps> = ({
         onSeek={seekTo}
         isPlaying={isPlaying}
         onTogglePlay={togglePlay}
-        onStepFrames={stepFrames}
       />
     </div>
   );

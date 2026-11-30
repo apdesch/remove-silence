@@ -47,10 +47,16 @@ test("the waveform answers the keyboard", async ({ page }) => {
 test("an audio-only file steps in hundredths", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.wav" });
   await expect(currentTimecode(page)).toHaveText("0:00:00.00");
-  await page.getByRole("button", { name: "Forward one frame" }).click();
+  await page.keyboard.press("ArrowRight");
   await expect(currentTimecode(page)).toHaveText("0:00:00.01");
-  await page.getByRole("button", { name: "Back one frame" }).click();
+  await page.keyboard.press("ArrowLeft");
   await expect(currentTimecode(page)).toHaveText("0:00:00.00");
+});
+
+test("there are no frame-step buttons; ←/→ step frames", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.wav" });
+  const step = page.getByRole("button", { name: /one frame/ });
+  await expect(step).toHaveCount(0);
 });
 
 test("play moves the timecode and turns into pause", async ({ page }) => {
