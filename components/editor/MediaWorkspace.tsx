@@ -5,6 +5,7 @@ import useAnalysis from "@/components/analysis/useAnalysis";
 import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import ExportMenu from "@/components/export/ExportMenu";
+import toNleTimeline from "@/lib/export/nle/toNleTimeline";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
@@ -155,6 +156,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               hasVideo={media.info.video !== null}
               mode={sequence.mode}
               kept={keptRanges}
+              readTimeline={() => {
+                return toNleTimeline(media, sequence, totalFrames);
+              }}
             />
           }
         />

@@ -60,8 +60,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
 
 **Export**
-- `components/export/ExportMenu.tsx` — The header's Export menu: video and audio formats, each with a short hint.
+- `components/export/ExportMenu.tsx` — The header's Export menu: video and audio formats with short hints, and editors by name.
 - `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels.
+- `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.
 - `components/export/ExportProgress.tsx` — "Exporting MP4… 42%" with Cancel, or the failure with Try again, in the Export button's place.
 
 **Player**
@@ -307,6 +308,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
 - `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
+- `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
+- `lib/export/nle/writeEdl.ts` — A CMX3600 EDL: one cut event per kept clip, with legal reel names and drop-frame timecode.
 - `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
 - `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".
 - `lib/export/readProgressSeconds.ts` — The seconds written so far, from a chunk of ffmpeg's progress output.

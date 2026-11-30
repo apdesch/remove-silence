@@ -521,3 +521,11 @@ player: forward through the browser's `preservesPitch`, reverse through overlap-
 Tape-style pitch (Settings, off by default) brings back the raised, NLE-like sound. Considered: keeping tape pitch as
 the default (most NLEs do) and a library time-stretcher (a dependency for what about 30 lines do well for speech).
 Why: most people expect a video player's speed-up; chipmunk voices read as broken.
+
+**Editor exports are written in the page, one shared description.** `toNleTimeline` turns the sequence into frames
+and timecode once, and each editor's writer is a pure function of it, saved with a Blob download. The EDL uses the
+file's base name as the reel (CMX3600's 8 characters of A–Z, 0–9 and _), `AA/V` for video with stereo (`B` with one
+channel, `AA`/`A` for audio only), and `* FROM CLIP NAME` and `* SOURCE FILE` comments so editors can find the
+media. Considered: a server route per format (the server adds nothing: no ffmpeg, no file) and the reel `AX`. Why:
+fewer moving parts, and Avid matches media by reel. The browser can't know the original's folder, so editors relink
+once by name.

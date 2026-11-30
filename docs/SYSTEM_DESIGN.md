@@ -670,6 +670,16 @@ streams it as an attachment, and deleting the upload or the stale-file sweep rem
 sends the ripple's kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
 file when it's done, and Cancel drops the stream.
 
+### Editor exports
+
+Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the
+edit once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in,
+source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
+starts at the file's own start timecode. Each writer is a pure function from that description to a file:
+`writeEdl` (Avid Media Composer) so far, with the Premiere, Resolve, Final Cut Pro and OpenTimelineIO writers to come.
+Editors open the file and find the media by name; the browser never sees the original's folder, so the editor asks
+to relink it once.
+
 ### Seeking with byte ranges
 
 `lib/media/parseByteRange.ts` · `parseByteRange`

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import openFixture from "./openFixture";
 
@@ -27,4 +28,17 @@ test("choosing a format downloads the cut file", async ({ page }) => {
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("tone-silence-cut.wav");
   await expect(page.getByRole("button", { name: "Export" })).toBeVisible();
+});
+
+test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Avid Media Composer" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("tone-silence-cut.edl");
+  const path = await download.path();
+  const edl = readFileSync(path, "utf8");
+  expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: NON-DROP FRAME\n/);
+  expect(edl).toContain("* FROM CLIP NAME: tone-silence.wav");
 });

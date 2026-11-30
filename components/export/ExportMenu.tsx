@@ -8,7 +8,10 @@ import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
+import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
+import writeEdl from "@/lib/export/nle/writeEdl";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
+import downloadText from "./downloadText";
 import ExportProgress from "./ExportProgress";
 import useMediaExport from "./useMediaExport";
 
@@ -17,6 +20,13 @@ type ExportMenuProps = {
   hasVideo: boolean;
   mode: SequenceMode;
   kept: readonly FrameRange[];
+  // Built when chosen, from the timeline as it is then.
+  readTimeline: () => NleTimeline;
+};
+type EditorOption = {
+  label: string;
+  extension: string;
+  write: (timeline: NleTimeline) => string;
 };
 type FormatOption = { format: MediaFormat; label: string; hint: string };
 
@@ -36,6 +46,16 @@ const audioFormats: readonly FormatOption[] = [
   { format: "ogg", label: "Ogg", hint: "Smaller file" },
 ];
 
+// No file types here: each editor gets the format it imports best.
+const editorFormats: readonly EditorOption[] = [
+  { label: "Avid Media Composer", extension: "edl", write: writeEdl },
+];
+
+const saveForEditor = (option: EditorOption, timeline: NleTimeline) => {
+  const fileName = `${timeline.name}-cut.${option.extension}`;
+  downloadText(fileName, option.write(timeline), "text/plain");
+};
+
 const triggerClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
 const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-sm px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
@@ -44,6 +64,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
   hasVideo,
   mode,
   kept,
+  readTimeline,
 }) => {
   const { state, start, cancel, dismiss } = useMediaExport(mediaId);
   if (state.status !== "idle") {
@@ -87,6 +108,17 @@ const ExportMenu: FC<ExportMenuProps> = ({
         )}
         <DropdownMenuLabel>Export audio</DropdownMenuLabel>
         {audioFormats.map(renderItem)}
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Export to editor</DropdownMenuLabel>
+        {editorFormats.map((option) => (
+          <DropdownMenu.Item
+            key={option.label}
+            className={itemClassName}
+            onSelect={() => saveForEditor(option, readTimeline())}
+          >
+            {option.label}
+          </DropdownMenu.Item>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu.Root>
   );
