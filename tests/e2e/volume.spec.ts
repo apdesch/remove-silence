@@ -56,3 +56,14 @@ test("a phone shows no volume control; mute is on the track", async ({
   await expect(page.getByRole("button", { name: "Volume" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Mute track" })).toBeVisible();
 });
+
+test("the speaker shows muted when the volume is at 0", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  const mute = page.getByRole("button", { name: "Mute track" });
+  await expect(mute.locator(".lucide-volume-x")).toHaveCount(0);
+  const slider = await volumeSlider(page);
+  await slider.fill("0");
+  await expect(mute.locator(".lucide-volume-x")).toHaveCount(1);
+  // Only mute presses it; the volume slider still controls the level.
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+});

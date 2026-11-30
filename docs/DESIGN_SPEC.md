@@ -174,8 +174,10 @@ One scale for every toolbar, so controls line up and nothing touches:
   have volume buttons and no room in the row, and on iPhone and iPad Safari, which ignore a media element's volume.
   Applies to the video element and the tape (scrub and reverse).
 - **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track`, also
-  the M key). Muted, it crosses out and fills with the primary color like every pressed toggle; the name stays the
-  same and its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts silent without a reason on screen.
+  the M key). Muted, it crosses out and fills with the primary color like every pressed toggle; with the volume
+  slider at 0 it crosses out too, unfilled, and so does the touch-screen volume speaker; the name stays the same and
+  its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts
+  silent without a reason on screen.
 - Below `lg` the stepper shows `‹ 1/2 ›` so the row and the timecode fit on a tablet. On phones the transport takes
   two rows: Play · Loop · Speed · timecode, then Skip silences · stepper.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep

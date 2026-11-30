@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Volume2 } from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
@@ -34,6 +34,7 @@ const VolumeSlider: FC<VolumeSliderProps> = ({ className }) => {
 // track header's speaker does.
 const VolumeControl: FC = () => {
   const canSetVolume = useCanSetVolume();
+  const { volume } = usePlaybackSettings().settings;
   if (!canSetVolume) return null;
   return (
     <span className="contents max-sm:hidden">
@@ -42,7 +43,8 @@ const VolumeControl: FC = () => {
         <span className="contents pointer-fine:hidden">
           <Popover.Trigger asChild>
             <IconButton label="Volume">
-              <Volume2 className="size-4" />
+              {volume === 0 && <VolumeX className="size-4" />}
+              {volume > 0 && <Volume2 className="size-4" />}
             </IconButton>
           </Popover.Trigger>
         </span>
