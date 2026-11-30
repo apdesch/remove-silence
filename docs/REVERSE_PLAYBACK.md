@@ -94,8 +94,8 @@ The snippet length is one constant (`snippetMilliseconds`) so it can be tuned by
 | Input | Who plays | Rate |
 |---|---|---|
 | Space, L once | `<video>` | 1× |
-| L again (each press) | `<video>` (`playbackRate`; `preservesPitch = false`, so it sounds like fast tape) | 1.25×, 1.5×, 2×, 3×, 4× |
-| J once, then again | tape | −1×, then −1.25×, −1.5×, −2×, −3×, −4× |
+| L again (each press) | `<video>` (`playbackRate`, pitch kept by the browser; with Tape-style pitch, `preservesPitch = false`) | 1.25×, 1.5×, 1.75×, 2×, 3×, 4× |
+| J once, then again | tape | −1×, then −1.25×, −1.5×, −1.75×, −2×, −3×, −4×; faster than 1× at normal pitch through grains (§13), or raised like tape with Tape-style pitch |
 | Dragging the playhead or ruler (Scrub audio on) | a second tape | ±1× snippets (§5) |
 | K, or releasing the drag | stops; the position is kept | 0 |
 
@@ -226,10 +226,20 @@ Built so far: steps 1–10.
 
 ## 12. Decisions for you
 
-1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with pitch not preserved, so it sounds like fast tape,
-   as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
+1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with its pitch kept by the browser, like a
+   video player; Tape-style pitch (Settings, off) turns that off so it sounds like fast tape, as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
 3. **The scrub audio is decoded on first use**, not at upload, so uploads stay as fast as now. The first J or drag on a
    long video waits a few seconds while it's decoded (with a short "Preparing audio…" status).
+
+## 13. Normal pitch at speed (grains)
+
+Faster than 1×, the tape keeps the pitch by overlap-adding grains instead of reading the source faster. A grain is
+2,048 output samples; a new one starts every 1,024 (half a grain), so two always overlap. Each grain reads the
+source at 1× in the playing direction, starting where the tape's position has reached at the faster rate, and is
+shaped by a Hann window, $w(x) = \tfrac{1}{2} - \tfrac{1}{2}\cos 2\pi x$; at half-grain overlap the two windows add
+up to exactly 1, so the level stays even. The tape's position (and so the clock, the playhead and the handover) still
+moves at the full rate. At exactly 1× the tape reads directly, so handovers stay sample-exact. Tape-style pitch
+(Settings, off by default) reads the source faster instead, as before.

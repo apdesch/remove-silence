@@ -223,8 +223,6 @@ absolute executables; arguments hold only server-made paths, never the user's fi
     whether the silence stepper (on a second line on phones today) fits beside play.
   - A playback speed button: `1×`, opening 0.5× to 2× in quarter steps; forward playback keeps its pitch, and J/L
     presses start from the chosen speed.
-  - J/L in quarter steps: 1, 1.25, 1.5, 1.75, 2× instead of 1, 1.25, 1.5, 2, 3, 4×, since speech turns chipmunk too
-    soon. To decide: stop at 2×, or add bigger steps after it for skimming.
   - Slow shuttle with Shift+J and Shift+L at 0.5×, below the J/L ladder. To decide: whether holding K while tapping
     J or L also plays slowly, and whether repeated Shift presses step down to 0.25×.
   - Mute and volume: an `M` toggle on the track header and a volume slider by the transport, for playback only

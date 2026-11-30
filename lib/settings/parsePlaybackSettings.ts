@@ -11,6 +11,7 @@ const settingsSchema = z.object({
   skipSilences: z.boolean().catch(defaults.skipSilences),
   loop: z.boolean().catch(defaults.loop),
   scrubAudio: z.boolean().catch(defaults.scrubAudio),
+  tapePitch: z.boolean().catch(defaults.tapePitch),
 });
 
 const readJson = (stored: string) => {

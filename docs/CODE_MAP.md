@@ -219,7 +219,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Analysis worker** (`lib/analysis`, `workers/`)
 - `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
-- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`.
+- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`, mixing grains for normal pitch at speed.
 - `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
 - `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
@@ -285,7 +285,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number maths.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
-- `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
+- `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, grains, and whether it's done.
+- `lib/tape/advanceGrains.ts` — Moves the normal-pitch grains one block on, starting a new one each hop where the tape has reached.
+- `lib/tape/grainHop.ts` — Output samples between grain starts (1,024, half a grain).
 - `lib/tape/nextShuttleRate.ts` — J and L speeds: 1× from still or the other way, doubling up to 4×.
 - `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
 - `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.

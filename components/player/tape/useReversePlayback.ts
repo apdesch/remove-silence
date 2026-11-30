@@ -16,6 +16,7 @@ import type { Tape } from "./createTape";
 import createTapeClock, { type TapeClock } from "./createTapeClock";
 import useReverseJumps from "./useReverseJumps";
 import useReverseVideo from "./useReverseVideo";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useTape from "./useTape";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
@@ -111,17 +112,26 @@ const useReversePicture = (setup: ReverseSetup, clock: TapeClock) => {
   return canvasRef;
 };
 
+// The reversing tape, playing at normal pitch unless Tape-style pitch is
+// on, and handing back where it stops.
+const useReverseTape = (setup: ReverseSetup, clock: TapeClock) => {
+  const { mediaRef, mediaId, rate } = setup;
+  const { settings } = usePlaybackSettings();
+  return useTape({
+    mediaId,
+    clock,
+    isTapePitch: settings.tapePitch,
+    onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
+  });
+};
+
 // J hands playback to the tape at the middle sample of the frame on
 // screen; stopping hands it back at the middle of the frame the tape
 // stopped in, so the timecode never jumps at a handover.
 const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
-  const { mediaRef, mediaId, rate } = setup;
+  const { mediaRef, rate } = setup;
   const [clock] = useState(() => createTapeClock(rate));
-  const tape = useTape({
-    mediaId,
-    clock,
-    onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
-  });
+  const tape = useReverseTape(setup, clock);
   const reverse = () => shuttleBack({ mediaRef, tape, rate });
   const stopReverse = () => stopTape(tape);
   useTapeRules(setup, clock, tape);

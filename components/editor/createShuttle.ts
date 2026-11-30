@@ -10,14 +10,19 @@ type ShuttleSetup = Readonly<{
   mediaRef: MediaRef;
   playback: Playback;
   reversePlayback: ReversePlayback;
+  isTapePitch?: boolean;
 }>;
 
-// Forward speeds stay on the media element; past 1× the pitch isn't kept,
-// so it sounds like fast tape, as in NLEs.
-const playForwardAt = (mediaRef: MediaRef, rate: number) => {
+// Forward speeds stay on the media element, which keeps the pitch like a
+// video player; with Tape-style pitch it sounds like fast tape instead.
+const playForwardAt = (
+  mediaRef: MediaRef,
+  rate: number,
+  isTapePitch: boolean,
+) => {
   const media = mediaRef.current;
   if (!media) return;
-  media.preservesPitch = rate === 1;
+  media.preservesPitch = !isTapePitch || rate === 1;
   media.playbackRate = rate;
   void media.play().catch(() => null);
 };
@@ -42,7 +47,8 @@ const createShuttle = (setup: ShuttleSetup) => {
   return {
     reverse,
     forward: () => void stopReverse().then((wasReversing) => {
-      playForwardAt(mediaRef, forwardRate(mediaRef, wasReversing));
+      const rate = forwardRate(mediaRef, wasReversing);
+      playForwardAt(mediaRef, rate, setup.isTapePitch ?? false);
     }),
     stop: () => {
       mediaRef.current?.pause();

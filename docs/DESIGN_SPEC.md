@@ -48,7 +48,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
 2. **Theme**: one of 10 palette families, each with a light and a dark variant:
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
-3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on).
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:
@@ -244,7 +244,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | File | Ctrl+O | Open file |
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
-| | J / K / L | Shuttle reverse / stop / forward (each press again speeds up: 1.25×, 1.5×, 2×, 3×, 4×, as in Resolve). Reverse plays the audio genuinely backwards |
+| | J / K / L | Shuttle reverse / stop / forward (each press again speeds up in quarters to 2×, then 3× and 4×: 1.25×, 1.5×, 1.75×, 2×, 3×, 4×, at normal pitch like a video player; Tape-style pitch in Settings makes faster speeds raise the pitch instead). Reverse plays the audio genuinely backwards |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |

@@ -25,6 +25,8 @@ type WorkspaceShortcuts = Readonly<{
   onUndo: () => void;
   onRedo: () => void;
   onRippleDelete: () => void;
+  // From Settings; filled in here, so callers leave it out.
+  isTapePitch?: boolean;
 }>;
 type Actions = ReadonlyMap<ActionId, () => void>;
 
@@ -86,7 +88,10 @@ const useWorkspaceShortcuts = (shortcuts: WorkspaceShortcuts) => {
     if (shortcuts.isCut) return;
     saveSettings({ ...settings, skipSilences: !settings.skipSilences });
   };
-  const playbackActions = createPlaybackActions(shortcuts);
+  const playbackActions = createPlaybackActions({
+    ...shortcuts,
+    isTapePitch: settings.tapePitch,
+  });
   const editActions = createEditActions(shortcuts, toggleSkip);
   useShortcuts(({ action }) => {
     const run = playbackActions.get(action) ?? editActions.get(action);

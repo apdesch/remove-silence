@@ -511,3 +511,13 @@ length and silences the audio inside removed parts, split at exact sample edges.
 always rippled" rule. Considered: always rippling (the user's gapped exports came out cut) and `volume`'s time switch
 (acts on whole audio frames of about 1,024 samples, so the silence would start early or late). Why: a gapped file
 stays in sync with other cameras and audio, and its silences land on the exact samples detection marked.
+
+**J/L step in quarters up to 2×.** Each press goes 1, 1.25, 1.5, 1.75, 2, then 3 and 4×. Considered: stopping at 2×.
+Why: speech still turned chipmunk-like too soon with the 1.5 → 2× jump; quarter steps keep it clear for longer, and 3×
+and 4× stay for skimming long files. Replaces the 1.25 / 1.5 / 2 / 3 / 4× ladder above.
+
+**Shuttle speeds keep the pitch; tape-style pitch is a setting.** Faster J/L play at normal pitch, like a video
+player: forward through the browser's `preservesPitch`, reverse through overlap-added grains in the tape worklet.
+Tape-style pitch (Settings, off by default) brings back the raised, NLE-like sound. Considered: keeping tape pitch as
+the default (most NLEs do) and a library time-stretcher (a dependency for what about 30 lines do well for speech).
+Why: most people expect a video player's speed-up; chipmunk voices read as broken.

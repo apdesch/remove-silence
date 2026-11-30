@@ -30,6 +30,7 @@ type Starting = Readonly<{
   take: () => number | null;
 }>;
 type TapeParts = Readonly<{
+  readTapePitch: () => boolean;
   loader: ChunkLoader;
   playing: PlayState;
   connection: TapeConnection;
@@ -41,6 +42,7 @@ type TapeSetup = Readonly<{
   mediaId: string;
   onStopped: (position: number) => void;
   clock: TapeMotion;
+  readTapePitch: () => boolean;
 }>;
 
 const isMoving = (parts: TapeParts) => parts.playing.rate() !== null;
@@ -95,7 +97,8 @@ type Start = Readonly<{
 }>;
 
 const playFrom = (parts: TapeParts, port: MessagePort, start: Start) => {
-  port.postMessage({ type: "play", ...start });
+  const isTapePitch = parts.readTapePitch();
+  port.postMessage({ type: "play", ...start, isTapePitch });
   parts.playing.moving(start.rate);
   parts.clock.run(start.position, start.rate);
 };
@@ -153,6 +156,7 @@ const createParts = (setup: TapeSetup): TapeParts => {
     requests: createRequests(),
     starting: createStarting(),
     clock: setup.clock,
+    readTapePitch: setup.readTapePitch,
   };
   return parts;
 };

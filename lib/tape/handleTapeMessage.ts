@@ -1,3 +1,4 @@
+import type { TapeGrains } from "./advanceGrains";
 type TapeChunk = Readonly<{
   start: number;
   left: Float32Array;
@@ -15,12 +16,15 @@ type TapeState = Readonly<{
   chunks: ReadonlyMap<number, TapeChunk>;
   jump: TapeJump | null;
   isMuted: boolean;
+  isTapePitch: boolean;
+  grains: TapeGrains;
 }>;
 type TapePlay = Readonly<{
   type: "play";
   position: number;
   rate: number;
   totalSamples: number;
+  isTapePitch: boolean;
 }>;
 type TapeRequest =
   | Readonly<{ type: "load"; chunk: TapeChunk }>
@@ -66,24 +70,29 @@ const queueJump = (state: TapeState, request: TapePlay) => {
   });
 };
 
-// Play starts silent and fades in; stop fades out first, and the render
-// loop reports "stopped" once the fade is done.
+// Play starts silent and fades in.
+const startedPlaying = {
+  isPlaying: true,
+  isStopping: false,
+  isMuted: false,
+  gain: 0,
+};
+
+// Stop fades out first, and the render loop reports "stopped" once the
+// fade is done. The grains start where the tape does.
 const startPlaying = (state: TapeState, request: TapePlay) => {
   if (state.isPlaying && state.gain > 0) return queueJump(state, request);
-  const { position, rate, totalSamples } = request;
-  const playing = {
-    isPlaying: true,
-    isStopping: false,
-    isMuted: false,
-    gain: 0,
-  };
-  const motion = {
+  const { position, rate, totalSamples, isTapePitch } = request;
+  return quiet({
+    ...state,
+    ...startedPlaying,
     position,
     rate,
     targetRate: rate,
     totalSamples,
-  };
-  return quiet({ ...state, ...playing, ...motion });
+    isTapePitch,
+    grains: { current: position, previous: position, age: 0 },
+  });
 };
 
 const setRate = (state: TapeState, rate: number) => {

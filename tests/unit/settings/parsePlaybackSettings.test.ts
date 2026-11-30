@@ -8,6 +8,7 @@ const defaults = {
   skipSilences: false,
   loop: false,
   scrubAudio: true,
+  tapePitch: false,
 };
 
 describe("parsePlaybackSettings", () => {
@@ -23,6 +24,7 @@ describe("parsePlaybackSettings", () => {
       skipSilences: true,
       loop: true,
       scrubAudio: false,
+      tapePitch: true,
     };
     const stored = JSON.stringify(settings);
     expect(parsePlaybackSettings(stored)).toEqual(settings);
