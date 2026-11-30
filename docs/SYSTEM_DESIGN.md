@@ -58,7 +58,7 @@ flowchart TB
     Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
     CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
-    Export["POST /api/export"]:::planned
+    Export["POST /api/media/:id/exports<br/>GET …/exports/:exportId/progress (stream)<br/>GET, DELETE …/exports/:exportId"]
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
     Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Copy & CopyStatus & Delete & Export
   end
@@ -78,7 +78,8 @@ flowchart TB
   Copy -- "transcode" --> Ffmpeg
   Copy --> Temp
   Delete --> Temp
-  Export -.-> Ffmpeg
+  Export -- "cut and encode" --> Ffmpeg
+  Export --> Temp
   Startup --> Temp
   Startup --> Ffmpeg
 
@@ -651,6 +652,17 @@ Four traps, each pinned by a test: one `concat` for both streams pads audio to i
 length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
 1/1000 s clock (5 samples short) unless the movie timescale is set; and `split` + `trim` per clip would hold decoded
 frames in memory until later clips are reached.
+
+### Media export jobs
+
+`POST /api/media/:id/exports` with `{ format, kept }` (checked by a schema, ranges tidied) queues an export on the job
+queue and answers its id. The page then reads `…/exports/:exportId/progress`, a stream of `{ state, progress }` lines
+every quarter second; if that connection drops (tab closed, reload) while the export is queued or running, the job is
+cancelled and ffmpeg killed. Progress is ffmpeg's `out_time_us` over the kept length, so audio-only exports report too.
+The filter graph goes in a file beside the export, since a long edit's graph can pass Linux's 128 KB limit for one
+argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A finished export is
+`exports/<id>.<ext>` in the upload's folder with a small record of its download name; `GET …/exports/:exportId`
+streams it as an attachment, and deleting the upload or the stale-file sweep removes it.
 
 ### Seeking with byte ranges
 

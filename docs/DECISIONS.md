@@ -499,3 +499,9 @@ the phone test needs only the local network, and the token keeps everyone else o
 viewer takes the rest of the window. Considered: dragging the timeline's top edge, and letting the timeline fill the
 space under the viewer on phones (the transport's text changes would then nudge the track on selection). Why: on an
 iPhone the lanes were a squiggly line; a fixed minimum fixes that everywhere with no new control.
+
+**Export progress streams, and a dropped stream cancels.** The page follows an export over one long request of JSON
+lines; when it drops, the server cancels the job. Considered: polling a status route like the playback copy, with a
+time-out for abandoned jobs. Why: PLAN §6 says closing the tab stops ffmpeg, and Chrome slows timers in background
+tabs to about once a minute, so polling can't tell a closed tab from a hidden one. Checked on a real server: dropping
+the stream at 24% left the job cancelled, no ffmpeg running and no partial file.

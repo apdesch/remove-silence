@@ -24,6 +24,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
 - `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the stage to poll.
+- `app/api/media/[id]/exports/route.ts` — Queues a media export of the kept ranges and answers its id.
+- `app/api/media/[id]/exports/[exportId]/route.ts` — Downloads a finished export under its name ("interview-cut.mp4"), or cancels it.
+- `app/api/media/[id]/exports/[exportId]/progress/route.ts` — Streams an export's state and progress; a dropped connection cancels it.
 - `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
@@ -371,6 +374,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/planExport.ts` — An export's files, ffmpeg arguments and length, with its filter graph written to a file.
 - `lib/server/readExportSource.ts` — What an export needs from the upload's stored details: codecs, rates, start timecode.
 - `lib/server/readFilterArgs.ts` — The ffmpeg option that reads a filter graph from a file, by ffmpeg version.
+- `lib/server/streamJobProgress.ts` — A job's state as JSON lines until it ends; cancels the job if the page goes away.
+- `lib/server/readExportDetails.ts` — A finished export's download name and path, rebuilt from its id.
+- `lib/server/exportJobId.ts` — The queue's key for an export, only for a valid export id.
+- `lib/server/attachmentDisposition.ts` — The Content-Disposition header that saves a download under a safe and an exact name.
 - `lib/server/runFfmpegJob.ts` — Runs ffmpeg with an argument list, passing on its progress output; a signal kills it.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
