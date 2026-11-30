@@ -198,8 +198,9 @@ flowchart LR
   neither can leave the file or cross its own other edge. Dragging into a neighbour stops at its edge; it never
   trims, merges or swallows it. Regions may touch, never overlap.
 - **Deleting a clip.** The audio between two regions is a clip (for example a pop or burst of noise detection kept).
-  Selecting it and pressing Delete marks its whole range for removal: a new "remove" region exactly covering the clip,
-  so it can only touch its neighbours, never cover them. It's undoable and can be switched to keep like any region.
+  Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
+  it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
+  already does; a neighbor marked keep stays its own region. It's one undo step.
 - **Marking part of a clip** (proposed for Sprint 4): drag across the waveform, or set in and out points, to create a
   removal region over just that range, clamped to the space between existing regions. This handles a pop inside
   speech without losing the words around it.

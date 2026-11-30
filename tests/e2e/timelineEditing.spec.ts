@@ -66,11 +66,16 @@ test("keep, delete marker, undo and redo", async ({ page }) => {
   await expect(silences(page)).toHaveCount(2);
 });
 
-test("deleting a clip marks it for removal", async ({ page }) => {
+test("deleting a clip joins it to the silences beside it", async ({
+  page,
+}) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("button", { name: /^Clip 2,/ }).click();
   await page.getByRole("button", { name: "Delete clip" }).click();
-  await expect(silences(page)).toHaveCount(4);
+  // Clip 2 sits between silences 1 and 2: the three become one.
+  await expect(silences(page)).toHaveCount(2);
+  await header(page).getByRole("button", { name: "Undo" }).click();
+  await expect(silences(page)).toHaveCount(3);
 });
 
 test("undo restores old settings without re-detecting", async ({ page }) => {

@@ -13,16 +13,45 @@ const detected = timelineReducer(createTimelineDocument(1000), {
 });
 
 describe("removeClip", () => {
-  it("marks an exact clip for removal without touching neighbours", () => {
+  it("merges the removed clip with the silences on both sides", () => {
     const next = timelineReducer(detected, {
       type: "removeClip",
       start: 200,
       end: 400,
     });
-    expect(next.regions.map(({ start, end }) => ({ start, end }))).toEqual([
-      { start: 100, end: 200 },
-      { start: 200, end: 400 },
-      { start: 400, end: 450 },
+    expect(next.regions).toEqual([{
+      id: detected.regions[0]?.id,
+      start: 100,
+      end: 450,
+      state: "remove",
+    }]);
+  });
+
+  it("joins only the side that touches, at the file's start", () => {
+    const next = timelineReducer(detected, {
+      type: "removeClip",
+      start: 0,
+      end: 100,
+    });
+    expect(next.regions.map(({ start, end }) => [start, end])).toEqual([
+      [0, 200],
+      [400, 450],
+    ]);
+  });
+
+  it("leaves a neighbour marked keep as its own region", () => {
+    const first = detected.regions[0]?.id ?? "";
+    const kept = timelineReducer(detected, { type: "toggleKeep", id: first });
+    const next = timelineReducer(kept, {
+      type: "removeClip",
+      start: 200,
+      end: 400,
+    });
+    expect(next.regions.map(({ start, end, state }) => {
+      return [start, end, state];
+    })).toEqual([
+      [100, 200, "keep"],
+      [200, 450, "remove"],
     ]);
   });
 

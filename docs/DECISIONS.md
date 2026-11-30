@@ -574,3 +574,8 @@ remove (cut out, or muted with Leave gaps); after a Cut it exports the cut seque
 the timeline as shown (the whole file until Cut is pressed) and a prompt asking to cut first. Why: playback already
 skips the silences, so a file coming back unchanged looks like the app failed; a prompt is one more step for the
 same answer.
+
+**Deleting a clip joins it to the silences beside it.** Silence, deleted clip and silence become one region marked
+remove; a neighbor marked keep stays separate. Considered: three touching regions (what we had) and a rule that
+merges any touching removals after every edit. Why: one long silence is what the person meant, it's easier to trim
+and select, and trimming an edge into a neighbor already merges; the general rule waits until a case needs it.

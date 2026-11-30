@@ -212,7 +212,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
 - Trimming never overlaps: an edge stops at the neighbouring region's (or clip's) edge and at the file's ends.
 - Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
-  noise burst detection missed.
+  noise burst detection missed. It joins the silences marked remove on either side into one region.
 - Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
   badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.

@@ -254,7 +254,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/replaceRegions.ts` — New detection results: fresh regions, and any cut is dropped.
 - `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
 - `lib/timeline/edits/editRegion.ts` — Keep, delete or trim one silence; locked after a cut.
-- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal.
+- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal, joined with the silences it touches.
 - `lib/timeline/edits/editCut.ts` — Trim or delete one clip after a cut; never the last one.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
