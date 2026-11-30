@@ -123,3 +123,19 @@ for (const width of [375, 768, 1280]) {
     expect(await top()).toBe(before);
   });
 }
+
+test.describe("on a Retina screen", () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test("ruler labels are drawn at full size", async ({ page }) => {
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    const timeline = page.getByRole("region", { name: "Timeline" });
+    const font = await timeline.locator("canvas").evaluate((canvas) => {
+      if (!(canvas instanceof HTMLCanvasElement)) return "";
+      return canvas.getContext("2d")?.font ?? "";
+    });
+    // 10 CSS pixels × 2, in the theme's mono font: a font the canvas
+    // rejected would fall back to "10px sans-serif".
+    expect(font).toMatch(/^20px .*mono/i);
+  });
+});
