@@ -22,6 +22,7 @@ import TrackOverlays from "./TrackOverlays";
 import TrackSelectionBar from "./TrackSelectionBar";
 import useCutEditing from "./useCutEditing";
 import useRegionTrimDraft from "./useRegionTrimDraft";
+import rulerHeight from "./painting/rulerHeight";
 import useRulerScrub from "./useRulerScrub";
 import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
@@ -48,6 +49,9 @@ type TimelineTrackProps = {
   onEdit: (action: TimelineAction) => void;
 };
 
+// Tall enough that a waveform reads as a waveform on a phone, two lanes
+// for stereo, not a squiggly line.
+const laneMinHeight = 64;
 const rulerClassName = "absolute inset-x-0 top-0 h-[22px] cursor-pointer";
 const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
 // Clips the playhead's line and marker at the ends, so at the last frame
@@ -120,7 +124,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
 
   return (
     <div
-      className="flex size-full min-h-40 flex-col gap-1"
+      className="flex size-full flex-col gap-1"
       onKeyDown={(event) => handleTab(event) || actions.handleKeyDown(event)}
     >
       <TimelineToolbar
@@ -155,7 +159,10 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           </>
         }
       />
-      <div className="relative min-h-0 flex-1">
+      <div
+        className="relative flex-1"
+        style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
+      >
         <TimelineCanvas
           lanes={lanes}
           silences={silences}
