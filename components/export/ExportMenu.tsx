@@ -77,7 +77,7 @@ const saveForEditor = (option: EditorOption, timeline: NleTimeline) => {
 };
 
 const triggerClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
-const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-sm px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
+const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
 const ExportMenu: FC<ExportMenuProps> = ({
   mediaId,

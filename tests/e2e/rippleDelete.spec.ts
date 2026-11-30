@@ -35,7 +35,7 @@ test("ripple delete shortens the sequence and undo restores", async ({
   await rippleDelete(page);
   await expect(silences(page)).toHaveCount(0);
   await expect(totalTimecode(page)).not.toHaveText(before);
-  await page.getByRole("checkbox", { name: "Leave gaps" }).check();
+  await page.getByRole("button", { name: "Leave gaps" }).click();
   await expect(totalTimecode(page)).toHaveText(before);
   await page.getByRole("banner").getByRole("button", { name: "Undo" }).click();
   await expect(silences(page)).toHaveCount(3);
@@ -108,7 +108,7 @@ test("a click in a gap deselects the clip; the ruler keeps it", async ({
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await rippleDelete(page);
-  await page.getByRole("checkbox", { name: "Leave gaps" }).check();
+  await page.getByRole("button", { name: "Leave gaps" }).click();
   const first = clips(page).first();
   await first.click();
   await expect(first).toHaveAttribute("aria-pressed", "true");

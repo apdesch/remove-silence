@@ -556,3 +556,8 @@ should line up with the camera footage it was recorded with, and a remembered ch
 
 **Editor rates for audio files: 23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default.** Drop-frame and 59.94 are gone
 from the list. Why: a simpler list of the common project rates; this replaces the 29.97 drop-frame default above.
+
+**Three text levels, and one shape for menu rows.** Titles 16 px semibold; section headings in menus and lists 12 px
+semibold, uppercase and muted; rows 14 px regular. Every menu row is 32 px (44 px on touch) with the same inset and
+radius, and toolbar controls sit 8 px apart, like the Detection panel's. Considered: headings at 12 px medium in the text colour (what we had) and 14 px semibold headings. Why: the
+old headings read like items, and uneven row shapes let hover backgrounds touch; the user asked for a clear hierarchy.

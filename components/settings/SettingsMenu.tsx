@@ -13,7 +13,7 @@ import ThemeOptions from "./ThemeOptions";
 
 const triggerClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-const itemClassName = "flex h-8 cursor-default items-center rounded-sm px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
+const itemClassName = "flex h-8 cursor-default items-center rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
 const SettingsMenu: FC = () => {
   const openShortcuts = useContext(OpenShortcutsContext);

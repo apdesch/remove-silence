@@ -20,9 +20,9 @@ type TransportProps = {
 };
 
 const skipClassName = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 pointer-coarse:h-11";
-const rowClassName = "flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3";
-const groupClassName = "flex items-center gap-1";
-const editGroupClassName = "flex items-center gap-1 max-sm:order-last max-sm:basis-full";
+const rowClassName = "flex flex-wrap items-center gap-2";
+const groupClassName = "flex items-center gap-2";
+const editGroupClassName = "flex items-center gap-2 max-sm:order-last max-sm:basis-full";
 const dividerClassName = "h-5 w-px bg-border max-sm:hidden";
 
 const SkipSilencesToggle: FC = () => {

@@ -35,7 +35,7 @@ const AppearanceSegments: FC = () => {
     <DropdownMenu.RadioGroup
       value={appearance}
       onValueChange={(value) => setAppearance(parseAppearance(value))}
-      className="mx-1 grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
+      className="mb-1 grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
     >
       {appearanceOptions.map((option) => (
         <Segment key={option.value} option={option} />

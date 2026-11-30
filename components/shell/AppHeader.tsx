@@ -28,7 +28,7 @@ const AppHeader: FC<AppHeaderProps> = ({
   history,
   exportMenu,
 }) => (
-  <header className="flex items-center gap-1 border-b border-border px-3 py-2">
+  <header className="flex items-center gap-1 border-b sm:gap-2 border-border px-3 py-2">
     <div className="mr-auto flex min-w-0 items-center gap-2">
       <h1 className="shrink-0 text-sm font-semibold max-sm:sr-only">
         Remove Silence

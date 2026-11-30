@@ -14,7 +14,7 @@ type SectionProps = {
   children: ReactNode;
 };
 
-const sectionClassName = "flex min-w-0 items-center justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground";
+const sectionClassName = "flex min-w-0 items-center justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground max-sm:p-3";
 // The app fills the window and never scrolls as a page, at every size: the
 // timeline keeps its height, the viewer takes the rest, and a panel that
 // needs more room scrolls inside itself.

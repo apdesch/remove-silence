@@ -12,7 +12,7 @@ type EditorFrameRateMenuProps = {
   onChoose: (id: string) => void;
 };
 
-const triggerClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-sm px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted data-[state=open]:bg-muted pointer-coarse:h-11";
+const triggerClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted data-[state=open]:bg-muted pointer-coarse:h-11";
 const contentClassName = "z-50 min-w-40 rounded-lg border border-border bg-card p-1 text-foreground shadow-md";
 
 // For audio files only, which have no frame rate of their own: the rate

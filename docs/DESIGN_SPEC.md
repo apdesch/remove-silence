@@ -66,9 +66,13 @@ Rules:
 
 ## 4. Typography
 
-- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 px. Weights 400, 500 and 600 only.
+- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 / 16 px. Weights 400, 500 and 600 only.
 - Timecode and numeric inputs: **JetBrains Mono**, tabular. Main TC is 20–24 px semibold (18 px on mobile).
-- Section headings: 14 px semibold. Helper text under each slider: 12 px muted.
+- Hierarchy, three levels, each clearly different from the next:
+  - **Titles** of panels and dialogs (Detection, Keyboard shortcuts): 16 px semibold.
+  - **Section headings** inside menus and lists (Appearance, Follow while playing, Export video, File, Playback):
+    12 px semibold, uppercase, slightly tracked, muted, 8 px above and 4 px below, aligned with the row text.
+  - **Rows and labels:** 14 px regular. Helper text under a row or slider: 12 px muted.
 
 ## 5. Spacing and shape
 
@@ -139,9 +143,15 @@ One scale for every toolbar, so controls line up and nothing touches:
 - **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. A text toggle (`Skip silences`) is the
   same height as an icon button, with 12 px side padding.
 - **Text:** control labels are 14 px (`text-sm`), toggle labels `font-medium`; counts use tabular numbers.
-- **Spacing:** 4 px between controls in a group, 12 px between groups (8 px on phones) with a 1 px divider.
+- **Spacing:** 8 px between every control in a toolbar (transport, timeline toolbar, header), the same as the
+  Detection panel's controls; a 1 px divider between groups keeps 8 px on each side. The header's icons close up
+  to 4 px on phones, where the file name needs the room.
 - **Groups with a border** (the silence stepper) use small icon buttons (28 px, 40 px on touch) inset 1 px inside the
   border, so a hover or focus background never touches the edge.
+- **Menu rows** (Settings, Export, More and their submenus): 32 px tall (44 px on touch), 8 px side padding,
+  6 px radius, inside the menu's 4 px inset, so every hover background has the same width and shape. A row with a
+  helper line grows to fit. Grouped controls inside a menu (the Appearance segments) line up with the rows' hover
+  background and keep 4 px from the next row, so two highlights never touch.
 - **Pressed toggles** fill with the primary colour and its foreground; so do show/hide buttons while their panel shows
   (the Detection settings button).
 
@@ -189,7 +199,8 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
   badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
-- Ripple delete sits with a **Leave gaps** toggle (off by default). Copy: `Ripple delete` / `Leave gaps`. Media
+- Ripple delete sits with a **Leave gaps** toggle (off by default): an icon button (lucide `UnfoldHorizontal`,
+  arrows opening a gap) that fills when pressed, like Snap. Copy: `Ripple delete` / `Leave gaps`. Media
   exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length
   and only the audio in the removed parts is muted.
 - Keyboard: see §11.

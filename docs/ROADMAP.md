@@ -228,6 +228,15 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - The workspace appears all at once when the last step ends: no waveform, timeline or detection beside a black
     viewer while the copy is made, as happens today. This replaces DESIGN_SPEC §10's "the timeline, waveform and
     detection are usable while it runs", which is revised in the same commit.
+- `fix(ui): audit spacing, typography and hierarchy at every breakpoint` (branch `sprint4/mon-spacing-audit`;
+  requested before moving on, approved by the user from screenshots at desktop, tablet and phone widths)
+  - The Settings menu's Appearance segments touched the Theme row's hover background.
+  - Menu section headings (Appearance, Follow while playing, Export video…) read like items: one heading style
+    for every menu and the shortcuts list, clearly set apart from the rows.
+  - Menu rows share one height, inset and corner radius, and every row is 44 px on touch screens.
+  - Toolbars mixed 4 px and 12 px between controls: 8 px everywhere, matching the Detection panel.
+  - Panels keep the spec's 12 px padding on phones (was 16 px). The Leave gaps checkbox becomes an icon toggle,
+    so the timeline toolbar fits on one row on a phone; on narrower screens its buttons wrap instead of being cut off.
 
 Sprint 4 runs one day over, into the Monday after; Sprint 5 starts the day after.
 

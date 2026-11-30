@@ -6,7 +6,7 @@ import type {
 import { Check } from "lucide-react";
 
 
-const checkboxItemClassName = "relative flex cursor-default items-center gap-2 rounded-md py-1.5 pr-2 pl-8 text-sm outline-none select-none data-highlighted:bg-muted";
+const checkboxItemClassName = "relative flex cursor-default items-center gap-2 min-h-8 rounded-md py-1.5 pr-2 pl-8 text-sm outline-none select-none data-highlighted:bg-muted pointer-coarse:min-h-11";
 
 const DropdownMenuCheckboxItem: FC<DropdownMenuCheckboxItemProps> = ({
   children,
