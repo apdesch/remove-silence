@@ -297,6 +297,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
 - `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
+- `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
+- `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".
+- `lib/export/readProgressSeconds.ts` — The seconds written so far, from a chunk of ffmpeg's progress output.
 
 **Timecode** (`lib/timecode`)
 - `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.
@@ -364,6 +367,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
 - `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; cancelled by a signal.
+- `lib/server/makeExport.ts` — Runs one media export: plan, encode with progress, keep the file only if ffmpeg finished.
+- `lib/server/planExport.ts` — An export's files, ffmpeg arguments and length, with its filter graph written to a file.
+- `lib/server/readExportSource.ts` — What an export needs from the upload's stored details: codecs, rates, start timecode.
+- `lib/server/readFilterArgs.ts` — The ffmpeg option that reads a filter graph from a file, by ffmpeg version.
 - `lib/server/runFfmpegJob.ts` — Runs ffmpeg with an argument list, passing on its progress output; a signal kills it.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
