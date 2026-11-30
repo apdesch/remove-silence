@@ -237,6 +237,10 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - Toolbars mixed 4 px and 12 px between controls: 8 px everywhere, matching the Detection panel.
   - Panels keep the spec's 12 px padding on phones (was 16 px). The Leave gaps checkbox becomes an icon toggle,
     so the timeline toolbar fits on one row on a phone; on narrower screens its buttons wrap instead of being cut off.
+- `fix(timeline): thin silence borders until a region is selected`
+  - The red silence regions draw a 2 px border on both edges all the time, which reads heavy across a long file.
+    Unselected regions get a hairline (1 px) edge; the selected region keeps the 2 px border (and its trim handles),
+    so the selection stands out.
 
 Sprint 4 runs one day over, into the Monday after; Sprint 5 starts the day after.
 
@@ -354,6 +358,13 @@ toggles), alongside the existing themes and light/dark appearance.
 clicks, like the automatic edit fades and Cross Fade transitions in DaVinci Resolve. Applies to media exports
 (`afade` per kept piece, or `acrossfade` at each join) and preview playback; the length is a setting. NLE exports
 could carry the same fades as audio transitions. Lengths stay exact: fades shape samples, never add or drop them.
+
+**Real waveforms (discuss first).** The timeline draws the audio as separated bars, which hides where a word
+starts or ends. Draw it like an editor or DAW instead: a continuous filled shape from each pixel column's minimum
+and maximum sample, mirrored around the centre line, turning into the sample line itself when zoomed in far enough,
+so a cut can be placed by eye on the exact attack or tail. To decide: the same look for the viewer's waveform on
+audio files, how silences tint the shape, and the cost of drawing at deep zoom (peaks per zoom level, built from the
+decoded samples detection already uses, so timing stays exact).
 
 **Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
 Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
