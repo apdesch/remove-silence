@@ -175,11 +175,10 @@ One scale for every toolbar, so controls line up and nothing touches:
   Applies to the video element and the tape (scrub and reverse).
 - **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track`, also
   the M key). Muted, it crosses out and fills with the primary color like every pressed toggle; with the volume
-  slider at 0 it does the same, and a press brings back the level the drag to 0 started from (25% if it was at 25%), remembered with the
-  volume, instead of muting; the touch-screen
-  volume speaker crosses out at 0 too; the name stays the same and
-  its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts
-  silent without a reason on screen.
+  slider at 0 it does the same, and a press brings back the level the drag to 0 started from (25% if it was at 25%),
+  remembered with the volume, instead of muting; the touch-screen volume speaker crosses out at 0 too; the name
+  stays the same and its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a
+  reload never starts silent without a reason on screen.
 - Below `lg` the stepper shows `‹ 1/2 ›` so the row and the timecode fit on a tablet. On phones the transport takes
   two rows: Play · Loop · Speed · timecode, then Skip silences · stepper.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
