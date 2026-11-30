@@ -64,6 +64,10 @@ test("the speaker shows muted when the volume is at 0", async ({ page }) => {
   const slider = await volumeSlider(page);
   await slider.fill("0");
   await expect(mute.locator(".lucide-volume-x")).toHaveCount(1);
-  // Only mute presses it; the volume slider still controls the level.
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  // Pressing it at 0 turns the volume back up instead of muting.
+  await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(async () => (await readMedia(page))?.volume).toBe(1);
+  await expect.poll(async () => (await readMedia(page))?.muted).toBe(false);
 });

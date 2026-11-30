@@ -13,23 +13,27 @@ type TrackLabelProps = {
 const badgeClassName = "rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground";
 
 // The track's speaker is the one mute, as on an editor's track header. It
-// shows crossed out whenever nothing can be heard: muted, or the volume
-// slider at 0. Only mute presses it.
+// shows pressed and crossed out whenever nothing can be heard: muted, or
+// the volume slider at 0, where a press turns the volume back up.
 const TrackLabel: FC<TrackLabelProps> = ({
   channels,
   isMuted,
   onToggleMute,
 }) => {
-  const { volume } = usePlaybackSettings().settings;
-  const isSilent = isMuted || volume === 0;
+  const { settings, saveSettings } = usePlaybackSettings();
+  const isSilent = isMuted || settings.volume === 0;
+  const toggle = () => {
+    if (isMuted || settings.volume > 0) return onToggleMute();
+    saveSettings({ ...settings, volume: 1 });
+  };
   return (
     <span className="flex items-center gap-2">
       <span className="text-sm text-foreground">Track 1</span>
       <span className={badgeClassName}>{describeChannels(channels)}</span>
       <IconButton
         label="Mute track"
-        aria-pressed={isMuted}
-        onClick={onToggleMute}
+        aria-pressed={isSilent}
+        onClick={toggle}
       >
         {isSilent && <VolumeX className="size-4" />}
         {!isSilent && <Volume2 className="size-4" />}
