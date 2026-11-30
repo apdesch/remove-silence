@@ -371,6 +371,14 @@ so a cut can be placed by eye on the exact attack or tail. To decide: the same l
 audio files, how silences tint the shape, and the cost of drawing at deep zoom (peaks per zoom level, built from the
 decoded samples detection already uses, so timing stays exact).
 
+**Volume meter (discuss first).** A toggle that shows a live level meter with a fader, like the meters in
+DaVinci Resolve's Mixer but only the meter: on the right side of the timeline and/or beside the viewer. The meter
+moves with playback (and J reverse and scrubbing) and clearly shows green, yellow and red regions, so the person
+can see how loud the file is and where it peaks. The fader is the volume slider in another form: playback only,
+exports never change. To decide: where it sits on each screen size (and whether phones get it), the dB scale and
+where yellow and red start, whether it shows each channel (L and R for stereo), and the colors in every theme
+(the contrast test, and lightness so yellow and red differ without relying on hue).
+
 **AI speech detection (Silero VAD).** An opt-in "AI speech detection" checkbox that marks non-speech as silence
 alongside the dB threshold, for noisy rooms where loudness alone misses pauses. The model (about 2 MB, ONNX) ships in
 `/public` with a checksum and runs locally through `onnxruntime-web`, loaded only when the box is ticked
