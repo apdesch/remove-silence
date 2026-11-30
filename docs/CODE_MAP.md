@@ -186,7 +186,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
 - `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
-- `components/settings/ThemeOptions.tsx` — The theme list with colour swatches.
+- `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with colour swatches as a submenu.
 - `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
 
 **UI building blocks**

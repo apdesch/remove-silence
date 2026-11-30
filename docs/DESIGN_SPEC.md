@@ -48,6 +48,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
 2. **Theme**: one of 10 palette families, each with a light and a dark variant:
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
+   In the Settings menu it's one row, `Theme  Default ›` with the current theme's swatches, opening the list beside it.
 3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
@@ -109,7 +110,7 @@ Rules:
 ## 8. Components (shadcn primitives)
 
 `Button` (default / outline / ghost), `Slider` + number `Input` pairs, `Checkbox`, `DropdownMenu` (export and settings on desktop,
-settings uses `DropdownMenuRadioGroup` for Theme and a segmented control for Appearance),
+settings uses a submenu of radio items for Theme and a segmented control for Appearance),
 `Sheet` (settings and export on tablet/mobile), `Tooltip`, `Sonner` toasts (export done or failed),
 `Progress` (upload, analysis, export). Only the components we use are added.
 

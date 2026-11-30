@@ -25,8 +25,6 @@ const SettingsMenu: FC = () => {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Appearance</DropdownMenuLabel>
         <AppearanceSegments />
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
         <ThemeOptions />
         <DropdownMenuSeparator />
         <PlaybackOptions />
