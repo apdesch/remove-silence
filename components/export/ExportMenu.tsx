@@ -56,6 +56,12 @@ const editorFormats: readonly EditorOption[] = [
     extension: "fcpxml",
     write: (timeline) => writeFcpxml(timeline, "1.9"),
   },
+  // Current Final Cut Pro reads FCPXML, at a newer version than Resolve.
+  {
+    label: "Final Cut Pro",
+    extension: "fcpxml",
+    write: (timeline) => writeFcpxml(timeline, "1.11"),
+  },
   { label: "Avid Media Composer", extension: "edl", write: writeEdl },
 ];
 
