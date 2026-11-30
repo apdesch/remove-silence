@@ -19,7 +19,10 @@ const readExportDetails = async (directory: string, exportId: string) => {
   const parsed = exportDetailsSchema.safeParse(JSON.parse(text));
   if (!parsed.success) return null;
   const { fileName, extension } = parsed.data;
-  return { fileName, path: join(directory, `${exportId}.${extension}`) };
+  // Joined before the extension is added, as planExport does: a path made
+  // only of variables makes the build trace the whole project.
+  const base = join(directory, exportId);
+  return { fileName, path: `${base}.${extension}` };
 };
 
 export default readExportDetails;
