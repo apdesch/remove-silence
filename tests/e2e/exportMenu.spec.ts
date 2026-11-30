@@ -39,8 +39,8 @@ test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
   expect(download.suggestedFilename()).toBe("tone-silence-cut.edl");
   const path = await download.path();
   const edl = readFileSync(path, "utf8");
-  // An audio file goes on a 29.97 drop-frame timeline.
-  expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: DROP FRAME\n/);
+  // An audio file goes on a 29.97 timeline by default.
+  expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: NON-DROP FRAME\n/);
   expect(edl).toContain("* FROM CLIP NAME: tone-silence.wav");
 });
 
@@ -98,7 +98,7 @@ test("an audio file's editor timeline uses the chosen frame rate", async ({
   await frameRate.focus();
   await page.keyboard.press("ArrowRight");
   const pal = page.getByRole("menuitemradio", { name: "25", exact: true });
-  const first = page.getByRole("menuitemradio", { name: "29.97 DF" });
+  const first = page.getByRole("menuitemradio", { name: "23.976" });
   await expect(first).toBeFocused();
   await pal.focus();
   await page.keyboard.press("Enter");

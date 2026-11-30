@@ -6,7 +6,7 @@ import editorFrameRates, {
 const storageKey = "editorFrameRate.v1";
 
 // A per-browser convenience: storage can be missing or blocked, and then
-// the default (29.97 DF) applies.
+// the default (29.97) applies.
 const findRate = (id: string | null) => {
   return editorFrameRates.options.find((option) => option.id === id);
 };

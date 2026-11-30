@@ -13,10 +13,10 @@ const target = {
 const ripple = buildSequence(kept, 1000, "ripple");
 
 describe("toAudioFrames", () => {
-  it("defaults to a 29.97 drop-frame timeline from zero", () => {
+  it("defaults to a 29.97 timeline from zero", () => {
     expect(toAudioFrames(ripple, 1000, target)).toMatchObject({
       rate: { numerator: 30000, denominator: 1001 },
-      isDropFrame: true,
+      isDropFrame: false,
       startFrame: 0,
       // 10 s is 299.7 frames, rounded up.
       sourceFrames: 300,
@@ -61,7 +61,8 @@ describe("toAudioFrames", () => {
   });
 
   it("starts at a Broadcast Wave time reference", () => {
-    // 172,800,000 samples at 48 kHz is 01:00:00, frame 107,892 at 29.97.
+    // 172,800,000 samples at 48 kHz is one hour: 107,892.1 frames at
+    // 29.97, on the nearest frame.
     const placed = toAudioFrames(ripple, 1000, {
       ...target,
       timeReference: 172_800_000,

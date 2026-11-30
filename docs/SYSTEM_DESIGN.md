@@ -676,7 +676,7 @@ Editor exports are text, so the page writes them itself; nothing goes to the ser
 edit once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in,
 source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
 starts at the file's own start timecode. An audio file has no frame rate, so it goes on the editor rate chosen in the
-menu (29.97 drop-frame by default; `toAudioFrames`): each kept clip's hundredths become frames rounded outward,
+menu (29.97 by default; `toAudioFrames`): each kept clip's hundredths become frames rounded outward,
 $f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at the start and rounded up at the end, so
 no word is clipped. A Broadcast Wave file's time reference (samples since midnight) sets the start, on the nearest
 frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. Each writer is a pure function from that description to a file:

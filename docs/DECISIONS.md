@@ -553,3 +553,6 @@ becomes the timeline's start. Considered: a fixed 29.97 DF (wrong for 25 fps and
 after choosing an editor (an extra step every time) and offering the choice for video too (a different rate would
 make the editor conform the clip, breaking frame-exact cuts). Why: the rate should match the project, recorder audio
 should line up with the camera footage it was recorded with, and a remembered choice costs nothing after the first.
+
+**Editor rates for audio files: 23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default.** Drop-frame and 59.94 are gone
+from the list. Why: a simpler list of the common project rates; this replaces the 29.97 drop-frame default above.
