@@ -4,6 +4,7 @@ import { useRef, type FC } from "react";
 import useAnalysis from "@/components/analysis/useAnalysis";
 import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
+import ExportMenu from "@/components/export/ExportMenu";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
@@ -123,6 +124,11 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       isCut={sequence.isCut}
     />
   );
+  // The kept source ranges, in order; the sequence's mode says whether the
+  // export closes the gaps or mutes them.
+  const keptRanges = sequence.clips.map((clip) => {
+    return { start: clip.sourceStart, end: clip.sourceEnd };
+  });
   return (
     <TapeClockContext value={reversePlayback.clock}>
       <ScrubAudioContext value={scrubAudio}>
@@ -143,6 +149,14 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             onUndo: editor.undo,
             onRedo: editor.redo,
           }}
+          exportMenu={
+            <ExportMenu
+              mediaId={media.id}
+              hasVideo={media.info.video !== null}
+              mode={sequence.mode}
+              kept={keptRanges}
+            />
+          }
         />
         <WorkspaceLayout
           video={

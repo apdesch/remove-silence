@@ -181,7 +181,9 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   so nothing shifts when selecting.
 - `feat(export): build ffmpeg arguments for media formats`
 - `feat(api): run export jobs with progress and cancel`
-- `feat(ui): add export menu and progress`
+- `feat(ui): add export menu and progress` (lean: video and audio groups, progress and Cancel in the button's place,
+  Try again on failure). Left for later: the "Export to editor" group arrives with Friday's writers; Ctrl+E and
+  remembering the last format come with the split button on the polish day.
 
 ### Fri — NLE export
 - `feat(export): write CMX3600 EDL`

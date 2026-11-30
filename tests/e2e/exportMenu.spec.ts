@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+import openFixture from "./openFixture";
+
+test("a video file offers video and audio exports", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.mp4" });
+  await page.getByRole("button", { name: "Export" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByText("Export video")).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: /^QuickTime/ }))
+    .toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: /^MP3/ })).toBeVisible();
+});
+
+test("an audio file offers audio exports only", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByText("Export audio")).toBeVisible();
+  await expect(menu.getByText("Export video")).toHaveCount(0);
+});
+
+test("choosing a format downloads the cut file", async ({ page }) => {
+  await openFixture(page, { silenceCount: 3 });
+  await page.getByRole("button", { name: "Export" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: /^WAV/ }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("tone-silence-cut.wav");
+  await expect(page.getByRole("button", { name: "Export" })).toBeVisible();
+});

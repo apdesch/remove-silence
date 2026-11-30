@@ -666,7 +666,9 @@ cancelled and ffmpeg killed. Progress is ffmpeg's `out_time_us` over the kept le
 The filter graph goes in a file beside the export, since a long edit's graph can pass Linux's 128 KB limit for one
 argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A finished export is
 `exports/<id>.<ext>` in the upload's folder with a small record of its download name; `GET …/exports/:exportId`
-streams it as an attachment, and deleting the upload or the stale-file sweep removes it.
+streams it as an attachment, and deleting the upload or the stale-file sweep removes it. In the page, `ExportMenu`
+sends the ripple's kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
+file when it's done, and Cancel drops the stream.
 
 ### Seeking with byte ranges
 

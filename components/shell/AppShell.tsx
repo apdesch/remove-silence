@@ -55,6 +55,7 @@ const AppShell: FC = () => {
                 fileActions={null}
                 actions={detectionToggle}
                 history={null}
+                exportMenu={null}
               />
               <WorkspaceLayout
                 video={
