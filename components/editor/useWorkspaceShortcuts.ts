@@ -43,16 +43,28 @@ const createSeeks = (shortcuts: WorkspaceShortcuts) => {
   return { seekToFrame, step };
 };
 
-const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
-  const { playback, rate, totalFrames } = shortcuts;
-  const { seekToFrame, step } = createSeeks(shortcuts);
+type ActionEntry = [ActionId, () => void];
+
+const createShuttleActions = (
+  shortcuts: WorkspaceShortcuts,
+): ActionEntry[] => {
   const shuttle = createShuttle(shortcuts);
-  const second = Math.round(toFramesPerSecond(rate));
-  return new Map([
+  return [
     ["playPause", shuttle.playPause],
     ["shuttleReverse", shuttle.reverse],
     ["shuttleStop", shuttle.stop],
     ["shuttleForward", shuttle.forward],
+    ["slowReverse", shuttle.slowReverse],
+    ["slowForward", shuttle.slowForward],
+  ];
+};
+
+const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
+  const { playback, rate, totalFrames } = shortcuts;
+  const { seekToFrame, step } = createSeeks(shortcuts);
+  const second = Math.round(toFramesPerSecond(rate));
+  return new Map([
+    ...createShuttleActions(shortcuts),
     ["stepBack", () => playback.stepFrames(-1)],
     ["stepForward", () => playback.stepFrames(1)],
     ["secondBack", () => playback.stepFrames(-second)],

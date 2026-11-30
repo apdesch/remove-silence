@@ -215,3 +215,26 @@ test("J tapped quickly before the tape starts still speeds up", async ({
   await expect.poll(finalRate).toBe(-1.5);
   await page.keyboard.press("k");
 });
+
+test("Shift+L and Shift+J shuttle at half speed", async ({ page }) => {
+  const readTapeMessages = await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const rate = () => {
+    return page.evaluate(() => {
+      return document.querySelector("video")?.playbackRate ?? 0;
+    });
+  };
+  await page.keyboard.press("Shift+L");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect.poll(rate).toBe(0.5);
+  await page.keyboard.press("Shift+J");
+  const reverseRates = async () => {
+    const messages = await readTapeMessages();
+    return messages.flatMap((message) => {
+      const isReverse = message.type === "play" && (message.rate ?? 0) < 0;
+      return isReverse ? [message.rate] : [];
+    });
+  };
+  await expect.poll(reverseRates).toEqual([-0.5]);
+  await page.keyboard.press("k");
+});

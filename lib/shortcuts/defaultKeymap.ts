@@ -5,6 +5,8 @@ type ActionId =
   | "shuttleReverse"
   | "shuttleStop"
   | "shuttleForward"
+  | "slowReverse"
+  | "slowForward"
   | "stepBack"
   | "stepForward"
   | "secondBack"
@@ -35,6 +37,8 @@ const defaultKeymap: Record<ActionId, readonly string[]> = {
   shuttleReverse: ["J"],
   shuttleStop: ["K"],
   shuttleForward: ["L"],
+  slowReverse: ["Shift+J"],
+  slowForward: ["Shift+L"],
   stepBack: ["ArrowLeft"],
   stepForward: ["ArrowRight"],
   secondBack: ["Shift+ArrowLeft"],

@@ -29,6 +29,7 @@ type ReverseSetup = Readonly<{
 }>;
 type ReversePlayback = Readonly<{
   reverse: () => void;
+  slowReverse: () => void;
   stopReverse: () => Promise<boolean>;
   clock: TapeClock;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -74,6 +75,8 @@ const speedUp = (tape: Tape) => {
 
 // From still or forward, J starts the tape in reverse at the chosen
 // playback speed from the frame on screen; pressed again, it speeds up.
+const slowSpeed = 0.5;
+
 const shuttleBack = ({ mediaRef, tape, rate }: Shuttle, speed: number) => {
   const media = mediaRef.current;
   const current = tape.current;
@@ -82,6 +85,19 @@ const shuttleBack = ({ mediaRef, tape, rate }: Shuttle, speed: number) => {
   media.pause();
   const frame = frameAtSeconds(media.currentTime, rate);
   void current.play(sampleAtFrameMiddle(frame, rate), -speed);
+};
+
+// Shift+J: the tape at half speed backwards, from still, forward or while
+// already reversing at another speed.
+const slowBack = ({ mediaRef, tape, rate }: Shuttle) => {
+  const media = mediaRef.current;
+  const current = tape.current;
+  if (!media || !current) return;
+  const isRunning = current.isPlaying() || current.isStarting();
+  if (isRunning) return current.setRate(-slowSpeed);
+  media.pause();
+  const frame = frameAtSeconds(media.currentTime, rate);
+  void current.play(sampleAtFrameMiddle(frame, rate), -slowSpeed);
 };
 
 // What keeps the tape in step with the rest of playback: Play stops it,
@@ -125,10 +141,14 @@ const useReverseTape = (setup: ReverseSetup, clock: TapeClock) => {
   });
 };
 
-// J at the chosen playback speed, read when the key is pressed.
+// J at the chosen playback speed, read when the key is pressed; Shift+J at
+// half speed.
 const useShuttleBack = (shuttle: Shuttle) => {
   const { speed } = usePlaybackSettings().settings;
-  return () => shuttleBack(shuttle, speed);
+  return {
+    reverse: () => shuttleBack(shuttle, speed),
+    slowReverse: () => slowBack(shuttle),
+  };
 };
 
 // J hands playback to the tape at the middle sample of the frame on
@@ -138,12 +158,13 @@ const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
   const { mediaRef, rate } = setup;
   const [clock] = useState(() => createTapeClock(rate));
   const tape = useReverseTape(setup, clock);
-  const reverse = useShuttleBack({ mediaRef, tape, rate });
+  const { reverse, slowReverse } = useShuttleBack({ mediaRef, tape, rate });
   const stopReverse = () => stopTape(tape);
   useTapeRules(setup, clock, tape);
   const canvasRef = useReversePicture(setup, clock);
   return {
     reverse,
+    slowReverse,
     stopReverse,
     clock,
     canvasRef,

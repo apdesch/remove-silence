@@ -38,6 +38,18 @@ const forwardRate = (
   return nextShuttleRate(media.playbackRate, "forward", speed);
 };
 
+// Shift+J and Shift+L: half speed either way, at normal pitch, for
+// finding the exact frame a word starts on.
+const createSlowShuttle = (setup: ShuttleSetup) => {
+  const { mediaRef, reversePlayback } = setup;
+  return {
+    slowReverse: reversePlayback.slowReverse,
+    slowForward: () => void reversePlayback.stopReverse().then(() => {
+      playForwardAt(mediaRef, 0.5, false);
+    }),
+  };
+};
+
 // J reverses on the tape and speeds it up; L stops the tape and plays
 // forward, speeding up while already forward; K and Space stop. Pausing
 // puts the media back on the chosen speed (usePlaybackSpeed).
@@ -46,6 +58,7 @@ const createShuttle = (setup: ShuttleSetup) => {
   const { reverse, stopReverse } = reversePlayback;
   const speed = setup.speed ?? 1;
   return {
+    ...createSlowShuttle(setup),
     reverse,
     forward: () => void stopReverse().then((wasReversing) => {
       const rate = forwardRate(mediaRef, wasReversing, speed);
