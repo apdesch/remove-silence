@@ -11,6 +11,7 @@ const defaults = {
   tapePitch: false,
   speed: 1,
   volume: 1,
+  volumeBeforeSilence: 1,
 };
 
 describe("parsePlaybackSettings", () => {
@@ -29,6 +30,7 @@ describe("parsePlaybackSettings", () => {
       tapePitch: true,
       speed: 1.5,
       volume: 0.4,
+      volumeBeforeSilence: 0.25,
     };
     const stored = JSON.stringify(settings);
     expect(parsePlaybackSettings(stored)).toEqual(settings);

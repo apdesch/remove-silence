@@ -9,6 +9,8 @@ type PlaybackSettings = Readonly<{
   tapePitch: boolean;
   speed: number;
   volume: number;
+  // The level a drag to 0 started from, which unmuting brings back.
+  volumeBeforeSilence: number;
 }>;
 
 const defaultPlaybackSettings: PlaybackSettings = {
@@ -21,6 +23,7 @@ const defaultPlaybackSettings: PlaybackSettings = {
   tapePitch: false,
   speed: 1,
   volume: 1,
+  volumeBeforeSilence: 1,
 };
 
 export type { FollowMode, PlaybackSettings };

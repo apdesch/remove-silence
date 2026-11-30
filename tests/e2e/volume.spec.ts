@@ -69,5 +69,19 @@ test("the speaker shows muted when the volume is at 0", async ({ page }) => {
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "false");
   await expect.poll(async () => (await readMedia(page))?.volume).toBe(1);
+});
+
+test("unmuting from 0 goes back to where the drag started", async ({
+  page,
+}) => {
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  const slider = await volumeSlider(page);
+  await slider.fill("25");
+  // A new drag starts here (focus marks its start, as a press does).
+  await slider.blur();
+  await slider.fill("0");
+  const mute = page.getByRole("button", { name: "Mute track" });
+  await mute.click();
+  await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.25);
   await expect.poll(async () => (await readMedia(page))?.muted).toBe(false);
 });

@@ -14,7 +14,8 @@ const badgeClassName = "rounded-full border border-border px-2 py-0.5 text-xs te
 
 // The track's speaker is the one mute, as on an editor's track header. It
 // shows pressed and crossed out whenever nothing can be heard: muted, or
-// the volume slider at 0, where a press turns the volume back up.
+// the volume slider at 0, where a press brings back the level the drag
+// to 0 started from.
 const TrackLabel: FC<TrackLabelProps> = ({
   channels,
   isMuted,
@@ -24,7 +25,7 @@ const TrackLabel: FC<TrackLabelProps> = ({
   const isSilent = isMuted || settings.volume === 0;
   const toggle = () => {
     if (isMuted || settings.volume > 0) return onToggleMute();
-    saveSettings({ ...settings, volume: 1 });
+    saveSettings({ ...settings, volume: settings.volumeBeforeSilence });
   };
   return (
     <span className="flex items-center gap-2">

@@ -18,6 +18,11 @@ const settingsSchema = z.object({
     .refine((speed) => playbackSpeeds.includes(speed))
     .catch(defaults.speed),
   volume: z.number().min(0).max(1).catch(defaults.volume),
+  volumeBeforeSilence: z
+    .number()
+    .gt(0)
+    .max(1)
+    .catch(defaults.volumeBeforeSilence),
 });
 
 const readJson = (stored: string) => {

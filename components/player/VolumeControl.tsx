@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { useRef, type FC } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
@@ -10,8 +10,21 @@ type VolumeSliderProps = { className: string };
 const sliderClassName = "h-8 w-24 cursor-pointer accent-primary";
 const popoverClassName = "z-50 rounded-lg border border-border bg-card px-4 py-3 shadow-md";
 
+// A drag (or keys, from focus) that ends at 0 remembers where it started,
+// so unmuting goes back to 25% rather than full.
 const VolumeSlider: FC<VolumeSliderProps> = ({ className }) => {
   const { settings, saveSettings } = usePlaybackSettings();
+  const startVolume = useRef(settings.volume);
+  const markStart = () => {
+    if (settings.volume > 0) startVolume.current = settings.volume;
+  };
+  const changeTo = (volume: number) => {
+    const isSilenced = volume === 0 && startVolume.current > 0;
+    const before = isSilenced
+      ? startVolume.current
+      : settings.volumeBeforeSilence;
+    saveSettings({ ...settings, volume, volumeBeforeSilence: before });
+  };
   return (
     <input
       type="range"
@@ -19,10 +32,9 @@ const VolumeSlider: FC<VolumeSliderProps> = ({ className }) => {
       min={0}
       max={100}
       value={Math.round(settings.volume * 100)}
-      onChange={(event) => {
-        const volume = Number(event.target.value) / 100;
-        saveSettings({ ...settings, volume });
-      }}
+      onFocus={markStart}
+      onPointerDown={markStart}
+      onChange={(event) => changeTo(Number(event.target.value) / 100)}
       className={className}
     />
   );
