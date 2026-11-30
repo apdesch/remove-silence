@@ -211,9 +211,10 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     presses start from the chosen speed.
   - Slow shuttle with Shift+J and Shift+L at 0.5×, below the J/L ladder. To decide: whether holding K while tapping
     J or L also plays slowly, and whether repeated Shift presses step down to 0.25×.
-  - Mute and volume: an `M` toggle on the track header and a volume slider by the transport, for playback only
-    (exports never change), applied to the video element and the tape (scrub and reverse), remembered per browser.
-    iPhone Safari ignores a media element's volume, so there the slider is hidden and mute still works.
+  - Mute and volume: a speaker icon toggle on the track header (the only mute) and a volume slider by the
+    transport, for playback only (exports never change), applied to the video element and the tape (scrub and
+    reverse). iPhone Safari ignores a media element's volume, so there the slider is hidden and mute still works.
+  - Agreed from the mockup (DESIGN_SPEC §8 Transport): no K-hold or 0.25× slow shuttle for now; mute stays green.
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`

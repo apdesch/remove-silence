@@ -561,3 +561,10 @@ from the list. Why: a simpler list of the common project rates; this replaces th
 semibold, uppercase and muted; rows 14 px regular. Every menu row is 32 px (44 px on touch) with the same inset and
 radius, and toolbar controls sit 8 px apart, like the Detection panel's. Considered: headings at 12 px medium in the text colour (what we had) and 14 px semibold headings. Why: the
 old headings read like items, and uneven row shapes let hover backgrounds touch; the user asked for a clear hierarchy.
+
+**Transport rethink: no frame-step buttons; speed, volume and one mute.** Agreed from a mockup at three widths. The ‹ ›
+frame-step buttons go (←/→ step frames); a `1×` speed menu (0.5×–2×, pitch kept), a volume slider (a popover on
+touch, hidden on iPhone) and a mute icon on the track header, filled green like every pressed toggle. Considered: an
+`M` text button (unclear to anyone new to editors and DAWs), mute on both the transport and the track (two identical
+speaker buttons), and red or amber for mute (red already means "silence to remove"; amber left for a later talk).
+Mute isn't remembered across reloads; volume and speed are.

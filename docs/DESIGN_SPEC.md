@@ -84,7 +84,7 @@ Rules:
 
 - **lucide-react** (the default with shadcn), 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
 - Icon-only buttons always have `aria-label` and a tooltip on desktop.
-- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, StepBack/StepForward (one frame), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
+- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
   Check (keep), Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
 
 ## 7. Responsive behaviour (mandatory)
@@ -156,15 +156,27 @@ One scale for every toolbar, so controls line up and nothing touches:
   (the Detection settings button).
 
 ### Transport and silence stepper
-- Transport: Back one frame · Play/Pause · Forward one frame · **Loop** (a toggle, off by default and remembered: at
-  the end, playback starts again from the top instead of stopping) · a visible **Skip silences** toggle (off by
-  default, remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence
-  stepper, then the timecode. Go to start and end are Home and End on the keyboard, not buttons.
+- Transport, in groups split by dividers: Play/Pause · **Loop** (a toggle, off by default and remembered: at the end,
+  playback starts again from the top instead of stopping) | a visible **Skip silences** toggle (off by default,
+  remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence stepper |
+  **Speed** · **Volume**, then the timecode on the right. No frame-step buttons: on a phone ‹ › read as "next
+  silence", and ←/→ step frames. Go to start and end are Home and End on the keyboard, not buttons.
+- **Speed:** a bordered text button showing the speed (`1×`), filled while its menu is open. The menu, headed
+  `Playback speed`, offers 0.5×, 0.75×, 1× (`Normal`), 1.25×, 1.5×, 1.75× and 2×. Forward playback keeps its pitch.
+  Remembered per browser. J and L start from the chosen speed and step up the shuttle ladder from there.
+- **Volume** (playback only; exports never change): a 96 px slider after Speed on screens with a mouse, remembered per
+  browser. On touch screens a speaker button opens the slider in a popover; it never mutes. Hidden on iPhone, whose
+  Safari ignores a media element's volume. Applies to the video element and the tape (scrub and reverse).
+- **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track` /
+  `Unmute track`, also the M key). Muted, it crosses out and fills with the primary colour like every pressed
+  toggle. Not remembered, so a reload never starts silent without a reason on screen.
+- Below `lg` the stepper shows `‹ 1/2 ›` so the row and the timecode fit on a tablet. On phones the transport takes
+  two rows: Play · Loop · Speed · timecode, then Skip silences · stepper.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
   marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
   The number is the silence under the playhead, otherwise the next one ahead.
 - It appears once detection has found silences and is hidden before that, never shown disabled. Each arrow disables
-  only past the first or last silence. On phones it shortens to `‹ 2/3 ›`.
+  only past the first or last silence. Below `lg` it shortens to `‹ 2/3 ›`.
 
 ### Timecode
 Timecode never drifts: lengths and positions come from exact counts (decoded samples for audio, the video track's
@@ -262,6 +274,8 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
 | | J / K / L | Shuttle reverse / stop / forward (each press again speeds up in quarters to 2×, then 3× and 4×: 1.25×, 1.5×, 1.75×, 2×, 3×, 4×, at normal pitch like a video player; Tape-style pitch in Settings makes faster speeds raise the pitch instead). Reverse plays the audio genuinely backwards |
+| | Shift+J / Shift+L | Slow shuttle reverse / forward at 0.5× |
+| | M | Mute / unmute playback |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
