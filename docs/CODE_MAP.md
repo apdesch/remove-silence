@@ -364,6 +364,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
 - `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; cancelled by a signal.
+- `lib/server/runFfmpegJob.ts` — Runs ffmpeg with an argument list, passing on its progress output; a signal kills it.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.

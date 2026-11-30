@@ -242,7 +242,8 @@ flowchart LR
 ```
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
-over. Detection and exports never read the copy.
+over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes
+its `-progress` output on and kills it when the job's signal fires.
 
 `POST /api/media/:id/playback-copy` queues the copy (or joins the one under way) on the server's one job queue,
 which runs copies and exports one at a time, in order.
