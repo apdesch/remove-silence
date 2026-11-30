@@ -217,6 +217,9 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(detect): add opt-in Silero VAD speech detection`
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
+- `feat(settings): fold the theme list into one Theme select`
+  - The Settings menu's Theme section takes too much room: one row, `Theme  [Default ▾]`, opening the themes as a
+    submenu or select, like the other one-line settings.
 - `feat(ui): number the upload and playback copy as steps`
   - `1/2 Uploading interview.mov…`, then `2/2 Making a playback copy…`, when a copy follows; a file the browser plays
     shows plain `Uploading…`. The copy already shares the upload notice's look. To decide then: whether a copy is
@@ -328,6 +331,16 @@ every change merged through a reviewed pull request.
 
 ## Phase 2 backlog
 
+**Pro Tools export.** Pro Tools takes timelines only as AAF (or OMF), not EDL, XML or OTIO. First, WAV exports
+carry a Broadcast Wave time reference set to the timeline's start, so *Spot to original time stamp* places the cut
+audio at the right timecode (a few ffmpeg arguments). Then a linked-media AAF timeline (one source clip per kept
+range, pointing at the original), written from scratch in TypeScript: a minimal compound-file writer and the few AAF
+objects a sequence needs, so no Python runtime; about a day or two, verified by importing into Pro Tools. Replaces the
+earlier "Avid AAF (pyaaf2)" idea; Avid reads the same AAF.
+
+**Accent colour.** A choice of accent colour for the theme (the primary used by buttons, the playhead and pressed
+toggles), alongside the existing themes and light/dark appearance.
+
 **Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
 Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
 `braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
@@ -342,7 +355,7 @@ absolute executables; arguments hold only server-made paths, never the user's fi
 - `feat(media): decode BRAW and R3D frames for playback copies and media exports`
 - `docs(readme): set up the optional BRAW and RED tools`
 
-Avid AAF (pyaaf2) · batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
+batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
 cap simultaneous ffmpeg processes (Sprint 2 security review, low) · reverse video (WebCodecs) from the playback copy;
 files with a copy reverse by stepping today.
 
