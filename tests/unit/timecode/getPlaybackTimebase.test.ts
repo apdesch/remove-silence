@@ -11,12 +11,14 @@ describe("getPlaybackTimebase", () => {
       rate: pal,
       isDropFrame: false,
       startFrame: 0,
+      isAudioClock: false,
     });
   });
 
   it("counts hundredths of a second for audio-only files", () => {
     const timebase = getPlaybackTimebase({ video: null, startTimecode: null });
     expect(timebase.rate).toEqual({ numerator: 100, denominator: 1 });
+    expect(timebase.isAudioClock).toBe(true);
   });
 
   it("starts at the file's drop-frame timecode", () => {

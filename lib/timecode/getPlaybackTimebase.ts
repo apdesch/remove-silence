@@ -10,6 +10,8 @@ type PlaybackTimebase = {
   rate: FrameRate;
   isDropFrame: boolean;
   startFrame: number;
+  // Audio-only files count hundredths, shown as a DAW-style clock.
+  isAudioClock: boolean;
 };
 
 // Audio has no frames, so its timecode counts hundredths of a second,
@@ -18,12 +20,18 @@ const audioOnlyFrameRate: FrameRate = { numerator: 100, denominator: 1 };
 
 const getPlaybackTimebase = (source: PlaybackSource): PlaybackTimebase => {
   const rate = source.video?.frameRate ?? audioOnlyFrameRate;
+  const base = {
+    rate,
+    isDropFrame: false,
+    startFrame: 0,
+    isAudioClock: source.video === null,
+  };
   const { startTimecode } = source;
-  if (!startTimecode) return { rate, isDropFrame: false, startFrame: 0 };
+  if (!startTimecode) return base;
 
   const isDropFrame = startTimecode.dropFrame && isDropFrameRate(rate);
   const startFrame = timecodeToFrames(startTimecode.text, rate) ?? 0;
-  return { rate, isDropFrame, startFrame };
+  return { ...base, isDropFrame, startFrame };
 };
 
 export type { PlaybackTimebase };

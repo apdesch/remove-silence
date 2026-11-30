@@ -21,7 +21,8 @@ Everything on the timeline is one of three units, and most bugs in timeline code
 | **Seconds** (floats) | The media element's clock (`currentTime`), seeking | Close, but never stored |
 | **Pixels** (floats) | Drawing and pointer input | Only meaningful at the current zoom |
 
-The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`. Conversions:
+The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`; audio-only
+files show those hundredths as a DAW-style clock (`0:00:12.34`, `formatAudioClock`), never as frame timecode. Conversions:
 
 $$\text{frame} = \lfloor \text{seconds} \times \tfrac{\text{numerator}}{\text{denominator}} \rfloor
 \qquad

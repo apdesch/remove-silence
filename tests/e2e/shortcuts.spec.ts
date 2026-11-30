@@ -9,7 +9,7 @@ const silences = (page: Page) => {
 
 const firstStart = async (page: Page) => {
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
-  return name.match(/\d\d:\d\d:\d\d:\d\d/)?.[0] ?? "missing";
+  return name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
 };
 
 const open = (page: Page) => {
@@ -70,7 +70,7 @@ test("keys typed into a field stay in the field", async ({ page }) => {
   const skip = page.getByRole("button", { name: "Skip silences" });
   await expect(skip).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByLabel("Current timecode")).toHaveText("00:00:00:00");
+  await expect(page.getByLabel("Current timecode")).toHaveText("0:00:00.00");
 });
 
 test("Ctrl+O opens the file picker", async ({ page }) => {

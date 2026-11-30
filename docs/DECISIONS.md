@@ -541,3 +541,8 @@ uses as a frame rate; the editor timeline is 29.97 drop-frame, with each kept cl
 Considered: 100 fps (what the edit uses; editors reject or mangle it), 23.976, 25, 30 and 60. Why: 29.97 is the most
 common rate for video work, drop-frame keeps the timecode on the clock, and rounding outward never clips a word. A
 rate choice could follow if people ask.
+
+**Audio files show a DAW-style clock.** An audio-only file's time reads `0:00:12.34` (hours:minutes:seconds and
+hundredths after a dot) everywhere a timecode appears, through one formatter. Considered: frame-style
+`00:00:12:34` (looks like video timecode but counts hundredths) and milliseconds (suggest a precision the hundredths
+edit grid doesn't have). Why: Pro Tools' Min:Secs and Logic's Time read this way, and the dot says these aren't frames.

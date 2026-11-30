@@ -334,6 +334,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Formatting and errors** (`lib/format`, `lib/errors`)
 - `lib/format/formatTimecode.ts` — Safe timecode: a placeholder instead of NaN or garbage.
 - `lib/format/formatPlaybackTime.ts` — The media clock's seconds as the frame on screen, with the start timecode.
+- `lib/format/formatAudioClock.ts` — An audio file's DAW-style clock: hours:minutes:seconds and hundredths after a dot.
 - `lib/format/formatTimelineFrame.ts` — A timeline frame as timecode, with the start timecode and drop-frame.
 - `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.

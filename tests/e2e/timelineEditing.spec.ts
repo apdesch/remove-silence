@@ -6,10 +6,10 @@ const silences = (page: Page) => {
   return page.getByRole("button", { name: /^Silence \d/ });
 };
 
-// Audio-only timecode counts hundredths: 00:00:03:47 is frame 347.
+// An audio-only file's clock counts hundredths: 0:00:03.47 is frame 347.
 const framesIn = async (region: Locator) => {
   const name = (await region.getAttribute("aria-label")) ?? "";
-  const codes = [...name.matchAll(/(\d\d):(\d\d):(\d\d):(\d\d)/g)];
+  const codes = [...name.matchAll(/(\d+):(\d\d):(\d\d)\.(\d\d)/g)];
   return codes.map(([, hours, minutes, seconds, frames]) => {
     const totalSeconds = Number(hours) * 3600 + Number(minutes) * 60;
     return (totalSeconds + Number(seconds)) * 100 + Number(frames);

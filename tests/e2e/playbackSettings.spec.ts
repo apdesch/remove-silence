@@ -48,7 +48,7 @@ test("the hover playhead appears only when turned on", async ({ page }) => {
   await page.mouse.move(640, y);
   const hover = page.getByTestId("hover-playhead");
   await expect(hover).toBeVisible();
-  await expect(hover).toHaveText(/^00:00:\d\d:\d\d$/);
+  await expect(hover).toHaveText(/^0:00:\d\d\.\d\d$/);
 });
 
 test("the playhead snaps to a silence edge unless ⇧ is held", async ({
@@ -57,7 +57,7 @@ test("the playhead snaps to a silence edge unless ⇧ is held", async ({
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const first = silences(page).first();
   const name = (await first.getAttribute("aria-label")) ?? "";
-  const start = name.match(/\d\d:\d\d:\d\d:\d\d/)?.[0] ?? "missing";
+  const start = name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
   const box = await first.boundingBox();
   if (!box) throw new Error("silence is not visible");
   const y = await rulerY(page);
@@ -100,7 +100,7 @@ test("skip silences plays past silences marked for removal", async ({
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
-  const [start = "", end = ""] = name.match(/\d\d:\d\d:\d\d:\d\d/g) ?? [];
+  const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
   const skip = page.getByRole("button", { name: "Skip silences" });
   await skip.click();
   await expect(skip).toHaveAttribute("aria-pressed", "true");
@@ -119,7 +119,7 @@ test("the silence stepper jumps between silences", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const second = silences(page).nth(1);
   const name = (await second.getAttribute("aria-label")) ?? "";
-  const start = name.match(/\d\d:\d\d:\d\d:\d\d/)?.[0] ?? "missing";
+  const start = name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
   await expect(page.getByText("Silence 1 of 3")).toBeVisible();
   const next = page.getByRole("button", { name: "Next silence" });
   await next.click();
@@ -155,7 +155,7 @@ test("skipping keeps working in a hidden tab", async ({ page }) => {
   });
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
-  const [start = "", end = ""] = name.match(/\d\d:\d\d:\d\d:\d\d/g) ?? [];
+  const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
   await page.getByRole("button", { name: "Skip silences" }).click();
   await page.getByRole("button", { name: "Play" }).click();
   const samples = await sampleMediaTimes(page);
@@ -224,7 +224,7 @@ test("with Loop on, a drag held past the end stays at the end", async ({
   // A seek to the very end used to make Loop jump back to the start.
   expect(times.filter((time) => time < 1)).toEqual([]);
   await expect(page.getByLabel("Current timecode")).not.toHaveText(
-    "00:00:00:00",
+    "0:00:00.00",
   );
 });
 

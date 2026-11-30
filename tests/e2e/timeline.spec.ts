@@ -9,7 +9,7 @@ test("silences appear on the timeline as regions", async ({ page }) => {
   const regions = timeline(page).getByRole("button", { name: /^Silence \d/ });
   await expect(regions).toHaveCount(3);
   await expect(regions.first()).toHaveAccessibleName(
-    /^Silence 1, 00:00:02:\d\d to 00:00:03:\d\d, will be removed$/,
+    /^Silence 1, 0:00:02\.\d\d to 0:00:03\.\d\d, will be removed$/,
   );
 });
 
@@ -62,7 +62,7 @@ test("clicking the ruler moves the playhead", async ({ page }) => {
   const area = await timeline(page).locator("canvas").boundingBox();
   if (!area) throw new Error("timeline is not visible");
   await page.mouse.click(area.x + area.width / 2, area.y + 10);
-  await expect(page.getByLabel("Current timecode")).toHaveText(/^00:00:05:/);
+  await expect(page.getByLabel("Current timecode")).toHaveText(/^0:00:05\./);
 });
 
 test("the timeline zooms with buttons and Ctrl+wheel", async ({ page }) => {

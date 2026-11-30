@@ -58,7 +58,7 @@ test("clips can be deleted after a cut, but not the last", async ({ page }) => {
 test("playback jumps over removed silence", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
-  const [start = "", end = ""] = name.match(/\d\d:\d\d:\d\d:\d\d/g) ?? [];
+  const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
   await rippleDelete(page);
   await page.getByRole("button", { name: "Play" }).click();
   const samples = await sampleMediaTimes(page);

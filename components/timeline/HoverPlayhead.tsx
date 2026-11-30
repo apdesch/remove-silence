@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC, type RefObject } from "react";
-import formatTimecode from "@/lib/format/formatTimecode";
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 
 type HoverPlayheadProps = {
@@ -44,9 +44,7 @@ const HoverPlayhead: FC<HoverPlayheadProps> = ({
 
   if (fraction === null) return null;
   const frame = Math.min(Math.floor(fraction * totalFrames), totalFrames);
-  const options = { dropFrame: timebase.isDropFrame };
-  const start = timebase.startFrame;
-  const timecode = formatTimecode(start + frame, timebase.rate, options);
+  const timecode = formatTimelineFrame(frame, timebase);
   return (
     <div
       data-testid="hover-playhead"
