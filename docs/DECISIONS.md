@@ -535,3 +535,9 @@ writer: one asset for the file (with a `media-rep` the editor relinks by name) a
 `<gap>`s where Leave gaps keeps space, since a spine has no holes. Times are exact fractions (frames × the frame
 duration). Considered: separate writers per app. Why: the two apps differ only in the version they read; the exact
 versions are confirmed by importing into each app.
+
+**Audio files go to editors at 29.97 drop-frame.** An audio-only edit counts hundredths of a second, which no editor
+uses as a frame rate; the editor timeline is 29.97 drop-frame, with each kept clip rounded outward to whole frames.
+Considered: 100 fps (what the edit uses; editors reject or mangle it), 23.976, 25, 30 and 60. Why: 29.97 is the most
+common rate for video work, drop-frame keeps the timecode on the clock, and rounding outward never clips a word. A
+rate choice could follow if people ask.

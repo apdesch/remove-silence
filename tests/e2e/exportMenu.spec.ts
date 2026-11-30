@@ -39,7 +39,8 @@ test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
   expect(download.suggestedFilename()).toBe("tone-silence-cut.edl");
   const path = await download.path();
   const edl = readFileSync(path, "utf8");
-  expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: NON-DROP FRAME\n/);
+  // An audio file goes on a 29.97 drop-frame timeline.
+  expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: DROP FRAME\n/);
   expect(edl).toContain("* FROM CLIP NAME: tone-silence.wav");
 });
 

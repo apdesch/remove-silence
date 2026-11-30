@@ -225,7 +225,8 @@ everyone else.
 - `Export to editor`: `Adobe Premiere Pro`, `DaVinci Resolve`, `Final Cut Pro`, `Avid Media Composer`,
   `OpenTimelineIO`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
   it. Each editor gets the format it imports best.
-- The menu remembers the last choice. Audio-only files show `Export audio` and `Export to editor` only.
+- The menu remembers the last choice. Audio-only files show `Export audio` and `Export to editor` only; an audio
+  file goes to an editor on a 29.97 drop-frame timeline, with each kept clip rounded outward to whole frames.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy

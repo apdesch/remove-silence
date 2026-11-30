@@ -675,7 +675,9 @@ file when it's done, and Cancel drops the stream.
 Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the
 edit once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in,
 source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
-starts at the file's own start timecode. Each writer is a pure function from that description to a file:
+starts at the file's own start timecode. An audio file has no frame rate, so it goes on a 29.97 drop-frame timeline
+from 00:00:00;00 (`toAudioFrames`): each kept clip's hundredths become frames rounded outward, $f = h \times
+300 / 1001$, floored at the start and rounded up at the end, so no word is clipped. Each writer is a pure function from that description to a file:
 `writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
 serialises and escapes) and `writeFcpxml` (Resolve at version 1.9: an asset for the file and a spine of clips, the
 stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`; Final Cut Pro gets the same at version 1.11) and `writeOtio`
