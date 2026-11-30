@@ -72,16 +72,16 @@ const speedUp = (tape: Tape) => {
   tape.setRate(nextShuttleRate(tape.rate(), "reverse"));
 };
 
-// From still or forward, J starts the tape at 1× reverse from the frame on
-// screen; pressed again while reversing, it speeds up.
-const shuttleBack = ({ mediaRef, tape, rate }: Shuttle) => {
+// From still or forward, J starts the tape in reverse at the chosen
+// playback speed from the frame on screen; pressed again, it speeds up.
+const shuttleBack = ({ mediaRef, tape, rate }: Shuttle, speed: number) => {
   const media = mediaRef.current;
   const current = tape.current;
   if (!media || !current) return;
   if (current.isPlaying() || current.isStarting()) return speedUp(current);
   media.pause();
   const frame = frameAtSeconds(media.currentTime, rate);
-  void current.play(sampleAtFrameMiddle(frame, rate), -1);
+  void current.play(sampleAtFrameMiddle(frame, rate), -speed);
 };
 
 // What keeps the tape in step with the rest of playback: Play stops it,
@@ -125,6 +125,12 @@ const useReverseTape = (setup: ReverseSetup, clock: TapeClock) => {
   });
 };
 
+// J at the chosen playback speed, read when the key is pressed.
+const useShuttleBack = (shuttle: Shuttle) => {
+  const { speed } = usePlaybackSettings().settings;
+  return () => shuttleBack(shuttle, speed);
+};
+
 // J hands playback to the tape at the middle sample of the frame on
 // screen; stopping hands it back at the middle of the frame the tape
 // stopped in, so the timecode never jumps at a handover.
@@ -132,7 +138,7 @@ const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
   const { mediaRef, rate } = setup;
   const [clock] = useState(() => createTapeClock(rate));
   const tape = useReverseTape(setup, clock);
-  const reverse = () => shuttleBack({ mediaRef, tape, rate });
+  const reverse = useShuttleBack({ mediaRef, tape, rate });
   const stopReverse = () => stopTape(tape);
   useTapeRules(setup, clock, tape);
   const canvasRef = useReversePicture(setup, clock);

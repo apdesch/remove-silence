@@ -20,3 +20,12 @@ describe("nextShuttleRate", () => {
     expect(nextShuttleRate(-2, "forward")).toBe(1);
   });
 });
+
+describe("nextShuttleRate from a chosen speed", () => {
+  it("starts at the chosen speed and steps up the ladder", () => {
+    expect(nextShuttleRate(0, "forward", 0.5)).toBe(0.5);
+    expect(nextShuttleRate(0.5, "forward", 0.5)).toBe(1);
+    expect(nextShuttleRate(0, "reverse", 1.5)).toBe(-1.5);
+    expect(nextShuttleRate(-1.5, "reverse", 1.5)).toBe(-1.75);
+  });
+});

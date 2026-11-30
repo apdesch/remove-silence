@@ -30,6 +30,7 @@ import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import useScrubAudio from "@/components/player/tape/useScrubAudio";
 import withTapeStops from "@/components/player/tape/withTapeStops";
 import useReversePlayback from "@/components/player/tape/useReversePlayback";
+import usePlaybackSpeed from "@/components/player/usePlaybackSpeed";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
@@ -89,6 +90,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
+  usePlaybackSpeed(mediaRef);
   const reversePlayback = useReversePlayback({
     mediaRef,
     mediaId: media.id,

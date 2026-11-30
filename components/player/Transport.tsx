@@ -6,6 +6,7 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import SilenceStepper from "./SilenceStepper";
+import SpeedMenu from "./SpeedMenu";
 import TimecodeDisplay from "./TimecodeDisplay";
 
 type TransportProps = {
@@ -85,6 +86,8 @@ const Transport: FC<TransportProps> = ({
         </div>
       </>
     )}
+    <span aria-hidden className={dividerClassName} />
+    <SpeedMenu />
     <div className="ml-auto">
       <TimecodeDisplay
         mediaRef={mediaRef}

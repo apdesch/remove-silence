@@ -27,6 +27,7 @@ type WorkspaceShortcuts = Readonly<{
   onRippleDelete: () => void;
   // From Settings; filled in here, so callers leave it out.
   isTapePitch?: boolean;
+  speed?: number;
 }>;
 type Actions = ReadonlyMap<ActionId, () => void>;
 
@@ -91,6 +92,7 @@ const useWorkspaceShortcuts = (shortcuts: WorkspaceShortcuts) => {
   const playbackActions = createPlaybackActions({
     ...shortcuts,
     isTapePitch: settings.tapePitch,
+    speed: settings.speed,
   });
   const editActions = createEditActions(shortcuts, toggleSkip);
   useShortcuts(({ action }) => {
