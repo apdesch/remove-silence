@@ -350,6 +350,11 @@ earlier "Avid AAF (pyaaf2)" idea; Avid reads the same AAF.
 **Accent colour.** A choice of accent colour for the theme (the primary used by buttons, the playhead and pressed
 toggles), alongside the existing themes and light/dark appearance.
 
+**Audio fades at cuts.** Short fades (a few milliseconds, or a crossfade) where kept pieces meet, so a cut never
+clicks, like the automatic edit fades and Cross Fade transitions in DaVinci Resolve. Applies to media exports
+(`afade` per kept piece, or `acrossfade` at each join) and preview playback; the length is a setting. NLE exports
+could carry the same fades as audio transitions. Lengths stay exact: fades shape samples, never add or drop them.
+
 **Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
 Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
 `braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
