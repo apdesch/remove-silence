@@ -48,3 +48,16 @@ test("an all-silent file says nothing would be left", async ({ page }) => {
   await expect(rippleDelete(page)).toBeDisabled();
   await expectNoBrokenValues(page);
 });
+
+test("Export is disabled until something would be left", async ({ page }) => {
+  await open(page, "silent.wav", true);
+  const exportButton = page.getByRole("button", { name: "Export" });
+  await expect(exportButton).toBeDisabled();
+  const reason = page.getByTitle("Nothing would be left to export");
+  await expect(reason).toBeVisible();
+  await page.keyboard.press("Control+e");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Silence 1/ }).click();
+  await page.getByRole("button", { name: "Keep" }).click();
+  await expect(exportButton).toBeEnabled();
+});

@@ -271,6 +271,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
+- `lib/timeline/leavesNothing.ts` — Whether the regions marked remove would leave nothing to export.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
 - `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).

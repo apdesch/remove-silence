@@ -588,3 +588,8 @@ already does the core job, and the sprint's remaining polish matters more.
 MP4`), the arrow opens the full menu; the choice is remembered per browser, and phones keep one icon button.
 Considered: a plain menu that only highlights the last choice, and a separate Repeat button. Why: exporting the same
 format again after more edits is the common case, one click; the fixed width keeps the header still.
+
+**Export is disabled when nothing would be left.** If every part of the file is marked as silence, the Export
+button is disabled. Considered: disabling only the menu's items with a note at the top, and letting an export run
+and answer with a message. Why: the Detection panel already says nothing would be left; a disabled button can't
+hand back a misleading file, which is what happened before (the whole file, unchanged, named `-cut`).

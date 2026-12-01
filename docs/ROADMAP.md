@@ -247,6 +247,9 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - The red silence regions draw a 2 px border on both edges all the time, which reads heavy across a long file.
     Unselected regions get a hairline (1 px) edge; the selected region keeps the 2 px border (and its trim handles),
     so the selection stands out.
+- `fix(export): disable Export when nothing would be left`
+  - Found by the edge-case tests: with every part marked as silence, Export still ran and downloaded the whole file
+    unchanged as `name-cut.wav`. The Export button is now disabled until something would be left.
 
 Sprint 4 runs one day over, into the Monday after; Sprint 5 starts the day after.
 

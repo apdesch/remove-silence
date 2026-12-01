@@ -28,12 +28,14 @@ type ExportMenuProps = {
   hasVideo: boolean;
   mode: SequenceMode;
   kept: readonly FrameRange[];
+  isDisabled: boolean;
   // Built when chosen, from the timeline as it is then; an audio file goes
   // on the chosen editor rate.
   readTimeline: (editorRate: EditorFrameRate) => NleTimeline;
 };
 type LastChoiceProps = {
   label: string;
+  isDisabled: boolean;
   onRun: () => void;
 };
 
@@ -46,15 +48,24 @@ const { videoFormats, audioFormats, editorFormats } = exportOptions;
 
 // Wide enough for the longest label ("Export to Final Cut"), so picking
 // another format never moves the header's other buttons.
-const runClassName = "inline-flex h-8 min-w-44 items-center justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
-const splitTriggerClassName = "inline-flex h-8 w-8 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11";
-const triggerClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
+const runClassName = "inline-flex h-8 min-w-44 items-center justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
+const splitTriggerClassName = "inline-flex h-8 w-8 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 disabled:pointer-events-none disabled:opacity-50";
+const triggerClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
 const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
 // The split button's main half: runs the last export again. Phones keep
 // the one icon button: the header has no room.
-const LastChoiceButton: FC<LastChoiceProps> = ({ label, onRun }) => (
-  <button type="button" onClick={onRun} className={runClassName}>
+const LastChoiceButton: FC<LastChoiceProps> = ({
+  label,
+  isDisabled,
+  onRun,
+}) => (
+  <button
+    type="button"
+    disabled={isDisabled}
+    onClick={onRun}
+    className={runClassName}
+  >
     <Download className="size-4" aria-hidden />
     {label}
   </button>
@@ -65,6 +76,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
   hasVideo,
   mode,
   kept,
+  isDisabled,
   readTimeline,
 }) => {
   const { state, start, cancel, dismiss } = useMediaExport(mediaId);
@@ -73,7 +85,8 @@ const ExportMenu: FC<ExportMenuProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const screenSize = useScreenSize();
   useShortcuts(({ action }) => {
-    if (action !== "openExport" || state.status !== "idle") return false;
+    const canOpen = state.status === "idle" && !isDisabled;
+    if (action !== "openExport" || !canOpen) return false;
     setIsOpen(true);
     return true;
   });
@@ -111,6 +124,10 @@ const ExportMenu: FC<ExportMenuProps> = ({
   const lastLabel = lastFormat?.buttonLabel ?? lastEditor?.buttonLabel;
   // One trigger at a time, so the menu always opens under the button shown.
   const isSplit = lastLabel !== undefined && screenSize !== "phone";
+  // A disabled button gets no hover, so the reason sits on its wrapper.
+  const disabledTitle = isDisabled
+    ? "Nothing would be left to export"
+    : undefined;
   const runLast = () => {
     if (lastFormat) runFormat(lastFormat);
     if (lastEditor) runEditor(lastEditor);
@@ -128,10 +145,15 @@ const ExportMenu: FC<ExportMenuProps> = ({
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={setIsOpen}>
       {isSplit && (
-        <span className="flex">
-          <LastChoiceButton label={lastLabel} onRun={runLast} />
+        <span className="flex" title={disabledTitle}>
+          <LastChoiceButton
+            label={lastLabel}
+            isDisabled={isDisabled}
+            onRun={runLast}
+          />
           <DropdownMenu.Trigger
             aria-label="More export options"
+            disabled={isDisabled}
             className={splitTriggerClassName}
           >
             <ChevronDown className="size-4" aria-hidden />
@@ -139,10 +161,15 @@ const ExportMenu: FC<ExportMenuProps> = ({
         </span>
       )}
       {!isSplit && (
-        <DropdownMenu.Trigger className={triggerClassName}>
-          <Download className="size-4" aria-hidden />
-          <span className="max-sm:sr-only">Export</span>
-        </DropdownMenu.Trigger>
+        <span className="flex" title={disabledTitle}>
+          <DropdownMenu.Trigger
+            disabled={isDisabled}
+            className={triggerClassName}
+          >
+            <Download className="size-4" aria-hidden />
+            <span className="max-sm:sr-only">Export</span>
+          </DropdownMenu.Trigger>
+        </span>
       )}
       <DropdownMenuContent align="end">
         {hasVideo && (

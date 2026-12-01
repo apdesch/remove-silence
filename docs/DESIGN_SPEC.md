@@ -275,6 +275,9 @@ everyone else.
   (`More export options`) opens the menu. The choice is remembered per browser. The main part is wide enough for the
   longest label, so changing formats never moves the header's other buttons. Phones keep the one icon button. Ctrl+E
   (⌘E on a Mac) opens the menu.
+- **Nothing left, nothing to export.** When every part of the file is marked as silence (the Detection panel says
+  `Removes everything: nothing would be left`), the Export button is disabled, both parts of the split button
+  included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`.
 - Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
   editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
   kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
