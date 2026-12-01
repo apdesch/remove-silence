@@ -12,6 +12,8 @@ type SliderFieldProps = StepRange & {
   onChange: (value: number) => void;
 };
 
+// Drawn inside the slider, so a panel's scroll area never clips the ring.
+const rangeClassName = "w-full rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none accent-primary";
 const inputClassName = "w-16 rounded-md border border-border bg-background px-1.5 py-0.5 text-right font-mono text-xs tabular-nums text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:py-2";
 
 const formatValue = (value: number, step: number) => {
@@ -79,7 +81,7 @@ const SliderField: FC<SliderFieldProps> = ({
         step={range.step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-primary"
+        className={rangeClassName}
       />
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>

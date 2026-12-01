@@ -217,6 +217,9 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - Agreed from the mockup (DESIGN_SPEC §8 Transport): no K-hold or 0.25× slow shuttle for now; mute stays green.
 - `test(e2e): cover edge cases and mobile flows`
 - `fix: accessibility and polish from review`
+  - An axe audit of the main screens, light and dark, desktop and phone, plus a keyboard walk of the whole page:
+    every control is reachable and shows a focus ring. Fixed: the sliders used the browser's own outline instead of
+    `--ring`, and four shortcut cells were named `Ctrl+O` while showing the caps `Ctrl` `O`.
 - `feat(settings): fold the theme list into one Theme select`
   - The Settings menu's Theme section takes too much room: one row, `Theme  [Default ▾]`, opening the themes as a
     submenu or select, like the other one-line settings.

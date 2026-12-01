@@ -593,3 +593,8 @@ format again after more edits is the common case, one click; the fixed width kee
 button is disabled. Considered: disabling only the menu's items with a note at the top, and letting an export run
 and answer with a message. Why: the Detection panel already says nothing would be left; a disabled button can't
 hand back a misleading file, which is what happened before (the whole file, unchanged, named `-cut`).
+
+**axe checks accessibility in the e2e suite.** `@axe-core/playwright` (dev only, pinned) audits the main screens in
+light and dark and on a phone; an open menu or dialog is audited on its own, because Radix hides the page behind it
+from screen readers on purpose. Considered: a manual checklist only, and Lighthouse. Why: axe runs in the tests we
+already have, fails on regressions, and checks contrast in both themes.

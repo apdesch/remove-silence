@@ -237,6 +237,11 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 
 Real buttons and labels, visible focus rings (`--ring`), `aria-live` for stats changes, reduced-motion respected,
 every control reachable by keyboard, and region overlays announced as "Silence 5, 01:05:30:12 to 01:05:44:20, will be removed".
+Sliders show the same `--ring` as every other control, drawn inside their edges so a panel's scroll area never clips
+it. A control's spoken name contains its visible text, so voice control can say what's on screen: a shortcut cell
+showing the key caps `Ctrl` `O` is named `Open file: Ctrl O`. The main screens (empty, a file open with a
+selection, the Export and Settings menus, the shortcut editor, light and dark, and the phone layout) pass an axe
+audit in the e2e suite (`accessibility.spec.ts`).
 
 ## 10. Copy
 

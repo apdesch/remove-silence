@@ -7,7 +7,8 @@ import useCanSetVolume from "./useCanSetVolume";
 
 type VolumeSliderProps = { className: string };
 
-const sliderClassName = "h-8 w-24 cursor-pointer accent-primary";
+const sliderClassName = "h-8 w-24 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none accent-primary";
+const popoverSliderClassName = "h-11 w-48 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none accent-primary";
 const popoverClassName = "z-50 rounded-lg border border-border bg-card px-4 py-3 shadow-md";
 
 // A drag (or keys, from focus) that ends at 0 remembers where it started,
@@ -62,7 +63,7 @@ const VolumeControl: FC = () => {
         </span>
         <Popover.Portal>
           <Popover.Content sideOffset={4} className={popoverClassName}>
-            <VolumeSlider className="h-11 w-48 accent-primary" />
+            <VolumeSlider className={popoverSliderClassName} />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
