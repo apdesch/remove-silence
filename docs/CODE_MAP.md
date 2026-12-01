@@ -66,7 +66,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
 
 **Export**
-- `components/export/ExportMenu.tsx` — The header's Export button: the menu (formats with hints, editors by name), Ctrl+E, and a split button that repeats the last export.
+- `components/export/ExportMenu.tsx` — The header's Export button: the menu (formats with hints, editors by name), Ctrl+E, and a split button that repeats the last export; a phone gets the sheet.
+- `components/export/ExportButton.tsx` — The green Export button that opens the Export menu or sheet.
+- `components/export/ExportSheet.tsx` — Export on a phone: a bottom sheet with the formats, and the editors on an inner page.
+- `components/export/ExportSheetFormats.tsx` — The Export sheet's first page: video and audio formats with hints, and Export to editor.
+- `components/export/ExportSheetEditors.tsx` — The Export sheet's inner page: the editors, with the frame rate for an audio file.
 - `components/export/exportOptions.ts` — The export menu's formats and editors, with their hints and split-button labels.
 - `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels (also when the file closes).
 - `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.

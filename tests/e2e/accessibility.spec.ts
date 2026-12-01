@@ -71,4 +71,13 @@ test.describe("on a phone", () => {
       await page.keyboard.press("Escape");
     }
   });
+
+  test("the Export sheet passes, both pages", async ({ page }) => {
+    await openFixture(page, { silenceCount: 3 });
+    await page.getByRole("button", { name: "Export", exact: true }).tap();
+    await expect(page.getByRole("dialog", { name: "Export" })).toBeVisible();
+    await expectNoViolations(page, "[role=dialog]");
+    await page.getByRole("button", { name: "Export to editor" }).tap();
+    await expectNoViolations(page, "[role=dialog]");
+  });
 });

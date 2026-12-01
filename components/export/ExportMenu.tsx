@@ -19,7 +19,9 @@ import exportOptions, {
   type EditorOption,
   type FormatOption,
 } from "./exportOptions";
+import ExportButton from "./ExportButton";
 import ExportProgress from "./ExportProgress";
+import ExportSheet from "./ExportSheet";
 import useEditorFrameRate from "./useEditorFrameRate";
 import useLastExport from "./useLastExport";
 import useMediaExport from "./useMediaExport";
@@ -57,7 +59,6 @@ const { videoFormats, audioFormats, editorFormats } = exportOptions;
 // another format never moves the header's other buttons.
 const runClassName = "inline-flex h-8 min-w-44 items-center justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
 const splitTriggerClassName = "inline-flex h-8 w-8 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 disabled:pointer-events-none disabled:opacity-50";
-const triggerClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
 const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
 // The split button's main half: runs the last export again. Phones keep
@@ -138,6 +139,22 @@ const ExportMenu: FC<ExportMenuProps> = ({
     if (lastFormat) runFormat(lastFormat);
     if (lastEditor) runEditor(lastEditor);
   };
+  if (screenSize === "phone") {
+    return (
+      <span className="flex" title={disabledTitle}>
+        <ExportSheet
+          open={isOpen}
+          onOpenChange={setIsOpen}
+          trigger={<ExportButton disabled={isDisabled} />}
+          hasVideo={hasVideo}
+          editorRate={editorRate}
+          onChooseRate={chooseRate}
+          onRunFormat={runFormat}
+          onRunEditor={runEditor}
+        />
+      </span>
+    );
+  }
   const renderItem = (option: FormatOption) => (
     <DropdownMenu.Item
       key={option.id}
@@ -168,12 +185,8 @@ const ExportMenu: FC<ExportMenuProps> = ({
       )}
       {!isSplit && (
         <span className="flex" title={disabledTitle}>
-          <DropdownMenu.Trigger
-            disabled={isDisabled}
-            className={triggerClassName}
-          >
-            <Download className="size-4" aria-hidden />
-            <span className="max-sm:sr-only">Export</span>
+          <DropdownMenu.Trigger asChild>
+            <ExportButton disabled={isDisabled} />
           </DropdownMenu.Trigger>
         </span>
       )}

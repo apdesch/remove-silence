@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import openFixture from "./openFixture";
 
+// The dropdown is for larger screens; a phone gets the Export sheet
+// (exportSheet.spec.ts).
+test.skip(({ isMobile }) => isMobile);
+
 // Before any export there's one Export button; after one, the split
 // button's arrow opens the menu instead.
 const openExportMenu = async (page: Page) => {

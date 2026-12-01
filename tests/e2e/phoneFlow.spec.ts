@@ -29,7 +29,8 @@ test.describe("on a phone", () => {
     await expect(clips).toHaveCount(3);
     await page.getByRole("button", { name: "Export", exact: true }).tap();
     const download = page.waitForEvent("download");
-    await page.getByRole("menuitem", { name: /^WAV/ }).tap();
+    const sheet = page.getByRole("dialog", { name: "Export" });
+    await sheet.getByRole("button", { name: /^WAV/ }).tap();
     expect((await download).suggestedFilename()).toBe("tone-silence-cut.wav");
     await page.getByRole("button", { name: "Undo" }).tap();
     const silences = timeline(page).getByRole("button", { name: /^Silence/ });

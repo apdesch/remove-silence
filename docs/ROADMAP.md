@@ -242,6 +242,8 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - From the iPhone test: the dropdown's Theme list opened beside the menu and off the screen. The phone gets the
     sheet DESIGN_SPEC §4 already describes; Theme opens its list in place.
 - `feat(ui): drag a bottom sheet down to close it` (done)
+- `feat(export): open Export as a bottom sheet on phones` (done)
+  - Export to editor opens its list in place, like Theme in the Settings sheet.
 - `fix(ui): audit spacing, typography and hierarchy at every breakpoint` (branch `sprint4/mon-spacing-audit`;
   requested before moving on, approved by the user from screenshots at desktop, tablet and phone widths)
   - The Settings menu's Appearance segments touched the Theme row's hover background.

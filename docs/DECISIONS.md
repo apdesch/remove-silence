@@ -633,6 +633,9 @@ menu's choices as 44 px rows, and Theme opens its list in place with a way back.
 expanding Theme inside it. Why: the dropdown's Theme submenu opened beside the menu and ran off a phone's screen; the
 spec already called for a sheet, and a sheet gives thumb-sized rows. Tablets and desktops keep the dropdown.
 
-**Phone sheets drag down to close.** The phone's sheets share one `BottomSheet` whose grab bar follows the finger:
-past a third of the sheet, or with a quick flick, it slides away; otherwise it springs back. Considered: Radix's
-Dialog without drag. Why: iPhone users expect to swipe a sheet away.
+**Phone sheets drag down to close, and Export is one too.** Both phone sheets (Settings, Export) share one
+`BottomSheet` whose grab bar follows the finger: past a third of the sheet, or with a quick flick, it slides away;
+otherwise it springs back. On a phone, Export lists the video and audio formats and opens the editors on an inner
+page. Considered: a full-height Export sheet with everything on one page (the spec's first plan), and Radix's
+Dialog without drag. Why: iPhone users expect to swipe a sheet away, and the full Export menu is too long for one
+phone screen.
