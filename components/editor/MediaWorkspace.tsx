@@ -7,7 +7,7 @@ import DetectionToggle from "@/components/detection/DetectionToggle";
 import ExportMenu from "@/components/export/ExportMenu";
 import toNleTimeline from "@/lib/export/nle/toNleTimeline";
 import buildExportSequence from "@/lib/timeline/buildExportSequence";
-import leavesNothing from "@/lib/timeline/leavesNothing";
+import findExportBlock from "@/lib/timeline/findExportBlock";
 import FileActions from "@/components/media/FileActions";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
@@ -168,7 +168,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               hasVideo={media.info.video !== null}
               mode={exportSequence.mode}
               kept={keptRanges}
-              isDisabled={leavesNothing(editor.document)}
+              block={findExportBlock(editor.document)}
               readTimeline={(editorRate) => {
                 const options = { sourceFrames: totalFrames, editorRate };
                 return toNleTimeline(media, exportSequence, options);

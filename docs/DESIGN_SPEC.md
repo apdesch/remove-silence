@@ -283,7 +283,9 @@ everyone else.
   (⌘E on a Mac) opens the menu.
 - **Nothing left, nothing to export.** When every part of the file is marked as silence (the Detection panel says
   `Removes everything: nothing would be left`), the Export button is disabled, both parts of the split button
-  included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`.
+  included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`. The same happens before a
+  cut when no silence is marked remove (none found, or every one kept), since the export would be the file
+  unchanged; hovering it says `No silence to remove`.
 - Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
   editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
   kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;

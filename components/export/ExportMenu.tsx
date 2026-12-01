@@ -9,6 +9,7 @@ import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
 import useScreenSize from "@/components/shell/useScreenSize";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { ExportBlock } from "@/lib/timeline/findExportBlock";
 import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
@@ -23,12 +24,18 @@ import useEditorFrameRate from "./useEditorFrameRate";
 import useLastExport from "./useLastExport";
 import useMediaExport from "./useMediaExport";
 
+const blockReasons: Readonly<Record<ExportBlock, string>> = {
+  "nothing-removed": "No silence to remove",
+  "nothing-left": "Nothing would be left to export",
+};
+
 type ExportMenuProps = {
   mediaId: string;
   hasVideo: boolean;
   mode: SequenceMode;
   kept: readonly FrameRange[];
-  isDisabled: boolean;
+  // Why exporting is pointless right now; null when it isn't.
+  block: ExportBlock | null;
   // Built when chosen, from the timeline as it is then; an audio file goes
   // on the chosen editor rate.
   readTimeline: (editorRate: EditorFrameRate) => NleTimeline;
@@ -76,9 +83,10 @@ const ExportMenu: FC<ExportMenuProps> = ({
   hasVideo,
   mode,
   kept,
-  isDisabled,
+  block,
   readTimeline,
 }) => {
+  const isDisabled = block !== null;
   const { state, start, cancel, dismiss } = useMediaExport(mediaId);
   const { editorRate, chooseRate } = useEditorFrameRate();
   const { lastId, remember } = useLastExport();
@@ -125,9 +133,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
   // One trigger at a time, so the menu always opens under the button shown.
   const isSplit = lastLabel !== undefined && screenSize !== "phone";
   // A disabled button gets no hover, so the reason sits on its wrapper.
-  const disabledTitle = isDisabled
-    ? "Nothing would be left to export"
-    : undefined;
+  const disabledTitle = block === null ? undefined : blockReasons[block];
   const runLast = () => {
     if (lastFormat) runFormat(lastFormat);
     if (lastEditor) runEditor(lastEditor);

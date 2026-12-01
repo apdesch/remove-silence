@@ -592,7 +592,8 @@ format again after more edits is the common case, one click; the fixed width kee
 **Export is disabled when nothing would be left.** If every part of the file is marked as silence, the Export
 button is disabled. Considered: disabling only the menu's items with a note at the top, and letting an export run
 and answer with a message. Why: the Detection panel already says nothing would be left; a disabled button can't
-hand back a misleading file, which is what happened before (the whole file, unchanged, named `-cut`).
+hand back a misleading file, which is what happened before (the whole file, unchanged, named `-cut`). Later
+extended to no silence marked remove before a cut, which would also hand back the file unchanged.
 
 **axe checks accessibility in the e2e suite.** `@axe-core/playwright` (dev only, pinned) audits the main screens in
 light and dark and on a phone; an open menu or dialog is audited on its own, because Radix hides the page behind it

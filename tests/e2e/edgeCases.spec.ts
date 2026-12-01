@@ -33,6 +33,10 @@ test("a file with no pauses says no silence was found", async ({ page }) => {
   await open(page, "tone.wav", false);
   await expect(page.getByText("No silence found.")).toBeVisible();
   await expect(page.getByText("Removes nothing")).toBeVisible();
+  // An export would hand back the file unchanged.
+  const exportName = { name: "Export", exact: true };
+  await expect(page.getByRole("button", exportName)).toBeDisabled();
+  await expect(page.getByTitle("No silence to remove")).toBeVisible();
   await expect(silences(page)).toHaveCount(0);
   await expect(rippleDelete(page)).toBeDisabled();
   await expectNoBrokenValues(page);
@@ -49,7 +53,9 @@ test("an all-silent file says nothing would be left", async ({ page }) => {
   await expectNoBrokenValues(page);
 });
 
-test("Export is disabled until something would be left", async ({ page }) => {
+test("Export is disabled when nothing would be left or removed", async ({
+  page,
+}) => {
   await open(page, "silent.wav", true);
   const exportButton = page.getByRole("button", { name: "Export" });
   await expect(exportButton).toBeDisabled();
@@ -59,5 +65,7 @@ test("Export is disabled until something would be left", async ({ page }) => {
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.getByRole("button", { name: /^Silence 1/ }).click();
   await page.getByRole("button", { name: "Keep" }).click();
-  await expect(exportButton).toBeEnabled();
+  // Kept, the silence is no longer removed: the export would change nothing.
+  await expect(page.getByTitle("No silence to remove")).toBeVisible();
+  await expect(exportButton).toBeDisabled();
 });

@@ -25,7 +25,7 @@ each with a test, and the row moves to "Handled".
 
 | Case | How |
 |---|---|
-| Export when every part is silence | The Export button is disabled until something would be left; `edgeCases.spec.ts`. |
+| Export when every part is silence, or no silence is removed | The Export button is disabled, with the reason on hover, until the export would change the file and leave something; `edgeCases.spec.ts`. |
 | Files shorter than one frame, with no pauses, or all silence | Each view shows its default state and the Detection panel explains the result; `edgeCases.spec.ts`. |
 | Not media, no audio, unreadable, too large, empty upload | Short messages from `errorMessages.ts`, folder removed; e2e covered. |
 | File deleted while it's being streamed | Opened before answering; a late delete can't cut the stream; 404 if already gone. |
