@@ -45,6 +45,10 @@ const printLink = (address: string, token: string, root: string) => {
   console.log(`Open on your phone: https://${address}/api/lan?lanToken=${token}\n`);
 };
 
+// pnpm dev:lan --touch-debug: circles under each finger and a log of
+// touch events, for screen recordings of touch bugs.
+const isTouchDebug = process.argv.includes("--touch-debug");
+
 const startNext = (ip: string, address: string, token: string) => {
   const https = [
     "--experimental-https",
@@ -55,7 +59,12 @@ const startNext = (ip: string, address: string, token: string) => {
   ];
   spawn("next", ["dev", "-H", ip, "-p", port, ...https], {
     stdio: "inherit",
-    env: { ...process.env, lanAddress: address, lanToken: token },
+    env: {
+      ...process.env,
+      lanAddress: address,
+      lanToken: token,
+      NEXT_PUBLIC_TOUCH_DEBUG: isTouchDebug ? "1" : "",
+    },
   });
 };
 

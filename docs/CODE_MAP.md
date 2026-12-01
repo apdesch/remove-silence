@@ -36,6 +36,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shell**
 - `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
+- `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
+- `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
 - `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: drop zone, upload and playback copy.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.

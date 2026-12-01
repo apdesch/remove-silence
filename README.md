@@ -70,6 +70,9 @@ a certificate for your network address with mkcert (no password needed) and prin
 
 Never share `rootCA-key.pem` from that folder: anyone with it can make certificates your phone trusts.
 
+To film a touch bug, start it with `pnpm dev:lan --touch-debug`: a circle follows each finger and a panel shows the
+timeline's zoom and the last touch events, so a screen recording shows what the browser saw.
+
 ## Try it
 
 ```bash

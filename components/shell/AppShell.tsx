@@ -2,6 +2,7 @@
 
 import type { DragEvent, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
+import TouchDebug from "@/components/dev/TouchDebug";
 import MediaLoader from "@/components/editor/MediaLoader";
 import DropZone from "@/components/media/DropZone";
 import UploadStepsContext from "@/components/media/UploadStepsContext";
@@ -12,6 +13,9 @@ import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
 import useShortcutEditor from "@/components/shortcuts/useShortcutEditor";
 import useDetectionDrawer from "./useDetectionDrawer";
 import EmptyWorkspace from "./EmptyWorkspace";
+
+// Set by pnpm dev:lan --touch-debug; Next writes it into the page.
+const isTouchDebug = process.env.NEXT_PUBLIC_TOUCH_DEBUG === "1";
 
 const AppShell: FC = () => {
   const { uploadState, upload, close } = useMediaUpload();
@@ -67,6 +71,7 @@ const AppShell: FC = () => {
           open={shortcutEditor.isOpen}
           onOpenChange={shortcutEditor.setIsOpen}
         />
+        {isTouchDebug && <TouchDebug />}
       </Tooltip.Provider>
     </OpenShortcutsContext>
   );

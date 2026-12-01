@@ -621,3 +621,9 @@ first `touchend`, click or key anywhere, with a one-sample silent sound and Safa
 Considered: unlocking each tape's own context (each is made lazily, after a gesture iOS doesn't accept) and resuming
 on `pointerdown` (iOS ignores it). Why: scrub audio was silent on an iPhone. Sharing exposed worklet state kept
 outside the processor, mixing the scrub and reverse tapes; each processor now owns its state.
+
+**A touch overlay for filming touch bugs.** `pnpm dev:lan --touch-debug` sets `NEXT_PUBLIC_TOUCH_DEBUG`, and the page
+then draws a circle under each finger with a log of pointer and touch events and the timeline's zoom. Considered:
+remote Safari debugging (needs a Mac) and a throwaway overlay each time. Why: pinch-to-zoom was fixed from one
+screen recording with it (the zoom halved whenever the second finger landed), and the next touch bug can be filmed
+the same way. Off unless asked for, and never in a build.
