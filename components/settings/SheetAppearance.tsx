@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import useTheme from "@/components/theme/useTheme";
 import appearanceOptions from "./appearanceOptions";
-import SheetHeading from "./SheetHeading";
+import SheetHeading from "@/components/ui/SheetHeading";
 
 const segmentClassName = "flex h-9 items-center justify-center gap-1.5 rounded-md text-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:bg-card aria-checked:shadow-sm";
 

@@ -116,8 +116,9 @@ Rules:
 - On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
   overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
   screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc
-  or a tap on the dimmed page closes it; opening it puts focus on the sheet itself, so no focus ring lights up on
-  touch.
+  or a tap on the dimmed page closes it, and so does dragging the grab bar down, as on iOS: past a third of the
+  sheet or with a quick flick it slides away, otherwise it springs back. Opening it puts focus on the sheet itself,
+  so no focus ring lights up on touch.
 
 ## 8. Components (shadcn primitives)
 

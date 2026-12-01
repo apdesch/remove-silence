@@ -632,3 +632,7 @@ the same way. Off unless asked for, and never in a build.
 menu's choices as 44 px rows, and Theme opens its list in place with a way back. Considered: keeping the dropdown and
 expanding Theme inside it. Why: the dropdown's Theme submenu opened beside the menu and ran off a phone's screen; the
 spec already called for a sheet, and a sheet gives thumb-sized rows. Tablets and desktops keep the dropdown.
+
+**Phone sheets drag down to close.** The phone's sheets share one `BottomSheet` whose grab bar follows the finger:
+past a third of the sheet, or with a quick flick, it slides away; otherwise it springs back. Considered: Radix's
+Dialog without drag. Why: iPhone users expect to swipe a sheet away.

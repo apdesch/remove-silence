@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import followOptions from "@/lib/settings/followOptions";
-import SheetHeading from "./SheetHeading";
-import SheetRow from "./SheetRow";
+import SheetHeading from "@/components/ui/SheetHeading";
+import SheetRow from "@/components/ui/SheetRow";
 import usePlaybackSettings from "./usePlaybackSettings";
 
 type Toggle = "hoverPlayhead" | "scrubAudio" | "tapePitch";

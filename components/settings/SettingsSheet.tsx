@@ -1,28 +1,16 @@
 "use client";
 
 import { useContext, useState, type FC } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
 import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
+import BottomSheet from "@/components/ui/BottomSheet";
+import SheetHeader from "@/components/ui/SheetHeader";
 import GearButton from "./GearButton";
-import SheetHeader from "./SheetHeader";
 import SheetMainPage, { type SheetPage } from "./SheetMainPage";
 import SheetThemeList from "./SheetThemeList";
 
-const grabClassName = "mx-auto mb-1 h-1 w-9 shrink-0 rounded-full bg-border";
-const contentClassName = "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-2xl border-t border-border bg-card px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-lg outline-none";
-
-// Focus lands on the sheet itself, not its first button, so opening it
-// by touch doesn't light up a focus ring on ✕.
-const focusSheet = (event: Event) => {
-  event.preventDefault();
-  const sheet = event.currentTarget;
-  if (sheet instanceof HTMLElement) sheet.focus();
-};
-
-// Settings on a phone (DESIGN_SPEC §4): a sheet from the bottom with the
-// menu's choices as 44 px rows. Theme opens its list in place, so nothing
-// opens beside the sheet and off the screen. ✕, Esc or a tap on the dimmed
-// page closes it.
+// Settings on a phone (DESIGN_SPEC §4): the menu's choices as 44 px rows in
+// a bottom sheet. Theme opens its list in place, so nothing opens beside
+// the sheet and off the screen.
 const SettingsSheet: FC = () => {
   const openShortcuts = useContext(OpenShortcutsContext);
   const [isOpen, setIsOpen] = useState(false);
@@ -35,29 +23,25 @@ const SettingsSheet: FC = () => {
     changeOpen(false);
     openShortcuts();
   };
+  const isThemePage = page === "theme";
   return (
-    <Dialog.Root open={isOpen} onOpenChange={changeOpen}>
-      <Dialog.Trigger asChild>
-        <GearButton />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content
-          className={contentClassName}
-          aria-describedby={undefined}
-          onOpenAutoFocus={focusSheet}
-        >
-          <div className={grabClassName} />
-          <SheetHeader page={page} onPage={setPage} />
-          <div className="min-h-0 overflow-y-auto pb-1">
-            {page === "main" && (
-              <SheetMainPage onPage={setPage} onShortcuts={showShortcuts} />
-            )}
-            {page === "theme" && <SheetThemeList />}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <BottomSheet
+      open={isOpen}
+      onOpenChange={changeOpen}
+      trigger={<GearButton />}
+    >
+      <SheetHeader
+        title={isThemePage ? "Theme" : "Settings"}
+        closeLabel="Close settings"
+        onBack={isThemePage ? () => setPage("main") : undefined}
+      />
+      <div className="min-h-0 overflow-y-auto pb-1">
+        {!isThemePage && (
+          <SheetMainPage onPage={setPage} onShortcuts={showShortcuts} />
+        )}
+        {isThemePage && <SheetThemeList />}
+      </div>
+    </BottomSheet>
   );
 };
 

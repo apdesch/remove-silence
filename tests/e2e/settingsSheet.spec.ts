@@ -67,3 +67,26 @@ test("the sheet closes with ✕ and with Esc", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
 });
+
+// Drags the grab bar down by a distance, slowly so only the distance counts.
+const dragGrabBar = async (page: Page, distance: number) => {
+  const grab = page.locator("[data-sheet-grab]");
+  const box = await grab.boundingBox();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+  const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + distance, { steps: 20 });
+  await page.waitForTimeout(100);
+  await page.mouse.up();
+};
+
+test("dragging the grab bar down closes the sheet", async ({ page }) => {
+  await page.goto("/");
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  await openSheet(page);
+  await dragGrabBar(page, 30);
+  await expect(settings).toBeVisible();
+  await dragGrabBar(page, 400);
+  await expect(settings).toHaveCount(0);
+});
