@@ -447,8 +447,9 @@ Every API route is wrapped in `withLocalGuard`, and a unit test fails if any rou
 than `proxy.ts` because Next 16's proxy buffers request bodies in memory, which would break large uploads.
 
 **LAN mode** (opt-in, `pnpm dev:lan`) binds the dev server to the computer's network address only, never every
-interface, and prints `http://<address>/api/lan?lanToken=<token>` with a fresh 192-bit token each run. Opening it
-stores the token in an HttpOnly, SameSite=Strict cookie. The guard then also accepts requests to that exact address,
+interface, serves HTTPS with a certificate for that address from the user's mkcert, and prints
+`https://<address>/api/lan?lanToken=<token>` with a fresh 192-bit token each run. Opening it stores the token in an
+HttpOnly, Secure, SameSite=Strict cookie. The guard then also accepts requests to that exact address,
 from that origin, carrying the token (compared in constant time). A token in the link is checked before the cookie,
 so a new run's link replaces the old cookie instead of being refused. Without the script the server stays local-only.
 

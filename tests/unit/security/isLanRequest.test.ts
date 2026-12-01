@@ -4,7 +4,7 @@ import isLanRequest from "@/lib/security/isLanRequest";
 const lan = { address: "10.0.0.16:3000", token: "a".repeat(32) };
 const phone = {
   host: "10.0.0.16:3000",
-  origin: "http://10.0.0.16:3000",
+  origin: "https://10.0.0.16:3000",
   fetchSite: "same-origin",
   token: "a".repeat(32),
 };
@@ -26,6 +26,8 @@ describe("isLanRequest", () => {
     expect(isLanRequest(otherHost, lan)).toBe(false);
     const otherSite = { ...phone, origin: "http://evil.test" };
     expect(isLanRequest(otherSite, lan)).toBe(false);
+    const plainHttp = { ...phone, origin: "http://10.0.0.16:3000" };
+    expect(isLanRequest(plainHttp, lan)).toBe(false);
     const crossSite = { ...phone, fetchSite: "cross-site" };
     expect(isLanRequest(crossSite, lan)).toBe(false);
   });

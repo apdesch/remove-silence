@@ -606,3 +606,11 @@ fields, sliders and open menus or dialogs keep their own keys. Considered: the b
 first), keeping Tab reserved for focus navigation, and a warning when Tab is bound. Why: editors like Resolve work
 this way, pressing Space to stop playback must never repeat the last click, and the keymap is the user's choice.
 Sliders keep their arrows because the defaults bind the arrows and Volume has no number box.
+
+**LAN mode serves HTTPS, with mkcert installed like ffmpeg.** `pnpm dev:lan` asks the user's mkcert for a
+certificate for the network address and passes it to Next's dev server; the phone trusts mkcert's root once. The
+sign-in cookie is now Secure and the guard expects an `https://` origin. Considered: Next's built-in
+`--experimental-https`, which downloads mkcert and runs `mkcert -install` (tried: on Linux it can't show the password
+prompt and silently falls back to plain HTTP), and staying on plain HTTP. Why: iPhone Safari runs AudioWorklet
+(scrub and reverse audio) only on a secure page, making a certificate needs no password, and a README install line
+is clearer than a download at run time.

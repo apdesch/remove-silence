@@ -253,6 +253,8 @@ play it (ProRes, DNxHD/DNxHR, 10-bit HEVC, MXF, AVI…), by making a lightweight
 - Filenames with spaces, unicode, `&` or `<` are escaped in XML/EDL. EDL reel names are truncated per spec.
 - Phone use: the server runs on your computer, so a phone reaches it only over the LAN. That requires binding beyond
   127.0.0.1, which is **opt-in** (`--lan` flag) with a printed one-time token, because the default stays local-only.
+  It's served over HTTPS (a certificate from the user's own mkcert, whose root is trusted once on the phone), because
+  iPhone Safari runs AudioWorklet only on a secure page.
   The responsive layout also covers narrow desktop windows and tablets.
 - Browser tab closed mid-export: kill the ffmpeg child process. Temp files are swept on startup.
 

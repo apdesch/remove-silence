@@ -32,6 +32,19 @@ ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve
 - Node.js 24+
 - pnpm 12+
 - ffmpeg and ffprobe on `PATH`
+- [mkcert](https://github.com/FiloSottile/mkcert) on `PATH`, only for `pnpm dev:lan` (testing on a phone)
+
+### Installing ffmpeg and mkcert
+
+| System | ffmpeg | mkcert |
+|---|---|---|
+| macOS ([Homebrew](https://brew.sh)) | `brew install ffmpeg` | `brew install mkcert` |
+| Ubuntu / Debian | `sudo apt install ffmpeg` | `sudo apt install mkcert` |
+| Fedora | `sudo dnf install ffmpeg` ([RPM Fusion](https://rpmfusion.org)) | `sudo dnf install mkcert` |
+| Windows ([winget](https://learn.microsoft.com/windows/package-manager/)) | `winget install Gyan.FFmpeg` | `winget install FiloSottile.mkcert` |
+
+Check with `ffmpeg -version`, `ffprobe -version` and `mkcert -version`. The sample files use ffmpeg's speech synthesizer
+(flite) when it's there; most packaged builds include it.
 
 ## Run
 
@@ -45,6 +58,17 @@ For development: `pnpm dev`.
 To try it on a phone on the same Wi-Fi: `pnpm dev:lan`, then open the printed link on the phone. It's opt-in, uses a
 fresh token each run, and turns away every other device. FFmpeg still runs on your computer; the phone only needs a
 browser.
+
+LAN mode uses HTTPS, because iPhone Safari plays scrub and reverse audio only on a secure page. `pnpm dev:lan` makes
+a certificate for your network address with mkcert (no password needed) and prints where mkcert's root certificate,
+`rootCA.pem`, lives. Trust it on the phone once:
+
+- **iPhone:** send `rootCA.pem` to the phone (AirDrop works), install it under Settings → Profile Downloaded, then
+  turn on full trust under Settings → General → About → Certificate Trust Settings.
+- **Android:** copy `rootCA.pem` to the phone and install it under Settings → Security → Encryption & credentials →
+  Install a certificate → CA certificate.
+
+Never share `rootCA-key.pem` from that folder: anyone with it can make certificates your phone trusts.
 
 ## Try it
 

@@ -18,13 +18,13 @@ const isSameToken = (given: string, expected: string) => {
 };
 
 // LAN mode (pnpm dev:lan, PLAN §6): a phone on the same network may use
-// the app at the exact address the server printed, and only with its
+// the app at the exact HTTPS address the server printed, and only with its
 // token. Off unless the server was started that way.
 const isLanRequest = (request: LanRequest, lan: LanAccess | null) => {
   if (!lan || request.host !== lan.address) return false;
   if (request.fetchSite === "cross-site") return false;
   const isOwnOrigin = request.origin === null
-    || request.origin === `http://${lan.address}`;
+    || request.origin === `https://${lan.address}`;
   if (!isOwnOrigin) return false;
   return isSameToken(request.token ?? "", lan.token);
 };
