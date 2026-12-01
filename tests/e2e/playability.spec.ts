@@ -55,7 +55,9 @@ test("the copy's progress shows where the upload's did", async ({
   await expect(page.getByText("No file open")).toBeVisible();
 });
 
-test("a failed copy offers Try again", async ({ page }) => {
+test("a failed copy offers Try again, keeping the edits", async ({
+  page,
+}) => {
   await page.route("**/playback-copy", (route) => {
     const isStart = route.request().method() === "POST";
     if (!isStart) return route.fallback();
@@ -65,10 +67,21 @@ test("a failed copy offers Try again", async ({ page }) => {
   await expect(page.getByText(
     "The playback copy couldn’t be made. Your original file wasn’t changed.",
   )).toBeVisible();
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.click();
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
   await page.unroute("**/playback-copy");
+  // The new copy is held at running, so the workspace must stay open
+  // while it runs, edits and all.
+  const running = { json: { state: "running", progress: 0.3 } };
+  await page.route("**/playback-copy", (route) => route.fulfill(running));
+  await page.route("**/playback-copy/status", (route) => {
+    return route.fulfill(running);
+  });
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect.poll(() => readVideoWidth(page), { timeout: 30_000 })
-    .toBeGreaterThan(0);
+  await expect(page.getByText("Making a playback copy")).toBeVisible();
+  await expect(page.getByText("The timeline appears here.")).toHaveCount(0);
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
 });
 
 test("an H.264 upload plays with no message", async ({ page }) => {

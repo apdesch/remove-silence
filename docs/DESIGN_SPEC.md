@@ -264,7 +264,8 @@ everyone else.
   is never wrong.
 - While it runs, the upload's screen stays as it was, with the notice in the same place; the header, transport,
   timeline and detection open all at once when the copy is done, with no success toast. If it fails or is canceled,
-  the workspace opens and the viewer offers `Try again`.
+  the workspace opens and the viewer offers `Try again`. Once open, the workspace stays open: a new copy after
+  `Try again` shows its progress in the viewer, and every edit stays.
 - If canceled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
   `Try again`. Detection and export still work.
 

@@ -1,6 +1,7 @@
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import usePlaybackCopy, { type PlaybackCopy } from "./usePlaybackCopy";
 import usePlayability from "./usePlayability";
+import useLatch from "./useLatch";
 
 type MediaPlayback = Readonly<{
   isUnplayable: boolean;
@@ -19,7 +20,8 @@ const isCopyEnded = (copy: PlaybackCopy) => {
 // A copy still running keeps the loading notice up (isLoading); one that
 // failed or was canceled opens the workspace, where Try again lives. After
 // a stepped upload, the check itself also counts as loading, so the viewer
-// never flashes.
+// never flashes. Once the workspace has opened it stays open: Try again, or
+// a late "can't play" check, must never close it and lose the edits.
 const useMediaPlayback = (
   media: UploadedMedia,
   isStepped: boolean,
@@ -29,12 +31,14 @@ const useMediaPlayback = (
   const isUnplayable = video !== null && playability === "unplayable";
   const copy = usePlaybackCopy(media.id, isUnplayable);
   const isChecking = video !== null && isStepped && playability === "checking";
+  const isWaiting = isChecking || (isUnplayable && !isCopyEnded(copy));
+  const hasOpened = useLatch(!isWaiting);
   return {
     isUnplayable,
     markUnplayable,
     copy,
     isCopyReady: copy.status?.state === "done",
-    isLoading: isChecking || (isUnplayable && !isCopyEnded(copy)),
+    isLoading: isWaiting && !hasOpened,
   };
 };
 

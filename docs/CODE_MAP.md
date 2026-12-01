@@ -86,6 +86,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
 - `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
+- `components/player/useLatch.ts` — A flag that turns true once and stays true, so an open workspace never closes again.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — The volume slider by the transport, or a speaker that opens it on touch screens.
