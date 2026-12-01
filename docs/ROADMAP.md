@@ -224,7 +224,8 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - Like Resolve, Space plays and pauses even when a button has focus. Any key bound to an action, Enter and Tab
     included (Tab is no longer reserved), runs it instead of pressing a button or moving focus. Unbound keys keep
     their browser behavior; text fields, sliders and open menus or dialogs keep their own keys.
-- `feat(settings): fold the theme list into one Theme select`
+- `feat(settings): fold the theme list into one Theme select` (done as `feat(settings): fold the theme list into one
+  Theme row`: `Theme  Default ● ● ● ›`, opening the themes beside the menu)
   - The Settings menu's Theme section takes too much room: one row, `Theme  [Default ▾]`, opening the themes as a
     submenu or select, like the other one-line settings.
 - `feat(ui): number the upload and playback copy as steps` (done: the browser checks the picked file first, one bar
