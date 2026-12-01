@@ -55,4 +55,12 @@ test.describe("/api/media/:id/exports", () => {
     expect((await request.get(url)).status()).toBe(404);
     expect((await request.get(`${url}/progress`)).status()).toBe(404);
   });
+
+  test("cancels an export only through its own upload", async ({
+    request,
+  }) => {
+    const exportId = "00000000-0000-4000-8000-000000000000";
+    const url = `/api/media/not-an-id/exports/${exportId}`;
+    expect((await request.delete(url)).status()).toBe(404);
+  });
 });

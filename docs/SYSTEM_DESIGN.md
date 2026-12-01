@@ -671,7 +671,9 @@ canceled and ffmpeg killed. Progress is ffmpeg's `out_time_us` over the kept len
 The filter graph goes in a file beside the export, since a long edit's graph can pass Linux's 128 KB limit for one
 argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A finished export is
 `exports/<id>.<ext>` in the upload's folder with a small record of its download name; `GET …/exports/:exportId`
-streams it as an attachment, and deleting the upload or the stale-file sweep removes it. In the page, `ExportMenu`
+streams it as an attachment, and deleting the upload or the stale-file sweep removes it. Every job id starts with its
+upload's id, so deleting the upload also cancels its copy and exports and frees their queue entries, and an export
+can only be canceled through its own upload's URL. In the page, `ExportMenu`
 sends the ripple's kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
 file when it's done, and Cancel drops the stream.
 

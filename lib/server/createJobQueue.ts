@@ -19,6 +19,7 @@ type JobQueue = Readonly<{
   start: (job: QueuedJob) => JobStatus;
   status: (id: string) => JobStatus | null;
   cancel: (id: string) => void;
+  removeAll: (prefix: string) => void;
 }>;
 type Entry = Readonly<{
   state: JobState;
@@ -29,6 +30,8 @@ type Entries = Readonly<{
   get: (id: string) => Entry | undefined;
   put: (id: string, entry: Entry) => void;
   replace: (id: string, makeNext: (entry: Entry) => Entry) => void;
+  remove: (id: string) => void;
+  ids: () => readonly string[];
 }>;
 type Chain = Readonly<{ add: (task: () => Promise<void>) => void }>;
 type QueueParts = Readonly<{ entries: Entries }>;
@@ -52,6 +55,10 @@ const createEntries = (): Entries => {
       const entry = entries.get(id);
       if (entry) entries.set(id, makeNext(entry));
     },
+    remove: (id) => {
+      entries.delete(id);
+    },
+    ids: () => [...entries.keys()],
   };
 };
 
@@ -107,6 +114,17 @@ const cancelJob = (entries: Entries, id: string) => {
   if (isWaiting) entries.put(id, { ...entry, state: "canceled" });
 };
 
+// Cancels and forgets every job whose id starts with prefix: an upload's
+// jobs all start with its id, so deleting it stops its copy and exports
+// and frees their entries.
+const removeJobs = (entries: Entries, prefix: string) => {
+  const ids = entries.ids().filter((id) => id.startsWith(prefix));
+  for (const id of ids) {
+    cancelJob(entries, id);
+    entries.remove(id);
+  }
+};
+
 // One ffmpeg encode at a time, playback copies and exports alike (PLAN §5):
 // each job waits for the one before it. A canceled job still waiting is
 // skipped when its turn comes. Joining an id already under way returns
@@ -121,6 +139,7 @@ const createJobQueue = (): JobQueue => {
       return entry ? toStatus(entry) : null;
     },
     cancel: (id) => cancelJob(parts.entries, id),
+    removeAll: (prefix) => removeJobs(parts.entries, prefix),
   };
 };
 

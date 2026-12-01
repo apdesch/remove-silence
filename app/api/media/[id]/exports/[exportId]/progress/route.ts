@@ -20,7 +20,7 @@ const GET = withLocalGuard<Context>(async (request, context) => {
   const media = await readMedia(id);
   if (!media) return errorResponse("not-found", 404);
 
-  const jobId = exportJobId(exportId);
+  const jobId = exportJobId(id, exportId);
   if (!jobId || !jobQueue.status(jobId)) return errorResponse("not-found", 404);
 
   const body = streamJobProgress(jobId, request.signal);

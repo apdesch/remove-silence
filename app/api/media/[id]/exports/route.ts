@@ -24,7 +24,7 @@ const POST = withLocalGuard<Context>(async (request, context) => {
 
   const exportId = randomUUID();
   const status = jobQueue.start({
-    id: exportJobId(exportId) ?? exportId,
+    id: exportJobId(id, exportId) ?? exportId,
     run: (controls) => makeExport({
       exportId,
       record: media.record,

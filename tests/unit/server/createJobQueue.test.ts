@@ -90,4 +90,21 @@ describe("createJobQueue", () => {
     expect(queue.status("a")?.state).toBe("failed");
     expect(queue.status("unknown")).toBeNull();
   });
+
+  it("removes every job of one upload, running or waiting", async () => {
+    const { job, running, runningAt } = createFakeJobs();
+    const queue = createJobQueue();
+    queue.start(job("a:copy"));
+    queue.start(job("a:export:1"));
+    queue.start(job("b:export:2"));
+    await settle();
+    queue.removeAll("a:");
+    expect(runningAt(0).controls.signal.aborted).toBe(true);
+    expect(queue.status("a:copy")).toBeNull();
+    expect(queue.status("a:export:1")).toBeNull();
+    runningAt(0).finish(false);
+    await settle();
+    expect(running).toHaveLength(2);
+    expect(queue.status("b:export:2")?.state).toBe("running");
+  });
 });

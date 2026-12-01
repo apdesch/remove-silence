@@ -1,7 +1,6 @@
 import errorResponse from "@/lib/errors/errorResponse";
 import parseByteRange from "@/lib/media/parseByteRange";
 import readMedia from "@/lib/server/readMedia";
-import copyJobId from "@/lib/server/copyJobId";
 import isMediaId from "@/lib/server/isMediaId";
 import jobQueue from "@/lib/server/jobQueue";
 import removeMedia from "@/lib/server/removeMedia";
@@ -29,7 +28,7 @@ const DELETE = withLocalGuard<Context>(async (_request, context) => {
   const { id } = await context.params;
   if (!isMediaId(id)) return errorResponse("not-found", 404);
 
-  jobQueue.cancel(copyJobId(id));
+  jobQueue.removeAll(`${id}:`);
   await removeMedia(id);
 
   return new Response(null, { status: 204 });
