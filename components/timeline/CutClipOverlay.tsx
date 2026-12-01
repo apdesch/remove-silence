@@ -68,6 +68,7 @@ const CutClipOverlay: FC<CutClipOverlayProps> = ({
         aria-pressed={isSelected}
         tabIndex={isTabStop ? 0 : -1}
         data-overlay-key={`cut-${index}`}
+        data-seeks-on-click
         onClick={() => onSelect(index)}
         className={`${clipClassName} ${selectedClassName}`}
       />

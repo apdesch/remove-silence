@@ -1,6 +1,6 @@
-import type { PointerEvent } from "react";
+import type { MouseEvent } from "react";
 
-const getPointerFraction = (event: PointerEvent<HTMLElement>) => {
+const getPointerFraction = (event: MouseEvent<HTMLElement>) => {
   const bounds = event.currentTarget.getBoundingClientRect();
   if (bounds.width <= 0) return 0;
   return Math.min(Math.max((event.clientX - bounds.left) / bounds.width, 0), 1);

@@ -167,6 +167,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useSelectionActions.ts` — Keep, Delete and the timeline's own keys for the selection.
 - `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
 - `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
+- `components/timeline/useClickToSeek.ts` — A click on a clip or silence moves the playhead there; a drag or Enter doesn't.
+- `components/timeline/toSeekSeconds.ts` — A spot across the timeline to the snapped frame's middle, in seconds.
 - `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
 - `components/timeline/useTrackTabbing.ts` — Tab and ⇧Tab walk every silence and clip in time order, drawn or not.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll for the timeline, and the frames in view; wires the hooks below.

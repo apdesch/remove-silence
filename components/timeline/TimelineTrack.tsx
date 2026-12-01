@@ -23,6 +23,7 @@ import TrackSelectionBar from "./TrackSelectionBar";
 import useCutEditing from "./useCutEditing";
 import useRegionTrimDraft from "./useRegionTrimDraft";
 import rulerHeight from "./painting/rulerHeight";
+import useClickToSeek from "./useClickToSeek";
 import useRulerScrub from "./useRulerScrub";
 import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
@@ -114,13 +115,15 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     scrollRef,
     timelineFrames: sequence.totalFrames,
   });
-  const rulerHandlers = useRulerScrub({
+  const seek = {
     sequence,
     snapEdges: findSnapEdges(sequence, shownRegions),
     snapTo,
     rate,
     onSeek,
-  });
+  };
+  const rulerHandlers = useRulerScrub(seek);
+  const clickToSeekHandlers = useClickToSeek(seek);
 
   return (
     <div
@@ -180,6 +183,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           <div
             className="relative h-full"
             style={{ width: `${zoom.zoom * 100}%` }}
+            {...clickToSeekHandlers}
           >
             <TrackOverlays
               totalFrames={totalFrames}

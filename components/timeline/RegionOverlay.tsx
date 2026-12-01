@@ -94,6 +94,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
         aria-pressed={isSelected}
         tabIndex={isTabStop ? 0 : -1}
         data-overlay-key={region.id}
+        data-seeks-on-click
         onClick={() => onSelect(region.id)}
         className={buttonClassName}
       />
