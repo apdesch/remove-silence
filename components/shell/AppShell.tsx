@@ -6,6 +6,7 @@ import MediaLoader from "@/components/editor/MediaLoader";
 import DropZone from "@/components/media/DropZone";
 import UploadStepsContext from "@/components/media/UploadStepsContext";
 import useMediaUpload from "@/components/media/useMediaUpload";
+import useAudioUnlock from "@/components/player/tape/useAudioUnlock";
 import ShortcutEditor from "@/components/shortcuts/ShortcutEditor";
 import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
 import useShortcutEditor from "@/components/shortcuts/useShortcutEditor";
@@ -14,6 +15,7 @@ import EmptyWorkspace from "./EmptyWorkspace";
 
 const AppShell: FC = () => {
   const { uploadState, upload, close } = useMediaUpload();
+  useAudioUnlock();
   const media = uploadState.status === "ready" ? uploadState.media : null;
   const isStepped = uploadState.status === "ready" && uploadState.isStepped;
   const drawer = useDetectionDrawer();

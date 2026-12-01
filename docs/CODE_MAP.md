@@ -111,7 +111,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createSnippetPlayer.ts` — Plays a scrub snippet at ±1× and fades it out once it's over.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
 - `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use, resumes it each play, and sets its volume.
-- `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode, through a gain for volume.
+- `components/player/tape/openTapeNode.ts` — Creates the tape's AudioWorkletNode and its volume gain on the shared context once its worklet has loaded.
+- `components/player/tape/readAudioContext.ts` — The page's one audio context, with the tape worklet loaded into it once.
+- `components/player/tape/useAudioUnlock.ts` — Unlocks the shared audio context on the first tap, click or key (iOS needs a finished tap).
 - `components/player/tape/createPlayState.ts` — Whether the tape plays, and who hears where it stopped.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
@@ -238,7 +240,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Analysis worker** (`lib/analysis`, `workers/`)
 - `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
-- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`, mixing grains for normal pitch at speed.
+- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`, with state per processor.
 - `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
 - `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.

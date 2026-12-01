@@ -260,6 +260,11 @@ folder, so deleting the upload and the stale-file sweep remove it too; deleting 
 J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backward
 (`REVERSE_PLAYBACK.md`). K, L, Space or Play hand it back at the frame where the tape stopped.
 
+The scrub tape and the reverse tape share one audio context, unlocked on the page's first tap, click or key
+(`useAudioUnlock`): iOS Safari starts Web Audio only inside a finished tap, and a scrub begins on `pointerdown`,
+which iOS doesn't count. Sharing a context means one worklet scope, so each tape processor keeps its own state.
+AudioWorklet needs a secure page, so on a phone this works over LAN mode's HTTPS.
+
 ```mermaid
 flowchart LR
   J["J"] --> Reverse["useReversePlayback<br/>pause element, start at the<br/>frame's middle sample"]

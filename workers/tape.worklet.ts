@@ -117,17 +117,18 @@ const report = (port: ProcessorPort, state: TapeState, blocks: number) => {
   });
 };
 
-const startTapeWorklet = () => {
+// Each processor keeps its own state: tapes share one audio context, and
+// so one worklet scope, so state kept outside a processor would mix the
+// scrub tape's position with the reverse tape's.
+const createTapeRunner = (port: ProcessorPort) => {
   let state = initialTapeState;
   let blocks = 0;
-  const receive = (port: ProcessorPort) => {
-    return (event: MessageEvent<TapeRequest>) => {
-      const result = handleTapeMessage(state, event.data);
-      state = result.state;
-      if (result.reply) port.postMessage(result.reply);
-    };
+  const receive = (event: MessageEvent<TapeRequest>) => {
+    const result = handleTapeMessage(state, event.data);
+    state = result.state;
+    if (result.reply) port.postMessage(result.reply);
   };
-  const render = (port: ProcessorPort, output: Output) => {
+  const render = (output: Output) => {
     if (!state.isPlaying) return;
     const frames = output[0]?.length ?? 0;
     const advanced = advanceTape(state, frames, scope.sampleRate);
@@ -138,18 +139,26 @@ const startTapeWorklet = () => {
     if (advanced.isDone) port.postMessage({ type: "stopped", position });
     else report(port, state, blocks);
   };
+  return { receive, render };
+};
+
+const startTapeWorklet = () => {
   // registerProcessor only takes a class that extends AudioWorkletProcessor,
   // and a class needs a constructor method.
   // eslint-disable-next-line no-restricted-syntax
   class TapeProcessor extends scope.AudioWorkletProcessor {
+    readonly render: (output: Output) => void;
+
     // eslint-disable-next-line no-restricted-syntax
     constructor() {
       super();
-      this.port.onmessage = receive(this.port);
+      const runner = createTapeRunner(this.port);
+      this.port.onmessage = runner.receive;
+      this.render = runner.render;
     }
 
     process = (_inputs: unknown, outputs: readonly Output[]) => {
-      render(this.port, outputs[0] ?? []);
+      this.render(outputs[0] ?? []);
       return true;
     };
   }

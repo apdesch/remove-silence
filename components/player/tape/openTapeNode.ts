@@ -1,4 +1,5 @@
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
+import readAudioContext from "./readAudioContext";
 
 type TapeNode = Readonly<{
   context: AudioContext;
@@ -6,16 +7,13 @@ type TapeNode = Readonly<{
   gain: GainNode;
 }>;
 
-// Built by `pnpm worklet` (scripts/buildWorklet.ts) from workers/.
-const workletUrl = "/worklets/tape.js";
-
-// Opened on the first J press, a user gesture, which browsers require
-// before an audio context may play.
+// Opened on first use, on the page's shared context, once its worklet has
+// loaded.
 const openTapeNode = async (
   onReply: (reply: TapeReply) => void,
 ): Promise<TapeNode> => {
-  const context = new AudioContext();
-  await context.audioWorklet.addModule(workletUrl);
+  const { context, workletReady } = readAudioContext();
+  await workletReady;
   const node = new AudioWorkletNode(context, "tape", {
     numberOfInputs: 0,
     outputChannelCount: [2],

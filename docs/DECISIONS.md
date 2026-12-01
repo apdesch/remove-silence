@@ -614,3 +614,9 @@ sign-in cookie is now Secure and the guard expects an `https://` origin. Conside
 prompt and silently falls back to plain HTTP), and staying on plain HTTP. Why: iPhone Safari runs AudioWorklet
 (scrub and reverse audio) only on a secure page, making a certificate needs no password, and a README install line
 is clearer than a download at run time.
+
+**One shared audio context, unlocked on the first tap.** The tapes share a page-wide `AudioContext`, resumed by the
+first `touchend`, click or key anywhere, with a one-sample silent sound and Safari's Audio Session set to playback.
+Considered: unlocking each tape's own context (each is made lazily, after a gesture iOS doesn't accept) and resuming
+on `pointerdown` (iOS ignores it). Why: scrub audio was silent on an iPhone. Sharing exposed worklet state kept
+outside the processor, mixing the scrub and reverse tapes; each processor now owns its state.

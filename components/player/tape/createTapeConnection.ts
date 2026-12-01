@@ -26,8 +26,14 @@ const createGainLevel = () => {
   };
 };
 
+const disconnect = ({ node, gain }: TapeNode) => {
+  node.disconnect();
+  gain.disconnect();
+};
+
 // The audio graph opens on first use and is reused after; every open also
 // resumes the context, which browsers suspend until a user gesture.
+// Closing disconnects this tape's nodes only: the context is shared.
 const createTapeConnection = (onReply: OnReply): TapeConnection => {
   let opened: Promise<TapeNode> | null = null;
   let port: MessagePort | null = null;
@@ -42,7 +48,7 @@ const createTapeConnection = (onReply: OnReply): TapeConnection => {
   };
   return {
     open,
-    close: () => void opened?.then(({ context }) => context.close()),
+    close: () => void opened?.then(disconnect),
     port: () => port,
     setLevel: (level) => gainLevel.set(level, opened),
   };
