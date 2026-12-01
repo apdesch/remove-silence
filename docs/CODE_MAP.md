@@ -206,6 +206,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
 - `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with color swatches as a submenu.
+- `components/settings/ThemeSwatches.tsx` — A theme's two backgrounds and accent as three small dots.
+- `components/settings/GearButton.tsx` — The header's gear button that opens Settings.
+- `components/settings/appearanceOptions.ts` — System, Light and Dark with their icons.
 - `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
 
 **UI building blocks**
@@ -489,6 +492,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop, 1× speed, full volume.
 - `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
 - `lib/settings/playbackSpeeds.ts` — The speed menu's choices, 0.5× to 2× in quarter steps.
+- `lib/settings/followOptions.ts` — The choices for Follow while playing: Scroll at ¾, Fixed playhead, Off.
 
 ## `scripts/` — command-line helpers
 

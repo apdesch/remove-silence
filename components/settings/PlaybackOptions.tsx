@@ -5,15 +5,8 @@ import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
 import keepMenuOpen from "@/components/ui/keepMenuOpen";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+import followOptions from "@/lib/settings/followOptions";
 import usePlaybackSettings from "./usePlaybackSettings";
-
-type FollowOption = { value: FollowMode; label: string };
-
-const followOptions: readonly FollowOption[] = [
-  { value: "scroll", label: "Scroll at ¾" },
-  { value: "fixed", label: "Fixed playhead" },
-  { value: "off", label: "Off" },
-];
 
 const toFollowMode = (value: string): FollowMode => {
   const option = followOptions.find((candidate) => candidate.value === value);
