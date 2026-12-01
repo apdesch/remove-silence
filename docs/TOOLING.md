@@ -9,6 +9,8 @@ Update this file whenever a skill, agent, hook or command is created or adopted.
 |---|---|
 | Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning. Enabled by `pnpm install`. |
 | `nle-formats` skill (`.claude/skills/nle-formats/`) | Rules for the Premiere FCP7 XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO and Avid EDL exporters, plus a testing checklist. Claude Code uses it whenever export work matches its description. Every rule is tagged **[spec]** until an import into the real NLE confirms it as **[verified]**. |
+| `/backlog` skill (`.claude/skills/backlog/`) | Adds an idea or open discussion to the Phase 2 backlog in the house style, checks for an existing entry first, and shows it for approval before committing. |
+| `/roadmap` skill (`.claude/skills/roadmap/`) | Read-only status: the phase, sprint, day and branch, the task in progress, and every task left on the roadmap, matched against the commit history. |
 | `pnpm worklet` (`scripts/buildWorklet.ts`) | Bundles the tape AudioWorklet with rolldown into `public/worklets/tape.js` (not committed). Runs before `dev` and `build`; Turbopack compiles workers but not worklets. |
 | `/day` command (`.claude/commands/day.md`) | End-of-day review: checks the branch and tree, runs `pnpm verify` without piping away the exit code, counts warnings, summarizes commits and sizes, checks the merge into `main`, opens the diff, and only merges after approval. |
 
