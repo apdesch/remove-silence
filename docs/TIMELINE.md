@@ -117,9 +117,7 @@ sequenceDiagram
   its line and triangle would otherwise poke past the content and give the scroll box a scrollbar.
 - **Seeking:** clicking or dragging the ruler converts the pointer to a frame, snaps it (§15), and calls `seekTo`
   with the middle of that frame. The media element seeks; its `seeked` event updates the playhead. One path, no special
-  case for scrubbing. A click on a clip or silence seeks the same way (`useClickToSeek`), measured across the whole
-  content rather than the box clicked; a press that moved more than a few pixels before release counts as a drag and
-  doesn't seek.
+  case for scrubbing.
 - **Exactness:** audio-only files play ffmpeg's decoded WAV and video uses the file's own frame timestamps, so the
   position the clock reports is the position detection and export use (decision #33).
 

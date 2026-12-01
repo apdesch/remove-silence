@@ -202,9 +202,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
   when dragging backward, as in DaVinci Resolve; audio plays only while you drag, never on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
-  or dragging the ruler moves the playhead and keeps the selection. Clicking a clip or a silence selects it and moves
-  the playhead to the spot clicked (snapped like a ruler click); a drag over the track never moves the playhead,
-  and Enter on a focused clip or silence only selects it. Selecting never moves the layout: below `lg` (and
+  or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout: below `lg` (and
   on touch screens) the toolbar's first row shows the track label, or the selection bar in its place, at one fixed
   height, with the controls on the row below; from `lg` with a mouse it all fits on one row.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the

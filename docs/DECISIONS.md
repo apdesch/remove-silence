@@ -588,8 +588,3 @@ already does the core job, and the sprint's remaining polish matters more.
 MP4`), the arrow opens the full menu; the choice is remembered per browser, and phones keep one icon button.
 Considered: a plain menu that only highlights the last choice, and a separate Repeat button. Why: exporting the same
 format again after more edits is the common case, one click; the fixed width keeps the header still.
-
-**A click on a clip or silence moves the playhead.** Clicking either selects it and seeks to the spot clicked,
-snapped like a ruler click; only the ruler scrubs on a drag. Considered: select only (as before), and scrubbing on a
-drag over the track too. Why: the user expects the playhead where they click, and the blade will cut at the playhead; dragging
-over the track stays free for selecting and trimming without moving playback.

@@ -247,10 +247,6 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - The red silence regions draw a 2 px border on both edges all the time, which reads heavy across a long file.
     Unselected regions get a hairline (1 px) edge; the selected region keeps the 2 px border (and its trim handles),
     so the selection stands out.
-- `feat(timeline): a click on a clip or silence moves the playhead there`
-  - Requested by the user: clicking a clip or a red silence region should move the playhead to that spot, and still
-    select it, as you'd expect. Dragging is unchanged: only the ruler scrubs; a drag over the track never moves the
-    playhead. Ready for the blade (Phase 2): click where to cut, then press B.
 
 Sprint 4 runs one day over, into the Monday after; Sprint 5 starts the day after.
 
@@ -321,7 +317,9 @@ every change merged through a reviewed pull request.
   silence). Clips are already the spaces between regions, so a split divides a clip in two and Delete clip works as
   it does now; undo needs nothing new. Splits are drawn as a thin cut line, left out of silence counts and the
   stepper, and kept when detection reruns. To check when building: whether Delete clip works before a ripple delete.
-  A click on a clip already moves the playhead there (Sprint 4), so you click where to cut and press B.
+  With the blade, a click on a clip also moves the playhead to where you clicked (it still selects the clip), so
+  you can click where to cut and press B. Dragging is unchanged: only the ruler (time strip) scrubs the playhead; a
+  drag over the clips never moves it.
 - Discussed, not building: video thumbnails, a thin picture track above the waveform, as NLEs show. Off by
   default (a `Thumbnails` toggle by the track badge); hidden for audio-only files. How it would work: after upload,
   a background job on the job queue has ffmpeg write one small frame (about 96 px tall) every second into a sprite

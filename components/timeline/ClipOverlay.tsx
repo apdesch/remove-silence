@@ -32,7 +32,6 @@ const ClipOverlay: FC<ClipOverlayProps> = ({
       aria-pressed={isSelected}
       tabIndex={isTabStop ? 0 : -1}
       data-overlay-key={`clip-${clip.start}`}
-      data-seeks-on-click
       data-keeps-selection
       onClick={() => onSelect(clip)}
       className={`${clipClassName} ${selectedClassName}`}
