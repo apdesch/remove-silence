@@ -317,6 +317,9 @@ every change merged through a reviewed pull request.
   silence). Clips are already the spaces between regions, so a split divides a clip in two and Delete clip works as
   it does now; undo needs nothing new. Splits are drawn as a thin cut line, left out of silence counts and the
   stepper, and kept when detection reruns. To check when building: whether Delete clip works before a ripple delete.
+  With the blade, a click on a clip also moves the playhead to where you clicked (it still selects the clip), so
+  you can click where to cut and press B. Dragging is unchanged: only the ruler (time strip) scrubs the playhead; a
+  drag over the clips never moves it.
 - Discussed, not building: video thumbnails, a thin picture track above the waveform, as NLEs show. Off by
   default (a `Thumbnails` toggle by the track badge); hidden for audio-only files. How it would work: after upload,
   a background job on the job queue has ffmpeg write one small frame (about 96 px tall) every second into a sprite
