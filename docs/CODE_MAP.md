@@ -201,11 +201,19 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
 
 **Settings and theme**
-- `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
+- `components/settings/SettingsMenu.tsx` — The gear menu: appearance, theme, playback and shortcuts; a phone gets the sheet.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
 - `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
 - `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with color swatches as a submenu.
+- `components/settings/SettingsSheet.tsx` — Settings on a phone: a bottom sheet with a main page and a Theme page.
+- `components/settings/SheetHeader.tsx` — The sheet's top row: its title, or a way back from the Theme page, and ✕.
+- `components/settings/SheetMainPage.tsx` — The sheet's first page: appearance, the Theme row, playback and shortcuts.
+- `components/settings/SheetAppearance.tsx` — System, Light or Dark as a segmented control in the sheet.
+- `components/settings/SheetPlayback.tsx` — The sheet's follow-while-playing choices and playback toggles.
+- `components/settings/SheetThemeList.tsx` — Every theme with its swatches, as radio rows in the sheet.
+- `components/settings/SheetRow.tsx` — One 44 px radio or checkbox row in the sheet, with a check when on.
+- `components/settings/SheetHeading.tsx` — A section heading in the sheet that names the rows under it.
 - `components/settings/ThemeSwatches.tsx` — A theme's two backgrounds and accent as three small dots.
 - `components/settings/GearButton.tsx` — The header's gear button that opens Settings.
 - `components/settings/appearanceOptions.ts` — System, Light and Dark with their icons.

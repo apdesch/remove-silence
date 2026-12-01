@@ -39,9 +39,12 @@ test("the Settings menu opens it, and keys don't act behind it", async ({
   await expect(editor).toBeHidden();
 });
 
+// A menu item on larger screens, a row in the Settings sheet on a phone.
 const openEditor = async (page: Page) => {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Keyboard shortcuts…" }).click();
+  const name = "Keyboard shortcuts…";
+  const menuItem = page.getByRole("menuitem", { name });
+  await menuItem.or(page.getByRole("button", { name })).click();
   return page.getByRole("dialog", { name: "Keyboard shortcuts" });
 };
 

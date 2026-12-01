@@ -15,10 +15,12 @@ const expectNoViolations = async (page: Page, scope?: string) => {
   expect(found).toEqual([]);
 };
 
+type Scheme = "light" | "dark";
+const schemes: readonly Scheme[] = ["light", "dark"];
+
 test.describe("with a mouse", () => {
   test.skip(({ isMobile }) => isMobile);
 
-  const schemes: ("light" | "dark")[] = ["light", "dark"];
   for (const scheme of schemes) {
     test(`the main screens pass an accessibility audit, ${scheme}`, async ({
       page,
@@ -54,5 +56,19 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Show detection settings" }).tap();
     await expect(page.getByRole("slider", { name: "Threshold" })).toBeVisible();
     await expectNoViolations(page);
+  });
+
+  test("the Settings sheet passes, light and dark", async ({ page }) => {
+    await openFixture(page, { silenceCount: 3 });
+    for (const scheme of schemes) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.getByRole("button", { name: "Settings", exact: true }).tap();
+      await expect(page.getByRole("dialog", { name: "Settings" }))
+        .toBeVisible();
+      await expectNoViolations(page, "[role=dialog]");
+      await page.getByRole("button", { name: /^Theme/ }).tap();
+      await expectNoViolations(page, "[role=dialog]");
+      await page.keyboard.press("Escape");
+    }
   });
 });

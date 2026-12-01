@@ -30,6 +30,9 @@ test.describe("default theme", () => {
 });
 
 test.describe("settings menu", () => {
+  // A phone gets the Settings sheet instead (settingsSheet.spec.ts).
+  test.skip(({ isMobile }) => isMobile);
+
   test("applies the chosen theme and appearance", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Settings", exact: true }).click();

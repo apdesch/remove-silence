@@ -48,7 +48,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
 2. **Theme**: one of 10 palette families, each with a light and a dark variant:
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
-   In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it.
+   In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
 3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
@@ -114,7 +114,10 @@ Rules:
   Two-finger pan scrolls. Long-press opens a region context menu (Keep / Delete).
 - Mobile shows the same features. Export opens as a full-height sheet instead of a dropdown.
 - On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
-  overflow menu, and the Settings menu opens as a bottom sheet.
+  overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
+  screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc
+  or a tap on the dimmed page closes it; opening it puts focus on the sheet itself, so no focus ring lights up on
+  touch.
 
 ## 8. Components (shadcn primitives)
 

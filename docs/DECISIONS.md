@@ -627,3 +627,8 @@ then draws a circle under each finger with a log of pointer and touch events and
 remote Safari debugging (needs a Mac) and a throwaway overlay each time. Why: pinch-to-zoom was fixed from one
 screen recording with it (the zoom halved whenever the second finger landed), and the next touch bug can be filmed
 the same way. Off unless asked for, and never in a build.
+
+**Settings is a bottom sheet on phones.** Below 640 px the gear opens a sheet from the bottom (Radix Dialog) with the
+menu's choices as 44 px rows, and Theme opens its list in place with a way back. Considered: keeping the dropdown and
+expanding Theme inside it. Why: the dropdown's Theme submenu opened beside the menu and ran off a phone's screen; the
+spec already called for a sheet, and a sheet gives thumb-sized rows. Tablets and desktops keep the dropdown.
