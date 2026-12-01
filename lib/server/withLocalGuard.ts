@@ -9,10 +9,12 @@ type RouteHandler<Context> = (
   context: Context
 ) => Promise<Response>;
 
-// The LAN token comes from its cookie, or from the sign-in link itself.
+// The LAN token comes from the sign-in link, else from its cookie. The link
+// wins: after dev:lan restarts, the phone still sends the old cookie with
+// the new link, and the new link must replace it.
 const readLanToken = (request: Request) => {
-  const cookie = readCookie(request.headers.get("cookie"), "lanToken");
-  return cookie ?? new URL(request.url).searchParams.get("lanToken");
+  const link = new URL(request.url).searchParams.get("lanToken");
+  return link ?? readCookie(request.headers.get("cookie"), "lanToken");
 };
 
 const isAllowed = (request: Request) => {
