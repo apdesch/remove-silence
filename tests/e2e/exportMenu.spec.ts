@@ -1,10 +1,18 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import openFixture from "./openFixture";
+
+// Before any export there's one Export button; after one, the split
+// button's arrow opens the menu instead.
+const openExportMenu = async (page: Page) => {
+  const more = page.getByRole("button", { name: "More export options" });
+  if (await more.isVisible()) return more.click();
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+};
 
 test("a video file offers video and audio exports", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4" });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const menu = page.getByRole("menu");
   await expect(menu.getByText("Export video")).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: /^QuickTime/ }))
@@ -14,7 +22,7 @@ test("a video file offers video and audio exports", async ({ page }) => {
 
 test("an audio file offers audio exports only", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const menu = page.getByRole("menu");
   await expect(menu.getByText("Export audio")).toBeVisible();
   await expect(menu.getByText("Export video")).toHaveCount(0);
@@ -22,17 +30,18 @@ test("an audio file offers audio exports only", async ({ page }) => {
 
 test("choosing a format downloads the cut file", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: /^WAV/ }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("tone-silence-cut.wav");
-  await expect(page.getByRole("button", { name: "Export" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Export/ }).first())
+    .toBeVisible();
 });
 
 test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "Avid Media Composer" }).click();
   const download = await downloading;
@@ -46,7 +55,7 @@ test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
 
 test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "Adobe Premiere Pro" }).click();
   const download = await downloading;
@@ -57,7 +66,7 @@ test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
 
 test("DaVinci Resolve saves FCPXML", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "DaVinci Resolve" }).click();
   const download = await downloading;
@@ -68,7 +77,7 @@ test("DaVinci Resolve saves FCPXML", async ({ page }) => {
 
 test("Final Cut Pro saves FCPXML at its newer version", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "Final Cut Pro" }).click();
   const download = await downloading;
@@ -79,7 +88,7 @@ test("Final Cut Pro saves FCPXML at its newer version", async ({ page }) => {
 
 test("OpenTimelineIO saves an .otio timeline", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "OpenTimelineIO" }).click();
   const download = await downloading;
@@ -92,7 +101,7 @@ test("an audio file's editor timeline uses the chosen frame rate", async ({
   page,
 }) => {
   await openFixture(page, { silenceCount: 3 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   // By keyboard, as a submenu should work: → opens it, Enter chooses.
   const frameRate = page.getByRole("menuitem", { name: /^Frame rate/ });
   await frameRate.focus();
@@ -112,7 +121,7 @@ test("an audio file's editor timeline uses the chosen frame rate", async ({
 
 test("a video file keeps its own rate, with no choice", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4" });
-  await page.getByRole("button", { name: "Export" }).click();
+  await openExportMenu(page);
   await expect(page.getByRole("menuitem", { name: "Avid Media Composer" }))
     .toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Frame rate/ }))
@@ -124,7 +133,7 @@ test("a video file keeps its own rate, with no choice", async ({ page }) => {
 test("an export without Cut still removes the silences", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
   const exportWav = async () => {
-    await page.getByRole("button", { name: "Export" }).click();
+    await openExportMenu(page);
     const sent = page.waitForRequest(/\/exports$/);
     await page.getByRole("menuitem", { name: /^WAV/ }).click();
     return (await sent).postDataJSON();
@@ -132,9 +141,32 @@ test("an export without Cut still removes the silences", async ({ page }) => {
   const ripple = await exportWav();
   expect(ripple.mode).toBe("ripple");
   expect(ripple.kept.length).toBeGreaterThan(1);
-  await expect(page.getByRole("button", { name: "Export" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Export/ }).first())
+    .toBeVisible();
   await page.getByRole("button", { name: "Leave gaps" }).click();
   const gaps = await exportWav();
   expect(gaps.mode).toBe("gaps");
   expect(gaps.kept).toEqual(ripple.kept);
+});
+
+test("after an export the split button repeats it", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await openExportMenu(page);
+  const first = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "DaVinci Resolve" }).click();
+  await first;
+  const again = page.getByRole("button", { name: "Export to Resolve" });
+  await expect(again).toBeVisible();
+  const second = page.waitForEvent("download");
+  await again.click();
+  expect((await second).suggestedFilename()).toBe("tone-silence-cut.fcpxml");
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await expect(page.getByRole("button", { name: "Export to Resolve" }))
+    .toBeVisible();
+});
+
+test("Ctrl+E opens the export menu", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.keyboard.press("Control+e");
+  await expect(page.getByRole("menuitem", { name: /^WAV/ })).toBeVisible();
 });

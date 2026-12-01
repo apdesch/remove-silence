@@ -64,10 +64,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
 
 **Export**
-- `components/export/ExportMenu.tsx` — The header's Export menu: video and audio formats with short hints, and editors by name.
+- `components/export/ExportMenu.tsx` — The header's Export button: the menu (formats with hints, editors by name), Ctrl+E, and a split button that repeats the last export.
+- `components/export/exportOptions.ts` — The export menu's formats and editors, with their hints and split-button labels.
 - `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels.
 - `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.
 - `components/export/EditorFrameRateMenu.tsx` — For audio files, the editor timeline's frame rate, as a submenu of the Export menu.
+- `components/export/useLastExport.ts` — The last export chosen, remembered per browser, for the split button.
 - `components/export/useEditorFrameRate.ts` — The chosen editor frame rate for audio files, remembered per browser.
 - `components/export/ExportProgress.tsx` — "Exporting MP4… 42%" with Cancel, or the failure with Try again, in the Export button's place.
 

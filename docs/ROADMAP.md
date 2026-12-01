@@ -183,7 +183,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(api): run export jobs with progress and cancel`
 - `feat(ui): add export menu and progress` (lean: video and audio groups, progress and Cancel in the button's place,
   Try again on failure), and "Export to editor" with all five editors from Friday. Ctrl+E and
-  remembering the last format come with the split button on the polish day.
+  remembering the last format come with the split button on the polish day (done Monday).
 
 ### Fri — NLE export
 - `feat(export): write CMX3600 EDL`

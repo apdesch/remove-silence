@@ -1,24 +1,26 @@
 "use client";
 
-import type { FC } from "react";
-import { Download } from "lucide-react";
+import { useState, type FC } from "react";
+import { ChevronDown, Download } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
+import useShortcuts from "@/components/shortcuts/useShortcuts";
+import useScreenSize from "@/components/shell/useScreenSize";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { MediaFormat } from "@/lib/export/chooseEncoding";
 import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
-import writeEdl from "@/lib/export/nle/writeEdl";
-import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
-import writeFcpxml from "@/lib/export/nle/writeFcpxml";
-import writeOtio from "@/lib/export/nle/writeOtio";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import downloadText from "./downloadText";
 import EditorFrameRateMenu from "./EditorFrameRateMenu";
+import exportOptions, {
+  type EditorOption,
+  type FormatOption,
+} from "./exportOptions";
 import ExportProgress from "./ExportProgress";
 import useEditorFrameRate from "./useEditorFrameRate";
+import useLastExport from "./useLastExport";
 import useMediaExport from "./useMediaExport";
 
 type ExportMenuProps = {
@@ -30,54 +32,33 @@ type ExportMenuProps = {
   // on the chosen editor rate.
   readTimeline: (editorRate: EditorFrameRate) => NleTimeline;
 };
-type EditorOption = {
+type LastChoiceProps = {
   label: string;
-  extension: string;
-  write: (timeline: NleTimeline) => string;
+  onRun: () => void;
 };
-type FormatOption = { format: MediaFormat; label: string; hint: string };
-
-// DESIGN_SPEC §10: named for what people know, one short hint each.
-const videoFormats: readonly FormatOption[] = [
-  {
-    format: "source",
-    label: "Same as source",
-    hint: "Same format as your file",
-  },
-  { format: "mp4", label: "MP4", hint: "Plays almost anywhere" },
-  { format: "mov", label: "QuickTime", hint: "For editing" },
-];
-const audioFormats: readonly FormatOption[] = [
-  { format: "wav", label: "WAV", hint: "Uncompressed" },
-  { format: "mp3", label: "MP3", hint: "Plays almost anywhere" },
-  { format: "ogg", label: "Ogg", hint: "Smaller file" },
-];
-
-// No file types here: each editor gets the format it imports best.
-const editorFormats: readonly EditorOption[] = [
-  { label: "Adobe Premiere Pro", extension: "xml", write: writeFcp7Xml },
-  {
-    label: "DaVinci Resolve",
-    extension: "fcpxml",
-    write: (timeline) => writeFcpxml(timeline, "1.9"),
-  },
-  // Current Final Cut Pro reads FCPXML, at a newer version than Resolve.
-  {
-    label: "Final Cut Pro",
-    extension: "fcpxml",
-    write: (timeline) => writeFcpxml(timeline, "1.11"),
-  },
-  { label: "Avid Media Composer", extension: "edl", write: writeEdl },
-  { label: "OpenTimelineIO", extension: "otio", write: writeOtio },
-];
 
 const saveForEditor = (option: EditorOption, timeline: NleTimeline) => {
   const fileName = `${timeline.name}-cut.${option.extension}`;
   downloadText(fileName, option.write(timeline), "text/plain");
 };
 
+const { videoFormats, audioFormats, editorFormats } = exportOptions;
+
+// Wide enough for the longest label ("Export to Final Cut"), so picking
+// another format never moves the header's other buttons.
+const runClassName = "inline-flex h-8 min-w-44 items-center justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
+const splitTriggerClassName = "inline-flex h-8 w-8 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11";
 const triggerClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
 const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
+
+// The split button's main half: runs the last export again. Phones keep
+// the one icon button: the header has no room.
+const LastChoiceButton: FC<LastChoiceProps> = ({ label, onRun }) => (
+  <button type="button" onClick={onRun} className={runClassName}>
+    <Download className="size-4" aria-hidden />
+    {label}
+  </button>
+);
 
 const ExportMenu: FC<ExportMenuProps> = ({
   mediaId,
@@ -88,6 +69,14 @@ const ExportMenu: FC<ExportMenuProps> = ({
 }) => {
   const { state, start, cancel, dismiss } = useMediaExport(mediaId);
   const { editorRate, chooseRate } = useEditorFrameRate();
+  const { lastId, remember } = useLastExport();
+  const [isOpen, setIsOpen] = useState(false);
+  const screenSize = useScreenSize();
+  useShortcuts(({ action }) => {
+    if (action !== "openExport" || state.status !== "idle") return false;
+    setIsOpen(true);
+    return true;
+  });
   if (state.status !== "idle") {
     const retry = () => {
       if (state.status === "failed") start(state.request);
@@ -101,24 +90,60 @@ const ExportMenu: FC<ExportMenuProps> = ({
       />
     );
   }
-  const renderItem = ({ format, label, hint }: FormatOption) => (
+  const runFormat = (option: FormatOption) => {
+    remember(option.id);
+    start({
+      format: option.format,
+      label: option.label,
+      mode,
+      kept,
+    });
+  };
+  const runEditor = (option: EditorOption) => {
+    remember(option.id);
+    saveForEditor(option, readTimeline(editorRate));
+  };
+  const videoChoices = hasVideo ? videoFormats : [];
+  const lastFormat = [...videoChoices, ...audioFormats].find((option) => {
+    return option.id === lastId;
+  });
+  const lastEditor = editorFormats.find((option) => option.id === lastId);
+  const lastLabel = lastFormat?.buttonLabel ?? lastEditor?.buttonLabel;
+  // One trigger at a time, so the menu always opens under the button shown.
+  const isSplit = lastLabel !== undefined && screenSize !== "phone";
+  const runLast = () => {
+    if (lastFormat) runFormat(lastFormat);
+    if (lastEditor) runEditor(lastEditor);
+  };
+  const renderItem = (option: FormatOption) => (
     <DropdownMenu.Item
-      key={format}
+      key={option.id}
       className={itemClassName}
-      onSelect={() => start({
- format, label, mode, kept,
-})}
+      onSelect={() => runFormat(option)}
     >
-      {label}
-      <span className="text-xs text-muted-foreground">{hint}</span>
+      {option.label}
+      <span className="text-xs text-muted-foreground">{option.hint}</span>
     </DropdownMenu.Item>
   );
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={triggerClassName}>
-        <Download className="size-4" aria-hidden />
-        <span className="max-sm:sr-only">Export</span>
-      </DropdownMenu.Trigger>
+    <DropdownMenu.Root open={isOpen} onOpenChange={setIsOpen}>
+      {isSplit && (
+        <span className="flex">
+          <LastChoiceButton label={lastLabel} onRun={runLast} />
+          <DropdownMenu.Trigger
+            aria-label="More export options"
+            className={splitTriggerClassName}
+          >
+            <ChevronDown className="size-4" aria-hidden />
+          </DropdownMenu.Trigger>
+        </span>
+      )}
+      {!isSplit && (
+        <DropdownMenu.Trigger className={triggerClassName}>
+          <Download className="size-4" aria-hidden />
+          <span className="max-sm:sr-only">Export</span>
+        </DropdownMenu.Trigger>
+      )}
       <DropdownMenuContent align="end">
         {hasVideo && (
           <>
@@ -136,9 +161,9 @@ const ExportMenu: FC<ExportMenuProps> = ({
         )}
         {editorFormats.map((option) => (
           <DropdownMenu.Item
-            key={option.label}
+            key={option.id}
             className={itemClassName}
-            onSelect={() => saveForEditor(option, readTimeline(editorRate))}
+            onSelect={() => runEditor(option)}
           >
             {option.label}
           </DropdownMenu.Item>

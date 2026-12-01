@@ -583,3 +583,8 @@ and select, and trimming an edge into a neighbor already merges; the general rul
 **Silero VAD moves to Phase 2.** The opt-in AI speech detection (DECISIONS #3 still holds for how) is now a backlog
 item. Why: it adds a runtime, settings and exact-timing tests, about a day, for an opt-in feature; the dB detection
 already does the core job, and the sprint's remaining polish matters more.
+
+**Export becomes a split button after the first export.** The main part repeats the last export by name (`Export
+MP4`), the arrow opens the full menu; the choice is remembered per browser, and phones keep one icon button.
+Considered: a plain menu that only highlights the last choice, and a separate Repeat button. Why: exporting the same
+format again after more edits is the common case, one click; the fixed width keeps the header still.

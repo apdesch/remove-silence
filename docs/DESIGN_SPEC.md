@@ -270,11 +270,15 @@ everyone else.
 - `Export to editor`: `Adobe Premiere Pro`, `DaVinci Resolve`, `Final Cut Pro`, `Avid Media Composer`,
   `OpenTimelineIO`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
   it. Each editor gets the format it imports best.
-- The menu remembers the last choice. Audio-only files show `Export audio` and `Export to editor` only; an audio
-  file has no frame rate, so `Export to editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by
-  default, remembered), and each kept clip is rounded outward to whole frames. A Broadcast Wave file's
-  time reference sets the timeline's start; otherwise it starts at zero. Video files keep their own rate, with no
-  choice.
+- **Split button.** Before any export the header has one `Export` button that opens the menu. After one, it becomes
+  a split button: the main part says what it repeats (`Export MP4`, `Export to Resolve`) and runs it again; the arrow
+  (`More export options`) opens the menu. The choice is remembered per browser. The main part is wide enough for the
+  longest label, so changing formats never moves the header's other buttons. Phones keep the one icon button. Ctrl+E
+  (⌘E on a Mac) opens the menu.
+- Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
+  editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
+  kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
+  otherwise it starts at zero. Video files keep their own rate, with no choice.
 - **Every export removes the silences.** Playback already skips them, so an export made without pressing Cut
   applies the regions marked remove anyway: cut out, or muted in place with Leave gaps on. After a Cut, the export
   is exactly the cut sequence, trims and deleted clips included. Only a file with nothing marked remove exports
@@ -319,8 +323,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Shift+Z | Zoom to fit the whole clip |
 | Help | ? | Open the shortcut editor |
 
-Live now: everything above except Ctrl+E (with the export menu)
-(with the shortcut editor), which arrive with their features.
+Live now: everything above.
 
 ## 12. Shortcut editor
 
