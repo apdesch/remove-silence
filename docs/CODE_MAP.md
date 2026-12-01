@@ -66,7 +66,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Export**
 - `components/export/ExportMenu.tsx` — The header's Export button: the menu (formats with hints, editors by name), Ctrl+E, and a split button that repeats the last export.
 - `components/export/exportOptions.ts` — The export menu's formats and editors, with their hints and split-button labels.
-- `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels.
+- `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels (also when the file closes).
 - `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.
 - `components/export/EditorFrameRateMenu.tsx` — For audio files, the editor timeline's frame rate, as a submenu of the Export menu.
 - `components/export/useLastExport.ts` — The last export chosen, remembered per browser, for the split button.
@@ -339,6 +339,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
 - `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".
 - `lib/export/readProgressSeconds.ts` — The seconds written so far, from a chunk of ffmpeg's progress output.
+- `lib/export/readStatusLines.ts` — The newest whole status line of an export's progress stream; a cut-off line waits for the next read.
 
 **Timecode** (`lib/timecode`)
 - `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.

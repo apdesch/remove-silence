@@ -1,7 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
+import readStatusLines, {
+  type JobStatus,
+} from "@/lib/export/readStatusLines";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 
 type ExportRequest = Readonly<{
@@ -14,13 +17,8 @@ type ExportState =
   | Readonly<{ status: "idle" }>
   | Readonly<{ status: "running"; label: string; progress: number }>
   | Readonly<{ status: "failed"; request: ExportRequest }>;
-type JobStatus = Readonly<{ state: string; progress: number }>;
 type Started = Readonly<{ exportId: string }>;
 
-const jobStatusSchema: z.ZodType<JobStatus> = z.object({
-  state: z.string(),
-  progress: z.number(),
-});
 const startedSchema: z.ZodType<Started> = z.object({ exportId: z.string() });
 const idle: ExportState = { status: "idle" };
 
@@ -38,13 +36,6 @@ const startExport = async (url: string, request: ExportRequest) => {
   return parsed.success ? parsed.data.exportId : null;
 };
 
-// The last whole line of the progress stream read so far.
-const readLastStatus = (text: string) => {
-  const lines = text.trim().split("\n");
-  const parsed = jobStatusSchema.safeParse(JSON.parse(lines.at(-1) ?? "{}"));
-  return parsed.success ? parsed.data : null;
-};
-
 type Follow = Readonly<{
   url: string;
   signal: AbortSignal;
@@ -52,14 +43,27 @@ type Follow = Readonly<{
 }>;
 type StreamReader = ReadableStreamDefaultReader<Uint8Array>;
 
+// Each read returns the newest whole status line, carrying a cut-off line
+// (or a character split across reads) over to the next.
+const createStatusReader = () => {
+  const decoder = new TextDecoder();
+  let rest = "";
+  return (bytes: Uint8Array) => {
+    const text = rest + decoder.decode(bytes, { stream: true });
+    const lines = readStatusLines(text);
+    rest = lines.rest;
+    return lines.last;
+  };
+};
+
 const readChunks = async (
   reader: StreamReader,
   onStatus: (status: JobStatus) => void,
 ) => {
-  const decoder = new TextDecoder();
+  const readStatus = createStatusReader();
   let chunk = await reader.read();
   while (!chunk.done) {
-    const status = readLastStatus(decoder.decode(chunk.value));
+    const status = readStatus(chunk.value);
     if (status) onStatus(status);
     chunk = await reader.read();
   }
@@ -123,25 +127,43 @@ const runExport = async (run: ExportRun) => {
   finish(run, exportId, last);
 };
 
+// The running export's abort switch. Closing or switching the file aborts
+// it too, so an old file's export never runs on or downloads.
+const useExportSignal = (mediaId: string) => {
+  const running = useRef<AbortController | null>(null);
+  useEffect(() => {
+    return () => running.current?.abort();
+  }, [mediaId]);
+  const next = () => {
+    running.current?.abort();
+    const controller = new AbortController();
+    running.current = controller;
+    return controller.signal;
+  };
+  return { next, abort: () => running.current?.abort() };
+};
+
 // One export at a time from the menu; Cancel drops the progress stream,
 // which cancels the export on the server.
 const useMediaExport = (mediaId: string) => {
   const [state, setState] = useState<ExportState>(idle);
-  const running = useRef<AbortController | null>(null);
+  const exportSignal = useExportSignal(mediaId);
   const start = (request: ExportRequest) => {
-    running.current?.abort();
-    const controller = new AbortController();
-    running.current = controller;
-    const signal = controller.signal;
+    const signal = exportSignal.next();
     void runExport({
- mediaId, request, signal, setState,
-});
+      mediaId,
+      request,
+      signal,
+      setState,
+    });
   };
-  const cancel = () => running.current?.abort();
   const dismiss = () => setState(idle);
   return {
- state, start, cancel, dismiss,
-};
+    state,
+    start,
+    cancel: exportSignal.abort,
+    dismiss,
+  };
 };
 
 export type { ExportState };

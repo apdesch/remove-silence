@@ -170,3 +170,22 @@ test("Ctrl+E opens the export menu", async ({ page }) => {
   await page.keyboard.press("Control+e");
   await expect(page.getByRole("menuitem", { name: /^WAV/ })).toBeVisible();
 });
+
+test("closing the file stops its export", async ({ page }) => {
+  const exportId = "00000000-0000-4000-8000-000000000000";
+  await page.route("**/exports", (route) => {
+    return route.fulfill({ status: 202, json: { exportId } });
+  });
+  // The progress stream never answers, like a long export still running.
+  await page.route("**/progress", () => new Promise(() => undefined));
+  await openFixture(page, { silenceCount: 3 });
+  await openExportMenu(page);
+  const progress = page.waitForRequest("**/progress");
+  await page.getByRole("menuitem", { name: /^WAV/ }).click();
+  const request = await progress;
+  const dropped = page.waitForEvent("requestfailed", (failed) => {
+    return failed === request;
+  });
+  await page.getByRole("button", { name: "Close file" }).click();
+  await dropped;
+});

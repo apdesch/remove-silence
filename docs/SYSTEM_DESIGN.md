@@ -665,7 +665,8 @@ frames in memory until later clips are reached.
 
 `POST /api/media/:id/exports` with `{ format, kept }` (checked by a schema, ranges tidied) queues an export on the job
 queue and answers its id. The page then reads `…/exports/:exportId/progress`, a stream of `{ state, progress }` lines
-every quarter second; if that connection drops (tab closed, reload) while the export is queued or running, the job is
+every quarter second, which the page reads by whole lines (a network read can end mid-line); if that connection drops
+(tab closed, reload, the file closed or switched) while the export is queued or running, the job is
 canceled and ffmpeg killed. Progress is ffmpeg's `out_time_us` over the kept length, so audio-only exports report too.
 The filter graph goes in a file beside the export, since a long edit's graph can pass Linux's 128 KB limit for one
 argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A finished export is
