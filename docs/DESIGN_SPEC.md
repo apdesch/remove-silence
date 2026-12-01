@@ -301,7 +301,11 @@ it appears before any upload.
 ## 11. Keyboard shortcuts
 
 On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
-(Esc leaves the input). The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
+(Esc leaves the input). **A bound key always wins over the focused control**, as in Resolve: Space plays and pauses
+even when a button has focus, and a user who binds Enter or Tab gets that action instead of a button press or focus
+moving. A key bound to nothing keeps its browser behavior, so with the defaults Enter presses buttons and Tab moves
+focus. Three places keep their own keys: text fields, sliders (their arrows, Home, End, Page Up/Down, since the
+defaults bind the arrows) and open menus or dialogs. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
 reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
 
 | Area | Key | Action |
@@ -317,7 +321,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Home / End | Go to start / end |
 | | ↑ / ↓ | Jump to previous / next silence |
 | | S | Toggle "Skip silences" |
-| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in, not reassignable) |
+| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in; a shortcut bound to Tab wins) |
 | | Esc | Clear selection (built in, not reassignable) |
 | | T | Toggle selected region: remove ↔ keep |
 | | Delete / Backspace | Delete the selected region's marker (that audio stays) |
@@ -357,7 +361,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 - While the editor is open, all global shortcuts are suspended, so pressing a key never triggers an action behind the dialog.
 
 **Rules**
-- **Reserved, never assignable**: modifier-only presses, Tab / Shift+Tab (focus navigation), Esc, and combos the browser
+- **Reserved, never assignable**: modifier-only presses, Esc, and combos the browser
   doesn't let pages override (Ctrl+W, Ctrl+T, Ctrl+N, Ctrl+Shift+T/N/W, Ctrl+Tab, F11). Ctrl+R, Ctrl+L, Ctrl+P and F5 are allowed but warn first.
 - **Normalized format**: `Ctrl+Alt+Shift+Meta+Key`, in that fixed order. Letters and digits use the typed character (layout aware).
   Punctuation and named keys use the physical `KeyboardEvent.code` (for example `BracketLeft`), so Shift+[ works on every

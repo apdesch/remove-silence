@@ -1,3 +1,5 @@
+import isFocusKey from "./isFocusKey";
+
 const sliderKeys = new Set([
   "ArrowLeft",
   "ArrowRight",
@@ -16,6 +18,13 @@ const textFields =
 const pressables =
   "button, [role='menuitem'], input[type=checkbox], input[type=radio]";
 
+// Outside a popup, Space and Enter on a button go to isFocusKey.
+const isButtonPress = (event: KeyboardEvent, target: HTMLElement) => {
+  const isPress = event.key === " " || event.key === "Enter";
+  if (!isPress || isFocusKey(event)) return false;
+  return target.closest(pressables) !== null;
+};
+
 // Keys that belong to what has focus: typing in a field, a slider's own
 // keys, and Space or Enter pressing a button.
 const isTypingTarget = (event: KeyboardEvent) => {
@@ -25,8 +34,7 @@ const isTypingTarget = (event: KeyboardEvent) => {
   if (isField || target.isContentEditable) return true;
   const isSlider = target.getAttribute("role") === "slider";
   if (isSlider && sliderKeys.has(event.key)) return true;
-  const isPress = event.key === " " || event.key === "Enter";
-  return isPress && target.closest(pressables) !== null;
+  return isButtonPress(event, target);
 };
 
 export default isTypingTarget;

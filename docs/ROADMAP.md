@@ -220,6 +220,10 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
   - An axe audit of the main screens, light and dark, desktop and phone, plus a keyboard walk of the whole page:
     every control is reachable and shows a focus ring. Fixed: the sliders used the browser's own outline instead of
     `--ring`, and four shortcut cells were named `Ctrl+O` while showing the caps `Ctrl` `O`.
+- `fix(shortcuts): a bound key always wins over the focused control`
+  - Like Resolve, Space plays and pauses even when a button has focus. Any key bound to an action, Enter and Tab
+    included (Tab is no longer reserved), runs it instead of pressing a button or moving focus. Unbound keys keep
+    their browser behavior; text fields, sliders and open menus or dialogs keep their own keys.
 - `feat(settings): fold the theme list into one Theme select`
   - The Settings menu's Theme section takes too much room: one row, `Theme  [Default ▾]`, opening the themes as a
     submenu or select, like the other one-line settings.

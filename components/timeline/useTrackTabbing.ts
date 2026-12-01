@@ -34,7 +34,9 @@ const findNext = (items: readonly TrackItem[], event: KeyboardEvent) => {
   const target = event.target instanceof HTMLElement ? event.target : null;
   const key = target?.dataset.overlayKey;
   const index = items.findIndex((item) => item.key === key);
-  if (event.key !== "Tab" || index < 0) return null;
+  // Tab bound to a shortcut has already run it (useShortcuts).
+  const isOwnTab = event.key === "Tab" && !event.defaultPrevented;
+  if (!isOwnTab || index < 0) return null;
   return items[index + (event.shiftKey ? -1 : 1)] ?? null;
 };
 

@@ -10,7 +10,7 @@ type RecordedCheck =
   | Readonly<{ kind: "taken"; holder: ActionId }>
   | Readonly<{ kind: "warn" }>;
 
-const builtIn = new Set(["Tab", "Shift+Tab", "Escape"]);
+const builtIn = new Set(["Escape"]);
 
 // What happens to a combo recorded for an action (DESIGN_SPEC §12):
 // reserved combos are rejected (built into the app, or kept by the

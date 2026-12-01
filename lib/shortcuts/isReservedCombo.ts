@@ -1,8 +1,6 @@
 import normalizeCombo from "./normalizeCombo";
 
 const reservedCombos = new Set([
-  "Tab",
-  "Shift+Tab",
   "Escape",
   "F11",
   "Ctrl+Tab",

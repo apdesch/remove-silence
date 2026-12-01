@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import makeWav from "./makeWav";
 import openFixture from "./openFixture";
 
 const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });
@@ -78,4 +79,104 @@ test("Ctrl+O opens the file picker", async ({ page }) => {
   const chooser = page.waitForEvent("filechooser");
   await page.keyboard.press("Control+o");
   await chooser;
+});
+
+test("Space plays and pauses even when a button has focus", async ({
+  page,
+}) => {
+  await open(page);
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.click();
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Export", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
+});
+
+const bindKeys = (page: Page, overrides: Record<string, string[]>) => {
+  return page.addInitScript((text) => {
+    localStorage.setItem("keyboardShortcuts.v1", text);
+  }, JSON.stringify(overrides));
+};
+
+test("with Play/pause moved off Space, Space presses buttons", async ({
+  page,
+}) => {
+  await bindKeys(page, { playPause: ["P"] });
+  await open(page);
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.focus();
+  await page.keyboard.press("Space");
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await page.keyboard.press("p");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("any action bound to Space beats the focused button", async ({
+  page,
+}) => {
+  await bindKeys(page, { playPause: ["P"], openExport: ["Space"] });
+  await open(page);
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.click();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Space bound to an action that can't run still skips the button", async ({
+  page,
+}) => {
+  await bindKeys(page, { playPause: ["P"], openExport: ["Space"] });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const file = makeWav({ name: "quiet.wav", seconds: 3, isSilent: true });
+  await page.getByLabel("Choose file").setInputFiles(file);
+  // Export is also disabled for a moment before the file opens.
+  const nothingLeft = page.getByTitle("Nothing would be left to export");
+  await expect(nothingLeft).toBeVisible();
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.click();
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Tab bound to an action runs it instead of moving focus", async ({
+  page,
+}) => {
+  await bindKeys(page, { playPause: ["Tab"] });
+  await open(page);
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(skip).toBeFocused();
+  const threshold = page.getByLabel("Threshold").first();
+  await threshold.focus();
+  await page.keyboard.press("Tab");
+  await expect(threshold).not.toBeFocused();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("Enter bound to an action beats the focused button", async ({
+  page,
+}) => {
+  await bindKeys(page, { playPause: ["Space", "Enter"] });
+  await open(page);
+  const skip = page.getByRole("button", { name: "Skip silences" });
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
 });

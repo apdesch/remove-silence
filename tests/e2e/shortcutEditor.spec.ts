@@ -87,20 +87,19 @@ test.describe("recording new keys", () => {
     await expect(unset).toHaveText("Not set");
   });
 
-  test("Tab is rejected, Backspace clears and Esc cancels", async ({
+  test("Tab can be assigned, Backspace clears and Esc cancels", async ({
     page,
   }) => {
     await page.goto("/");
     const editor = await openEditor(page);
     await editor.getByRole("button", { name: "Zoom to fit: Shift Z" }).click();
     await page.keyboard.press("Tab");
-    await expect(editor.getByRole("alert")).toHaveText(/Tab is built in/);
-    await editor.getByRole("button", { name: "Cancel" }).click();
-    await editor.getByRole("button", { name: "Zoom to fit: Shift Z" }).click();
+    await expect(editor.getByRole("alert")).toHaveCount(0);
+    await editor.getByRole("button", { name: "Zoom to fit: Tab" }).click();
     await page.keyboard.press("Escape");
     await expect(editor).toBeVisible();
     await expect(editor.getByText("Press keys…")).toHaveCount(0);
-    await editor.getByRole("button", { name: "Zoom to fit: Shift Z" }).click();
+    await editor.getByRole("button", { name: "Zoom to fit: Tab" }).click();
     await page.keyboard.press("Backspace");
     const unset = editor.getByRole("button", {
       name: "Set Zoom to fit",

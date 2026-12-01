@@ -598,3 +598,11 @@ hand back a misleading file, which is what happened before (the whole file, unch
 light and dark and on a phone; an open menu or dialog is audited on its own, because Radix hides the page behind it
 from screen readers on purpose. Considered: a manual checklist only, and Lighthouse. Why: axe runs in the tests we
 already have, fails on regressions, and checks contrast in both themes.
+
+**A bound key always wins over the focused control.** Space plays and pauses even when a button has focus, and
+Enter or Tab, once bound, run their action instead of pressing a button or moving focus. Tab and Shift+Tab are no
+longer reserved, and the editor accepts them without a warning. Unbound keys keep their browser behavior; text
+fields, sliders and open menus or dialogs keep their own keys. Considered: the browser default (the focused control
+first), keeping Tab reserved for focus navigation, and a warning when Tab is bound. Why: editors like Resolve work
+this way, pressing Space to stop playback must never repeat the last click, and the keymap is the user's choice.
+Sliders keep their arrows because the defaults bind the arrows and Volume has no number box.
