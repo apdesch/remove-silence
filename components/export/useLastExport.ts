@@ -1,28 +1,12 @@
-import { useState } from "react";
+import createStoredText from "@/components/storage/createStoredText";
+import useStoredText from "@/components/storage/useStoredText";
 
-const storageKey = "lastExport.v1";
+const storedLastExport = createStoredText("lastExport.v1");
 
-const readStored = () => {
-  try {
-    return localStorage.getItem(storageKey);
-  } catch {
-    return null;
-  }
-};
-
-// The export last chosen, by option id, for the split button to repeat. A
-// per-browser convenience: with storage blocked it lasts for this visit.
+// The export last chosen, by option id, for the split button to repeat.
 const useLastExport = () => {
-  const [lastId, setLastId] = useState(readStored);
-  const remember = (id: string) => {
-    try {
-      localStorage.setItem(storageKey, id);
-    } catch {
-      // Not saved: the choice still holds for this visit.
-    }
-    setLastId(id);
-  };
-  return { lastId, remember };
+  const lastId = useStoredText(storedLastExport);
+  return { lastId, remember: storedLastExport.write };
 };
 
 export default useLastExport;

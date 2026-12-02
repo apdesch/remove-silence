@@ -1,43 +1,20 @@
-import { useSyncExternalStore } from "react";
 import parseDetectionPresets, {
   type DetectionPreset,
 } from "@/lib/presets/parseDetectionPresets";
 import savePreset from "@/lib/presets/savePreset";
+import createStoredText from "@/components/storage/createStoredText";
+import useStoredText from "@/components/storage/useStoredText";
 
 // Versioned, so a future format can start fresh instead of misreading.
-const presetsKey = "detectionPresets.v1";
-const changeEvent = "detectionpresetschange";
-
-const subscribe = (onChange: () => void) => {
-  window.addEventListener(changeEvent, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(changeEvent, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-};
-
-const readStored = () => {
-  try {
-    return localStorage.getItem(presetsKey);
-  } catch {
-    return null;
-  }
-};
+const storedPresets = createStoredText("detectionPresets.v1");
 
 const store = (presets: readonly DetectionPreset[]) => {
-  try {
-    localStorage.setItem(presetsKey, JSON.stringify(presets));
-  } catch {
-    // Storage is blocked: the presets last until the page reloads.
-  }
-  window.dispatchEvent(new Event(changeEvent));
+  storedPresets.write(JSON.stringify(presets));
 };
 
 // Saved detection presets, shared with other tabs.
 const useDetectionPresets = () => {
-  const stored = useSyncExternalStore(subscribe, readStored, () => null);
-  const presets = parseDetectionPresets(stored);
+  const presets = parseDetectionPresets(useStoredText(storedPresets));
   return {
     presets,
     save: (preset: DetectionPreset) => store(savePreset(presets, preset)),
