@@ -371,7 +371,8 @@ every change merged through a reviewed pull request.
 ## Phase 2 backlog
 
 The backlog lives in [GitHub issues](https://github.com/apdesch/remove-silence/issues) since Sprint 5, one issue per
-idea with its full write-up and open questions (`/backlog` files new ones). As filed:
+idea with its full write-up and open questions (`/backlog` files new ones), tracked on the
+[Kanban board](https://github.com/users/apdesch/projects/1). As filed:
 
 - Features: Pro Tools export (#2) · accent color (#3) · audio fades at cuts (#4) · real waveforms (#5) · volume
   meter (#6) · AI speech detection, Silero VAD (#7) · syncing several sources (#8) · optional BRAW and R3D (#9) ·
@@ -380,3 +381,4 @@ idea with its full write-up and open questions (`/backlog` files new ones). As f
 - Security: cap simultaneous ffmpeg processes (#16)
 - Chores and docs: WebKit/iPhone e2e (#14) · confirm the EDL imports (#17) · confirm the OTIO import (#18) · mark
   Sprint 4 entries done (#19) · pull requests from `/day` (#20)
+- Later: fully in-browser version, installable as a PWA (#23)
