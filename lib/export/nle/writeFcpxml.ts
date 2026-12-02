@@ -25,8 +25,6 @@ const toFormat = (timeline: NleTimeline): XmlNode => {
   };
 };
 
-// The browser never sees the original's folder, so the editor relinks the
-// file by name.
 const toAssetMedia = (timeline: NleTimeline) => {
   const hasVideo = timeline.video !== null;
   return {
@@ -39,8 +37,11 @@ const toAssetMedia = (timeline: NleTimeline) => {
   };
 };
 
+// The browser never sees the original's folder. A relative URL resolves
+// against the FCPXML's own folder, so saved beside the original it links
+// on import; "file:///name" pointed at the root of the disk instead.
 const toAsset = (timeline: NleTimeline): XmlNode => {
-  const path = encodeURIComponent(timeline.fileName);
+  const src = encodeURIComponent(timeline.fileName);
   return {
     name: "asset",
     attributes: {
@@ -52,7 +53,7 @@ const toAsset = (timeline: NleTimeline): XmlNode => {
     },
     children: [{
       name: "media-rep",
-      attributes: { kind: "original-media", src: `file:///${path}` },
+      attributes: { kind: "original-media", src },
     }],
   };
 };

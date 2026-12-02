@@ -30,7 +30,7 @@ describe("writeFcpxml", () => {
     expect(xml).toContain("<format id=\"r1\" frameDuration=\"1/25s\"");
     expect(xml).toContain("width=\"1920\" height=\"1080\"/>");
     expect(xml).toContain("start=\"90000/25s\" duration=\"250/25s\"");
-    expect(xml).toContain("src=\"file:///interview.mov\"");
+    expect(xml).toContain("src=\"interview.mov\"");
   });
 
   it("places ripple clips back to back from the start timecode", () => {

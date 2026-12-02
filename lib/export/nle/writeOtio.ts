@@ -31,10 +31,11 @@ const toRange = (
   duration: toTime(timeline, frames),
 });
 
-// The editor relinks the file by name; the browser never sees its folder.
+// The browser never sees the file's folder, so the path is relative:
+// saved beside the original, the timeline links on import.
 const toMediaReference = (timeline: NleTimeline) => ({
   OTIO_SCHEMA: "ExternalReference.1",
-  target_url: `file:///${encodeURIComponent(timeline.fileName)}`,
+  target_url: encodeURIComponent(timeline.fileName),
   available_range: toRange(
     timeline,
     timeline.startFrame,

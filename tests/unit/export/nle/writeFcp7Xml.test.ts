@@ -46,7 +46,7 @@ describe("writeFcp7Xml", () => {
     const xml = writeFcp7Xml(timeline);
     expect(count(xml, /<file id="file-1">/g)).toBe(1);
     expect(count(xml, /<file id="file-1"\/>/g)).toBe(5);
-    expect(xml).toContain("<pathurl>file://localhost/Q%26A.mov</pathurl>");
+    expect(xml).toContain("<pathurl>Q%26A.mov</pathurl>");
   });
 
   it("marks 29.97 drop-frame as NTSC and DF", () => {

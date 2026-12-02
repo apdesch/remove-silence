@@ -52,8 +52,8 @@ const toVideoFormat = (timeline: NleTimeline): XmlNode[] => {
   return [{ name: "video", children: toCharacteristics(timeline) }];
 };
 
-// The file once in full (first clip), then by id: the editor relinks it by
-// name, since the browser never sees its folder.
+// The file once in full (first clip), then by id. The browser never sees
+// its folder, so the path is relative: beside the XML, it links on import.
 const toFile = (timeline: NleTimeline, isFirst: boolean): XmlNode => {
   const id = { id: "file-1" };
   if (!isFirst) return { name: "file", attributes: id };
@@ -66,7 +66,7 @@ const toFile = (timeline: NleTimeline, isFirst: boolean): XmlNode => {
     attributes: id,
     children: [
       { name: "name", children: timeline.fileName },
-      { name: "pathurl", children: `file://localhost/${path}` },
+      { name: "pathurl", children: path },
       toRate(timeline),
       { name: "duration", children: timeline.sourceFrames },
       toTimecode(timeline),

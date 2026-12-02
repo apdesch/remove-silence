@@ -45,7 +45,8 @@ Rules:
   frames), and a `file`. **[spec]**
 - Write the full `<file id="file-1">` (with `pathurl`, `rate`, `duration`, `timecode`, `media`) on the first clipitem
   only; later clipitems use `<file id="file-1"/>`. **[spec]**
-- `pathurl` is a `file://` URL of the absolute path, percent-encoded (spaces, `#`, unicode). **[spec]**
+- `pathurl` is the file name as a relative URL, percent-encoded (spaces, `#`, unicode): the browser never sees the
+  original's folder, and a relative path resolves against the XML's folder. **[spec]**
 - Link each video clipitem to its audio clipitems with `<link>` entries so they move together. **[spec]**
 - Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
   <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
@@ -58,7 +59,10 @@ Rules:
   reduced, and whole seconds may be written `"${s}s"`. Example: 24 frames at 24000/1001 is `"24024/24000s"`, which
   reduces to `"1001/1000s"`. **[spec]**
 - `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
-  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="file:///…"`). **[spec]**
+  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="…"`). **[spec]**
+- `src` is the file name as a relative URL, percent-encoded. Saved beside the original, the timeline links on
+  import; `file:///name` pointed at the root of the disk and left the clips offline. **[verified: Resolve,
+  2026-12-01]**
 - Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
@@ -80,7 +84,8 @@ Rules:
   (`"kind": "Video"` / `"Audio"`), whose children are `Clip.1` and `Gap.1`. **[spec]**
 - Times are `RationalTime.1` (`value`, `rate`) and ranges `TimeRange.1` (`start_time`, `duration`); keep values in
   whole frames at the file's rate so timecode never drifts. **[spec]**
-- Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`). **[spec]**
+- Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
+  the file name as a relative URL, as in the other formats. **[spec]**
 - Resolve and recent Premiere Pro import it; Avid's support is a preview; Final Cut Pro has none natively. Verify by
   importing into Resolve and record the result here. **[unverified until built]**
 

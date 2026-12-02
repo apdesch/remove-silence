@@ -528,10 +528,11 @@ file's base name as the reel (CMX3600's 8 characters of A–Z, 0–9 and _), `AA
 channel, `AA`/`A` for audio only), and `* FROM CLIP NAME` and `* SOURCE FILE` comments so editors can find the
 media. Considered: a server route per format (the server adds nothing: no ffmpeg, no file) and the reel `AX`. Why:
 fewer moving parts, and Avid matches media by reel. The browser can't know the original's folder, so editors relink
-once by name.
+once by name. *Revised:* the XML, FCPXML and OTIO paths are relative (the bare file name), so a timeline saved
+beside the original links on import; `file:///name` pointed at the root of the disk.
 
 **FCPXML is one writer at two versions.** Resolve gets FCPXML 1.9 and Final Cut Pro a newer version from the same
-writer: one asset for the file (with a `media-rep` the editor relinks by name) and a spine of `asset-clip`s, with
+writer: one asset for the file (with a `media-rep` holding the file's relative path) and a spine of `asset-clip`s, with
 `<gap>`s where Leave gaps keeps space, since a spine has no holes. Times are exact fractions (frames × the frame
 duration). Considered: separate writers per app. Why: the two apps differ only in the version they read; the exact
 versions are confirmed by importing into each app.

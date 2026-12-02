@@ -54,7 +54,7 @@ describe("writeOtio", () => {
   it("points the clip at the file by name", () => {
     const [video] = parse(writeOtio(timeline)).tracks.children;
     const reference = video.children[0].media_reference;
-    expect(reference.target_url).toBe("file:///interview.mov");
+    expect(reference.target_url).toBe("interview.mov");
     expect(reference.available_range.duration.value).toBe(300);
   });
 
