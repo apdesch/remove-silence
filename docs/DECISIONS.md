@@ -445,3 +445,8 @@ CI jobs; Pro for protection. **Why:** one job matches the hook, and protection n
 command after a yes; `dev` and `start` stop without ffmpeg. **Considered:** a `postinstall` hook; warning and starting
 anyway; the name `pnpm setup` (pnpm's own built-in runs instead) or `setup:tools` (vague). **Why:** installs during
 `pnpm install` surprise people and break CI, and an app without ffmpeg only fails.
+
+## 98. No "Preparing audio…" status for the first scrub or reverse
+**Chose:** the first J or drag on a long video waits silently while the scrub audio decodes. **Considered:** a
+"Preparing audio…" line, planned but never built. **Why:** the wait is a few seconds, once per file, so the
+status isn't worth building; dropped at the Sprint 6 audit.

@@ -232,8 +232,7 @@ Built so far: steps 1–10.
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
 3. **The scrub audio is decoded on first use**, not at upload, so uploads stay fast. The first J or drag on a
-   long video waits a few seconds while it's decoded, with no status shown (a "Preparing audio…" line was
-   planned but not built).
+   long video waits a few seconds while it's decoded, with no status shown (DECISIONS #98).
 
 ## 13. Normal pitch at speed (grains)
 
