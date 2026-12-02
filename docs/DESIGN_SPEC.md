@@ -387,7 +387,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |
-| ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command |
+| ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command, `pnpm setup:system`, and a link to ffmpeg.org. Shown only when `/api/health` clearly says ffmpeg is missing; a failed check leaves the app usable |
 | Export fails | In the header: "The export couldn’t be made." with "Try again". Details go to the server log, not the screen |
 | Unknown error | Section-level error boundary: "Something went wrong in the timeline." with "Try again" |
 

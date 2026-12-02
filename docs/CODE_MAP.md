@@ -41,6 +41,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 ## `components/` — the interface
 
 **Shell**
+- `components/shell/FfmpegNotice.tsx` — The full-page notice when the server has no ffmpeg, with `pnpm setup:system`.
+- `components/shell/useFfmpegMissing.ts` — Asks `/api/health` once on load whether ffmpeg is missing.
 - `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
 - `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
 - `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.

@@ -13,6 +13,8 @@ import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
 import useShortcutEditor from "@/components/shortcuts/useShortcutEditor";
 import useDetectionDrawer from "./useDetectionDrawer";
 import EmptyWorkspace from "./EmptyWorkspace";
+import FfmpegNotice from "./FfmpegNotice";
+import useFfmpegMissing from "./useFfmpegMissing";
 
 // Set by pnpm dev:lan --touch-debug; Next writes it into the page.
 const isTouchDebug = process.env.NEXT_PUBLIC_TOUCH_DEBUG === "1";
@@ -24,6 +26,7 @@ const AppShell: FC = () => {
   const isStepped = uploadState.status === "ready" && uploadState.isStepped;
   const drawer = useDetectionDrawer();
   const shortcutEditor = useShortcutEditor();
+  const isFfmpegMissing = useFfmpegMissing();
 
   // With a file open, a file dropped anywhere replaces it. The drop zone
   // handles drops itself when nothing is open.
@@ -33,6 +36,8 @@ const AppShell: FC = () => {
     event.preventDefault();
     upload(file).catch(() => undefined);
   };
+
+  if (isFfmpegMissing) return <FfmpegNotice />;
 
   return (
     <OpenShortcutsContext value={shortcutEditor.open}>
