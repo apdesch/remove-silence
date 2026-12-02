@@ -14,11 +14,11 @@ Read-only: don't edit, commit or start any task. Keep it cheap: no tests, no rea
    The branch is named `sprint<N>/<day>-<topic>`, which gives the sprint and the day.
 
 2. **Roadmap outline.** Get only the headings and top-level bullets, not the whole file:
-   `grep -n -E "^## |^### |^- |^\*\*Sprint review" docs/ROADMAP.md`
-   Stop at `## Phase 2 backlog`. Sprints 1–6 (and the postmortem) are Phase 1; the backlog is Phase 2.
-   Each top-level bullet is one planned commit or task, and each `**Sprint review:**` line is one task at the end of
-   its sprint. The postmortem's bullets are discussion topics, not tasks: count them as one entry,
-   `Postmortem discussion`. If an entry is too short to understand, read just its lines.
+   `grep -n -E "^## |^### |^- " docs/ROADMAP.md`
+   Stop at `## Phase 2 backlog`. Sprints 1–6 (and the postmortem) are Phase 1; the backlog is Phase 2, as GitHub
+   issues. Finished sprints are marked `(done)` in their heading, with one line per day: skip them. In the open
+   sprint, each top-level bullet is one planned commit or task. The postmortem's bullets are discussion topics: count
+   them as one entry, `Postmortem discussion`. If an entry is too short to understand, read just its lines.
 
 3. **What's done.** Get the commit subjects once: `git log --all --format=%s`. A roadmap entry is done when:
    - it says `(done` in its text, or
