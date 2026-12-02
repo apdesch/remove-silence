@@ -10,13 +10,13 @@
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e-brightgreen)](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml)
 
-![Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eight silences marked on the timeline below](docs/images/hero.png)
+<p align="center">
+  <img src="docs/images/hero.png" alt="Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eight silences marked on the timeline below">
+</p>
 
-| ![The Settings menu in the Everforest theme, listing all ten themes](docs/images/feature-themes.png) | ![The Detection panel with threshold, pre head, post tail and minimum to strip](docs/images/feature-detection.png) | ![A selected silence on the timeline with trim handles, Keep and Delete marker](docs/images/feature-timeline.png) |
-| ------------------- | ------------------- | ------------------- |
-| Ten themes, light and dark | Live detection settings | Trim, keep or remove each silence |
-| ![The Export menu with video, audio and editor formats](docs/images/feature-export.png) | ![The keyboard shortcut editor with search](docs/images/feature-shortcuts.png) | ![The editor and its Export sheet on a phone](docs/images/feature-phone.png) |
-| Export a file or an editor timeline | Every shortcut rebindable | The full editor on a phone |
+<p align="center">
+  <img src="docs/images/feature-themes.png" width="272" alt="Ten themes, light and dark: the Settings menu in Everforest, listing all ten themes"><img src="docs/images/feature-detection.png" width="272" alt="Live detection settings: threshold, pre head, post tail and minimum to strip"><img src="docs/images/feature-timeline.png" width="272" alt="Trim, keep or remove silences: a selected silence with trim handles, Keep and Delete marker"><img src="docs/images/feature-export.png" width="272" alt="Export a file or a timeline: the Export menu with video, audio and editor formats"><img src="docs/images/feature-shortcuts.png" width="272" alt="Every shortcut rebindable: the keyboard shortcut editor with search"><img src="docs/images/feature-phone.png" width="272" alt="The full editor on a phone: the editor and its Export sheet">
+</p>
 
 Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
 regions, cut them in one step, then export a finished file or a timeline your editor opens with every cut in place.
