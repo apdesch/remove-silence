@@ -3,7 +3,7 @@
 How to play audio backward, at shuttle speeds, and under a dragged playhead in a browser, with the position exact
 to the sample. The first part is general and can be read on its own; the last part maps it onto this app.
 
-*Status: approved, with WebCodecs reverse video built now and stepping as its fallback.*
+*Status: built (DECISIONS #31, #44, #51), with WebCodecs reverse video and stepping as its fallback.*
 
 ## 1. Why the media element can't do it
 
@@ -224,15 +224,16 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 
 Built so far: steps 1–10.
 
-## 12. Decisions for you
+## 12. Decisions made
 
 1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with its pitch kept by the browser, like a
    video player; Tape-style pitch (Settings, off) turns that off so it sounds like fast tape, as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
-3. **The scrub audio is decoded on first use**, not at upload, so uploads stay as fast as now. The first J or drag on a
-   long video waits a few seconds while it's decoded (with a short "Preparing audio…" status).
+3. **The scrub audio is decoded on first use**, not at upload, so uploads stay fast. The first J or drag on a
+   long video waits a few seconds while it's decoded, with no status shown (a "Preparing audio…" line was
+   planned but not built).
 
 ## 13. Normal pitch at speed (grains)
 
