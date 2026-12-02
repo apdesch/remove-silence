@@ -647,3 +647,9 @@ rate as NTSC for drop-frame. Frame counts, positions and the app's own playback 
 rate. Considered: writing the file's rate as it is. Why: editors know only the standard rates. Final Cut rejects
 other frame durations, and Premiere's XML would call 2997/100 true 30 and slip cuts by up to 3 frames over 90
 seconds, while the two rates differ by 0.3 ms over the same clip.
+
+**Final Cut gets a named project format.** Final Cut accepts only its standard formats for a project, so its FCPXML
+names the format (`FFVideoFormat1080p2997`); a file of another size keeps its own format and the project gets a
+named 1080p one, which Final Cut scales the file into. Considered: the file's own unnamed format for both apps (Final
+Cut said "Encountered an unexpected value" on a 640x360 sequence), or named formats for Resolve too. Why: Resolve
+already imports the plain formats correctly, so only Final Cut changes.

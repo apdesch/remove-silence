@@ -352,10 +352,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
 - `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
 - `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
+- `lib/export/nle/findFormatName.ts` — Final Cut's name for a standard project format (FFVideoFormat1080p2997), or null.
 - `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked.
-- `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times.
+- `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats for Final Cut.
 - `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate.
 - `lib/export/nle/toAudioFrames.ts` — An audio-only edit on the chosen editor rate, from its Broadcast Wave start, clips rounded outward.
 - `lib/export/nle/editorFrameRates.ts` — The editor timeline rates an audio file can go out at, 29.97 by default.

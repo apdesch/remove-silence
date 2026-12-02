@@ -77,8 +77,12 @@ Rules:
 ## Final Cut Pro (current): FCPXML
 
 - Current Final Cut Pro imports FCPXML, never the classic FCP7 `xmeml`. **[spec]**
-- It expects a newer FCPXML version than Resolve reads. Write the version the current app accepts and record it here
-  once an import into Final Cut Pro has succeeded. **[unverified until built]**
+- It reads FCPXML 1.11: the sequence imported with its cuts in order. **[verified: Final Cut Pro, 2026-12-01]**
+- The project's format must be one of Final Cut's named formats (`FFVideoFormat1080p2997`, `findFormatName`). A
+  640x360 sequence format failed with "Encountered an unexpected value (…/sequence[1]/@format)". A standard size gets
+  its name on the file's format; any other size keeps an unnamed format for the asset, and the project gets a named
+  1080p format (`r3`) that Final Cut scales the file into. Resolve gets plain formats. **[verified: Final Cut Pro,
+  2026-12-01]**
 - Share the Resolve writer's structure where the versions overlap; keep the version and anything version-specific in
   one place so both targets stay correct.
 

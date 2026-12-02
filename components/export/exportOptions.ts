@@ -2,7 +2,7 @@ import type { MediaFormat } from "@/lib/export/chooseEncoding";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 import writeEdl from "@/lib/export/nle/writeEdl";
 import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
-import writeFcpxml from "@/lib/export/nle/writeFcpxml";
+import writeFcpxml, { type FcpxmlApp } from "@/lib/export/nle/writeFcpxml";
 import writeOtio from "@/lib/export/nle/writeOtio";
 
 type FormatOption = Readonly<{
@@ -70,6 +70,11 @@ const audioFormats: readonly FormatOption[] = [
 ];
 
 // No file types here: each editor gets the format it imports best.
+// Final Cut reads a newer FCPXML than Resolve and needs a named project
+// format.
+const resolveApp: FcpxmlApp = { version: "1.9", namesFormats: false };
+const finalCutApp: FcpxmlApp = { version: "1.11", namesFormats: true };
+
 const editorFormats: readonly EditorOption[] = [
   {
     id: "premiere",
@@ -83,15 +88,14 @@ const editorFormats: readonly EditorOption[] = [
     label: "DaVinci Resolve",
     buttonLabel: "Export to Resolve",
     extension: "fcpxml",
-    write: (timeline) => writeFcpxml(timeline, "1.9"),
+    write: (timeline) => writeFcpxml(timeline, resolveApp),
   },
-  // Current Final Cut Pro reads FCPXML, at a newer version than Resolve.
   {
     id: "finalcut",
     label: "Final Cut Pro",
     buttonLabel: "Export to Final Cut",
     extension: "fcpxml",
-    write: (timeline) => writeFcpxml(timeline, "1.11"),
+    write: (timeline) => writeFcpxml(timeline, finalCutApp),
   },
   {
     id: "avid",

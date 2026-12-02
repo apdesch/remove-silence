@@ -1,7 +1,19 @@
+import findFormatName from "./findFormatName";
 import type { NleClip, NleTimeline } from "./toNleTimeline";
 import toXml, { type XmlNode } from "./toXml";
 
 type SpineItem = Readonly<{ clip: NleClip | null; from: number; to: number }>;
+type FrameSize = Readonly<{ width: number; height: number }>;
+type FormatSpec = Readonly<{
+  id: string;
+  size: FrameSize;
+  name: string | null;
+}>;
+type Formats = Readonly<{ nodes: XmlNode[]; sequence: string }>;
+// The version an app reads, and whether its project needs a named format.
+type FcpxmlApp = Readonly<{ version: string; namesFormats: boolean }>;
+
+const hd: FrameSize = { width: 1920, height: 1080 };
 
 // FCPXML times are exact fractions of a second: frames × the frame
 // duration, so 29.97 never rounds.
@@ -11,18 +23,39 @@ const toTime = (timeline: NleTimeline, frames: number) => {
   return `${frames * denominator}/${numerator}s`;
 };
 
-const toFormat = (timeline: NleTimeline): XmlNode => {
+const toFormat = (timeline: NleTimeline, spec: FormatSpec): XmlNode => {
   const { numerator, denominator } = timeline.rate;
-  const size = timeline.video ?? { width: 1920, height: 1080 };
   return {
     name: "format",
     attributes: {
-      id: "r1",
+      id: spec.id,
+      ...(spec.name ? { name: spec.name } : {}),
       frameDuration: `${denominator}/${numerator}s`,
-      width: size.width,
-      height: size.height,
+      width: spec.size.width,
+      height: spec.size.height,
     },
   };
+};
+
+// Final Cut takes only its standard formats for a project ("Encountered
+// an unexpected value" on a 640x360 sequence). A file of another size
+// keeps its own format, and the project gets a named 1080p one, which
+// Final Cut scales the file to fit. Resolve reads the plain format.
+const toNamedFormats = (timeline: NleTimeline): Formats => {
+  const size = timeline.video ?? hd;
+  const own = findFormatName(timeline.rate, size);
+  const file = toFormat(timeline, { id: "r1", size, name: own });
+  const project = findFormatName(timeline.rate, hd);
+  if (own || !project) return { nodes: [file], sequence: "r1" };
+  const named = toFormat(timeline, { id: "r3", size: hd, name: project });
+  return { nodes: [file, named], sequence: "r3" };
+};
+
+const toFormats = (timeline: NleTimeline, app: FcpxmlApp): Formats => {
+  if (app.namesFormats) return toNamedFormats(timeline);
+  const size = timeline.video ?? hd;
+  const file = toFormat(timeline, { id: "r1", size, name: null });
+  return { nodes: [file], sequence: "r1" };
 };
 
 const toAssetMedia = (timeline: NleTimeline) => {
@@ -87,14 +120,14 @@ const toSpineNode = (timeline: NleTimeline, item: SpineItem): XmlNode => {
   return { name: "asset-clip", attributes: { ...attributes, ref: "r2" } };
 };
 
-const toSequence = (timeline: NleTimeline): XmlNode => {
+const toSequence = (timeline: NleTimeline, format: string): XmlNode => {
   const spine = toSpineItems(timeline).map((item) => {
     return toSpineNode(timeline, item);
   });
   return {
     name: "sequence",
     attributes: {
-      format: "r1",
+      format,
       duration: toTime(timeline, timeline.recordFrames),
       tcStart: toTime(timeline, timeline.startFrame),
       tcFormat: timeline.isDropFrame ? "DF" : "NDF",
@@ -105,12 +138,12 @@ const toSequence = (timeline: NleTimeline): XmlNode => {
   };
 };
 
-const toLibrary = (timeline: NleTimeline): XmlNode => {
+const toLibrary = (timeline: NleTimeline, format: string): XmlNode => {
   const title = `${timeline.name}-cut`;
   const project = {
     name: "project",
     attributes: { name: title },
-    children: [toSequence(timeline)],
+    children: [toSequence(timeline, format)],
   };
   const event = {
     name: "event",
@@ -123,16 +156,18 @@ const toLibrary = (timeline: NleTimeline): XmlNode => {
 // FCPXML for DaVinci Resolve and Final Cut Pro, which differ in the
 // version they read: one asset for the file, and a project whose spine
 // holds each kept clip at its record place.
-const writeFcpxml = (timeline: NleTimeline, version: string) => {
-  const resources = [toFormat(timeline), toAsset(timeline)];
+const writeFcpxml = (timeline: NleTimeline, app: FcpxmlApp) => {
+  const formats = toFormats(timeline, app);
+  const resources = [...formats.nodes, toAsset(timeline)];
   return toXml({
     name: "fcpxml",
-    attributes: { version },
+    attributes: { version: app.version },
     children: [
       { name: "resources", children: resources },
-      toLibrary(timeline),
+      toLibrary(timeline, formats.sequence),
     ],
   }, "fcpxml");
 };
 
+export type { FcpxmlApp };
 export default writeFcpxml;
