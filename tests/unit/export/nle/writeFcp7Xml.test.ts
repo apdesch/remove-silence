@@ -61,9 +61,18 @@ describe("writeFcp7Xml", () => {
     expect(xml).toContain("<displayformat>DF</displayformat>");
   });
 
-  it("writes only audio for an audio file", () => {
+  it("links each clip's video and audio so they move together", () => {
+    const xml = writeFcp7Xml(timeline);
+    expect(count(xml, /<link>/g)).toBe(18);
+    expect(count(xml, /<linkclipref>audio-2-2<\/linkclipref>/g)).toBe(3);
+  });
+
+  it("gives an audio file's sequence an empty video section", () => {
     const xml = writeFcp7Xml({ ...timeline, video: null, channels: 1 });
-    expect(xml).not.toContain("<video>");
+    const video = xml.match(/<video>[\s\S]*?<\/video>/)?.[0] ?? "";
+    expect(video).toContain("<width>1920</width>");
+    expect(video).not.toContain("<clipitem");
+    expect(xml).not.toContain("<link>");
     expect(count(xml, /<clipitem /g)).toBe(2);
     expect(count(xml, /<file id="file-1">/g)).toBe(1);
   });

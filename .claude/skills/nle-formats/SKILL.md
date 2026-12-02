@@ -49,7 +49,10 @@ Rules:
   only; later clipitems use `<file id="file-1"/>`. **[spec]**
 - `pathurl` is the file name as a relative URL, percent-encoded (spaces, `#`, unicode): the browser never sees the
   original's folder, and a relative path resolves against the XML's folder. **[spec]**
-- Link each video clipitem to its audio clipitems with `<link>` entries so they move together. **[spec]**
+- Link each video clipitem to its audio clipitems with `<link>` entries (`linkclipref`, `mediatype`, `trackindex`,
+  `clipindex`), every piece listing all of them, so they move together. **[spec]**
+- An audio-only sequence still writes `media > video > format` with a frame size: without a video section Premiere
+  reported "no sequences found". **[spec: confirm the import works]**
 - Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
   <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
 

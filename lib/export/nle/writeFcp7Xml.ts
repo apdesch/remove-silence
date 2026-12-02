@@ -36,20 +36,21 @@ const toTimecode = (timeline: NleTimeline): XmlNode => {
   };
 };
 
-const toCharacteristics = (timeline: NleTimeline): XmlNode[] => {
-  if (!timeline.video) return [];
-  const { width, height } = timeline.video;
+// An audio file's sequence still gets a frame size: Premiere finds no
+// sequence in an XML without a video section.
+const toCharacteristics = (timeline: NleTimeline): XmlNode => {
+  const { width, height } = timeline.video ?? { width: 1920, height: 1080 };
   const children = [
     toRate(timeline),
     { name: "width", children: width },
     { name: "height", children: height },
   ];
-  return [{ name: "samplecharacteristics", children }];
+  return { name: "samplecharacteristics", children };
 };
 
 const toVideoFormat = (timeline: NleTimeline): XmlNode[] => {
   if (!timeline.video) return [];
-  return [{ name: "video", children: toCharacteristics(timeline) }];
+  return [{ name: "video", children: [toCharacteristics(timeline)] }];
 };
 
 // The file once in full (first clip), then by id. The browser never sees
@@ -87,9 +88,44 @@ const toSourceTrack = (track: string): XmlNode[] => {
   }];
 };
 
+const toTracks = (timeline: NleTimeline) => {
+  const audio = timeline.channels >= 2 ? ["audio-1", "audio-2"] : ["audio-1"];
+  return timeline.video ? ["video", ...audio] : audio;
+};
+
+const toLink = (track: string, index: number): XmlNode => {
+  const isVideo = track === "video";
+  return {
+    name: "link",
+    children: [
+      { name: "linkclipref", children: `${track}-${index + 1}` },
+      { name: "mediatype", children: isVideo ? "video" : "audio" },
+      { name: "trackindex", children: isVideo ? 1 : track.slice(-1) },
+      { name: "clipindex", children: index + 1 },
+    ],
+  };
+};
+
+// Every piece of one clip names all its pieces, so the video and its
+// audio move together in Premiere.
+const toLinks = (timeline: NleTimeline, index: number): XmlNode[] => {
+  if (!timeline.video) return [];
+  return toTracks(timeline).map((track) => toLink(track, index));
+};
+
+// Record start and end, then source in and out.
+const toClipTimes = (clip: NleClip): XmlNode[] => {
+  const end = clip.recordIn + clip.sourceOut - clip.sourceIn;
+  return [
+    { name: "start", children: clip.recordIn },
+    { name: "end", children: end },
+    { name: "in", children: clip.sourceIn },
+    { name: "out", children: clip.sourceOut },
+  ];
+};
+
 const toClipItem = (timeline: NleTimeline, place: ClipPlace): XmlNode => {
   const { clip, index, track } = place;
-  const end = clip.recordIn + clip.sourceOut - clip.sourceIn;
   return {
     name: "clipitem",
     attributes: { id: `${track}-${index + 1}` },
@@ -98,18 +134,12 @@ const toClipItem = (timeline: NleTimeline, place: ClipPlace): XmlNode => {
       { name: "enabled", children: "TRUE" },
       { name: "duration", children: timeline.sourceFrames },
       toRate(timeline),
-      { name: "start", children: clip.recordIn },
-      { name: "end", children: end },
-      { name: "in", children: clip.sourceIn },
-      { name: "out", children: clip.sourceOut },
-      toFile(timeline, index === 0 && track === firstTrack(timeline)),
+      ...toClipTimes(clip),
+      toFile(timeline, index === 0 && track === toTracks(timeline)[0]),
       ...toSourceTrack(track),
+      ...toLinks(timeline, index),
     ],
   };
-};
-
-const firstTrack = (timeline: NleTimeline) => {
-  return timeline.video ? "video" : "audio-1";
 };
 
 const toTrack = (timeline: NleTimeline, track: string): XmlNode => ({
@@ -120,20 +150,15 @@ const toTrack = (timeline: NleTimeline, track: string): XmlNode => ({
 });
 
 const toMedia = (timeline: NleTimeline): XmlNode[] => {
-  const isStereo = timeline.channels >= 2;
-  const audioTracks = isStereo ? ["audio-1", "audio-2"] : ["audio-1"];
+  const tracks = toTracks(timeline);
+  const audioTracks = tracks.filter((track) => track !== "video");
   const audio = {
     name: "audio",
     children: audioTracks.map((track) => toTrack(timeline, track)),
   };
-  if (!timeline.video) return [audio];
-  const video = {
-    name: "video",
-    children: [
-      { name: "format", children: toCharacteristics(timeline) },
-      toTrack(timeline, "video"),
-    ],
-  };
+  const videoTrack = timeline.video ? [toTrack(timeline, "video")] : [];
+  const format = { name: "format", children: [toCharacteristics(timeline)] };
+  const video = { name: "video", children: [format, ...videoTrack] };
   return [video, audio];
 };
 
