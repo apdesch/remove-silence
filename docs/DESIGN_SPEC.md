@@ -194,7 +194,7 @@ Timecode never drifts: lengths and positions come from exact counts (decoded sam
 frames for video), never from a container's duration or the browser's estimate. The same file always shows the same
 timecode, and it matches what an NLE sees on import.
 Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. An audio-only file has no frames, so it shows a DAW-style clock
-instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC.
+instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC (planned, #28).
 
 ### Timeline
 - Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
