@@ -38,16 +38,19 @@ regions, cut them in one step, then export a finished file or a timeline your ed
 
 ## Quick start
 
-You need [Node.js 24+](https://nodejs.org), [pnpm](https://pnpm.io) and [ffmpeg](https://ffmpeg.org) (with ffprobe)
-on your `PATH`.
+You need [Node.js 24+](https://nodejs.org) and [pnpm](https://pnpm.io). The app also needs
+[ffmpeg](https://ffmpeg.org) 6 or newer (with ffprobe); `pnpm setup:system` checks for it and offers to install it.
 
 ```bash
 git clone https://github.com/apdesch/remove-silence.git
 cd remove-silence
 pnpm install
+pnpm setup:system           # checks ffmpeg (and mkcert), offers to install them
 pnpm samples                # optional: spoken sample files in samples/
 pnpm build && pnpm start    # http://127.0.0.1:3000
 ```
+
+To install them by hand instead:
 
 | System | ffmpeg | mkcert (only for phone testing) |
 |---|---|---|
@@ -103,6 +106,7 @@ Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger for
 
 | Script | What it does |
 |---|---|
+| `pnpm setup:system` | Checks for ffmpeg 6+ and mkcert and offers to install what's missing |
 | `pnpm dev` | Development server on 127.0.0.1:3000 |
 | `pnpm verify` | Typecheck, lint, knip, unit tests, then e2e on a production build |
 | `pnpm test` / `pnpm test:e2e` | Vitest unit tests / Playwright on desktop Chromium and a Pixel 7 |

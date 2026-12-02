@@ -15,6 +15,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/roadmap` skill | Read-only status: sprint, day, branch, the task in progress and what's left. |
 | `nle-formats` skill | Format rules for the editor exports, each tagged **[spec]** or **[verified]** by a real import. |
 | `pnpm worklet` (`scripts/buildWorklet.ts`) | Bundles the tape AudioWorklet into `public/worklets/tape.js` before `dev` and `build` (Turbopack doesn't compile worklets). |
+| `pnpm setup:system` (`scripts/setupSystem.ts`) | Checks for ffmpeg/ffprobe 6+ and mkcert, shows this system's install command and runs it after a yes; only reports in CI. |
 | `pnpm dev:lan` (`scripts/startLan.ts`) | HTTPS on the network address for phone testing, with a per-run sign-in link; `--touch-debug` draws touches for screen recordings. |
 | `.claude/launch.json` | Opens the app in Claude Code's preview pane. |
 

@@ -517,8 +517,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/settings/playbackSpeeds.ts` — The speed menu's choices, 0.5× to 2× in quarter steps.
 - `lib/settings/followOptions.ts` — The choices for Follow while playing: Scroll at ¾, Fixed playhead, Off.
 
+**Setup** (`lib/setup`, used by `pnpm setup:system`)
+- `lib/setup/pickPackageManager.ts` — This system's package manager: Homebrew, apt, dnf, pacman or winget, if installed.
+- `lib/setup/findInstallCommand.ts` — The install command for ffmpeg or mkcert with that manager, as an args array.
+- `lib/setup/isSupportedVersion.ts` — Whether an ffmpeg version is 6 or newer (git builds pass).
+
 ## `scripts/` — command-line helpers
 
+- `scripts/setupSystem.ts` — `pnpm setup:system`: checks ffmpeg/ffprobe 6+ and mkcert and offers to install what's missing.
 - `scripts/startLan.ts` — `pnpm dev:lan`: starts the dev server on the network address with a fresh token and prints the phone link.
 - `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
 - `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.
