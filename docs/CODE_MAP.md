@@ -203,11 +203,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shortcuts/OpenShortcutsContext.ts` — Opens the shortcut editor from the Settings menu.
 - `components/shortcuts/useShortcutEditor.ts` — Whether the shortcut editor is open; ? opens it from anywhere.
 - `components/shortcuts/useKeymap.ts` — The editor's view of the saved shortcuts, with saving, in step with other tabs.
-- `components/shortcuts/readStoredShortcuts.ts` — The saved shortcut changes as stored text.
+- `components/shortcuts/storedShortcuts.ts` — The saved shortcut changes, read by the shortcut editor and the key handler.
 - `components/shortcuts/readKeymap.ts` — The keymap in use: saved changes over the defaults, invalid ones dropped.
-- `components/shortcuts/shortcutsStorageKey.ts` — The versioned storage key for changed shortcuts.
 - `components/shortcuts/isFocusKey.ts` — Space or Enter on a button, or Tab, outside a popup: a bound shortcut takes it.
 - `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
+- `components/editor/useWorkspacePlayback.ts` — The workspace's sound and shuttle: speed, mute, volume, reverse and scrub audio.
 - `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
 - `components/editor/createShuttle.ts` — J, K, L, Shift+J, Shift+L and Space: reverse on the tape, forward on the element, speeds and stop.
 - `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
@@ -217,6 +217,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
 - `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
+- `components/settings/TapePitchLabel.tsx` — The Tape-style pitch label and its one-line explanation, shared by the menu and the sheet.
 - `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with color swatches as a submenu.
 - `components/settings/SettingsSheet.tsx` — Settings on a phone: a bottom sheet with a main page and a Theme page.
 - `components/settings/SheetMainPage.tsx` — The sheet's first page: appearance, the Theme row, playback and shortcuts.
@@ -227,6 +228,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/settings/GearButton.tsx` — The header's gear button that opens Settings.
 - `components/settings/appearanceOptions.ts` — System, Light and Dark with their icons.
 - `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
+
+**Storage** (`components/storage`)
+- `components/storage/createStoredText.ts` — One saved value in localStorage: read, write and subscribe, synced across tabs, kept in memory when storage is blocked.
+- `components/storage/useStoredText.ts` — Reads a stored value and re-renders when it changes, here or in another tab.
 
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.

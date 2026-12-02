@@ -3,6 +3,7 @@ import followOptions from "@/lib/settings/followOptions";
 import SheetHeading from "@/components/ui/SheetHeading";
 import SheetRow from "@/components/ui/SheetRow";
 import usePlaybackSettings from "./usePlaybackSettings";
+import TapePitchLabel from "./TapePitchLabel";
 
 type Toggle = "hoverPlayhead" | "scrubAudio" | "tapePitch";
 
@@ -48,12 +49,7 @@ const SheetPlayback: FC = () => {
         isChecked={settings.tapePitch}
         onPress={() => flip("tapePitch")}
       >
-        <span className="flex flex-col">
-          Tape-style pitch
-          <span className="text-xs text-muted-foreground">
-            Faster shuttle speeds raise the pitch, like tape.
-          </span>
-        </span>
+        <TapePitchLabel />
       </SheetRow>
     </>
   );

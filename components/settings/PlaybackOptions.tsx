@@ -7,6 +7,7 @@ import keepMenuOpen from "@/components/ui/keepMenuOpen";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 import followOptions from "@/lib/settings/followOptions";
 import usePlaybackSettings from "./usePlaybackSettings";
+import TapePitchLabel from "./TapePitchLabel";
 
 const toFollowMode = (value: string): FollowMode => {
   const option = followOptions.find((candidate) => candidate.value === value);
@@ -59,12 +60,7 @@ const PlaybackOptions: FC = () => {
         }}
         onSelect={keepMenuOpen}
       >
-        <span className="flex flex-col">
-          Tape-style pitch
-          <span className="text-xs text-muted-foreground">
-            Faster shuttle speeds raise the pitch, like tape.
-          </span>
-        </span>
+        <TapePitchLabel />
       </DropdownMenuCheckboxItem>
     </>
   );

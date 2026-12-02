@@ -26,8 +26,8 @@ regions, cut them in one step, then export a finished file or a timeline your ed
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
 - **An editor's timeline:** waveform, zoom, snapping, trim handles, keep or remove each silence, delete a stray
   clip, ripple delete or leave gaps, and undo for everything.
-- **Playback like an NLE:** J/K/L shuttle with real reversed audio, Resolve-style scrubbing, Skip silences to hear
-  the result before cutting, and a silence stepper.
+- **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead
+  to hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
 - **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame
   and start timecode are supported.
 - **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, 10-bit HEVC) get a frame-exact

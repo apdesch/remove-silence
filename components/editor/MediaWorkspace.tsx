@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FC } from "react";
+import { useRef, type FC } from "react";
 import useAnalysis from "@/components/analysis/useAnalysis";
 import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
@@ -25,14 +25,10 @@ import useDetectionRuns from "./useDetectionRuns";
 import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
 import useSequencePlayback from "./useSequencePlayback";
+import useWorkspacePlayback from "./useWorkspacePlayback";
 import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
 import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import TapeClockContext from "@/components/player/tape/TapeClockContext";
-import useScrubAudio from "@/components/player/tape/useScrubAudio";
-import withTapeStops from "@/components/player/tape/withTapeStops";
-import useReversePlayback from "@/components/player/tape/useReversePlayback";
-import usePlaybackSpeed from "@/components/player/usePlaybackSpeed";
-import usePlaybackVolume from "@/components/player/usePlaybackVolume";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;
@@ -92,24 +88,18 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
   const silences = ranges === null ? null : regions;
   const keptCount = regions.filter((region) => region.state === "keep").length;
-  usePlaybackSpeed(mediaRef);
-  const [isMuted, setIsMuted] = useState(false);
-  const toggleMute = () => setIsMuted((wasMuted) => !wasMuted);
-  usePlaybackVolume(mediaRef, isMuted);
-  const reversePlayback = useReversePlayback({
+  const {
+    isMuted,
+    toggleMute,
+    reversePlayback,
+    steeredPlayback,
+    scrubAudio,
+  } = useWorkspacePlayback({
     mediaRef,
-    mediaId: media.id,
+    media,
     rate,
-    hasVideo: media.info.video !== null,
+    playback,
     jumps,
-    isMuted,
-  });
-  const steeredPlayback = withTapeStops(playback, reversePlayback.stopReverse);
-  const scrubAudio = useScrubAudio({
-    mediaRef,
-    mediaId: media.id,
-    stopReverse: reversePlayback.stopReverse,
-    isMuted,
   });
   useWorkspaceShortcuts({
     mediaRef,

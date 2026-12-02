@@ -1,6 +1,6 @@
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
-import readStoredShortcuts from "./readStoredShortcuts";
+import storedShortcuts from "./storedShortcuts";
 
 const parseOverrides = (text: string | null): unknown => {
   try {
@@ -13,7 +13,7 @@ const parseOverrides = (text: string | null): unknown => {
 // The keymap in use: the saved changes over the defaults. resolveKeymap
 // drops anything invalid (unknown actions, bad or reserved combos, new
 // conflicts), and unreadable storage falls back to the defaults.
-const readKeymap = (text: string | null = readStoredShortcuts()) => {
+const readKeymap = (text: string | null = storedShortcuts.read()) => {
   const platform = detectPlatform(navigator.userAgent);
   return resolveKeymap(parseOverrides(text), platform);
 };
