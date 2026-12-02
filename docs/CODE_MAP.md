@@ -525,6 +525,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 ## `scripts/` — command-line helpers
 
 - `scripts/setupSystem.ts` — `pnpm setup:system`: checks ffmpeg/ffprobe 6+ and mkcert and offers to install what's missing.
+- `scripts/requireFfmpeg.ts` — Runs before `pnpm dev`, `dev:lan` and `start`; stops with a pointer to `pnpm setup:system` when ffmpeg/ffprobe 6+ is missing.
+- `scripts/readPackageStatus.ts` — Whether a system package's commands run, and whether ffmpeg is new enough.
+- `scripts/runQuietly.ts` — Runs a command without a shell and returns its output, or null when it fails.
 - `scripts/startLan.ts` — `pnpm dev:lan`: starts the dev server on the network address with a fresh token and prints the phone link.
 - `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
 - `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.

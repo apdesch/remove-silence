@@ -6,10 +6,11 @@ import type {
   InstallCommand,
   SystemPackage,
 } from "../lib/setup/findInstallCommand.ts";
-import isSupportedVersion from "../lib/setup/isSupportedVersion.ts";
 import pickPackageManager from "../lib/setup/pickPackageManager.ts";
 import type { PackageManager } from "../lib/setup/pickPackageManager.ts";
-import parseVersion from "../lib/server/parseVersion.ts";
+import readPackageStatus from "./readPackageStatus.ts";
+import type { PackageStatus } from "./readPackageStatus.ts";
+import runQuietly from "./runQuietly.ts";
 
 type Requirement = Readonly<{
   name: SystemPackage;
@@ -18,7 +19,6 @@ type Requirement = Readonly<{
   isRequired: boolean;
   downloadPage: string;
 }>;
-type Status = "ready" | "missing" | "outdated";
 type Ask = (question: string, isDefaultYes: boolean) => Promise<boolean>;
 
 const requirements: readonly Requirement[] = [
@@ -38,30 +38,8 @@ const requirements: readonly Requirement[] = [
   },
 ];
 
-const runQuietly = (command: string, args: readonly string[]) => {
-  const result = spawnSync(command, args, { encoding: "utf8" });
-  return result.status === 0 ? result.stdout : null;
-};
-
 const isInstalled = (command: string) => {
   return runQuietly(command, ["--version"]) !== null;
-};
-
-// mkcert prints a bare "v1.4.4", which parseVersion doesn't read; only
-// ffmpeg and ffprobe have a minimum version.
-const isOutdated = (output: string) => {
-  const version = parseVersion(output);
-  return version !== null && !isSupportedVersion(version);
-};
-
-const readStatus = (requirement: Requirement): Status => {
-  let status: Status = "ready";
-  for (const command of requirement.commands) {
-    const output = runQuietly(command, ["-version"]);
-    if (output === null) return "missing";
-    if (isOutdated(output)) status = "outdated";
-  }
-  return status;
 };
 
 const formatCommand = (install: InstallCommand) => {
@@ -101,7 +79,7 @@ const openPrompt = () => {
   return prompt;
 };
 
-const describeProblem = (requirement: Requirement, status: Status) => {
+const describeProblem = (requirement: Requirement, status: PackageStatus) => {
   const { name, purpose } = requirement;
   const problem = status === "outdated" ? "is older than 6" : "wasn't found";
   return `${name} ${problem} (${purpose})`;
@@ -120,13 +98,13 @@ const offerInstall = async (
   if (!isWanted) return false;
 
   spawnSync(install.command, install.args, { stdio: "inherit" });
-  return readStatus(requirement) === "ready";
+  return readPackageStatus(requirement.commands) === "ready";
 };
 
 type Setup = Readonly<{ manager: PackageManager | null; ask: Ask | null }>;
 
 const setUpRequirement = async (requirement: Requirement, setup: Setup) => {
-  const status = readStatus(requirement);
+  const status = readPackageStatus(requirement.commands);
   if (status === "ready") {
     console.log(`✓ ${requirement.name} is installed`);
     return true;

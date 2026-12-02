@@ -91,6 +91,10 @@ flowchart TB
 The server never runs a shell: every ffmpeg call passes its arguments as an array, and file paths get a `file:` prefix
 so a name can't be read as a URL or option.
 
+`pnpm dev`, `dev:lan` and `start` run `scripts/requireFfmpeg.ts` first, which stops with a pointer to
+`pnpm setup:system` when ffmpeg or ffprobe is missing or older than 6: without them nothing works past the empty
+state. The startup tasks still check again, for a server started some other way.
+
 ## User flow
 
 The everyday loop: open a file, let detection mark the silences, adjust, cut, export. Every failure lands on a short
