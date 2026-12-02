@@ -21,15 +21,25 @@ If that's empty, ask in one line what to add and stop.
 3. **Check it belongs there.** If the idea is a bug in something already built, or work the current sprint plans,
    say so in one line and ask whether it goes into today's sprint list instead. Otherwise carry on.
 
-4. **Write the issue**, in the style of the issues already there:
-   - A short title naming the idea; add `(discuss first)` if it needs a decision before it can be built.
-   - The body says what it is and why it matters to the person using the app, in the user's own terms. Keep their
-     wording where it's clear. Two to five sentences.
-   - If it needs a decision, end with `To decide: …` naming the open questions.
-   - Name a project rule it touches when one does (exact timing, playback only, exports never change, US English,
-     the spacing rules in DESIGN_SPEC §5), in a few words.
+4. **Write the issue** with the same sections as the feature form (`.github/ISSUE_TEMPLATE/feature.yml`), so every
+   issue reads the same way at Friday triage. For a bug, use the bug form's sections instead (Summary, Steps to
+   reproduce, Expected, Actual, Severity, Environment).
+   - **Title:** a short name for the idea; add `(discuss first)` when it needs a decision before it can be built.
+   - **Summary:** one or two sentences on what it is and who it's for.
+   - **Problem:** what's hard or impossible today, as bullets.
+   - **How it works now:** today's behavior; add a `mermaid` flow chart when a flow is involved.
+   - **Proposal:** how it would work, as bullets, with a flow chart when it changes a flow.
+   - **Work needed:** the pieces to build, one bullet each.
+   - **Risks and limits:** bullets.
+   - **Project rules:** only the ones it touches (exact timing, playback only, exports never change, spacing rules
+     in DESIGN_SPEC §5, security).
+   - **Acceptance criteria:** checkable bullets (`- [ ]`).
+   - **Open questions:** decisions needed first; leave the section out when there are none.
+   - Each bullet starts with a short bold lead when that helps scanning (`- **Speed:** …`). Keep the user's own
+     wording where it's clear. Plain sentences, US English.
    - One label: `feature`, `bug`, `performance`, `security`, `chore` or `docs` (two only when both clearly apply).
-   - US English throughout.
+   - Leave out a section that has nothing to say rather than padding it; small ideas can be Summary, Proposal and
+     Acceptance criteria only.
 
 5. **Don't build anything** and don't research beyond what the issue needs to be accurate (a quick look at the
    related code is fine). Backlog items are for later.

@@ -1,0 +1,70 @@
+name: Feature
+description: New behavior for the person using the app
+labels: [feature]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences on what it is and who it's for.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What's hard or impossible today, as bullet points.
+      value: "- "
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How it works now
+      description: Today's behavior. A flow chart helps (a mermaid block, or an image).
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it would work, as bullet points. Mockups and flow charts welcome.
+      value: "- "
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: Work needed
+      description: The pieces to build, one bullet each.
+      value: "- "
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and limits
+      value: "- "
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Project rules it touches
+      options:
+        - label: Exact timing (frame and sample counts, never estimates)
+        - label: Playback only (exports never change)
+        - label: Spacing and hierarchy (DESIGN_SPEC §5)
+        - label: Security (local only, no shell input)
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How we'll know it's done, as checkable bullets.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: questions
+    attributes:
+      label: Open questions
+      description: Decisions needed before it can be built. Leave empty if none.
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots, mockups and videos
+      description: Drag files here.
