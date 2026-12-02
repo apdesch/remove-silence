@@ -146,7 +146,7 @@ verify. CI runs the same verify on every pull request. First e2e run: `pnpm exec
 Docs: [PLAN](docs/PLAN.md) (what it does) · [DESIGN_SPEC](docs/DESIGN_SPEC.md) (how it looks) ·
 [SYSTEM_DESIGN](docs/SYSTEM_DESIGN.md) · [TIMELINE](docs/TIMELINE.md) ·
 [REVERSE_PLAYBACK](docs/REVERSE_PLAYBACK.md) · [CODE_MAP](docs/CODE_MAP.md) (every file) ·
-[DECISIONS](docs/DECISIONS.md) (why) · [TOOLING](docs/TOOLING.md).
+[DECISIONS](docs/DECISIONS.md) (why) · [TOOLING](docs/TOOLING.md) · [CHANGELOG](CHANGELOG.md).
 
 ## How it's built
 

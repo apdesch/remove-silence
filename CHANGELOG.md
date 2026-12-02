@@ -1,0 +1,48 @@
+# Changelog
+
+Every notable change to Remove Silence, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each version's section is also its release notes.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-02
+
+The first public release of Remove Silence: cut the pauses out of spoken audio and video, frame-exact, without
+leaving your computer.
+
+### Added
+
+- **Live silence detection:** threshold, pre head, post tail and minimum to strip, with results as you drag, and
+  saved presets.
+- **An editor's timeline:** waveform, zoom, snapping, trim handles, keep or remove each silence, ripple delete or
+  leave gaps, and undo for everything.
+- **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead
+  to hear the speech under it), Skip silences and a silence stepper.
+- **Exact timecode:** lengths come from decoded samples and counted frames; drop-frame and start timecode supported.
+- **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, MPEG-2, 10-bit 4:2:2) get a frame-exact
+  playback copy automatically. See [Supported files](https://github.com/apdesch/remove-silence#supported-files).
+- **Exports:** a finished file (same as source, MP4, QuickTime ProRes, WAV, MP3 or Ogg), or a timeline for DaVinci
+  Resolve, Premiere Pro, Final Cut Pro, Avid (EDL) or OpenTimelineIO.
+- **Yours to shape:** every shortcut rebindable, ten themes in light and dark, and the full editor on a phone or
+  tablet (`pnpm dev:lan`).
+- **Private by design:** a local server on 127.0.0.1 only; nothing leaves your computer.
+
+### Known issues
+
+- **Safari and iPhone** aren't covered by the automated tests yet ([#14](https://github.com/apdesch/remove-silence/issues/14)); desktop Chromium and Android Chrome are.
+- **Very long files** (2–3 hours) use a lot of memory during analysis, about 1.4 GB for three hours ([#29](https://github.com/apdesch/remove-silence/issues/29)).
+- **Avid EDL and OpenTimelineIO** exports follow their specs but haven't been checked by importing into Avid,
+  Premiere and Resolve yet ([#17](https://github.com/apdesch/remove-silence/issues/17), [#18](https://github.com/apdesch/remove-silence/issues/18)). The Resolve, Premiere and Final Cut XML exports have.
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width,
+  and the Avid EDL can't carry those rates ([#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses the average frame rate for timecode and editor exports.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
+- **The first reverse or scrub** on a long video waits a few seconds while its audio is prepared, with no status
+  shown.
+- **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
+
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/apdesch/remove-silence/releases/tag/v1.0.0

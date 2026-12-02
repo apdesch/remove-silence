@@ -450,3 +450,8 @@ anyway; the name `pnpm setup` (pnpm's own built-in runs instead) or `setup:tools
 **Chose:** the first J or drag on a long video waits silently while the scrub audio decodes. **Considered:** a
 "Preparing audio…" line, planned but never built. **Why:** the wait is a few seconds, once per file, so the
 status isn't worth building; dropped at the Sprint 6 audit.
+
+## 99. Semantic versioning, with a CHANGELOG in the repo
+**Chose:** versions follow semantic versioning from 1.0.0, each tagged on `main`; `CHANGELOG.md` (Keep a Changelog)
+records every version, and its section is the GitHub release's notes. **Considered:** release notes on GitHub only.
+**Why:** the history travels with the code, to a clone or to another host such as GitLab.
