@@ -14,9 +14,9 @@
 
 | ![The Settings menu in the Everforest theme, listing all ten themes](docs/images/feature-themes.png) | ![The Detection panel with threshold, pre head, post tail and minimum to strip](docs/images/feature-detection.png) | ![A selected silence on the timeline with trim handles, Keep and Delete marker](docs/images/feature-timeline.png) |
 | ------------------- | ------------------- | ------------------- |
-| ten themes, light and dark | live detection settings | trim, keep or remove each silence |
+| Ten themes, light and dark | Live detection settings | Trim, keep or remove each silence |
 | ![The Export menu with video, audio and editor formats](docs/images/feature-export.png) | ![The keyboard shortcut editor with search](docs/images/feature-shortcuts.png) | ![The editor and its Export sheet on a phone](docs/images/feature-phone.png) |
-| export a file or an editor timeline | every shortcut rebindable | the full editor on a phone |
+| Export a file or an editor timeline | Every shortcut rebindable | The full editor on a phone |
 
 Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
 regions, cut them in one step, then export a finished file or a timeline your editor opens with every cut in place.
