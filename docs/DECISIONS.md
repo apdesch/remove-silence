@@ -640,3 +640,10 @@ otherwise it springs back. On a phone, Export lists the video and audio formats 
 page. Considered: a full-height Export sheet with everything on one page (the spec's first plan), and Radix's
 Dialog without drag. Why: iPhone users expect to swipe a sheet away, and the full Export menu is too long for one
 phone screen.
+
+**Editor exports write the standard frame rate.** A video stored at a rate a hair off a standard one (some encoders
+write 29.97 as 2997/100) goes to editors as that standard (30000/1001), within the 0.001 fps that already marks a
+rate as NTSC for drop-frame. Frame counts, positions and the app's own playback and media exports keep the exact
+rate. Considered: writing the file's rate as it is. Why: editors know only the standard rates. Final Cut rejects
+other frame durations, and Premiere's XML would call 2997/100 true 30 and slip cuts by up to 3 frames over 90
+seconds, while the two rates differ by 0.3 ms over the same clip.

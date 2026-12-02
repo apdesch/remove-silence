@@ -4,6 +4,7 @@ import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { EditorFrameRate } from "./editorFrameRates";
 import toAudioFrames from "./toAudioFrames";
+import toEditorRate from "./toEditorRate";
 
 type NleClip = Readonly<{
   sourceIn: number;
@@ -40,7 +41,8 @@ const toNleClips = (sequence: Sequence): readonly NleClip[] => {
   }));
 };
 
-// A video's own timebase and frames, placed as the sequence places them.
+// A video's own timebase (as the standard rate editors know) and frames,
+// placed as the sequence places them.
 const toVideoFrames = (
   media: UploadedMedia,
   sequence: Sequence,
@@ -48,7 +50,7 @@ const toVideoFrames = (
 ) => {
   const { rate, isDropFrame, startFrame } = getPlaybackTimebase(media.info);
   return {
-    rate,
+    rate: toEditorRate(rate),
     isDropFrame,
     startFrame,
     sourceFrames,

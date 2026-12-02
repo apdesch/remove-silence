@@ -352,6 +352,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
 - `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
 - `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
+- `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel.
 - `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times.

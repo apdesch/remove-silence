@@ -28,6 +28,8 @@ Rules:
 - Source timecode = source start timecode + source frame. Use `lib/timecode` for every conversion; never hand-roll
   timecode math in a writer. **[spec]**
 - The timeline starts at `01:00:00:00` (`01:00:00;00` for drop-frame), the usual NLE default. **[spec]**
+- Every writer gets the standard rate: a rate within 0.001 fps of one (an encoder's 2997/100) is written as it
+  (30000/1001) by `toEditorRate`; frame counts don't change. **[spec]**
 - Drop-frame applies only at 29.97 and 59.94 (`isDropFrameRate`). Every format must state drop-frame vs non-drop
   explicitly. **[spec]**
 - Audio-only sources still need a timeline rate. Use the project's chosen rate (decided in Sprint 4) and say so in the

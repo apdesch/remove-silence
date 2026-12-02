@@ -50,4 +50,18 @@ describe("toNleTimeline", () => {
     expect(timeline.recordFrames).toBe(250);
     expect(timeline.clips.map((clip) => clip.recordIn)).toEqual([0, 100]);
   });
+
+  it("writes a near-NTSC rate as 30000/1001 and keeps every frame", () => {
+    const frameRate = { numerator: 2997, denominator: 100 };
+    const video = media.info.video && { ...media.info.video, frameRate };
+    const info = { ...media.info, video, startTimecode: null };
+    const sequence = buildSequence(kept, 250, "ripple");
+    const timeline = toNleTimeline({ ...media, info }, sequence, options);
+    expect(timeline.rate).toEqual({ numerator: 30000, denominator: 1001 });
+    expect(timeline).toMatchObject({ sourceFrames: 250, recordFrames: 125 });
+    expect(timeline.clips).toEqual([
+      { sourceIn: 0, sourceOut: 50, recordIn: 0 },
+      { sourceIn: 100, sourceOut: 175, recordIn: 50 },
+    ]);
+  });
 });
