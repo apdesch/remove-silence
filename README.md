@@ -38,16 +38,19 @@ regions, cut them in one step, then export a finished file or a timeline your ed
 
 ## Quick start
 
-You need [Node.js 24+](https://nodejs.org), [pnpm](https://pnpm.io) and [ffmpeg](https://ffmpeg.org) (with ffprobe)
-on your `PATH`.
+You need [Node.js 24+](https://nodejs.org) and [pnpm](https://pnpm.io). The app also needs
+[ffmpeg](https://ffmpeg.org) 6 or newer (with ffprobe); `pnpm setup:system` checks for it and offers to install it.
 
 ```bash
 git clone https://github.com/apdesch/remove-silence.git
 cd remove-silence
 pnpm install
+pnpm setup:system           # checks ffmpeg (and mkcert), offers to install them
 pnpm samples                # optional: spoken sample files in samples/
 pnpm build && pnpm start    # http://127.0.0.1:3000
 ```
+
+To install them by hand instead:
 
 | System | ffmpeg | mkcert (only for phone testing) |
 |---|---|---|
@@ -67,6 +70,33 @@ Each editor gets the format it imports best. Save the timeline next to the origi
 | Final Cut Pro | FCPXML 1.11 | Yes |
 | Avid Media Composer | CMX3600 EDL | Not yet ([#17](https://github.com/apdesch/remove-silence/issues/17)) |
 | OpenTimelineIO | `.otio` | Not yet ([#18](https://github.com/apdesch/remove-silence/issues/18)) |
+
+## Supported files
+
+Anything ffmpeg reads that has an audio track opens. If your browser can play the file, it plays as is; if not, the
+app makes a frame-exact H.264 playback copy in the background. Detection and exports always use the original.
+Not sure about a file? Drop it in: if the app can't open it, it says so and why.
+
+| Video codec | Where you'll see it | Opens | Plays in the browser | Same as source exports as |
+|---|---|---|---|---|
+| H.264 (8-bit 4:2:0) | Phones, GoPro, DJI, Sony XAVC S, most consumer cameras | Yes | Yes | H.264 |
+| H.264 (10-bit or 4:2:2) | Sony XAVC S-I and XAVC Intra, Canon XF-AVC, Panasonic AVC-Intra and AVC-LongG | Yes | Playback copy | H.264, same bit depth and chroma |
+| HEVC / H.265 | iPhone, Sony XAVC HS, Canon, Panasonic, DJI | Yes | Usually (4:2:2 gets a copy) | HEVC |
+| Apple ProRes (422 Proxy to 4444 XQ) | Atomos and other recorders, Blackmagic, ARRI, editor exports | Yes | Playback copy | ProRes, same profile |
+| Avid DNxHD / DNxHR | Avid and Resolve exports | Yes | Playback copy | DNxHR (DNxHD becomes DNxHR HQ) |
+| MPEG-2 | Sony XDCAM, HDV, older broadcast cameras | Yes | Playback copy | MPEG-2 |
+| VP9, AV1 | Web downloads, screen recordings | Yes | Yes | Same codec |
+| Other codecs ffmpeg reads (CineForm, Motion JPEG…) | Older or specialist cameras | Yes | Playback copy | H.264 |
+| Camera raw: Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW | Cinema cameras | No | — | Export a ProRes or H.264 copy from your camera's software or Resolve first |
+
+- **Containers:** MP4, MOV, MXF, MKV, WebM, AVI, MTS/M2TS (AVCHD) and MPEG-TS. Same as source keeps MP4, MOV, MXF,
+  MKV, WebM and AVI; others come out as MKV.
+- **Audio:** WAV and Broadcast WAV, AIFF, MP3, AAC/M4A, FLAC, ALAC, Ogg Vorbis and Opus, AC-3, and uncompressed PCM
+  inside MOV, MP4 and MXF. Audio-only files show a waveform instead of a picture.
+- **Frame rates:** any constant rate, such as 23.976, 24, 25, 29.97 and 59.94 (drop-frame or non-drop), 30, 50 and
+  60, with the file's start timecode. Variable frame rate (common on phones) uses the average rate.
+- **Good to know:** only the first audio track is analyzed, with its channels mixed together; video-only files
+  (such as Avid OP-Atom MXF, which keeps audio in separate files) can't be opened.
 
 ## How it works
 
@@ -103,6 +133,7 @@ Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger for
 
 | Script | What it does |
 |---|---|
+| `pnpm setup:system` | Checks for ffmpeg 6+ and mkcert and offers to install what's missing |
 | `pnpm dev` | Development server on 127.0.0.1:3000 |
 | `pnpm verify` | Typecheck, lint, knip, unit tests, then e2e on a production build |
 | `pnpm test` / `pnpm test:e2e` | Vitest unit tests / Playwright on desktop Chromium and a Pixel 7 |

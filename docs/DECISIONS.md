@@ -440,7 +440,13 @@ CI jobs; Pro for protection. **Why:** one job matches the hook, and protection n
 **Chose:** `/day` opens the day's pull request; the user merges on GitHub once CI is green. **Considered:** local
 `--no-ff` merges. **Why:** CI checks every change on a clean machine, and the pull request keeps everything together.
 
-## 97. `pnpm setup` installs ffmpeg after asking; the app won't start without it
-**Chose:** a `pnpm setup` script that checks ffmpeg/ffprobe 6+ and mkcert and runs the system's install command
-after a yes; `dev` and `start` stop without ffmpeg. **Considered:** a `postinstall` hook; warning and starting
-anyway. **Why:** installs during `pnpm install` surprise people and break CI, and an app without ffmpeg only fails.
+## 97. `pnpm setup:system` installs ffmpeg after asking; the app won't start without it
+**Chose:** a `pnpm setup:system` script that checks ffmpeg/ffprobe 6+ and mkcert and runs the system's install
+command after a yes; `dev` and `start` stop without ffmpeg. **Considered:** a `postinstall` hook; warning and starting
+anyway; the name `pnpm setup` (pnpm's own built-in runs instead) or `setup:tools` (vague). **Why:** installs during
+`pnpm install` surprise people and break CI, and an app without ffmpeg only fails.
+
+## 98. No "Preparing audio…" status for the first scrub or reverse
+**Chose:** the first J or drag on a long video waits silently while the scrub audio decodes. **Considered:** a
+"Preparing audio…" line, planned but never built. **Why:** the wait is a few seconds, once per file, so the
+status isn't worth building; dropped at the Sprint 6 audit.

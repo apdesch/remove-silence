@@ -1,4 +1,5 @@
 import padTwo from "@/lib/padTwo";
+import isWholeNonNegative from "@/lib/isWholeNonNegative";
 import getTimebase from "./getTimebase";
 import isDropFrameRate from "./isDropFrameRate";
 import isValidFrameRate from "./isValidFrameRate";
@@ -23,10 +24,6 @@ type DropFrameBlocks = Readonly<{
 const secondsPerHour = 3600;
 // Timecode wraps after a day.
 const hoursPerDay = 24;
-
-const isWholeNonNegative = (value: number) => {
-  return Number.isSafeInteger(value) && value >= 0;
-};
 
 const getDropFrameBlockSizes = (timebase: number): DropFrameBlocks => {
   const dropped = getDroppedPerMinute(timebase);

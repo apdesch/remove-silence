@@ -5,10 +5,10 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "pnpm worklet && next dev -H 127.0.0.1",
-    "dev:lan": "pnpm worklet && node scripts/startLan.ts",
+    "dev": "pnpm worklet && node scripts/requireFfmpeg.ts && next dev -H 127.0.0.1",
+    "dev:lan": "pnpm worklet && node scripts/requireFfmpeg.ts && node scripts/startLan.ts",
     "build": "pnpm worklet && next build",
-    "start": "next start -H 127.0.0.1",
+    "start": "node scripts/requireFfmpeg.ts && next start -H 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "knip": "knip",
@@ -19,6 +19,7 @@
     "fixtures": "node scripts/makeFixtures.ts",
     "samples": "node scripts/makeSamples.ts",
     "clean:temp": "node scripts/cleanTemp.ts",
+    "setup:system": "node scripts/setupSystem.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test && pnpm test:e2e",
     "prepare": "git config core.hooksPath .githooks"
   },

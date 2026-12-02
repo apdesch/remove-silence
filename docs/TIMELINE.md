@@ -24,12 +24,16 @@ Everything on the timeline is one of three units, and most bugs in timeline code
 The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`; audio-only
 files show those hundredths as a DAW-style clock (`0:00:12.34`, `formatAudioClock`), never as frame timecode. Conversions:
 
-$$\text{frame} = \lfloor \text{seconds} \times \tfrac{\text{numerator}}{\text{denominator}} \rfloor
+$$
+\text{frame} = \left\lfloor \text{seconds} \times \tfrac{\text{numerator}}{\text{denominator}} + \varepsilon \right\rfloor
 \qquad
-x = \frac{\text{frame} - \text{firstFrame}}{\text{lastFrame} - \text{firstFrame}} \times \text{viewport width}$$
+x = \frac{\text{frame} - \text{firstFrame}}{\text{lastFrame} - \text{firstFrame}} \times \text{viewport width}
+$$
 
-Seconds become frames by rounding **down** (the frame on screen is the one that started most recently). Pixels never
-flow back into stored data except through a frame: a drag converts the pointer to a frame first, then stores the frame.
+Seconds become frames by rounding **down** (the frame on screen is the one that started most recently), after a
+nudge of $\varepsilon = 10^{-6}$ so 0.04 s at 25 fps (0.99999… in floating point) lands on frame 1, not 0
+(`frameAtSeconds`). Pixels never flow back into stored data except through a frame: a drag converts the pointer to a
+frame first, then stores the frame.
 
 ## 3. Layers
 
@@ -126,7 +130,9 @@ sequenceDiagram
 Every paint draws the frames from `firstFrame` to `lastFrame`, which `getTimelineView` computes from the scroll
 position and zoom:
 
-$$\text{firstFrame} = \frac{\text{scrollLeft}}{\text{viewport} \times \text{zoom}} \times \text{totalFrames}$$
+$$
+\text{firstFrame} = \frac{\text{scrollLeft}}{\text{viewport} \times \text{zoom}} \times \text{totalFrames}
+$$
 
 **Waveform.** The peak pyramid (built once in the worker) holds min/max pairs at 160 samples per pair, then 320, 640…
 `getWaveformColumns` asks for one pair per bar for just the visible window. It picks the coarsest level that still has
@@ -153,8 +159,12 @@ changes (colors come from CSS variables). The canvas is scaled by `devicePixelRa
 `zoom` is how many viewport widths the whole file spans: 1 fits the file, 4 shows a quarter of it. Zooming keeps the
 point under the pointer still (`getZoomedScroll`):
 
-$$\text{newScrollLeft} = \frac{\text{scrollLeft} + \text{anchorX}}{\text{viewport} \times \text{fromZoom}} \times
-\text{viewport} \times \text{toZoom} - \text{anchorX}$$
+$$
+\text{newScrollLeft} = \frac{\text{scrollLeft} + \text{anchorX}}{\text{viewport} \times \text{fromZoom}} \times
+\text{viewport} \times \text{toZoom} - \text{anchorX}
+$$
+
+The result is clamped to the scrollable range, from 0 to $\text{viewport} \times (\text{toZoom} - 1)$.
 
 The order matters: set the new zoom (the content box grows), then, in a layout effect before the browser paints,
 set `scrollLeft`. Doing it the other way round would clamp the scroll to the old, narrower width. A pinch or wheel

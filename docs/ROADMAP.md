@@ -81,7 +81,7 @@ Goal: docs anyone can read quickly, no bloat, and v1.0.0 shipped as a public rep
 - Ideas to discuss, not planned:
   - Blade tool (B): split a clip at the playhead as a zero-length `kind: "split"` region, so Delete clip and undo
     work as they do now.
-  - Shortcut presets (Pro Tools, Premiere, Resolve and others) plus saved user presets.
+  - Shortcut presets (Pro Tools, Premiere, Resolve and others) plus saved user presets: filed as #31.
   - A transcript view with pause markers and SRT export (needs local speech-to-text; maybe a separate app).
   - Decided against: video thumbnails on the timeline (talking-head footage barely changes).
 

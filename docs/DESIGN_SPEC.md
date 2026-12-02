@@ -194,7 +194,7 @@ Timecode never drifts: lengths and positions come from exact counts (decoded sam
 frames for video), never from a container's duration or the browser's estimate. The same file always shows the same
 timecode, and it matches what an NLE sees on import.
 Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. An audio-only file has no frames, so it shows a DAW-style clock
-instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC.
+instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC (planned, #28).
 
 ### Timeline
 - Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
@@ -387,7 +387,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |
-| ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command |
+| ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command, `pnpm setup:system`, and a link to ffmpeg.org. Shown only when `/api/health` clearly says ffmpeg is missing; a failed check leaves the app usable |
 | Export fails | In the header: "The export couldn’t be made." with "Try again". Details go to the server log, not the screen |
 | Unknown error | Section-level error boundary: "Something went wrong in the timeline." with "Try again" |
 

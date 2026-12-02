@@ -20,7 +20,7 @@ scrubbing) is rendered by our own code in the Web Audio API, from decoded sample
 flowchart LR
   Chunks["PCM chunks<br/>(fetched around the playhead)"] -->|port.postMessage, transferred| Tape
   Tape["AudioWorkletNode: tape<br/>reads samples at any rate, either direction"] --> TapeGain[GainNode<br/>fade in/out]
-  Element["&lt;video&gt;<br/>createMediaElementSource"] --> ElementGain[GainNode<br/>fade in/out]
+  Element["video element<br/>createMediaElementSource"] --> ElementGain[GainNode<br/>fade in/out]
   TapeGain --> Out[(destination)]
   ElementGain --> Out
 ```
@@ -232,8 +232,7 @@ Built so far: steps 1–10.
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
 3. **The scrub audio is decoded on first use**, not at upload, so uploads stay fast. The first J or drag on a
-   long video waits a few seconds while it's decoded, with no status shown (a "Preparing audio…" line was
-   planned but not built).
+   long video waits a few seconds while it's decoded, with no status shown (DECISIONS #98).
 
 ## 13. Normal pitch at speed (grains)
 

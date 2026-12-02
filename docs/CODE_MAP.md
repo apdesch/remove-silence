@@ -41,6 +41,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 ## `components/` — the interface
 
 **Shell**
+- `components/shell/FfmpegNotice.tsx` — The full-page notice when the server has no ffmpeg, with `pnpm setup:system`.
+- `components/shell/useFfmpegMissing.ts` — Asks `/api/health` once on load whether ffmpeg is missing.
 - `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
 - `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
 - `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
@@ -392,6 +394,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
+- `lib/isWholeNonNegative.ts` — Whether a number is a whole frame count: an integer, zero or more.
 - `lib/padTwo.ts` — Pads a number to two digits for timecode.
 - `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
 - `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
@@ -517,8 +520,17 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/settings/playbackSpeeds.ts` — The speed menu's choices, 0.5× to 2× in quarter steps.
 - `lib/settings/followOptions.ts` — The choices for Follow while playing: Scroll at ¾, Fixed playhead, Off.
 
+**Setup** (`lib/setup`, used by `pnpm setup:system`)
+- `lib/setup/pickPackageManager.ts` — This system's package manager: Homebrew, apt, dnf, pacman or winget, if installed.
+- `lib/setup/findInstallCommand.ts` — The install command for ffmpeg or mkcert with that manager, as an args array.
+- `lib/setup/isSupportedVersion.ts` — Whether an ffmpeg version is 6 or newer (git builds pass).
+
 ## `scripts/` — command-line helpers
 
+- `scripts/setupSystem.ts` — `pnpm setup:system`: checks ffmpeg/ffprobe 6+ and mkcert and offers to install what's missing.
+- `scripts/requireFfmpeg.ts` — Runs before `pnpm dev`, `dev:lan` and `start`; stops with a pointer to `pnpm setup:system` when ffmpeg/ffprobe 6+ is missing.
+- `scripts/readPackageStatus.ts` — Whether a system package's commands run, and whether ffmpeg is new enough.
+- `scripts/runQuietly.ts` — Runs a command without a shell and returns its output, or null when it fails.
 - `scripts/startLan.ts` — `pnpm dev:lan`: starts the dev server on the network address with a fresh token and prints the phone link.
 - `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
 - `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.

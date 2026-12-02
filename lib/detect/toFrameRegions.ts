@@ -1,3 +1,4 @@
+import isWholeNonNegative from "@/lib/isWholeNonNegative";
 import isValidFrameRate from "@/lib/timecode/isValidFrameRate";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { SilentRun } from "./findSilentRuns";
@@ -11,10 +12,6 @@ type FrameRegionSettings = Readonly<{
 }>;
 
 const floatTolerance = 1e-6;
-
-const isWholeNonNegative = (value: number) => {
-  return Number.isSafeInteger(value) && value >= 0;
-};
 
 const areSettingsValid = (settings: FrameRegionSettings) => {
   const { preHeadFrames, postTailFrames, rate, totalFrames } = settings;
