@@ -207,6 +207,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shortcuts/readKeymap.ts` — The keymap in use: saved changes over the defaults, invalid ones dropped.
 - `components/shortcuts/isFocusKey.ts` — Space or Enter on a button, or Tab, outside a popup: a bound shortcut takes it.
 - `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
+- `components/editor/useWorkspacePlayback.ts` — The workspace's sound and shuttle: speed, mute, volume, reverse and scrub audio.
 - `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
 - `components/editor/createShuttle.ts` — J, K, L, Shift+J, Shift+L and Space: reverse on the tape, forward on the element, speeds and stop.
 - `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
