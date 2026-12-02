@@ -20,7 +20,7 @@ scrubbing) is rendered by our own code in the Web Audio API, from decoded sample
 flowchart LR
   Chunks["PCM chunks<br/>(fetched around the playhead)"] -->|port.postMessage, transferred| Tape
   Tape["AudioWorkletNode: tape<br/>reads samples at any rate, either direction"] --> TapeGain[GainNode<br/>fade in/out]
-  Element["&lt;video&gt;<br/>createMediaElementSource"] --> ElementGain[GainNode<br/>fade in/out]
+  Element["video element<br/>createMediaElementSource"] --> ElementGain[GainNode<br/>fade in/out]
   TapeGain --> Out[(destination)]
   ElementGain --> Out
 ```

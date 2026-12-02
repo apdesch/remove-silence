@@ -69,7 +69,7 @@ flowchart TB
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence-&lt;uid&gt;/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
+    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
   end
 
   UI -- "fetch" --> Guard
@@ -171,7 +171,7 @@ generated files with known silences, matching within one frame.
 flowchart LR
   Source[(source file)] -- "ffmpeg -map 0:a:0<br/>-ac 1 -ar 16000 -f f32le" --> Pcm["PCM samples<br/>Float32Array"]
   Pcm --> Levels["computeWindowLevels<br/>10 ms windows → RMS → dBFS"]
-  Levels --> Runs["findSilentRuns<br/>level &lt; threshold,<br/>length ≥ minimum to strip"]
+  Levels --> Runs["findSilentRuns<br/>level below threshold,<br/>length ≥ minimum to strip"]
   Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
   Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
   Pcm --> Peaks["buildPeakPyramid<br/>min/max per 160 samples, halved per level"]
@@ -198,7 +198,7 @@ flowchart LR
   Info --> Source{"Has video?"}
   Source -- Yes --> Original["video src = /api/media/:id"]
   Source -- No --> Wav["video src = /api/media/:id/audio"]
-  Original & Wav --> Element["&lt;video&gt; element"]
+  Original & Wav --> Element["video element"]
   Element -- "seeking, seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
   TapeClock["tape clock (J)<br/>TapeClockContext"] -- "while the tape plays" --> Clock
   Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
@@ -226,7 +226,7 @@ flowchart LR
   Query -- "no query<br/>(DNxHD, MPEG-2…)" --> Unplayable
   Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
   Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
-  Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
+  Element["video element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
   Unplayable -- "queued, running" --> Progress["MediaLoader keeps the upload's screen<br/>2/2 Making a playback copy…<br/>one bar from 50%, Cancel"]
   Unplayable -- "failed, canceled" --> Retry["workspace opens; the viewer says<br/>The playback copy couldn’t be made.<br/>Try again"]
   Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
@@ -329,7 +329,7 @@ them. Opening another file or closing the current one deletes the old upload on 
 ```mermaid
 flowchart LR
   Data["themes.ts<br/>typed tokens"] --> Css["buildThemeCss<br/>CSS per theme and mode"]
-  Script["Inline script in &lt;head&gt;<br/>before first paint"] -- "localStorage" --> Html["&lt;html&gt; data-theme,<br/>data-appearance, .dark/.light"]
+  Script["Inline script in the page head<br/>before first paint"] -- "localStorage" --> Html["html element: data-theme,<br/>data-appearance, .dark/.light"]
   Html -- "MutationObserver" --> Hook["useTheme<br/>useSyncExternalStore"]
   Hook --> Menu["Settings menu, header toggle"]
   Menu -- "setThemeId, setAppearance" --> Html
@@ -515,16 +515,23 @@ $\varepsilon = 10^{-6}$ stops float error ($0.24 / 0.01 = 23.9999\ldots$) from r
 
 `lib/detect/toFrameRegions.ts` · `toFrameRange`
 
-$$
+```math
 \mathit{fps} = \frac{\mathit{numerator}}{\mathit{denominator}}
 \qquad
-f_{\text{start}} = \left\lceil s \cdot \mathit{fps} - \varepsilon \right\rceil + \mathit{postTail}
+a = \max\left(\left\lceil s \cdot \mathit{fps} - \varepsilon \right\rceil,\ 0\right)
 \qquad
-f_{\text{end}} = \min\left(\left\lfloor e \cdot \mathit{fps} + \varepsilon \right\rfloor,\ F\right) - \mathit{preHead}
-$$
+b = \min\left(\left\lfloor e \cdot \mathit{fps} + \varepsilon \right\rfloor,\ F\right)
+```
 
-A silent run from $s$ to $e$ seconds becomes frames. Post tail is skipped when $f_{\text{start}} = 0$; pre head is
-skipped when $f_{\text{end}} = F$ (the last frame). The region is dropped unless $f_{\text{end}} > f_{\text{start}}$.
+```math
+f_{\text{start}} = \begin{cases} 0 & a = 0 \\ a + \mathit{postTail} & a > 0 \end{cases}
+\qquad
+f_{\text{end}} = \begin{cases} F & b = F \\ b - \mathit{preHead} & b < F \end{cases}
+```
+
+A silent run from $s$ to $e$ seconds snaps inward to frames $a$ and $b$; $F$ is the file's frame count. Post tail is
+skipped for a silence that starts the file, and pre head for one that ends it. The region is dropped unless
+$f_{\text{end}} > f_{\text{start}}$.
 Rates stay exact fractions (23.976 is 24000/1001), so long files never drift.
 
 > At 25 fps, silence 1.00–3.00 s with pre head 3 and post tail 5 → frames $25 + 5 = 30$ to $75 - 3 = 72$.
