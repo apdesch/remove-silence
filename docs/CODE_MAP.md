@@ -394,6 +394,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
+- `lib/isWholeNonNegative.ts` — Whether a number is a whole frame count: an integer, zero or more.
 - `lib/padTwo.ts` — Pads a number to two digits for timecode.
 - `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
 - `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
