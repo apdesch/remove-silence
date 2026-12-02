@@ -297,10 +297,10 @@ every change merged through a reviewed pull request.
 
 ### Wed — Pull request workflow
 - Day branches become pull requests: each links its issue (`Closes #N`), carries the usual small commits, and is
-  reviewed and merged on GitHub instead of locally.
-- `chore(claude): open pull requests from /day` — `/day` pushes the branch and opens or updates its pull request with
+  reviewed and merged on GitHub instead of locally. (done)
+- `chore(claude): open pull requests from /day` (done) — `/day` pushes the branch and opens or updates its pull request with
   `gh` instead of merging into `main` locally.
-- Update `CLAUDE.md`, the decision log and `TOOLING.md` for the new flow.
+- Update `CLAUDE.md`, the decision log and `TOOLING.md` for the new flow. (done)
 
 ---
 

@@ -664,3 +664,9 @@ leftover is a labeled issue with its full write-up, and `/backlog` files new one
 Branch protection needs GitHub Pro on a private repository, so instead pull requests merge only with CI green.
 Considered: keeping the backlog in `ROADMAP.md`, making the repository public, paying for Pro. Why: issues link to
 the pull requests that close them, and for a one-person repository the hooks and CI already enforce the checks.
+
+**Day branches merge through pull requests.** `/day` pushes the branch and opens its pull request, which closes the
+issues it finishes; the user merges it on GitHub with a merge commit (the same history as `--no-ff`) once CI is
+green, and Claude never merges. Considered: keeping local `--no-ff` merges after approval. Why: CI checks every
+change on a clean machine (it caught a playback copy bug that only shows without an NVIDIA GPU), and the pull request
+keeps the review, the checks and the issues together.

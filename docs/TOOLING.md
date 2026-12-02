@@ -14,7 +14,7 @@ Update this file whenever a skill, agent, hook or command is created or adopted.
 | `/backlog` skill (`.claude/skills/backlog/`) | Files an idea or open discussion as a GitHub issue (the Phase 2 backlog) in the house style, checks for an existing issue first, and shows it for approval before filing. |
 | `/roadmap` skill (`.claude/skills/roadmap/`) | Read-only status: the phase, sprint, day and branch, the task in progress, and every task left on the roadmap, matched against the commit history. |
 | `pnpm worklet` (`scripts/buildWorklet.ts`) | Bundles the tape AudioWorklet with rolldown into `public/worklets/tape.js` (not committed). Runs before `dev` and `build`; Turbopack compiles workers but not worklets. |
-| `/day` command (`.claude/commands/day.md`) | End-of-day review: checks the branch and tree, runs `pnpm verify` without piping away the exit code, counts warnings, summarizes commits and sizes, checks the merge into `main`, opens the diff, and only merges after approval. |
+| `/day` command (`.claude/commands/day.md`) | End-of-day review: checks the branch and tree, runs `pnpm verify` without piping away the exit code, counts warnings, summarizes commits and sizes, checks the merge into `main` and opens the diff. After approval it pushes the branch, opens or updates its pull request and waits for CI; the user merges on GitHub. |
 
 No custom agents have been created. The project's rules live in
 [CLAUDE.md](../CLAUDE.md), which Claude Code loads in every session, and in `docs/` (plan, spec, roadmap, decisions).

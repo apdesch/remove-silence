@@ -1,5 +1,5 @@
 ---
-description: Review the current day branch (verify, commit summary, merge check, diff) and ask to approve and merge
+description: Review the current day branch (verify, commit summary, merge check, diff), then push it and open or update its pull request
 ---
 
 Run the end-of-day review for the current branch. Follow these steps in order and stop at the first problem.
@@ -21,12 +21,20 @@ Run the end-of-day review for the current branch. Follow these steps in order an
 5. **Diff.** Open the diff pane for the whole branch so the user can review it.
 
 6. **Summary.** Give a short table of the commits, what each changed, and anything the user should look at closely.
-   Name the next day from `docs/ROADMAP.md`. Ask whether to approve and merge.
+   Name the next day from `docs/ROADMAP.md`. Ask whether to open the pull request.
 
 On approval, and only then:
-- `git checkout main && git merge --no-ff <branch> -m "Merge branch '<branch>'" -m "<one-line summary>"`
-- delete the merged branch with `git branch -d <branch>`
+- `git push -u origin <branch>` (the pre-push hook runs the full verify)
+- if the branch has no pull request yet (`gh pr view --json url` fails), open one with
+  `gh pr create --base main --title "Sprint <N> <Day>: <topic>" --body-file <file>`, following
+  `.github/pull_request_template.md`: `Closes #N` for each issue the day finishes, what changed, how it was tested,
+  screenshots for UI. Otherwise the push has already updated it; say so.
+- wait for CI (`gh pr checks --watch`) and report the result with the pull request's link
+- the user merges it on GitHub with a merge commit (the same as `--no-ff`), only when CI is green
+
+After the user says it's merged:
+- `git checkout main && git pull --ff-only`, then delete the merged branch with `git branch -d <branch>`
 - run `pnpm clean:temp` and report what it removed
 - create the next day's branch from `main`, named from the roadmap
 
-Never use `--no-verify`, never force-push, and never merge without the user's explicit approval.
+Never use `--no-verify`, never force-push, and never merge a pull request yourself.
