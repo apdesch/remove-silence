@@ -132,65 +132,65 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 **Goal:** the full daily-use loop: detect, adjust, cut, export to an NLE.
 
 ### Mon — Editing workflow
-- `fix(player): give the audio-only stage the timeline's playhead marker` (no round knob)
-- `fix(timeline): clear the selection on an empty click, keep it while scrubbing`
-- `fix(timeline): keep the playhead inside the track at the last frame`
-- `fix(layout): keep the timeline visible while detection settings are open` (one header toggle at every
+- `fix(player): give the audio-only stage the timeline's playhead marker` (done; no round knob)
+- `fix(timeline): clear the selection on an empty click, keep it while scrubbing` (done)
+- `fix(timeline): keep the playhead inside the track at the last frame` (done)
+- `fix(layout): keep the timeline visible while detection settings are open` (done; one header toggle at every
   size: collapsible column on large screens, a drawer over the viewer below them)
-- `docs: spec following, hover playhead, snapping and scrub settings` (TIMELINE.md, approved before the build)
-- `feat(timeline): follow the playhead while playing` (Scroll at ¾ default, Fixed playhead, Off; Playback settings)
-- `feat(timeline): add the hover playhead setting and snapping toggle`
-- `feat(edit): add ripple delete action and stats line`
+- `docs: spec following, hover playhead, snapping and scrub settings` (done; TIMELINE.md, approved before the build)
+- `feat(timeline): follow the playhead while playing` (done; Scroll at ¾ default, Fixed playhead, Off; Playback settings)
+- `feat(timeline): add the hover playhead setting and snapping toggle` (done)
+- `feat(edit): add ripple delete action and stats line` (done)
   - With a **Leave gaps** toggle (ripple by default), and clip edges that extend or trim without ever overlapping
     (ripple trim when rippling; clamped to neighbors with gaps). TIMELINE.md §11.
   - Proposed: mark part of a clip for removal by dragging across the waveform or setting in/out points.
-- `feat(playback): add skip-silence preview and silence navigation`
+- `feat(playback): add skip-silence preview and silence navigation` (done)
   - A visible **Skip silences** toggle beside the transport, off by default and remembered.
   - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
-- `feat(shortcuts): add global keyboard handler`
-- `docs: write the reverse playback spec`
+- `feat(shortcuts): add global keyboard handler` (done)
+- `docs: write the reverse playback spec` (done)
   - `docs/REVERSE_PLAYBACK.md`, written before any code and approved by the user before the build starts. It stands
     on its own so it can be shared outside this project: why `playbackRate` can't reverse, the Web Audio graph, the
     worklet's sample-reading loop with interpolation, chunked streaming around the playhead, turning drag speed into
     playback rate, the click-free handover, reverse video by frame stepping and the WebCodecs upgrade, and how to
     test it. Code samples in plain TypeScript and Web Audio, then a short section on how it maps onto this repo.
-- `feat(playback): add real reverse playback and tape-style scrub audio`
+- `feat(playback): add real reverse playback and tape-style scrub audio` (done)
   - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing behind the
     **Scrub audio** setting, on by default), with a chunked 48 kHz stream and WebCodecs reverse video (frame stepping as the fallback).
     See PLAN.md §4.
 
 ### Tue — Shortcut editor and presets
-- `feat(shortcuts): add shortcut editor dialog`
-- `feat(presets): save and recall detection presets`
+- `feat(shortcuts): add shortcut editor dialog` (done)
+- `feat(presets): save and recall detection presets` (done)
 
 ### Wed — Playback copies for files the browser can't play
 Moved up from the Phase 2 backlog: a ProRes upload showed a black viewer with no message, which looks broken. Design
 in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automatically.
-- `feat(media): check whether this browser can play the upload`
+- `feat(media): check whether this browser can play the upload` (done)
   - `MediaCapabilities.decodingInfo` from the probe's codec, profile and bit depth, `canPlayType` as a fallback; a
     file that loads but never shows a picture (video width stays 0) also counts as unplayable.
-- `feat(api): make a frame-exact H.264 playback copy with progress and cancel`
+- `feat(api): make a frame-exact H.264 playback copy with progress and cancel` (done)
   - Same frame rate, frame count and start timecode as the original (a test pins the counts); up to 1080p; one job
     at a time; counted in disk use and the stale-file sweep. Detection and exports keep using the original.
-- `feat(ui): show the playback copy's progress in the stage`
-- `feat(upload): explain BRAW and R3D, which ffmpeg can't read`
+- `feat(ui): show the playback copy's progress in the stage` (done)
+- `feat(upload): explain BRAW and R3D, which ffmpeg can't read` (done)
 
 ### Thu — Media export
-- `feat(timeline): give every waveform lane at least 64 px` (first). On the iPhone the lanes were a squiggly line;
+- `feat(timeline): give every waveform lane at least 64 px` (done; first). On the iPhone the lanes were a squiggly line;
   instead of a drag handle, each lane (two for stereo) gets a fixed minimum height and the viewer takes what's left,
   so nothing shifts when selecting.
-- `feat(export): build ffmpeg arguments for media formats`
-- `feat(api): run export jobs with progress and cancel`
-- `feat(ui): add export menu and progress` (lean: video and audio groups, progress and Cancel in the button's place,
+- `feat(export): build ffmpeg arguments for media formats` (done)
+- `feat(api): run export jobs with progress and cancel` (done)
+- `feat(ui): add export menu and progress` (done; lean: video and audio groups, progress and Cancel in the button's place,
   Try again on failure), and "Export to editor" with all five editors from Friday. Ctrl+E and
   remembering the last format come with the split button on the polish day (done Monday).
 
 ### Fri — NLE export
-- `feat(export): write CMX3600 EDL`
-- `feat(export): write Premiere FCP7 XML`
-- `feat(export): write DaVinci Resolve FCPXML`
-- `feat(export): write Final Cut Pro FCPXML`
-- `feat(export): write OpenTimelineIO (.otio)`
+- `feat(export): write CMX3600 EDL` (done)
+- `feat(export): write Premiere FCP7 XML` (done)
+- `feat(export): write DaVinci Resolve FCPXML` (done)
+- `feat(export): write Final Cut Pro FCPXML` (done)
+- `feat(export): write OpenTimelineIO (.otio)` (done)
   - The open, JSON-based interchange format from the Academy Software Foundation. Resolve and recent Premiere Pro
     import it; Avid's support is a preview and Final Cut Pro has none natively, so it complements the other formats
     rather than replacing them. Written from scratch (it's plain JSON), verified by importing into Resolve.
@@ -216,12 +216,12 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     transport, for playback only (exports never change), applied to the video element and the tape (scrub and
     reverse). iPhone Safari ignores a media element's volume, so there the slider is hidden and mute still works.
   - Agreed from the mockup (DESIGN_SPEC §8 Transport): no K-hold or 0.25× slow shuttle for now; mute stays green.
-- `test(e2e): cover edge cases and mobile flows`
-- `fix: accessibility and polish from review`
+- `test(e2e): cover edge cases and mobile flows` (done)
+- `fix: accessibility and polish from review` (done)
   - An axe audit of the main screens, light and dark, desktop and phone, plus a keyboard walk of the whole page:
     every control is reachable and shows a focus ring. Fixed: the sliders used the browser's own outline instead of
     `--ring`, and four shortcut cells were named `Ctrl+O` while showing the caps `Ctrl` `O`.
-- `fix(shortcuts): a bound key always wins over the focused control`
+- `fix(shortcuts): a bound key always wins over the focused control` (done)
   - Like Resolve, Space plays and pauses even when a button has focus. Any key bound to an action, Enter and Tab
     included (Tab is no longer reserved), runs it instead of pressing a button or moving focus. Unbound keys keep
     their browser behavior; text fields, sliders and open menus or dialogs keep their own keys.
@@ -244,7 +244,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(ui): drag a bottom sheet down to close it` (done)
 - `feat(export): open Export as a bottom sheet on phones` (done)
   - Export to editor opens its list in place, like Theme in the Settings sheet.
-- `fix(ui): audit spacing, typography and hierarchy at every breakpoint` (branch `sprint4/mon-spacing-audit`;
+- `fix(ui): audit spacing, typography and hierarchy at every breakpoint` (done; branch `sprint4/mon-spacing-audit`;
   requested before moving on, approved by the user from screenshots at desktop, tablet and phone widths)
   - The Settings menu's Appearance segments touched the Theme row's hover background.
   - Menu section headings (Appearance, Follow while playing, Export video…) read like items: one heading style
@@ -255,14 +255,14 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     so the timeline toolbar fits on one row on a phone; on narrower screens its buttons wrap instead of being cut off.
   - A panel that scrolls (Detection in a short window) scrolls inside its padding, so text is never seen cut off
     by the panel's border; it disappears at an invisible edge 16 px in.
-- `fix(export): remove the silences even when Cut wasn't pressed`
+- `fix(export): remove the silences even when Cut wasn't pressed` (done)
   - Reported by the user: someone who sees silences skipped and exports without pressing Cut gets the file back
     unchanged and thinks the app is broken. Exports now apply the regions marked remove (muted with Leave gaps).
 - `fix(ui): square, 1 px region edges; theme swatches after the name` (done)
   - The red silence regions draw a 2 px border on both edges all the time, which reads heavy across a long file.
     Unselected regions get a hairline (1 px) edge; the selected region keeps the 2 px border (and its trim handles),
     so the selection stands out.
-- `fix(export): disable Export when nothing would be left`
+- `fix(export): disable Export when nothing would be left` (done)
   - Found by the edge-case tests: with every part marked as silence, Export still ran and downloaded the whole file
     unchanged as `name-cut.wav`. The Export button is now disabled until something would be left.
 
