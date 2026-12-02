@@ -10,6 +10,14 @@
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e-brightgreen)](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml)
 
+![Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eight silences marked on the timeline below](docs/images/hero.png)
+
+| ![The Settings menu in the Everforest theme, listing all ten themes](docs/images/feature-themes.png) | ![The Detection panel with threshold, pre head, post tail and minimum to strip](docs/images/feature-detection.png) | ![A selected silence on the timeline with trim handles, Keep and Delete marker](docs/images/feature-timeline.png) |
+| ------------------- | ------------------- | ------------------- |
+| ten themes, light and dark | live detection settings | trim, keep or remove each silence |
+| ![The Export menu with video, audio and editor formats](docs/images/feature-export.png) | ![The keyboard shortcut editor with search](docs/images/feature-shortcuts.png) | ![The editor and its Export sheet on a phone](docs/images/feature-phone.png) |
+| export a file or an editor timeline | every shortcut rebindable | the full editor on a phone |
+
 Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
 regions, cut them in one step, then export a finished file or a timeline your editor opens with every cut in place.
 
@@ -127,7 +135,9 @@ An independent project, written from scratch. Its workflow is inspired by silenc
 TimeBolt and AutoCut, and its editing conventions follow professional editors such as DaVinci Resolve, Premiere Pro
 and Avid Media Composer. No code, designs or assets were taken from any of them, and the project isn't affiliated
 with or endorsed by their makers; product names are their owners' trademarks, used only to describe compatibility.
-Media work is done by [FFmpeg](https://ffmpeg.org), installed separately under its own license.
+Media work is done by [FFmpeg](https://ffmpeg.org), installed separately under its own license. The screenshots show
+NASA's Crew-1 interview with JAXA astronaut Soichi Noguchi (NASA Johnson Space Center, public domain); no
+endorsement by NASA or JAXA is implied.
 
 ## License
 
