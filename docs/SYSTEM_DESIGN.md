@@ -1,8 +1,8 @@
 # Remove Silence — System Design
 
-How the app is put together and how its core algorithms work, drawn from the code at the end of Sprint 2. Server,
-detection, timecode, timeline and undo are built; the editor UI, Web Worker wiring and exports are planned. In the
-diagrams, **dashed** boxes are planned.
+How the app is put together and how its core algorithms work, checked against the code for v1.0.0. What it does is
+in [PLAN.md](PLAN.md); the timeline in depth is in [TIMELINE.md](TIMELINE.md); reverse playback in
+[REVERSE_PLAYBACK.md](REVERSE_PLAYBACK.md).
 
 Diagrams are [Mermaid](https://mermaid.js.org) and formulas are LaTeX. Both render on GitHub. In VS Code, formulas
 render in the built-in Markdown preview; diagrams need the "Markdown Preview Mermaid Support" extension.
@@ -11,6 +11,9 @@ render in the built-in Markdown preview; diagrams need the "Markdown Preview Mer
 - [User flow](#user-flow)
 - [Upload pipeline](#upload-pipeline)
 - [Detection pipeline](#detection-pipeline)
+- [Playback and timecode](#playback-and-timecode)
+- [Timeline rendering](#timeline-rendering)
+- [Theme](#theme)
 - [Undo and redo](#undo-and-redo)
 - [Region lifecycle](#region-lifecycle)
 - [Shortcut resolution](#shortcut-resolution)
@@ -23,7 +26,7 @@ render in the built-in Markdown preview; diagrams need the "Markdown Preview Mer
 ## Architecture
 
 Everything runs on your computer. The browser UI talks only to a Next.js server bound to `127.0.0.1`. The server stores
-uploads in the system temp folder and does all media work with the installed `ffmpeg` and `ffprobe`. Detection runs in
+uploads in a private per-user temp folder and does all media work with the installed `ffmpeg` and `ffprobe`. Detection runs in
 the browser on audio data the server streams down.
 
 ```mermaid
@@ -66,7 +69,7 @@ flowchart TB
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
+    Temp[("tmp/remove-silence-&lt;uid&gt;/&lt;uuid&gt;/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
   end
 
   UI -- "fetch" --> Guard
@@ -83,7 +86,6 @@ flowchart TB
   Startup --> Temp
   Startup --> Ffmpeg
 
-  classDef planned stroke-dasharray: 6 4
 ```
 
 The server never runs a shell: every ffmpeg call passes its arguments as an array, and file paths get a `file:` prefix
@@ -96,9 +98,7 @@ message with a way forward.
 
 ```mermaid
 flowchart TD
-  Start([Open the app]) --> Ready{ffmpeg installed?}
-  Ready -- No --> Install["'ffmpeg wasn't found.<br/>Install it and restart the app.'"]
-  Ready -- Yes --> Empty["Empty state:<br/>'Please add a media file'"]
+  Start([Open the app]) --> Empty["Empty state:<br/>'Please add a media file'"]
   Empty --> Drop[Drop or choose a file]
   Drop --> Uploading[Upload streams to the server]
   Uploading --> Valid{Media with audio?}
@@ -114,9 +114,10 @@ flowchart TD
   Review --> Cut[Ripple delete]
   Cut -- "undo" --> Review
   Cut --> ExportChoice{Export as}
+  Review -- "export without Cut:<br/>marked silences removed" --> ExportChoice
   Marked -- "Open another file" --> Uploading
   Marked -- "Close file" --> Empty
-  ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, OGG]
+  ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, MP3, Ogg]
   ExportChoice --> Nle[NLE timeline:<br/>Premiere XML, Resolve FCPXML,<br/>Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL]
   Media --> Done([Done])
   Nle --> Done
@@ -136,7 +137,7 @@ sequenceDiagram
   participant Browser
   participant Route as POST /api/media
   participant Store as storeUpload
-  participant Disk as tmp/remove-silence
+  participant Disk as media folder
   participant Probe as ffprobe
   Browser->>Route: raw file body (+ x-file-name)
   Route->>Route: withLocalGuard (403 if not local)
@@ -697,8 +698,11 @@ frame, so recorder audio lines up with camera footage; otherwise the timeline st
 serializes and escapes) and `writeFcpxml` (Resolve at version 1.9: an asset for the file and a spine of clips, the
 stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`; Final Cut Pro gets the same at version 1.11) and `writeOtio`
 (OpenTimelineIO JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds only order).
-Editors open the file and find the media by name; the browser never sees the original's folder, so the editor asks
-to relink it once.
+The browser never sees the original's folder, so XML, FCPXML and OTIO point at the bare, percent-encoded file name:
+a timeline saved beside the original links on import (verified in Resolve, Premiere and Final Cut). A rate within
+0.001 fps of a standard one (2997/100) is written as that rate (30000/1001) by `toEditorRate`, without changing any
+frame count. Final Cut also gets a named format (`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML
+always has a video section and links each clip's pieces.
 
 ### Seeking with byte ranges
 
