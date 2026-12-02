@@ -56,7 +56,7 @@ describe("trimRegion", () => {
     expect(trim("region-600", "end", 5000).regions[2]?.end).toBe(1000);
   });
 
-  it("stops at a neighbour's edge and never changes it", () => {
+  it("stops at a neighbor's edge and never changes it", () => {
     expect(ranges(trim("region-100", "end", 420))).toEqual([
       { id: "region-100", start: 100, end: 400 },
       { id: "region-400", start: 400, end: 450 },
@@ -69,7 +69,7 @@ describe("trimRegion", () => {
     ]);
   });
 
-  it("can't jump over a neighbour in one drag", () => {
+  it("can't jump over a neighbor in one drag", () => {
     expect(firstRegion("end", 650)).toEqual({
       id: "region-100",
       start: 100,

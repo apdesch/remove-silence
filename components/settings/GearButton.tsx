@@ -1,0 +1,19 @@
+import type { ComponentProps, FC } from "react";
+import { Settings } from "lucide-react";
+
+const gearClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-muted data-[state=open]:text-foreground";
+
+// The header's gear: the trigger of both the Settings menu and the phone's
+// Settings sheet, so they look and are named the same.
+const GearButton: FC<ComponentProps<"button">> = (props) => (
+  <button
+    type="button"
+    aria-label="Settings"
+    className={gearClassName}
+    {...props}
+  >
+    <Settings className="size-4" aria-hidden />
+  </button>
+);
+
+export default GearButton;

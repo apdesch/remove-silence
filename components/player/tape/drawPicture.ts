@@ -16,7 +16,7 @@ const fitToStage = (canvasRef: CanvasRef) => {
 };
 
 // Pictures are decoded at the size the stage shows them, so drawing only
-// centres them.
+// centers them.
 const drawPicture = (canvasRef: CanvasRef, picture: ImageBitmap) => {
   const context = fitToStage(canvasRef);
   if (!context) return;

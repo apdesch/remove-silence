@@ -12,7 +12,7 @@ const frameSteps = [1, 2, 5, 10];
 const secondSteps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
 
 // Major steps are whole frames or whole timecode seconds (timebase frames),
-// so every labelled tick lands exactly on a frame and its label.
+// so every labeled tick lands exactly on a frame and its label.
 const chooseMajorStep = (timebase: number, pixelsPerFrame: number) => {
   const seconds = secondSteps.map((step) => step * timebase);
   const steps = [...frameSteps.filter((step) => step < timebase), ...seconds];

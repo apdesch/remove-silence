@@ -2,25 +2,28 @@
 
 import type { DragEvent, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import DetectionToggle from "@/components/detection/DetectionToggle";
-import MediaWorkspace from "@/components/editor/MediaWorkspace";
+import TouchDebug from "@/components/dev/TouchDebug";
+import MediaLoader from "@/components/editor/MediaLoader";
 import DropZone from "@/components/media/DropZone";
+import UploadStepsContext from "@/components/media/UploadStepsContext";
 import useMediaUpload from "@/components/media/useMediaUpload";
+import useAudioUnlock from "@/components/player/tape/useAudioUnlock";
 import ShortcutEditor from "@/components/shortcuts/ShortcutEditor";
 import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
 import useShortcutEditor from "@/components/shortcuts/useShortcutEditor";
-import AppHeader from "./AppHeader";
 import useDetectionDrawer from "./useDetectionDrawer";
-import WorkspaceLayout from "./WorkspaceLayout";
+import EmptyWorkspace from "./EmptyWorkspace";
+
+// Set by pnpm dev:lan --touch-debug; Next writes it into the page.
+const isTouchDebug = process.env.NEXT_PUBLIC_TOUCH_DEBUG === "1";
 
 const AppShell: FC = () => {
   const { uploadState, upload, close } = useMediaUpload();
+  useAudioUnlock();
   const media = uploadState.status === "ready" ? uploadState.media : null;
+  const isStepped = uploadState.status === "ready" && uploadState.isStepped;
   const drawer = useDetectionDrawer();
   const shortcutEditor = useShortcutEditor();
-  const detectionToggle = (
-    <DetectionToggle isOpen={drawer.isOpen} onToggle={drawer.toggle} />
-  );
 
   // With a file open, a file dropped anywhere replaces it. The drop zone
   // handles drops itself when nothing is open.
@@ -40,41 +43,35 @@ const AppShell: FC = () => {
           onDrop={handleDrop}
         >
           {media && (
-            <MediaWorkspace
-              key={media.id}
-              media={media}
-              onOpenFile={(file) => upload(file).catch(() => undefined)}
-              onCloseFile={close}
-              drawer={drawer}
-            />
+            <UploadStepsContext value={isStepped}>
+              <MediaLoader
+                key={media.id}
+                media={media}
+                isStepped={isStepped}
+                onOpenFile={(file) => upload(file).catch(() => undefined)}
+                onCloseFile={close}
+                drawer={drawer}
+              />
+            </UploadStepsContext>
           )}
           {!media && (
-            <>
-              <AppHeader
-                fileName={null}
-                fileActions={null}
-                actions={detectionToggle}
-                history={null}
-              />
-              <WorkspaceLayout
-                video={
-                  <DropZone
-                    state={uploadState}
-                    onFile={upload}
-                    onCancel={close}
-                  />
-                }
-                detection="Detection settings appear once a file is open."
-                detectionChoice={drawer.choice}
-                timeline="The timeline appears here."
-              />
-            </>
+            <EmptyWorkspace
+              viewer={
+                <DropZone
+                  state={uploadState}
+                  onFile={upload}
+                  onCancel={close}
+                />
+              }
+              drawer={drawer}
+            />
           )}
         </div>
         <ShortcutEditor
           open={shortcutEditor.isOpen}
           onOpenChange={shortcutEditor.setIsOpen}
         />
+        {isTouchDebug && <TouchDebug />}
       </Tooltip.Provider>
     </OpenShortcutsContext>
   );

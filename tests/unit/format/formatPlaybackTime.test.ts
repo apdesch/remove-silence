@@ -4,6 +4,7 @@ import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 const pal = {
   rate: { numerator: 25, denominator: 1 },
   isDropFrame: false,
+  isAudioClock: false,
   startFrame: 0,
 };
 
@@ -22,6 +23,7 @@ describe("formatPlaybackTime", () => {
     const timebase = {
       rate: { numerator: 30000, denominator: 1001 },
       isDropFrame: true,
+      isAudioClock: false,
       startFrame: 0,
     };
     expect(formatPlaybackTime(60.06, timebase)).toBe("00:01:00;02");

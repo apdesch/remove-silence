@@ -1,4 +1,5 @@
 import type { TapeJump, TapeState } from "./handleTapeMessage";
+import advanceGrains from "./advanceGrains";
 import smoothRate from "./smoothRate";
 import tapeStep from "./tapeStep";
 
@@ -31,21 +32,25 @@ const jumpTo = (state: TapeState, jump: TapeJump): TapeState => ({
   gain: 0,
   isStopping: false,
   jump: null,
+  grains: { current: jump.position, previous: jump.position, age: 0 },
 });
 
 const moveOn = (state: TapeState, frames: number, contextRate: number) => {
   const { position, isOffFile } = nextPosition(state, frames, contextRate);
   const seconds = frames / contextRate;
-  return {
+  const step = tapeStep(state.rate, contextRate);
+  const motion = { start: state.position, step };
+  const moved = {
     position,
-    isOffFile,
+    grains: advanceGrains(state.grains, frames, motion),
     gain: nextGain(state, frames, contextRate),
     rate: smoothRate(state.rate, state.targetRate, seconds),
   };
+  return { moved, isOffFile };
 };
 
 // One block on: the position moves at this block's rate, then the rate
-// eases towards its target and the fade moves on. A finished fade-out
+// eases toward its target and the fade moves on. A finished fade-out
 // with a jump queued picks up at the jump; otherwise running off either
 // end of the file, or finishing a stop's fade, ends playback.
 const advanceTape = (
@@ -53,20 +58,12 @@ const advanceTape = (
   frames: number,
   contextRate: number,
 ): Advance => {
-  const next = moveOn(state, frames, contextRate);
-  const { position, isOffFile, gain, rate } = next;
-  const isFaded = state.isStopping && gain === 0;
+  const { moved, isOffFile } = moveOn(state, frames, contextRate);
+  const isFaded = state.isStopping && moved.gain === 0;
   const jumped = isFaded && state.jump ? jumpTo(state, state.jump) : null;
   if (jumped) return { state: jumped, isDone: false };
   const isDone = isOffFile || isFaded;
-  const moved = {
-    ...state,
-    position,
-    rate,
-    gain,
-    isPlaying: !isDone,
-  };
-  return { state: moved, isDone };
+  return { state: { ...state, ...moved, isPlaying: !isDone }, isDone };
 };
 
 export default advanceTape;

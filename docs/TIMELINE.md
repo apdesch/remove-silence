@@ -21,7 +21,8 @@ Everything on the timeline is one of three units, and most bugs in timeline code
 | **Seconds** (floats) | The media element's clock (`currentTime`), seeking | Close, but never stored |
 | **Pixels** (floats) | Drawing and pointer input | Only meaningful at the current zoom |
 
-The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`. Conversions:
+The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`; audio-only
+files show those hundredths as a DAW-style clock (`0:00:12.34`, `formatAudioClock`), never as frame timecode. Conversions:
 
 $$\text{frame} = \lfloor \text{seconds} \times \tfrac{\text{numerator}}{\text{denominator}} \rfloor
 \qquad
@@ -135,17 +136,17 @@ ones. Each bar's frame is checked against the regions; bars inside a silence use
 Bars sit on a grid fixed to the source audio, not to the view's edge: bar *n* covers source frames *n* × 3/`pixelsPerFrame`
 up to the next bar (`getBarSpan`), and a clip draws only the whole bars inside it. Scrolling or trimming moves the bars
 but never changes what one shows, so the waveform doesn't "boil". Each clip's offset is rounded to a device pixel once,
-so all its bars move together. Bars are gathered into one path per colour and filled twice, and the canvas is
+so all its bars move together. Bars are gathered into one path per color and filled twice, and the canvas is
 resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
 once and the canvas paints in a layout effect), so it never lags the overlays.
 
 **Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
 (1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
-Because steps are whole frames or whole timecode seconds, every labelled tick lands exactly on a frame and its label;
+Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame and its label;
 labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
 
 **When it repaints:** on resize (a `ResizeObserver`), when the view, peaks or regions change, and when the theme
-changes (colours come from CSS variables). The canvas is scaled by `devicePixelRatio` so bars stay sharp.
+changes (colors come from CSS variables). The canvas is scaled by `devicePixelRatio` so bars stay sharp.
 
 ## 7. Zoom and scroll
 
@@ -156,11 +157,14 @@ $$\text{newScrollLeft} = \frac{\text{scrollLeft} + \text{anchorX}}{\text{viewpor
 \text{viewport} \times \text{toZoom} - \text{anchorX}$$
 
 The order matters: set the new zoom (the content box grows), then, in a layout effect before the browser paints,
-set `scrollLeft`. Doing it the other way round would clamp the scroll to the old, narrower width.
+set `scrollLeft`. Doing it the other way round would clamp the scroll to the old, narrower width. A pinch or wheel
+sends several steps per frame, so each step builds on the zoom and scroll the previous step asked for, not on the
+last one drawn; otherwise the steps overwrite each other and the zoom jumps back.
 
-- **Inputs:** buttons zoom around the centre; Ctrl+wheel and trackpad pinch (which browsers report as Ctrl+wheel)
+- **Inputs:** buttons zoom around the center; Ctrl+wheel and trackpad pinch (which browsers report as Ctrl+wheel)
   zoom around the pointer through a non-passive listener, so the page itself doesn't zoom; two-finger touch pinch is
-  tracked with pointer events; two-finger pan and the scrollbar scroll natively.
+  tracked with pointer events and zooms around the point between the fingers, with the native pan blocked while two
+  fingers are down so it can't fight the zoom; one-finger pan and the scrollbar scroll natively.
 - **Limits:** zoom stops at 24 px per frame (`getMaxZoom`); below zoom 1 there's nothing more to see.
 
 ## 8. Regions and the document
@@ -173,7 +177,7 @@ type Region = Readonly<{ id: string; start: number; end: number; state: "remove"
   re-detection as long as its start doesn't move.
 - Each detection result becomes the document's regions through `replaceRegions`. The document, not the detection
   result, is what the timeline draws and what exports will read.
-- A region is drawn at `start ÷ totalFrames` of the content width and is a real `<button>` labelled like
+- A region is drawn at `start ÷ totalFrames` of the content width and is a real `<button>` labeled like
   "Silence 2, 00:00:01:50 to 00:00:03:00, will be removed", so Tab reaches it and screen readers announce it.
 
 ## 9. Editing
@@ -193,12 +197,13 @@ flowchart LR
 
 - A trim drag shows the edge moving live but commits once, on release, so one drag is one undo step.
 - **Nothing ever overlaps or overwrites.** `trimRegion` snaps to whole frames and clamps each edge between its
-  neighbours: a start can't go before the previous region's end, an end can't pass the next region's start, and
-  neither can leave the file or cross its own other edge. Dragging into a neighbour stops at its edge; it never
+  neighbors: a start can't go before the previous region's end, an end can't pass the next region's start, and
+  neither can leave the file or cross its own other edge. Dragging into a neighbor stops at its edge; it never
   trims, merges or swallows it. Regions may touch, never overlap.
 - **Deleting a clip.** The audio between two regions is a clip (for example a pop or burst of noise detection kept).
-  Selecting it and pressing Delete marks its whole range for removal: a new "remove" region exactly covering the clip,
-  so it can only touch its neighbours, never cover them. It's undoable and can be switched to keep like any region.
+  Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
+  it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
+  already does; a neighbor marked keep stays its own region. It's one undo step.
 - **Marking part of a clip** (proposed for Sprint 4): drag across the waveform, or set in and out points, to create a
   removal region over just that range, clamped to the space between existing regions. This handles a pop inside
   speech without losing the words around it.
@@ -234,7 +239,7 @@ How it works:
 - Stereo files ask the PCM route for `?channels=2`. The worker splits the interleaved samples (`splitStereo`) into
   left, right and their mix: a peak pyramid per side becomes `lanePeaks`; the mix drives detection and the stage's
   waveform. Mono and 3+ channel files stay one mixed decode, so they cost nothing extra.
-- `TimelineCanvas` divides the band under the ruler into one lane per entry in `lanePeaks`, labelled L and R for
+- `TimelineCanvas` divides the band under the ruler into one lane per entry in `lanePeaks`, labeled L and R for
   stereo; regions, the ruler and the playhead span all lanes unchanged.
 
 ## 11. Ripple or leave gaps
@@ -247,14 +252,17 @@ Ripple is the default.
   their original times.
 - **NLE exports:** ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors
   can tighten by hand.
-- **Media exports** always ripple (a file with gaps is just the original), and the toggle says so when a media
-  format is chosen.
+- **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
+  length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
+- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the regions marked remove as if
+  Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
+  After a cut, exports use the cut sequence as it is.
 
 **Clip edges after a cut.** Each kept piece becomes a clip whose edges can be dragged to extend or trim it, never past
 its source material and never over another clip:
 - With **ripple**, extending or trimming an edge moves every later clip with it (an NLE ripple trim), so nothing can
   overlap by construction.
-- With **gaps**, an edge stops at the neighbouring clip's edge; dragging further does nothing.
+- With **gaps**, an edge stops at the neighboring clip's edge; dragging further does nothing.
 
 Deleting a clip after a cut removes it from the sequence: later clips move up with ripple, or a gap is left. Both are
 undoable, one step per drag or delete.
@@ -290,12 +298,12 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
   per clip with the existing `getWaveformColumns`, so the peak pyramid is untouched.
 - **Clip edges** change a clip's source range, by whole frames. An edge can grow only into material that no other clip
   uses (the removed silence beside it) and never past the file's ends. With ripple, later clips move with it; with
-  gaps, it stops at the neighbouring clip, which is the same rule there.
+  gaps, it stops at the neighboring clip, which is the same rule there.
 - **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it. The last clip can't be deleted (an
   empty sequence has no length); the bar says why.
 - **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
   the cut brings back exactly the regions you had.
-- **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` checkbox sit in the timeline toolbar beside the zoom
+- **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` icon toggle sit in the timeline toolbar beside the zoom
   buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard (with the global handler). There's no separate "uncut" button: Undo
   does that. The toggle can change after a cut, and the view re-lays out at once.
 - **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
@@ -377,9 +385,9 @@ the visible width. One pure function, `getFollowScroll`, returns the new `s` or 
 `0 … contentWidth − W`:
 
 - Scroll at ¾: when `x − s > 0.75 W`, `s = x − 0.75 W`. When the playhead is out of view behind (after a seek),
-  `s = x − 0.25 W`. Playing backwards (J) mirrors it: when `x − s < 0.25 W`, `s = x − 0.25 W`, and a playhead out of
+  `s = x − 0.25 W`. Playing backward (J) mirrors it: when `x − s < 0.25 W`, `s = x − 0.25 W`, and a playhead out of
   view ahead is brought to ¾. Following also runs while the tape plays, not only the media element.
-- Changing the mode applies at once, even paused or after scrolling by hand (switching to Fixed centres the playhead
+- Changing the mode applies at once, even paused or after scrolling by hand (switching to Fixed centers the playhead
   then, not on the next play).
 - Fixed playhead: `s = x − 0.5 W`. At the very start and end the clamp wins, so the playhead moves there, as in NLEs.
   `x` is rounded to a whole pixel and the playhead line is placed at that same `x`, so a fixed playhead stays on one
@@ -400,7 +408,7 @@ hidden while dragging, scrubbing or trimming, and when the pointer leaves. It is
 
 **Snapping.** `snapFrame(frame, targets, tolerance)` returns the nearest target within the tolerance, else the frame.
 The tolerance is 8 px in frames: `8 / (contentWidth / totalFrames)`, so it stays 8 px at every zoom. The playhead
-snaps to region edges; a trim handle snaps to the playhead (neighbouring edges are already hard stops). Holding ⇧
+snaps to region edges; a trim handle snaps to the playhead (neighboring edges are already hard stops). Holding ⇧
 during a drag ignores snapping.
 
 **Seeking lands on whole frames.** A ruler click or drag seeks to the middle of the frame under the pointer (after
@@ -408,7 +416,7 @@ snapping), through `frameMiddleSeconds`, the same helper frame stepping uses. Se
 back a hair early (2.05 s stored as 2.0499…) and show the frame before.
 
 **Scrub audio.** Dragging the ruler or the stage waveform (`useScrubDrag`) also plays ~200 ms snippets of the audio
-under the playhead at normal pitch, reversed when dragging backwards, on a second tape (`REVERSE_PLAYBACK.md` §5);
+under the playhead at normal pitch, reversed when dragging backward, on a second tape (`REVERSE_PLAYBACK.md` §5);
 with the setting off, a drag seeks silently.
 
 **Tests.** Unit tests pin `getFollowScroll` (each mode, both clamps, the out-of-view case), `snapFrame` (inside, at

@@ -31,6 +31,7 @@ describe("handleTapeMessage", () => {
       position: 1000,
       rate: -1,
       totalSamples: 48_000,
+      isTapePitch: false,
     });
     expect(reply).toBeNull();
     expect(state).toMatchObject({
@@ -59,6 +60,7 @@ describe("handleTapeMessage", () => {
       position: 5000,
       rate: -1,
       totalSamples: 48_000,
+      isTapePitch: false,
     });
     expect(state.isStopping).toBe(true);
     expect(state.jump).toEqual({ position: 5000, rate: -1 });

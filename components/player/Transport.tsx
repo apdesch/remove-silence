@@ -1,11 +1,13 @@
 import type { FC, RefObject } from "react";
-import { Pause, Play, Repeat, StepBack, StepForward } from "lucide-react";
+import { Pause, Play, Repeat } from "lucide-react";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import SilenceStepper from "./SilenceStepper";
+import SpeedMenu from "./SpeedMenu";
+import VolumeControl from "./VolumeControl";
 import TimecodeDisplay from "./TimecodeDisplay";
 
 type TransportProps = {
@@ -16,13 +18,12 @@ type TransportProps = {
   onSeek: (seconds: number) => void;
   isPlaying: boolean;
   onTogglePlay: () => void;
-  onStepFrames: (count: number) => void;
 };
 
 const skipClassName = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 pointer-coarse:h-11";
-const rowClassName = "flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3";
-const groupClassName = "flex items-center gap-1";
-const editGroupClassName = "flex items-center gap-1 max-sm:order-last max-sm:basis-full";
+const rowClassName = "flex flex-wrap items-center gap-2";
+const groupClassName = "flex items-center gap-2";
+const editGroupClassName = "flex items-center gap-2 max-sm:order-last max-sm:basis-full";
 const dividerClassName = "h-5 w-px bg-border max-sm:hidden";
 
 const SkipSilencesToggle: FC = () => {
@@ -62,19 +63,12 @@ const Transport: FC<TransportProps> = ({
   onSeek,
   isPlaying,
   onTogglePlay,
-  onStepFrames,
 }) => (
   <div className={rowClassName}>
     <div className={groupClassName}>
-      <IconButton label="Back one frame" onClick={() => onStepFrames(-1)}>
-        <StepBack className="size-4" />
-      </IconButton>
       <IconButton label={isPlaying ? "Pause" : "Play"} onClick={onTogglePlay}>
         {isPlaying && <Pause className="size-4" />}
         {!isPlaying && <Play className="size-4" />}
-      </IconButton>
-      <IconButton label="Forward one frame" onClick={() => onStepFrames(1)}>
-        <StepForward className="size-4" />
       </IconButton>
       <LoopToggle />
     </div>
@@ -93,6 +87,11 @@ const Transport: FC<TransportProps> = ({
         </div>
       </>
     )}
+    <span aria-hidden className={dividerClassName} />
+    <div className={groupClassName}>
+      <SpeedMenu />
+      <VolumeControl />
+    </div>
     <div className="ml-auto">
       <TimecodeDisplay
         mediaRef={mediaRef}

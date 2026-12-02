@@ -4,6 +4,16 @@ const backgroundOf = async (page: Page) => {
   return page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 };
 
+// Themes sit in a submenu: → opens it, Enter chooses.
+const chooseTheme = async (page: Page, name: string) => {
+  await page.getByRole("menuitem", { name: /^Theme/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  const option = page.getByRole("menuitemradio", { name });
+  await expect(option).toBeVisible();
+  await option.focus();
+  await page.keyboard.press("Enter");
+};
+
 test.describe("default theme", () => {
   test("uses the light palette when the system is light", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
@@ -20,11 +30,14 @@ test.describe("default theme", () => {
 });
 
 test.describe("settings menu", () => {
+  // A phone gets the Settings sheet instead (settingsSheet.spec.ts).
+  test.skip(({ isMobile }) => isMobile);
+
   test("applies the chosen theme and appearance", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "Dark" }).click();
-    await page.getByRole("menuitemradio", { name: "Everforest" }).click();
+    await chooseTheme(page, "Everforest");
     const root = page.locator("html");
     await expect(root).toHaveAttribute("data-theme", "everforest");
     await expect(root).toHaveClass(/\bdark\b/);
@@ -38,7 +51,7 @@ test.describe("settings menu", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "Light" }).click();
-    await page.getByRole("menuitemradio", { name: "Nord" }).click();
+    await chooseTheme(page, "Nord");
     await page.reload({ waitUntil: "commit" });
     const root = page.locator("html");
     await expect(root).toHaveAttribute("data-theme", "nord");

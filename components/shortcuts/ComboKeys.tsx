@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { Fragment, type FC } from "react";
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 import getComboLabelParts from "@/lib/shortcuts/getComboLabelParts";
 
@@ -14,9 +14,12 @@ const ComboKeys: FC<ComboKeysProps> = ({ combo }) => {
   return (
     <span className="inline-flex items-center gap-1" aria-label={parts.join(" ")}>
       {parts.map((part, index) => (
-        <kbd key={index} className={keyClassName} aria-hidden>
-          {part}
-        </kbd>
+        <Fragment key={index}>
+          {index > 0 && " "}
+          <kbd className={keyClassName} aria-hidden>
+            {part}
+          </kbd>
+        </Fragment>
       ))}
     </span>
   );

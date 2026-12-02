@@ -19,7 +19,7 @@ type CutClipOverlayProps = {
 };
 
 const boxClassName = "absolute top-[22px] bottom-0";
-const clipClassName = "absolute inset-0 rounded-sm border-x border-border outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const clipClassName = "absolute inset-0 border-x border-border outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const CutClipOverlay: FC<CutClipOverlayProps> = ({
   clip,

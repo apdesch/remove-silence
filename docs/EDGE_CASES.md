@@ -15,7 +15,6 @@ each with a test, and the row moves to "Handled".
 |---|---|---|---|
 | 5 | Very long files (2–3 hours) | Analysis holds 16 kHz float samples: 230 MB per hour mono, 461 MB stereo, plus peaks. Three hours of stereo is about 1.4 GB in the worker. | Stream PCM in chunks into levels and peaks, keeping no full copy; test a 3-hour file's memory. |
 | 6 | Maximum zoom on long files | 24 px per frame on a 3-hour audio-only file (100 frames/s) is 26 million px of scroll width. Chrome caps around 33 M, Firefox and Safari much lower. | Cap the zoom by total width (for example 8 M px), not only by px per frame. |
-| 7 | Files shorter than one frame or one detection window | Several places divide by the total frames (9 call sites); most guard against 0, not all are tested. | A fixture of 10 ms; every view shows its default state, never NaN. |
 | 8 | Variable frame rate video (phone recordings) | The length comes from counted packets and an average rate, so timecode can disagree with an NLE. The probe already flags it (`isVariableFrameRate`) but nothing shows it. | Detect VFR in the probe (packet timing spread) and warn on import; plan conform or proxy in phase 2. |
 | 9 | MP4 edit lists (audio offset from video) | The decoded audio may start at a different time from the first video frame. | Read the edit-list offset in the probe and shift; test with a fixture that has one. |
 | 10 | Several audio tracks | Detection and playback use the first audio stream; the others are ignored without a word. The probe already counts them (`streamCount`). | Show "Track 1 of 3" and let the user pick in phase 2; for now, say which track is used. |
@@ -26,6 +25,8 @@ each with a test, and the row moves to "Handled".
 
 | Case | How |
 |---|---|
+| Export when every part is silence, or no silence is removed | The Export button is disabled, with the reason on hover, until the export would change the file and leave something; `edgeCases.spec.ts`. |
+| Files shorter than one frame, with no pauses, or all silence | Each view shows its default state and the Detection panel explains the result; `edgeCases.spec.ts`. |
 | Not media, no audio, unreadable, too large, empty upload | Short messages from `errorMessages.ts`, folder removed; e2e covered. |
 | File deleted while it's being streamed | Opened before answering; a late delete can't cut the stream; 404 if already gone. |
 | Requests the browser abandons | The stream ends on abort and closes its file. |
@@ -35,7 +36,7 @@ each with a test, and the row moves to "Handled".
 | Thousands of silences | Only buttons within one view's width of the view (and the selected one) are drawn; the track has one tab stop, and Tab / ⇧Tab walk every item in time order, scrolling and focusing ones not yet drawn. |
 | Silence at the very start or end | Clips and cuts are computed from the edges; tested. |
 | Pre head and post tail larger than a silence | The region drops out (`hasLength`); tested. |
-| Trims that would overlap or invert | Clamped to neighbours and at least one frame; tested. |
+| Trims that would overlap or invert | Clamped to neighbors and at least one frame; tested. |
 | Undo after a cut, sliders after a cut | Snapshots hold the cut; sliders start over and the panel says Undo brings the cut back. |
 | Play at the end, Play in removed material | Starts again at the first clip, or the next one; one press. |
 | Storage blocked (private windows) | Settings fall back to defaults; nothing throws. |

@@ -5,6 +5,8 @@ type ActionId =
   | "shuttleReverse"
   | "shuttleStop"
   | "shuttleForward"
+  | "slowReverse"
+  | "slowForward"
   | "stepBack"
   | "stepForward"
   | "secondBack"
@@ -14,6 +16,7 @@ type ActionId =
   | "previousSilence"
   | "nextSilence"
   | "toggleSkipPreview"
+  | "toggleMute"
   | "toggleKeep"
   | "deleteMarker"
   | "nudgeStartBack"
@@ -35,6 +38,8 @@ const defaultKeymap: Record<ActionId, readonly string[]> = {
   shuttleReverse: ["J"],
   shuttleStop: ["K"],
   shuttleForward: ["L"],
+  slowReverse: ["Shift+J"],
+  slowForward: ["Shift+L"],
   stepBack: ["ArrowLeft"],
   stepForward: ["ArrowRight"],
   secondBack: ["Shift+ArrowLeft"],
@@ -44,6 +49,7 @@ const defaultKeymap: Record<ActionId, readonly string[]> = {
   previousSilence: ["ArrowUp"],
   nextSilence: ["ArrowDown"],
   toggleSkipPreview: ["S"],
+  toggleMute: ["M"],
   toggleKeep: ["T"],
   deleteMarker: ["Delete", "Backspace"],
   nudgeStartBack: ["BracketLeft"],

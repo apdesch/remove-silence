@@ -25,8 +25,8 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
   removal,
   isCut,
 }) => (
-  <div className="grid w-full content-start gap-4 self-stretch">
-    <h2 className="text-sm font-semibold text-foreground">Detection</h2>
+  <div className="grid min-h-full w-full content-start gap-4">
+    <h2 className="text-base font-semibold text-foreground">Detection</h2>
     <PresetPicker values={values} onApply={onChange} />
     {detectionFields.map(({ key, ...field }) => (
       <SliderField

@@ -3,8 +3,10 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
 type DropdownMenuLabelProps = { children: string };
 
+const labelClassName = "px-2 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+
 const DropdownMenuLabel: FC<DropdownMenuLabelProps> = ({ children }) => (
-  <DropdownMenu.Label className="px-2 py-1.5 text-xs font-medium">
+  <DropdownMenu.Label className={labelClassName}>
     {children}
   </DropdownMenu.Label>
 );

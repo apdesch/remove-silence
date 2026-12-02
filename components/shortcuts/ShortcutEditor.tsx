@@ -21,7 +21,7 @@ const isTouchOnly = () => {
   return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 };
 
-// A centred dialog, and a full-screen sheet on phones (DESIGN_SPEC §12).
+// A centered dialog, and a full-screen sheet on phones (DESIGN_SPEC §12).
 const contentClassName = "fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[min(36rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-card p-5 shadow-lg max-sm:inset-0 max-sm:max-h-none max-sm:w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none";
 const searchClassName = "h-8 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
 const resetAllClassName = "h-8 shrink-0 rounded-md border border-border px-3 text-sm text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11";

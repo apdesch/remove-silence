@@ -18,11 +18,15 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/layout.tsx` — The page shell: fonts, theme CSS and the script that applies the saved theme before first paint.
 - `app/page.tsx` — The one page: renders the app shell.
 - `app/api/health/route.ts` — Reports whether ffmpeg and ffprobe are installed.
+- `app/api/lan/route.ts` — LAN mode's sign-in link: keeps the checked token in a strict cookie, then opens the app.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
-- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (cancelling its copy).
+- `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (canceling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
 - `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the stage to poll.
+- `app/api/media/[id]/exports/route.ts` — Queues a media export of the kept ranges and answers its id.
+- `app/api/media/[id]/exports/[exportId]/route.ts` — Downloads a finished export under its name ("interview-cut.mp4"), or cancels it.
+- `app/api/media/[id]/exports/[exportId]/progress/route.ts` — Streams an export's state and progress; a dropped connection cancels it.
 - `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
@@ -32,6 +36,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Shell**
 - `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
+- `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
+- `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
+- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: drop zone, upload and playback copy.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
 - `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
@@ -42,6 +49,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Editor**
 - `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
+- `components/editor/MediaLoader.tsx` — Keeps the upload's screen while the playback copy is made, then opens the workspace.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useHistoryLog.ts` — Development only: logs each undo snapshot, the whole stack and the index.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
@@ -51,9 +59,25 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Media and analysis**
 - `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress, Cancel and errors.
-- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed); only the newest upload counts, and replacing, closing or cancelling stops and cleans up.
+- `components/media/checkLocalPlayback.ts` — Before uploading, whether this browser can play the picked video, from its header.
+- `components/media/UploadStepsContext.ts` — Whether the open file's upload was step 1 of 2, so the playback copy shows as step 2.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether it's step 1 of 2); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
+
+**Export**
+- `components/export/ExportMenu.tsx` — The header's Export button: the menu (formats with hints, editors by name), Ctrl+E, and a split button that repeats the last export; a phone gets the sheet.
+- `components/export/ExportButton.tsx` — The green Export button that opens the Export menu or sheet.
+- `components/export/ExportSheet.tsx` — Export on a phone: a bottom sheet with the formats, and the editors on an inner page.
+- `components/export/ExportSheetFormats.tsx` — The Export sheet's first page: video and audio formats with hints, and Export to editor.
+- `components/export/ExportSheetEditors.tsx` — The Export sheet's inner page: the editors, with the frame rate for an audio file.
+- `components/export/exportOptions.ts` — The export menu's formats and editors, with their hints and split-button labels.
+- `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels (also when the file closes).
+- `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.
+- `components/export/EditorFrameRateMenu.tsx` — For audio files, the editor timeline's frame rate, as a submenu of the Export menu.
+- `components/export/useLastExport.ts` — The last export chosen, remembered per browser, for the split button.
+- `components/export/useEditorFrameRate.ts` — The chosen editor frame rate for audio files, remembered per browser.
+- `components/export/ExportProgress.tsx` — "Exporting MP4… 42%" with Cancel, or the failure with Try again, in the Export button's place.
 
 **Player**
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
@@ -62,16 +86,24 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
 - `components/player/PlaybackCopyMessage.tsx` — "Making a playback copy" with the upload's progress bar and Cancel, or the failure with Try again.
-- `components/player/Transport.tsx` — Play/pause, frame steps, Loop, Skip silences and the silence stepper, beside the timecode.
+- `components/player/Transport.tsx` — Play/pause, Loop, Skip silences and the silence stepper, beside the timecode.
 - `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
+- `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
+- `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
+- `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
+- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
+- `components/player/useLatch.ts` — A flag that turns true once and stays true, so an open workspace never closes again.
+- `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
+- `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
+- `components/player/VolumeControl.tsx` — The volume slider by the transport, or a speaker that opens it on touch screens.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
 - `components/player/tape/useReverseVideo.ts` — The reverse picture: WebCodecs when this browser can decode the file, else stepping.
-- `components/player/tape/useDecodedVideo.ts` — Draws decoded pictures backwards on the canvas as the tape clock moves.
+- `components/player/tape/useDecodedVideo.ts` — Draws decoded pictures backward on the canvas as the tape clock moves.
 - `components/player/tape/fetchReverseIndex.ts` — The video index, or null when WebCodecs can't take this file.
-- `components/player/tape/decodeRun.ts` — Fetches a run's packets and decodes them forwards into stage-sized pictures.
+- `components/player/tape/decodeRun.ts` — Fetches a run's packets and decodes them forward into stage-sized pictures.
 - `components/player/tape/createRunCache.ts` — Holds the run on screen and the one before, closing other runs' pictures.
-- `components/player/tape/drawPicture.ts` — Sizes the canvas to the stage and draws a picture centred.
+- `components/player/tape/drawPicture.ts` — Sizes the canvas to the stage and draws a picture centered.
 - `components/player/tape/measureStage.ts` — The stage's size in device pixels.
 - `components/player/tape/useReverseJumps.ts` — While J plays, skips or mutes removed material, as forward playback does.
 - `components/player/tape/withTapeStops.ts` — Seeks and frame steps stop the tape first.
@@ -84,8 +116,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createScrubber.ts` — Scrubs as in Resolve: ~200 ms snippets from the playhead while the pointer moves.
 - `components/player/tape/createSnippetPlayer.ts` — Plays a scrub snippet at ±1× and fades it out once it's over.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
-- `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use and resumes it each play.
-- `components/player/tape/openTapeNode.ts` — Loads the worklet and creates the tape's AudioWorkletNode.
+- `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use, resumes it each play, and sets its volume.
+- `components/player/tape/openTapeNode.ts` — Creates the tape's AudioWorkletNode and its volume gain on the shared context once its worklet has loaded.
+- `components/player/tape/readAudioContext.ts` — The page's one audio context, with the tape worklet loaded into it once.
+- `components/player/tape/useAudioUnlock.ts` — Unlocks the shared audio context on the first tap, click or key (iOS needs a finished tap).
 - `components/player/tape/createPlayState.ts` — Whether the tape plays, and who hears where it stopped.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
@@ -100,7 +134,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createListeners.ts` — The subscribe half of an external store.
 - `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
-- `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text colour.
+- `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text color.
 - `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
 - `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
 
@@ -114,7 +148,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
 - `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
-- `components/timeline/TrackLabel.tsx` — "Track 1" and its Mono / Stereo badge.
+- `components/timeline/TrackLabel.tsx` — "Track 1", its Mono / Stereo badge and the mute toggle.
 - `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
 - `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
 - `components/timeline/EditControls.tsx` — Ripple delete and the Leave gaps checkbox.
@@ -124,7 +158,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
 - `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
 - `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
-- `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colours.
+- `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colors.
 - `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
 - `components/timeline/painting/toCanvasFont.ts` — A canvas font string in device pixels, never holding var(), which canvas would reject.
 - `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
@@ -164,24 +198,34 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shortcuts/readStoredShortcuts.ts` — The saved shortcut changes as stored text.
 - `components/shortcuts/readKeymap.ts` — The keymap in use: saved changes over the defaults, invalid ones dropped.
 - `components/shortcuts/shortcutsStorageKey.ts` — The versioned storage key for changed shortcuts.
+- `components/shortcuts/isFocusKey.ts` — Space or Enter on a button, or Tab, outside a popup: a bound shortcut takes it.
 - `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
 - `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
-- `components/editor/createShuttle.ts` — J, K, L and Space: reverse on the tape, forward on the element, speeds and stop.
+- `components/editor/createShuttle.ts` — J, K, L, Shift+J, Shift+L and Space: reverse on the tape, forward on the element, speeds and stop.
 - `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
 
 **Settings and theme**
-- `components/settings/SettingsMenu.tsx` — The gear menu: appearance and theme.
+- `components/settings/SettingsMenu.tsx` — The gear menu: appearance, theme, playback and shortcuts; a phone gets the sheet.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
 - `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
-- `components/settings/ThemeOptions.tsx` — The theme list with colour swatches.
+- `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with color swatches as a submenu.
+- `components/settings/SettingsSheet.tsx` — Settings on a phone: a bottom sheet with a main page and a Theme page.
+- `components/settings/SheetMainPage.tsx` — The sheet's first page: appearance, the Theme row, playback and shortcuts.
+- `components/settings/SheetAppearance.tsx` — System, Light or Dark as a segmented control in the sheet.
+- `components/settings/SheetPlayback.tsx` — The sheet's follow-while-playing choices and playback toggles.
+- `components/settings/SheetThemeList.tsx` — Every theme with its swatches, as radio rows in the sheet.
+- `components/settings/ThemeSwatches.tsx` — A theme's two backgrounds and accent as three small dots.
+- `components/settings/GearButton.tsx` — The header's gear button that opens Settings.
+- `components/settings/appearanceOptions.ts` — System, Light and Dark with their icons.
 - `components/theme/useTheme.ts` — Reads the theme from `<html>` and changes it; the DOM is the single source.
 
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
+- `components/ui/StepNumber.tsx` — The light `1/2` or `2/2` before an upload or playback copy title.
 - `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
-- `components/ui/ProgressBar.tsx` — A labelled progress bar that never shows a broken percentage.
+- `components/ui/ProgressBar.tsx` — A labeled progress bar that never shows a broken percentage.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
 - `components/ui/DropdownMenuCheckboxItem.tsx` — A checkbox choice inside a dropdown menu.
 - `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.
@@ -189,6 +233,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/ui/DropdownMenuSeparator.tsx` — A divider inside a dropdown menu.
 - `components/ui/keepMenuOpen.ts` — Stops a menu closing when an item is picked, so themes can be compared.
 - `components/ui/getPointerFraction.ts` — Where the pointer is across an element, from 0 to 1.
+- `components/ui/BottomSheet.tsx` — A phone's sheet from the bottom of the screen, closed by ✕, Esc, a tap outside or a drag down.
+- `components/ui/useSheetDrag.ts` — Dragging a sheet's grab bar: it follows the finger, then springs back or slides away and closes.
+- `components/ui/SheetHeader.tsx` — A sheet's top row: its title, or `‹ Title` on an inner page, and ✕.
+- `components/ui/SheetHeading.tsx` — A section heading in a sheet that names the rows under it.
+- `components/ui/SheetRow.tsx` — One 44 px radio or checkbox row in a sheet, with a check when on.
+- `components/ui/SheetButton.tsx` — One 44 px row in a sheet that runs something or opens an inner page.
 
 ## `lib/` — logic, mostly pure
 
@@ -210,12 +260,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Analysis worker** (`lib/analysis`, `workers/`)
 - `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
-- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`.
+- `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`, with state per processor.
 - `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
 - `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
 
 **Timeline and history** (`lib/timeline`, `lib/history`)
+- `lib/timeline/buildExportSequence.ts` — What exports use: the cut sequence, or before a cut, the regions marked remove applied as if cut.
 - `lib/timeline/buildSequence.ts` — The timeline's clock: the file before a cut, clips back to back (ripple) or in place (gaps) after.
 - `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
@@ -228,7 +279,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/timeline/findReverseAction.ts` — What reverse playback does at a frame: stay, jump back, stop, or mute.
-- `lib/timeline/findReverseJump.ts` — The same rule played backwards: stay, jump to the previous range's end, or the start.
+- `lib/timeline/findReverseJump.ts` — The same rule played backward: stay, jump to the previous range's end, or the start.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
 - `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
 - `lib/timeline/findSilenceStep.ts` — The stepper's number and where its arrows go.
@@ -239,11 +290,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/replaceRegions.ts` — New detection results: fresh regions, and any cut is dropped.
 - `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
 - `lib/timeline/edits/editRegion.ts` — Keep, delete or trim one silence; locked after a cut.
-- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal.
+- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal, joined with the silences it touches.
 - `lib/timeline/edits/editCut.ts` — Trim or delete one clip after a cut; never the last one.
-- `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbours and the file; never overlaps.
+- `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
+- `lib/timeline/leavesNothing.ts` — Whether the regions marked remove would leave nothing to export.
+- `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
 - `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
@@ -269,15 +322,17 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/reverse/pickKeptFrame.ts` — The held picture nearest a frame, when only every nth is kept.
 - `lib/reverse/planRun.ts` — The packets, byte range and kept frames to show a frame and the ones back to its keyframe.
 - `lib/tape/readSample.ts` — A sample between two stored ones, by linear interpolation.
-- `lib/tape/smoothRate.ts` — Eases the tape's rate towards a target with a 30 ms time constant.
+- `lib/tape/smoothRate.ts` — Eases the tape's rate toward a target with a 30 ms time constant.
 - `lib/tape/planChunks.ts` — Which 2 s chunks of scrub audio to fetch and drop around the tape's position.
 - `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
-- `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number maths.
-- `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number maths.
+- `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number math.
+- `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number math.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
-- `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, and whether it's done.
-- `lib/tape/nextShuttleRate.ts` — J and L speeds: 1× from still or the other way, doubling up to 4×.
+- `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, grains, and whether it's done.
+- `lib/tape/advanceGrains.ts` — Moves the normal-pitch grains one block on, starting a new one each hop where the tape has reached.
+- `lib/tape/grainHop.ts` — Output samples between grain starts (1,024, half a grain).
+- `lib/tape/nextShuttleRate.ts` — J and L speeds: the chosen playback speed from still or the other way, then up the ladder to 4×.
 - `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
 - `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.
 - `lib/tape/readTotalSamples.ts` — The file's length in samples, from a range reply's Content-Range.
@@ -287,6 +342,29 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
 - `lib/waveform/findSilentBars.ts` — Which bars start inside a silence, in one walk over the sorted silences.
 - `lib/waveform/getBarSpan.ts` — Which whole timeline bars of a clip are in view, numbered from the file's start.
+
+**Export** (`lib/export`)
+- `lib/export/buildExportArgs.ts` — The cut file's ffmpeg arguments: maps, encoders, start timecode and an exact movie clock.
+- `lib/export/buildCutFilter.ts` — The filter graph for an export: ripple cuts video at frames and audio at samples; gaps keeps the picture and mutes removed audio.
+- `lib/export/tidyKeptRanges.ts` — Sorts kept ranges and merges touching ones, so cut pieces alternate kept and removed.
+- `lib/export/sampleAtFrameStart.ts` — The first audio sample of a frame, in whole numbers.
+- `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.
+- `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
+- `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
+- `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
+- `lib/export/nle/findFormatName.ts` — Final Cut's name for a standard project format (FFVideoFormat1080p2997), or null.
+- `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
+- `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
+- `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked.
+- `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats for Final Cut.
+- `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate.
+- `lib/export/nle/toAudioFrames.ts` — An audio-only edit on the chosen editor rate, from its Broadcast Wave start, clips rounded outward.
+- `lib/export/nle/editorFrameRates.ts` — The editor timeline rates an audio file can go out at, 29.97 by default.
+- `lib/export/nle/writeEdl.ts` — A CMX3600 EDL: one cut event per kept clip, with legal reel names and drop-frame timecode.
+- `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
+- `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".
+- `lib/export/readProgressSeconds.ts` — The seconds written so far, from a chunk of ffmpeg's progress output.
+- `lib/export/readStatusLines.ts` — The newest whole status line of an export's progress stream; a cut-off line waits for the next read.
 
 **Timecode** (`lib/timecode`)
 - `lib/timecode/framesToTimecode.ts` — Frame count to `HH:MM:SS:FF`, including drop-frame.
@@ -303,6 +381,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Formatting and errors** (`lib/format`, `lib/errors`)
 - `lib/format/formatTimecode.ts` — Safe timecode: a placeholder instead of NaN or garbage.
 - `lib/format/formatPlaybackTime.ts` — The media clock's seconds as the frame on screen, with the start timecode.
+- `lib/format/formatAudioClock.ts` — An audio file's DAW-style clock: hours:minutes:seconds and hundredths after a dot.
 - `lib/format/formatTimelineFrame.ts` — A timeline frame as timecode, with the start timecode and drop-frame.
 - `lib/format/formatFrameRange.ts` — A frame range as "start – end" timecode.
 - `lib/format/formatDuration.ts` — Safe `H:MM:SS` durations.
@@ -315,7 +394,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/errors/errorResponse.ts` — A JSON error response with code and message.
 
 **Media** (`lib/media`)
-- `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress, can be cancelled by a signal, and validates the reply.
+- `lib/media/uploadMedia.ts` — Browser side: uploads a file with progress, can be canceled by a signal, and validates the reply.
 - `lib/media/deleteMedia.ts` — Browser side: asks the server to delete an upload.
 - `lib/media/describeVendorFormat.ts` — The way forward for Blackmagic RAW or RED R3D, which ffmpeg can't open; null otherwise.
 - `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
@@ -349,10 +428,20 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
-- `lib/server/createCopyQueue.ts` — Runs playback copies one at a time, tracking each one's state, progress and cancel signal.
-- `lib/server/playbackCopies.ts` — The server's one copy queue, kept on globalThis so every route shares it.
+- `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies and exports) one at a time, tracking each one's state, progress and cancel signal.
+- `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
+- `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
 - `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
-- `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; cancelled by a signal.
+- `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; canceled by a signal.
+- `lib/server/makeExport.ts` — Runs one media export: plan, encode with progress, keep the file only if ffmpeg finished.
+- `lib/server/planExport.ts` — An export's files, ffmpeg arguments and length, with its filter graph written to a file.
+- `lib/server/readExportSource.ts` — What an export needs from the upload's stored details: codecs, rates, start timecode.
+- `lib/server/readFilterArgs.ts` — The ffmpeg option that reads a filter graph from a file, by ffmpeg version.
+- `lib/server/streamJobProgress.ts` — A job's state as JSON lines until it ends; cancels the job if the page goes away.
+- `lib/server/readExportDetails.ts` — A finished export's download name and path, rebuilt from its id.
+- `lib/server/exportJobId.ts` — The queue's key for an export, only for a valid export id.
+- `lib/server/attachmentDisposition.ts` — The Content-Disposition header that saves a download under a safe and an exact name.
+- `lib/server/runFfmpegJob.ts` — Runs ffmpeg with an argument list, passing on its progress output; a signal kills it.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
@@ -368,6 +457,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/streamSource.ts` — Streams an upload's original file.
 - `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
 - `lib/server/streamTool.ts` — Streams a command's output without a shell.
+- `lib/server/readLanAccess.ts` — LAN mode's address and token, if the server was started with `pnpm dev:lan`.
 - `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell.
 - `lib/server/toResponseBody.ts` — Converts a Node stream into a web response body.
 - `lib/server/rangeNotSatisfiable.ts` — The 416 response for a range past the end.
@@ -379,10 +469,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Security** (`lib/security`)
 - `lib/security/isLocalRequest.ts` — Whether a request's host, origin and fetch site all point at this computer.
+- `lib/security/isLanRequest.ts` — In LAN mode, whether a request comes to the printed address with the right token.
+- `lib/security/readCookie.ts` — One cookie's value from a Cookie header.
 - `lib/security/buildSecurityHeaders.ts` — The CSP and other security headers sent with every page.
 
 **Theme** (`lib/theme`)
-- `lib/theme/themes.ts` — The ten themes' colour tokens for light and dark.
+- `lib/theme/themes.ts` — The ten themes' color tokens for light and dark.
 - `lib/theme/buildThemeCss.ts` — Turns the theme data into CSS variables.
 - `lib/theme/buildThemeScript.ts` — The inline script that applies the saved theme before first paint.
 - `lib/theme/parseThemeId.ts` — A known theme id, or the default.
@@ -414,11 +506,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)
-- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop.
+- `lib/settings/defaultPlaybackSettings.ts` — The playback settings' defaults: Scroll at ¾, no hover line, snapping on, no skipping, no loop, 1× speed, full volume.
 - `lib/settings/parsePlaybackSettings.ts` — Stored text to valid settings; each unreadable field gets its default.
+- `lib/settings/playbackSpeeds.ts` — The speed menu's choices, 0.5× to 2× in quarter steps.
+- `lib/settings/followOptions.ts` — The choices for Follow while playing: Scroll at ¾, Fixed playhead, Off.
 
 ## `scripts/` — command-line helpers
 
+- `scripts/startLan.ts` — `pnpm dev:lan`: starts the dev server on the network address with a fresh token and prints the phone link.
 - `scripts/makeFixtures.ts` — Generates the test media (tones and silences with known timings) with ffmpeg.
 - `scripts/fixtureSegments.ts` — The fixture's tone and silence timings.
 - `scripts/silenceRanges.ts` — Where those silences fall, for tests to compare against.

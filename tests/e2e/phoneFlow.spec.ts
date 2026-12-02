@@ -1,0 +1,40 @@
+import { expect, test, type Page } from "@playwright/test";
+import openFixture from "./openFixture";
+
+const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });
+
+const hasPageScroll = (page: Page) => {
+  return page.evaluate(() => {
+    return document.documentElement.scrollWidth > window.innerWidth;
+  });
+};
+
+// The whole job on a phone, by touch: open, review, cut, export, undo.
+test.describe("on a phone", () => {
+  test.skip(({ isMobile }) => !isMobile);
+
+  test("open, step, cut, export and undo by touch", async ({ page }) => {
+    await openFixture(page, { silenceCount: 3 });
+    expect(await hasPageScroll(page)).toBe(false);
+    await page.getByRole("button", { name: "Next silence" }).tap();
+    const current = page.getByLabel("Current timecode");
+    await expect(current).toHaveText("0:00:02.05");
+    await page.getByRole("button", { name: "Show detection settings" }).tap();
+    const threshold = page.getByRole("slider", { name: "Threshold" });
+    await expect(threshold).toBeVisible();
+    await page.getByRole("button", { name: "Hide detection settings" }).tap();
+    await expect(threshold).toBeHidden();
+    await page.getByRole("button", { name: "Ripple delete" }).tap();
+    const clips = timeline(page).getByRole("button", { name: /^Clip \d/ });
+    await expect(clips).toHaveCount(3);
+    await page.getByRole("button", { name: "Export", exact: true }).tap();
+    const download = page.waitForEvent("download");
+    const sheet = page.getByRole("dialog", { name: "Export" });
+    await sheet.getByRole("button", { name: /^WAV/ }).tap();
+    expect((await download).suggestedFilename()).toBe("tone-silence-cut.wav");
+    await page.getByRole("button", { name: "Undo" }).tap();
+    const silences = timeline(page).getByRole("button", { name: /^Silence/ });
+    await expect(silences).toHaveCount(3);
+    expect(await hasPageScroll(page)).toBe(false);
+  });
+});

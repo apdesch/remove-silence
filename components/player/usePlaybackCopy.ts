@@ -7,7 +7,7 @@ type CopyState =
   | "running"
   | "done"
   | "failed"
-  | "cancelled";
+  | "canceled";
 type CopyStatus = Readonly<{ state: CopyState; progress: number }>;
 type PlaybackCopy = Readonly<{
   status: CopyStatus | null;
@@ -16,7 +16,7 @@ type PlaybackCopy = Readonly<{
 }>;
 
 const copyStatusSchema: z.ZodType<CopyStatus> = z.object({
-  state: z.enum(["none", "queued", "running", "done", "failed", "cancelled"]),
+  state: z.enum(["none", "queued", "running", "done", "failed", "canceled"]),
   progress: z.number().min(0).max(1),
 });
 const pollMilliseconds = 500;
@@ -47,7 +47,7 @@ type Follow = Readonly<{
 }>;
 
 // Starts (or joins) the copy, then polls until it's done, failed or
-// cancelled, or the stage stops caring (the signal).
+// canceled, or the stage stops caring (the signal).
 const followCopy = async ({ mediaId, signal, onStatus }: Follow) => {
   const url = `/api/media/${mediaId}/playback-copy`;
   let status = await requestStatus(url, { method: "POST", signal });
@@ -81,5 +81,5 @@ const usePlaybackCopy = (mediaId: string, isNeeded: boolean): PlaybackCopy => {
   return { status: isNeeded ? status : null, cancel, retry };
 };
 
-export type { CopyStatus };
+export type { CopyStatus, PlaybackCopy };
 export default usePlaybackCopy;

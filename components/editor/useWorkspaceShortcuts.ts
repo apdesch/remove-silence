@@ -25,6 +25,10 @@ type WorkspaceShortcuts = Readonly<{
   onUndo: () => void;
   onRedo: () => void;
   onRippleDelete: () => void;
+  onToggleMute: () => void;
+  // From Settings; filled in here, so callers leave it out.
+  isTapePitch?: boolean;
+  speed?: number;
 }>;
 type Actions = ReadonlyMap<ActionId, () => void>;
 
@@ -40,16 +44,28 @@ const createSeeks = (shortcuts: WorkspaceShortcuts) => {
   return { seekToFrame, step };
 };
 
-const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
-  const { playback, rate, totalFrames } = shortcuts;
-  const { seekToFrame, step } = createSeeks(shortcuts);
+type ActionEntry = [ActionId, () => void];
+
+const createShuttleActions = (
+  shortcuts: WorkspaceShortcuts,
+): ActionEntry[] => {
   const shuttle = createShuttle(shortcuts);
-  const second = Math.round(toFramesPerSecond(rate));
-  return new Map([
+  return [
     ["playPause", shuttle.playPause],
     ["shuttleReverse", shuttle.reverse],
     ["shuttleStop", shuttle.stop],
     ["shuttleForward", shuttle.forward],
+    ["slowReverse", shuttle.slowReverse],
+    ["slowForward", shuttle.slowForward],
+  ];
+};
+
+const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
+  const { playback, rate, totalFrames } = shortcuts;
+  const { seekToFrame, step } = createSeeks(shortcuts);
+  const second = Math.round(toFramesPerSecond(rate));
+  return new Map([
+    ...createShuttleActions(shortcuts),
     ["stepBack", () => playback.stepFrames(-1)],
     ["stepForward", () => playback.stepFrames(1)],
     ["secondBack", () => playback.stepFrames(-second)],
@@ -76,6 +92,7 @@ const createEditActions = (
   ["undo", shortcuts.onUndo],
   ["redo", shortcuts.onRedo],
   ["rippleDelete", shortcuts.onRippleDelete],
+  ["toggleMute", shortcuts.onToggleMute],
 ]);
 
 // Playback and edit keys for the open file. Timeline keys (keep, delete,
@@ -86,7 +103,11 @@ const useWorkspaceShortcuts = (shortcuts: WorkspaceShortcuts) => {
     if (shortcuts.isCut) return;
     saveSettings({ ...settings, skipSilences: !settings.skipSilences });
   };
-  const playbackActions = createPlaybackActions(shortcuts);
+  const playbackActions = createPlaybackActions({
+    ...shortcuts,
+    isTapePitch: settings.tapePitch,
+    speed: settings.speed,
+  });
   const editActions = createEditActions(shortcuts, toggleSkip);
   useShortcuts(({ action }) => {
     const run = playbackActions.get(action) ?? editActions.get(action);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FC, type RefObject } from "react";
+import { useContext, useState, type FC, type RefObject } from "react";
 import type { Analysis } from "@/components/analysis/useAnalysis";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
@@ -10,8 +10,8 @@ import Transport from "./Transport";
 import PlaybackCopyMessage from "./PlaybackCopyMessage";
 import useCopySource from "./useCopySource";
 import type { Playback } from "./usePlayback";
-import usePlayability from "./usePlayability";
-import usePlaybackCopy from "./usePlaybackCopy";
+import MediaPlaybackContext from "./MediaPlaybackContext";
+import type { MediaPlayback } from "./useMediaPlayback";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 
@@ -30,6 +30,21 @@ const playbackErrorMessage =
 const stageClassName = "relative min-h-0 flex-1 overflow-hidden rounded-md max-lg:aspect-video";
 const overlayClassName = "absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-muted-foreground";
 
+const noPlayback: MediaPlayback = {
+  isUnplayable: false,
+  markUnplayable: () => undefined,
+  copy: { status: null, cancel: () => undefined, retry: () => undefined },
+  isCopyReady: false,
+  isLoading: false,
+};
+
+// Black for a picture, muted for an audio file's waveform, and the panel's
+// own color while the playback copy is made, as during the upload.
+const pickStageColor = (isAudioOnly: boolean, isAwaitingCopy: boolean) => {
+  if (isAudioOnly) return "bg-muted";
+  return isAwaitingCopy ? "" : "bg-black";
+};
+
 const VideoStage: FC<VideoStageProps> = ({
   media,
   analysis,
@@ -41,13 +56,12 @@ const VideoStage: FC<VideoStageProps> = ({
 }) => {
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
-  const { isPlaying, togglePlay, stepFrames, seekTo } = playback;
+  const { isPlaying, togglePlay, seekTo } = playback;
   const video = media.info.video;
   const isAudioOnly = video === null;
-  const { playability, markUnplayable } = usePlayability(video);
-  const isUnplayable = video !== null && playability === "unplayable";
-  const copy = usePlaybackCopy(media.id, isUnplayable);
-  const isCopyReady = copy.status?.state === "done";
+  const { isUnplayable, markUnplayable, copy, isCopyReady } = useContext(
+    MediaPlaybackContext,
+  ) ?? noPlayback;
   const copyUrl = `/api/media/${media.id}/playback-copy`;
   useCopySource(mediaRef, isCopyReady ? copyUrl : null);
   const handleError = () => {
@@ -59,7 +73,8 @@ const VideoStage: FC<VideoStageProps> = ({
   const handleMetadata = (element: HTMLVideoElement) => {
     if (!isAudioOnly && element.videoWidth === 0) markUnplayable();
   };
-  const stageColor = isAudioOnly ? "bg-muted" : "bg-black";
+  const isAwaitingCopy = isUnplayable && !isCopyReady;
+  const stageColor = pickStageColor(isAudioOnly, isAwaitingCopy);
   const playbackSource = isAudioOnly
     ? `/api/media/${media.id}/audio`
     : `/api/media/${media.id}`;
@@ -87,7 +102,7 @@ const VideoStage: FC<VideoStageProps> = ({
             onSeek={seekTo}
           />
         )}
-        {isUnplayable && !isCopyReady && (
+        {video && isAwaitingCopy && (
           <PlaybackCopyMessage
             video={video}
             status={copy.status}
@@ -107,7 +122,6 @@ const VideoStage: FC<VideoStageProps> = ({
         onSeek={seekTo}
         isPlaying={isPlaying}
         onTogglePlay={togglePlay}
-        onStepFrames={stepFrames}
       />
     </div>
   );

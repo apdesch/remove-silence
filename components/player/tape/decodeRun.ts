@@ -88,7 +88,7 @@ const decodeChunks = async (job: RunJob, bytes: ArrayBuffer) => {
   return { isDecoded, pictures: held };
 };
 
-// Fetches a run's packets in one request and decodes them forwards into
+// Fetches a run's packets in one request and decodes them forward into
 // pictures keyed by frame. Null when fetching or decoding fails, and the
 // caller falls back to stepping the element.
 const decodeRun = async (job: RunJob): Promise<RunPictures | null> => {

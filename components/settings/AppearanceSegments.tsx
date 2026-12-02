@@ -1,18 +1,9 @@
 import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import keepMenuOpen from "@/components/ui/keepMenuOpen";
 import useTheme from "@/components/theme/useTheme";
-import type { Appearance } from "@/lib/theme/appearances";
 import parseAppearance from "@/lib/theme/parseAppearance";
-
-type AppearanceOption = { value: Appearance; label: string; Icon: LucideIcon };
-
-const appearanceOptions: readonly AppearanceOption[] = [
-  { value: "system", label: "System", Icon: Monitor },
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-];
+import appearanceOptions, { type AppearanceOption } from "./appearanceOptions";
 
 type SegmentProps = { option: AppearanceOption };
 
@@ -35,7 +26,7 @@ const AppearanceSegments: FC = () => {
     <DropdownMenu.RadioGroup
       value={appearance}
       onValueChange={(value) => setAppearance(parseAppearance(value))}
-      className="mx-1 grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
+      className="mb-1 grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
     >
       {appearanceOptions.map((option) => (
         <Segment key={option.value} option={option} />

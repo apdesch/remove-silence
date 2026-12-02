@@ -67,7 +67,7 @@ describe("makePlaybackCopy", () => {
     expect([copy.width, copy.height]).toEqual([1920, 1080]);
   });
 
-  it("stops when cancelled and leaves nothing behind", async () => {
+  it("stops when canceled and leaves nothing behind", async () => {
     const controller = new AbortController();
     const { done } = copyOf("dropframe.mov", controller.signal);
     controller.abort();

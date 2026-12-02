@@ -16,6 +16,7 @@ import type { Tape } from "./createTape";
 import createTapeClock, { type TapeClock } from "./createTapeClock";
 import useReverseJumps from "./useReverseJumps";
 import useReverseVideo from "./useReverseVideo";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useTape from "./useTape";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
@@ -25,9 +26,11 @@ type ReverseSetup = Readonly<{
   rate: FrameRate;
   hasVideo: boolean;
   jumps: PlayedRanges;
+  isMuted: boolean;
 }>;
 type ReversePlayback = Readonly<{
   reverse: () => void;
+  slowReverse: () => void;
   stopReverse: () => Promise<boolean>;
   clock: TapeClock;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -71,16 +74,31 @@ const speedUp = (tape: Tape) => {
   tape.setRate(nextShuttleRate(tape.rate(), "reverse"));
 };
 
-// From still or forward, J starts the tape at 1× reverse from the frame on
-// screen; pressed again while reversing, it speeds up.
-const shuttleBack = ({ mediaRef, tape, rate }: Shuttle) => {
+// From still or forward, J starts the tape in reverse at the chosen
+// playback speed from the frame on screen; pressed again, it speeds up.
+const slowSpeed = 0.5;
+
+const shuttleBack = ({ mediaRef, tape, rate }: Shuttle, speed: number) => {
   const media = mediaRef.current;
   const current = tape.current;
   if (!media || !current) return;
   if (current.isPlaying() || current.isStarting()) return speedUp(current);
   media.pause();
   const frame = frameAtSeconds(media.currentTime, rate);
-  void current.play(sampleAtFrameMiddle(frame, rate), -1);
+  void current.play(sampleAtFrameMiddle(frame, rate), -speed);
+};
+
+// Shift+J: the tape at half speed backward, from still, forward or while
+// already reversing at another speed.
+const slowBack = ({ mediaRef, tape, rate }: Shuttle) => {
+  const media = mediaRef.current;
+  const current = tape.current;
+  if (!media || !current) return;
+  const isRunning = current.isPlaying() || current.isStarting();
+  if (isRunning) return current.setRate(-slowSpeed);
+  media.pause();
+  const frame = frameAtSeconds(media.currentTime, rate);
+  void current.play(sampleAtFrameMiddle(frame, rate), -slowSpeed);
 };
 
 // What keeps the tape in step with the rest of playback: Play stops it,
@@ -111,23 +129,44 @@ const useReversePicture = (setup: ReverseSetup, clock: TapeClock) => {
   return canvasRef;
 };
 
+// The reversing tape, playing at normal pitch unless Tape-style pitch is
+// on, and handing back where it stops.
+const useReverseTape = (setup: ReverseSetup, clock: TapeClock) => {
+  const { mediaRef, mediaId, rate } = setup;
+  const { settings } = usePlaybackSettings();
+  return useTape({
+    mediaId,
+    clock,
+    isTapePitch: settings.tapePitch,
+    level: setup.isMuted ? 0 : settings.volume,
+    onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
+  });
+};
+
+// J at the chosen playback speed, read when the key is pressed; Shift+J at
+// half speed.
+const useShuttleBack = (shuttle: Shuttle) => {
+  const { speed } = usePlaybackSettings().settings;
+  return {
+    reverse: () => shuttleBack(shuttle, speed),
+    slowReverse: () => slowBack(shuttle),
+  };
+};
+
 // J hands playback to the tape at the middle sample of the frame on
 // screen; stopping hands it back at the middle of the frame the tape
 // stopped in, so the timecode never jumps at a handover.
 const useReversePlayback = (setup: ReverseSetup): ReversePlayback => {
-  const { mediaRef, mediaId, rate } = setup;
+  const { mediaRef, rate } = setup;
   const [clock] = useState(() => createTapeClock(rate));
-  const tape = useTape({
-    mediaId,
-    clock,
-    onStopped: (position) => handBack({ mediaRef, clock, rate }, position),
-  });
-  const reverse = () => shuttleBack({ mediaRef, tape, rate });
+  const tape = useReverseTape(setup, clock);
+  const { reverse, slowReverse } = useShuttleBack({ mediaRef, tape, rate });
   const stopReverse = () => stopTape(tape);
   useTapeRules(setup, clock, tape);
   const canvasRef = useReversePicture(setup, clock);
   return {
     reverse,
+    slowReverse,
     stopReverse,
     clock,
     canvasRef,

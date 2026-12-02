@@ -5,11 +5,13 @@ import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 const audioOnly = {
   rate: { numerator: 100, denominator: 1 },
   isDropFrame: false,
+  isAudioClock: false,
   startFrame: 0,
 };
 const dropFrame = {
   rate: { numerator: 30000, denominator: 1001 },
   isDropFrame: true,
+  isAudioClock: false,
   startFrame: 0,
 };
 

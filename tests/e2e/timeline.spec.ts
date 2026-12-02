@@ -9,7 +9,7 @@ test("silences appear on the timeline as regions", async ({ page }) => {
   const regions = timeline(page).getByRole("button", { name: /^Silence \d/ });
   await expect(regions).toHaveCount(3);
   await expect(regions.first()).toHaveAccessibleName(
-    /^Silence 1, 00:00:02:\d\d to 00:00:03:\d\d, will be removed$/,
+    /^Silence 1, 0:00:02\.\d\d to 0:00:03\.\d\d, will be removed$/,
   );
 });
 
@@ -62,7 +62,7 @@ test("clicking the ruler moves the playhead", async ({ page }) => {
   const area = await timeline(page).locator("canvas").boundingBox();
   if (!area) throw new Error("timeline is not visible");
   await page.mouse.click(area.x + area.width / 2, area.y + 10);
-  await expect(page.getByLabel("Current timecode")).toHaveText(/^00:00:05:/);
+  await expect(page.getByLabel("Current timecode")).toHaveText(/^0:00:05\./);
 });
 
 test("the timeline zooms with buttons and Ctrl+wheel", async ({ page }) => {
@@ -92,7 +92,7 @@ test("zoomed in, Tab walks clips and silences drawn or not", async ({
   while (await zoomIn.isEnabled()) await zoomIn.click();
   const silences = timeline(page).getByRole("button", { name: /^Silence \d/ });
   await expect(silences).toHaveCount(0);
-  // Zooming keeps the centre still, so only the middle clip is drawn.
+  // Zooming keeps the center still, so only the middle clip is drawn.
   await timeline(page).getByRole("button", { name: /^Clip 2,/ }).click();
   const focused = () => {
     return page.evaluate(() => document.activeElement?.ariaLabel ?? "");
@@ -138,4 +138,111 @@ test.describe("on a Retina screen", () => {
     // rejected would fall back to "10px sans-serif".
     expect(font).toMatch(/^20px .*mono/i);
   });
+});
+
+const middleShare = 0.85;
+
+// Dispatches touch pointer events on the timeline: two fingers down near
+// its right end, then one moves out, so the pinch zooms in.
+const pinchNearEnd = (page: Page) => {
+  const scroller = page.locator("[data-timeline-scroller]");
+  return scroller.evaluate((element, share) => {
+    const box = element.getBoundingClientRect();
+    const send = (type: string, pointerId: number, x: number) => {
+      element.dispatchEvent(new PointerEvent(type, {
+        pointerId,
+        pointerType: "touch",
+        clientX: box.left + x,
+        clientY: box.top + box.height / 2,
+        bubbles: true,
+      }));
+    };
+    const middle = box.width * share;
+    send("pointerdown", 1, middle - 20);
+    send("pointerdown", 2, middle + 20);
+    send("pointermove", 2, middle + 60);
+    send("pointerup", 1, middle - 20);
+    send("pointerup", 2, middle + 60);
+  }, middleShare);
+};
+
+// Where in the file (0 to 1) the point at 85% across the view now is.
+const readPointAtMiddle = (page: Page) => {
+  const scroller = page.locator("[data-timeline-scroller]");
+  return scroller.evaluate((element, share) => {
+    const middle = element.clientWidth * share;
+    return (element.scrollLeft + middle) / element.scrollWidth;
+  }, middleShare);
+};
+
+test("a touch pinch zooms around the fingers", async ({ page }) => {
+  await openFixture(page, { width: 1280 });
+  const scroller = page.locator("[data-timeline-scroller]");
+  const startWidth = await scroller.evaluate((element) => element.scrollWidth);
+  await pinchNearEnd(page);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollWidth))
+    .toBeGreaterThan(startWidth);
+  // The point between the fingers stays put while zooming, instead of the
+  // track's start.
+  await expect.poll(() => readPointAtMiddle(page)).toBeCloseTo(middleShare, 1);
+});
+
+// Six finger moves inside one frame, spreading from 40 px to 160 px apart.
+const pinchQuickly = (page: Page) => {
+  const scroller = page.locator("[data-timeline-scroller]");
+  return scroller.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const send = (type: string, pointerId: number, x: number) => {
+      element.dispatchEvent(new PointerEvent(type, {
+        pointerId,
+        pointerType: "touch",
+        clientX: box.left + x,
+        clientY: box.top + box.height / 2,
+        bubbles: true,
+      }));
+    };
+    send("pointerdown", 1, 100);
+    send("pointerdown", 2, 140);
+    const moves = [160, 180, 200, 220, 240, 260];
+    for (const right of moves) send("pointermove", 2, right);
+  });
+};
+
+test("a quick pinch keeps every step instead of jumping back", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280 });
+  const scroller = page.locator("[data-timeline-scroller]");
+  await pinchQuickly(page);
+  // Fingers 4× as far apart: 4× the zoom, not just the last step's share.
+  await expect.poll(() => scroller.evaluate((element) => {
+    return element.scrollWidth / element.clientWidth;
+  })).toBeCloseTo(4, 1);
+});
+
+// Zoomed in with the button, then a second finger lands far from the
+// first, with no move yet: the zoom must not change.
+test("putting two fingers down doesn't change the zoom", async ({ page }) => {
+  await openFixture(page, { width: 1280 });
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  const scroller = page.locator("[data-timeline-scroller]");
+  const readZoom = () => scroller.evaluate((element) => {
+    return element.scrollWidth / element.clientWidth;
+  });
+  await expect.poll(readZoom).toBeCloseTo(1.5, 1);
+  await scroller.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const fingers = [{ pointerId: 1, x: 600 }, { pointerId: 2, x: 700 }];
+    for (const { pointerId, x } of fingers) {
+      element.dispatchEvent(new PointerEvent("pointerdown", {
+        pointerId,
+        pointerType: "touch",
+        clientX: box.left + x,
+        clientY: box.top + box.height / 2,
+        bubbles: true,
+      }));
+    }
+  });
+  await page.waitForTimeout(100);
+  expect(await readZoom()).toBeCloseTo(1.5, 1);
 });

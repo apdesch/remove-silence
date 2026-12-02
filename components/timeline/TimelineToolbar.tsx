@@ -32,7 +32,7 @@ const TimelineToolbar: FC<TimelineToolbarProps> = ({
         </span>
       )}
       <span className="flex-1" />
-      <span data-keeps-selection className="flex items-center gap-1">
+      <span data-keeps-selection className="flex flex-wrap items-center justify-end gap-2">
         {controls}
       </span>
     </div>

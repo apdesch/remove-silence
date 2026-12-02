@@ -1,6 +1,8 @@
 import type { FC, ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import IconButton from "@/components/ui/IconButton";
+import detectPlatform from "@/lib/shortcuts/detectPlatform";
+import getComboLabelParts from "@/lib/shortcuts/getComboLabelParts";
 import BindingButton from "./BindingButton";
 import ComboKeys from "./ComboKeys";
 
@@ -16,6 +18,13 @@ type ShortcutRowProps = {
 };
 
 const rowClassName = "flex min-h-10 items-center justify-between gap-4 py-1";
+
+// Named with the key caps' own words (Ctrl O, ⌘ O), so voice control can
+// say what's on screen.
+const describeCombo = (combo: string) => {
+  const platform = detectPlatform(navigator.userAgent);
+  return getComboLabelParts(combo, platform).join(" ");
+};
 
 // One action: its keys (click one to record a replacement), "+" for a
 // second key, "Not set" when it has none, and a reset when changed.
@@ -50,7 +59,8 @@ const ShortcutRow: FC<ShortcutRowProps> = ({
         <span className="flex flex-wrap items-center justify-end gap-1">
           {combos.map((combo, slot) => {
             const keys = <ComboKeys combo={combo} />;
-            return slotButton(slot, `${name}: ${combo}`, keys);
+            const label = `${name}: ${describeCombo(combo)}`;
+            return slotButton(slot, label, keys);
           })}
           {combos.length === 0 && slotButton(0, `Set ${name}`, "Not set")}
           {combos.length === 1 && slotButton(1, `Add a key for ${name}`, "+")}

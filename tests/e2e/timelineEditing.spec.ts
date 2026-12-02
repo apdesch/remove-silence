@@ -6,10 +6,10 @@ const silences = (page: Page) => {
   return page.getByRole("button", { name: /^Silence \d/ });
 };
 
-// Audio-only timecode counts hundredths: 00:00:03:47 is frame 347.
+// An audio-only file's clock counts hundredths: 0:00:03.47 is frame 347.
 const framesIn = async (region: Locator) => {
   const name = (await region.getAttribute("aria-label")) ?? "";
-  const codes = [...name.matchAll(/(\d\d):(\d\d):(\d\d):(\d\d)/g)];
+  const codes = [...name.matchAll(/(\d+):(\d\d):(\d\d)\.(\d\d)/g)];
   return codes.map(([, hours, minutes, seconds, frames]) => {
     const totalSeconds = Number(hours) * 3600 + Number(minutes) * 60;
     return (totalSeconds + Number(seconds)) * 100 + Number(frames);
@@ -66,11 +66,16 @@ test("keep, delete marker, undo and redo", async ({ page }) => {
   await expect(silences(page)).toHaveCount(2);
 });
 
-test("deleting a clip marks it for removal", async ({ page }) => {
+test("deleting a clip joins it to the silences beside it", async ({
+  page,
+}) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("button", { name: /^Clip 2,/ }).click();
   await page.getByRole("button", { name: "Delete clip" }).click();
-  await expect(silences(page)).toHaveCount(4);
+  // Clip 2 sits between silences 1 and 2: the three become one.
+  await expect(silences(page)).toHaveCount(2);
+  await header(page).getByRole("button", { name: "Undo" }).click();
+  await expect(silences(page)).toHaveCount(3);
 });
 
 test("undo restores old settings without re-detecting", async ({ page }) => {

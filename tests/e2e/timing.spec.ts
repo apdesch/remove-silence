@@ -42,5 +42,5 @@ test("the end of an MP3 lands on its exact length", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp3" });
   await page.getByRole("slider", { name: "Playhead position" }).focus();
   await page.keyboard.press("End");
-  await expect(page.getByLabel("Current timecode")).toHaveText("00:00:10:90");
+  await expect(page.getByLabel("Current timecode")).toHaveText("0:00:10.90");
 });

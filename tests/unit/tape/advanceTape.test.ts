@@ -12,7 +12,7 @@ const playing = {
 };
 
 describe("advanceTape", () => {
-  it("moves backwards one sample per output sample at rate -1", () => {
+  it("moves backward one sample per output sample at rate -1", () => {
     const { state, isDone } = advanceTape(playing, 128, 48_000);
     expect(state.position).toBe(10_000 - 128);
     expect(isDone).toBe(false);

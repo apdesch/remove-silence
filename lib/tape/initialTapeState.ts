@@ -11,6 +11,8 @@ const initialTapeState: TapeState = {
   chunks: new Map(),
   jump: null,
   isMuted: false,
+  isTapePitch: false,
+  grains: { current: 0, previous: 0, age: 0 },
 };
 
 export default initialTapeState;

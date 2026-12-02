@@ -58,7 +58,7 @@ flowchart TB
     Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
     CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
-    Export["POST /api/export"]:::planned
+    Export["POST /api/media/:id/exports<br/>GET …/exports/:exportId/progress (stream)<br/>GET, DELETE …/exports/:exportId"]
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
     Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Copy & CopyStatus & Delete & Export
   end
@@ -78,7 +78,8 @@ flowchart TB
   Copy -- "transcode" --> Ffmpeg
   Copy --> Temp
   Delete --> Temp
-  Export -.-> Ffmpeg
+  Export -- "cut and encode" --> Ffmpeg
+  Export --> Temp
   Startup --> Temp
   Startup --> Ffmpeg
 
@@ -103,8 +104,8 @@ flowchart TD
   Uploading --> Valid{Media with audio?}
   Valid -- No --> Reject["Short error, e.g.<br/>'That file has no audio track.'"]
   Reject --> Empty
-  Valid -- Yes --> Analyse[Analyse audio and draw waveform]
-  Analyse --> Marked[Silences marked on the timeline]
+  Valid -- Yes --> Analyze[Analyze audio and draw waveform]
+  Analyze --> Marked[Silences marked on the timeline]
   Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
   Adjust -- "updates live" --> Marked
   Marked --> Review[Review regions:<br/>keep, delete marker, trim edges]
@@ -174,7 +175,7 @@ flowchart LR
   Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
   Pcm --> Peaks["buildPeakPyramid<br/>min/max per 160 samples, halved per level"]
   Peaks --> Columns["getWaveformColumns<br/>one min/max per pixel column"]
-  Columns --> Wave["WaveformCanvas<br/>theme colours, redraws on resize or theme change"]
+  Columns --> Wave["WaveformCanvas<br/>theme colors, redraws on resize or theme change"]
 ```
 
 The sliders drive this chain live: `MediaWorkspace` builds the settings (`buildDetectionSettings`, frames to seconds
@@ -213,7 +214,10 @@ flowchart LR
 
 Some uploads load without an error yet show no picture (ProRes in Chrome), so the stage asks before playback and
 watches during it. Unplayable video gets a playback copy automatically (PLAN §5); detection and export always read the
-original.
+original. `useMediaPlayback` runs in `MediaLoader`, in front of the workspace: while a copy runs, the upload's screen
+stays with its notice in the same place, and the workspace opens all at once when the copy is done (or failed, so Try
+again, detection and export are reachable). The viewer reads the same result through `MediaPlaybackContext`; an
+element that overrules the check after opening shows the copy notice in the viewer instead.
 
 ```mermaid
 flowchart LR
@@ -222,8 +226,8 @@ flowchart LR
   Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
   Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
   Element["&lt;video&gt; element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
-  Unplayable -- "queued, running" --> Progress["PlaybackCopyMessage<br/>Making a playback copy<br/>progress bar, Cancel"]
-  Unplayable -- "failed, cancelled" --> Retry["The playback copy couldn’t be made.<br/>Try again"]
+  Unplayable -- "queued, running" --> Progress["MediaLoader keeps the upload's screen<br/>2/2 Making a playback copy…<br/>one bar from 50%, Cancel"]
+  Unplayable -- "failed, canceled" --> Retry["workspace opens; the viewer says<br/>The playback copy couldn’t be made.<br/>Try again"]
   Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
   Swap --> Element
 ```
@@ -242,17 +246,24 @@ flowchart LR
 ```
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
-over. Detection and exports never read the copy.
+over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes
+its `-progress` output on and kills it when the job's signal fires.
 
-`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way); copies run one at a time, in order.
+`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way) on the server's one job queue,
+which runs copies and exports one at a time, in order.
 The stage polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
-`cancelled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
+`canceled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
 folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.
 
 ### Reverse playback (the tape)
 
-J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backwards
+J hands playback from the media element to the tape, an AudioWorklet that reads 48 kHz scrub audio backward
 (`REVERSE_PLAYBACK.md`). K, L, Space or Play hand it back at the frame where the tape stopped.
+
+The scrub tape and the reverse tape share one audio context, unlocked on the page's first tap, click or key
+(`useAudioUnlock`): iOS Safari starts Web Audio only inside a finished tap, and a scrub begins on `pointerdown`,
+which iOS doesn't count. Sharing a context means one worklet scope, so each tape processor keeps its own state.
+AudioWorklet needs a secure page, so on a phone this works over LAN mode's HTTPS.
 
 ```mermaid
 flowchart LR
@@ -272,7 +283,7 @@ flowchart LR
   Clock -- "while J plays" --> Jumps["useReverseJumps<br/>jump back over removed<br/>material, or mute in gaps"]
   Jumps --> Tape
   Clock --> Chooser{"useReverseVideo<br/>WebCodecs can decode<br/>this file?"}
-  Chooser -- "yes" --> Decoded["useDecodedVideo<br/>runs decoded forwards,<br/>drawn backwards on ReverseCanvas"]
+  Chooser -- "yes" --> Decoded["useDecodedVideo<br/>runs decoded forward,<br/>drawn backward on ReverseCanvas"]
   Decoded -- "packets by byte range" --> Index["/api/media/:id/video-index<br/>+ /api/media/:id"]
   Chooser -- "no, or a decode failed" --> Stepped["useSteppedVideo<br/>seek the element,<br/>skip while seeking"]
 ```
@@ -282,12 +293,12 @@ showing the middle of the tape's current frame. At a handback it holds the stopp
 lands, so the time never flashes back.
 
 Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
-steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbour. After a cut the
+steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbor. After a cut the
 timecode, ruler and playhead show sequence time (`TIMELINE.md` §11a).
 
 ## Timeline rendering
 
-The full walkthrough (units, layers, clock, zoom maths, editing and a code reading order) is in `TIMELINE.md`.
+The full walkthrough (units, layers, clock, zoom math, editing and a code reading order) is in `TIMELINE.md`.
 
 The canvas is only as wide as the screen and draws the frames in view, so a long file never needs a huge canvas. A
 scroll layer on top, as wide as the zoom makes the file, holds the regions, the ruler and the playhead as real
@@ -386,7 +397,7 @@ stateDiagram-v2
   [*] --> Remove: detected
   Remove --> Keep: toggle (T)
   Keep --> Remove: toggle (T)
-  Remove --> Remove: trim edge (merges into neighbours it touches)
+  Remove --> Remove: trim edge (merges into neighbors it touches)
   Keep --> Keep: trim edge
   Remove --> [*]: delete marker (audio stays)
   Keep --> [*]: delete marker
@@ -439,6 +450,13 @@ flowchart LR
 
 Every API route is wrapped in `withLocalGuard`, and a unit test fails if any route forgets it. It's a wrapper rather
 than `proxy.ts` because Next 16's proxy buffers request bodies in memory, which would break large uploads.
+
+**LAN mode** (opt-in, `pnpm dev:lan`) binds the dev server to the computer's network address only, never every
+interface, serves HTTPS with a certificate for that address from the user's mkcert, and prints
+`https://<address>/api/lan?lanToken=<token>` with a fresh 192-bit token each run. Opening it stores the token in an
+HttpOnly, Secure, SameSite=Strict cookie. The guard then also accepts requests to that exact address,
+from that origin, carrying the token (compared in constant time). A token in the link is checked before the cookie,
+so a new run's link replaces the old cookie instead of being refused. Without the script the server stays local-only.
 
 ```mermaid
 flowchart LR
@@ -611,7 +629,7 @@ $$
 \mathit{end}' = \mathrm{clamp}\left(\mathrm{round}(x),\ \mathit{start} + 1,\ F\right)
 $$
 
-A region always keeps at least one frame and stays inside the file. Any neighbour it now overlaps or touches
+A region always keeps at least one frame and stays inside the file. Any neighbor it now overlaps or touches
 ($a_{\text{start}} \le b_{\text{end}}$ and $a_{\text{end}} \ge b_{\text{start}}$) is absorbed, and the dragged region
 keeps its id and keep/remove state.
 
@@ -622,6 +640,65 @@ mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted packets)
 \text{frames} \times \dfrac{\text{denominator}}{\text{numerator}}$, so 272 frames at 25 fps is exactly 10.880 s.
 
 > The MP3 behind this rule claims 9.038 s in its container; the extra 38 ms is encoder padding, not audio.
+
+### Cutting a media export
+
+A media export keeps the ripple's kept ranges $[s_i, e_i)$ in frames. Video is cut at those frames; audio at each
+edge's first sample, $\text{sample}(f) = \left\lceil \dfrac{f \times \text{sample rate} \times
+\text{denominator}}{\text{numerator}} \right\rceil$, in whole numbers. At 29.97 fps and 48 kHz a frame is 1,601.6
+samples, so frame 163 starts at sample 261,061. Every edge is placed from the file's start, so rounding never adds
+up: the export has exactly $\sum (e_i - s_i)$ frames and the matching samples.
+
+```mermaid
+flowchart LR
+  Source["[0:v:0], [0:a:0]"] --> Split["segment=frames / asegment=samples<br/>pieces in order, alternating<br/>kept and removed"]
+  Split -- removed --> Sink["nullsink / anullsink"]
+  Split -- kept --> Restart["setpts / asetpts = PTS − STARTPTS"]
+  Restart --> Concat["concat, video and audio separately"]
+  Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate)"]
+```
+
+With **Leave gaps** the export keeps the original's length instead: the picture passes through untouched
+(`[0:v:0]null[v]`) and the audio is split at the same sample edges, with each removed piece run through `volume=0`
+and every piece joined back in order, so silence starts and ends on the exact sample.
+
+Four traps, each pinned by a test: one `concat` for both streams pads audio to its guess of each video piece's
+length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
+1/1000 s clock (5 samples short) unless the movie timescale is set; and `split` + `trim` per clip would hold decoded
+frames in memory until later clips are reached.
+
+### Media export jobs
+
+`POST /api/media/:id/exports` with `{ format, kept }` (checked by a schema, ranges tidied) queues an export on the job
+queue and answers its id. The page then reads `…/exports/:exportId/progress`, a stream of `{ state, progress }` lines
+every quarter second, which the page reads by whole lines (a network read can end mid-line); if that connection drops
+(tab closed, reload, the file closed or switched) while the export is queued or running, the job is
+canceled and ffmpeg killed. Progress is ffmpeg's `out_time_us` over the kept length, so audio-only exports report too.
+The filter graph goes in a file beside the export, since a long edit's graph can pass Linux's 128 KB limit for one
+argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A finished export is
+`exports/<id>.<ext>` in the upload's folder with a small record of its download name; `GET …/exports/:exportId`
+streams it as an attachment, and deleting the upload or the stale-file sweep removes it. Every job id starts with its
+upload's id, so deleting the upload also cancels its copy and exports and frees their queue entries, and an export
+can only be canceled through its own upload's URL. In the page, `ExportMenu`
+sends the ripple's kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
+file when it's done, and Cancel drops the stream.
+
+### Editor exports
+
+Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the
+edit once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in,
+source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
+starts at the file's own start timecode. An audio file has no frame rate, so it goes on the editor rate chosen in the
+menu (29.97 by default; `toAudioFrames`): each kept clip's hundredths become frames rounded outward,
+$f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at the start and rounded up at the end, so
+no word is clipped. A Broadcast Wave file's time reference (samples since midnight) sets the start, on the nearest
+frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. Each writer is a pure function from that description to a file:
+`writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
+serializes and escapes) and `writeFcpxml` (Resolve at version 1.9: an asset for the file and a spine of clips, the
+stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`; Final Cut Pro gets the same at version 1.11) and `writeOtio`
+(OpenTimelineIO JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds only order).
+Editors open the file and find the media by name; the browser never sees the original's folder, so the editor asks
+to relink it once.
 
 ### Seeking with byte ranges
 

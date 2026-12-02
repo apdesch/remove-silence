@@ -16,6 +16,7 @@ type AppHeaderProps = {
   fileActions: ReactNode;
   actions: ReactNode;
   history: EditHistory | null;
+  exportMenu: ReactNode;
 };
 
 const exportClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50 pointer-coarse:h-11";
@@ -25,8 +26,9 @@ const AppHeader: FC<AppHeaderProps> = ({
   fileActions,
   actions,
   history,
+  exportMenu,
 }) => (
-  <header className="flex items-center gap-1 border-b border-border px-3 py-2">
+  <header className="flex items-center gap-1 border-b sm:gap-2 border-border px-3 py-2">
     <div className="mr-auto flex min-w-0 items-center gap-2">
       <h1 className="shrink-0 text-sm font-semibold max-sm:sr-only">
         Remove Silence
@@ -60,10 +62,12 @@ const AppHeader: FC<AppHeaderProps> = ({
     )}
     <SettingsMenu />
     {actions}
-    <button type="button" className={exportClassName} disabled>
-      <Download className="size-4" aria-hidden />
-      <span className="max-sm:sr-only">Export</span>
-    </button>
+    {exportMenu ?? (
+      <button type="button" className={exportClassName} disabled>
+        <Download className="size-4" aria-hidden />
+        <span className="max-sm:sr-only">Export</span>
+      </button>
+    )}
   </header>
 );
 

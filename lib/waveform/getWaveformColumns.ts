@@ -30,7 +30,7 @@ const emptyColumns = (count: number): WaveformColumns => {
 };
 
 // The nudge keeps a boundary that lands on a whole peak from flipping
-// between neighbours when the same zoom is reached by another sum.
+// between neighbors when the same zoom is reached by another sum.
 const getPeakRange = (peaksPerColumn: number, column: number) => {
   const from = Math.floor(column * peaksPerColumn + 1e-9);
   const next = Math.floor((column + 1) * peaksPerColumn + 1e-9);

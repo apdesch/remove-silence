@@ -12,7 +12,7 @@ type FollowState = Readonly<{
 const scrollMark = 0.75;
 const catchUpMark = 0.25;
 
-// Playing backwards (J) mirrors it: the playhead is kept a quarter of the
+// Playing backward (J) mirrors it: the playhead is kept a quarter of the
 // way in from the left, and one out of view ahead is brought to ¾.
 const findReverseTarget = (state: FollowState) => {
   const { playheadX, scrollLeft, viewWidth } = state;

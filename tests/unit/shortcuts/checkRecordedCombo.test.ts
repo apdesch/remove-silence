@@ -19,7 +19,7 @@ describe("checkRecordedCombo", () => {
   });
 
   it("rejects built-in and browser combos, and warns on risky ones", () => {
-    expect(checkRecordedCombo(keymap, "zoomIn", "Tab")).toEqual({
+    expect(checkRecordedCombo(keymap, "zoomIn", "Escape")).toEqual({
       kind: "reserved",
       isBuiltIn: true,
     });

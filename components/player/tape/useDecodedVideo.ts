@@ -120,7 +120,7 @@ const startSession = (session: DecodedSession, stage: HTMLElement) => {
   };
 };
 
-// WebCodecs pictures, drawn backwards on a canvas over the video as the
+// WebCodecs pictures, drawn backward on a canvas over the video as the
 // tape clock moves. A frame not decoded yet leaves the last picture up,
 // so the sound never waits; the canvas hides once the clock is still
 // (after the element's handback seek has landed).

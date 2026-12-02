@@ -15,11 +15,17 @@ describe("frameMiddleSeconds", () => {
     const audioOnly = {
       rate: hundredths,
       isDropFrame: false,
+      isAudioClock: false,
       startFrame: 0,
     };
     const seconds = frameMiddleSeconds(205, hundredths);
     expect(formatPlaybackTime(seconds, audioOnly)).toBe("00:00:02:05");
-    const dropFrame = { rate: ntsc, isDropFrame: true, startFrame: 0 };
+    const dropFrame = {
+      rate: ntsc,
+      isDropFrame: true,
+      startFrame: 0,
+      isAudioClock: false,
+    };
     const minute = frameMiddleSeconds(1800, ntsc);
     expect(formatPlaybackTime(minute, dropFrame)).toBe("00:01:00;02");
   });

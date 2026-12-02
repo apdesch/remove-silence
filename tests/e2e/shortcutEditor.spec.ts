@@ -39,9 +39,12 @@ test("the Settings menu opens it, and keys don't act behind it", async ({
   await expect(editor).toBeHidden();
 });
 
+// A menu item on larger screens, a row in the Settings sheet on a phone.
 const openEditor = async (page: Page) => {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Keyboard shortcuts…" }).click();
+  const name = "Keyboard shortcuts…";
+  const menuItem = page.getByRole("menuitem", { name });
+  await menuItem.or(page.getByRole("button", { name })).click();
   return page.getByRole("dialog", { name: "Keyboard shortcuts" });
 };
 
@@ -87,20 +90,19 @@ test.describe("recording new keys", () => {
     await expect(unset).toHaveText("Not set");
   });
 
-  test("Tab is rejected, Backspace clears and Esc cancels", async ({
+  test("Tab can be assigned, Backspace clears and Esc cancels", async ({
     page,
   }) => {
     await page.goto("/");
     const editor = await openEditor(page);
-    await editor.getByRole("button", { name: "Zoom to fit: Shift+Z" }).click();
+    await editor.getByRole("button", { name: "Zoom to fit: Shift Z" }).click();
     await page.keyboard.press("Tab");
-    await expect(editor.getByRole("alert")).toHaveText(/Tab is built in/);
-    await editor.getByRole("button", { name: "Cancel" }).click();
-    await editor.getByRole("button", { name: "Zoom to fit: Shift+Z" }).click();
+    await expect(editor.getByRole("alert")).toHaveCount(0);
+    await editor.getByRole("button", { name: "Zoom to fit: Tab" }).click();
     await page.keyboard.press("Escape");
     await expect(editor).toBeVisible();
     await expect(editor.getByText("Press keys…")).toHaveCount(0);
-    await editor.getByRole("button", { name: "Zoom to fit: Shift+Z" }).click();
+    await editor.getByRole("button", { name: "Zoom to fit: Tab" }).click();
     await page.keyboard.press("Backspace");
     const unset = editor.getByRole("button", {
       name: "Set Zoom to fit",
@@ -112,17 +114,17 @@ test.describe("recording new keys", () => {
   test("reset brings back the defaults", async ({ page }) => {
     await page.goto("/");
     const editor = await openEditor(page);
-    await editor.getByRole("button", { name: "Zoom in: Equal" }).click();
+    await editor.getByRole("button", { name: "Zoom in: =" }).click();
     await page.keyboard.press("i");
     await editor.getByRole("button", { name: "Reset Zoom in" }).click();
-    await expect(editor.getByRole("button", { name: "Zoom in: Equal" }))
+    await expect(editor.getByRole("button", { name: "Zoom in: =" }))
       .toBeVisible();
-    await editor.getByRole("button", { name: "Undo: Ctrl+Z" }).click();
+    await editor.getByRole("button", { name: "Undo: Ctrl Z" }).click();
     await page.keyboard.press("u");
     await editor.getByRole("button", { name: "Reset all" }).click();
     await editor.getByRole("alert").getByRole("button", { name: "Reset all" })
       .click();
-    await expect(editor.getByRole("button", { name: "Undo: Ctrl+Z" }))
+    await expect(editor.getByRole("button", { name: "Undo: Ctrl Z" }))
       .toBeVisible();
     await expect(editor.getByText("· changed")).toHaveCount(0);
   });

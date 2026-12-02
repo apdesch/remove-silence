@@ -24,13 +24,13 @@ test.describe("/api/media/:id/playback-copy", () => {
     expect(copy.headers()["content-type"]).toBe("video/mp4");
   });
 
-  test("cancelling stops the copy", async ({ request }) => {
+  test("canceling stops the copy", async ({ request }) => {
     const media = await uploadFixture(request, "prores-hq.mov");
     const copyUrl = `/api/media/${media.id}/playback-copy`;
     await request.post(copyUrl);
     expect((await request.delete(copyUrl)).status()).toBe(204);
     await expect.poll(async () => (await readStatus(request, media.id)).state, {
       timeout: 30_000,
-    }).toMatch(/cancelled|done/);
+    }).toMatch(/canceled|done/);
   });
 });

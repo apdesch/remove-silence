@@ -27,7 +27,7 @@ test("a file that isn't media shows a short message", async ({ page }) => {
 });
 
 test("Cancel stops an upload and leaves no error", async ({ page }) => {
-  // Hold the upload open so it can be cancelled mid-way.
+  // Hold the upload open so it can be canceled mid-way.
   await page.route("**/api/media", () => new Promise(() => undefined));
   await page.goto("/");
   const chooser = page.getByLabel("Choose file");

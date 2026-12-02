@@ -36,7 +36,7 @@ const readBars = (scene: WaveformScene, lane: Lane, span: BarSpan) => {
 };
 
 // Where bar 0 of the clip's source would sit, in whole device px from the
-// view's left, and the lane's centre line and half height. Rounding once
+// view's left, and the lane's center line and half height. Rounding once
 // for the clip moves every bar together, so none shimmers while scrolling.
 const clipLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
   const { lane, clip } = part;
@@ -76,8 +76,8 @@ const readSliceBars = (
   };
 };
 
-// Bars are gathered into one path per colour and filled twice, instead of
-// a colour change and a fill for each of hundreds of bars.
+// Bars are gathered into one path per color and filled twice, instead of
+// a color change and a fill for each of hundreds of bars.
 const traceBars = (scene: WaveformScene, part: SlicePart, ratio: number) => {
   const paths: BarPaths = { wave: new Path2D(), silent: new Path2D() };
   const bars = readSliceBars(scene, part);

@@ -31,10 +31,10 @@ has looser timestamps. Whisper stays in the backlog for filler-word detection.
 and risky.
 
 ## 5. Design A, Classic NLE
-**Chose:** settings sidebar, video above, full-width timeline; bottom sheet on phones. Neutral grey dark mode, green
+**Chose:** settings sidebar, video above, full-width timeline; bottom sheet on phones. Neutral gray dark mode, green
 accent, no purple.
 **Considered:** B (single focused column), C (inspector plus region list).
-**Why:** it matches the NLE layout the user works in daily. Purple and blue-tinted greys were rejected on look.
+**Why:** it matches the NLE layout the user works in daily. Purple and blue-tinted grays were rejected on look.
 
 ## 6. Themes are token sets only
 **Chose:** 10 themes (Default, Everforest, Gruvbox, Catppuccin, Nord, One Half, Rosé Pine, Windows-, macOS- and
@@ -51,7 +51,7 @@ region state, which would fight our single immutable document and undo.
 ## 8. Libraries only for big or risky problems
 **Chose:** ffmpeg, shadcn/Radix (accessible primitives), zod (validating external data), onnxruntime (AI model).
 **Considered:** more libraries for convenience.
-**Why:** each of these solves something large, standardised or security-sensitive. Everything else stays small and
+**Why:** each of these solves something large, standardized or security-sensitive. Everything else stays small and
 readable in the repo.
 
 ## 9. Times stored as integer frames
@@ -93,7 +93,7 @@ limit, then ffprobe decides whether to keep it.
 written-out names; 80-column lines; arrow bodies beside the `=>` or in braces with `return`; one property per line for
 2+ properties; no trailing commas; short, rare comments.
 **Considered:** Prettier; leaving style to review.
-**Why:** this is how the user writes JavaScript. Lint makes it automatic and keeps reviews about behaviour.
+**Why:** this is how the user writes JavaScript. Lint makes it automatic and keeps reviews about behavior.
 
 ## 16. Functions do one job
 **Chose:** coordinators read as named steps with early returns (the `storeUpload` style). App functions are capped at
@@ -208,7 +208,7 @@ without making it clearer.
 file says so). Audio-only files count hundredths of a second (`00:00:12:34`), the same step their edges snap to. The
 current frame is read every animation frame while playing, and a file the browser can't decode shows a short notice
 while detection and export keep working. Audio-only files show their waveform on the theme's muted surface, in
-the theme's wave and accent colours, with a playhead. Clicking, tapping or dragging the waveform seeks (as in Premiere's source monitor); the peaks come
+the theme's wave and accent colors, with a playhead. Clicking, tapping or dragging the waveform seeks (as in Premiere's source monitor); the peaks come
 from the same worker detection will use.
 **Considered:** always starting at `00:00:00:00`; a fixed 30 fps clock for audio; using only the `timeupdate` event.
 **Why:** editors match the timecode they see against their NLE, so it has to agree with the source. `timeupdate` fires
@@ -220,7 +220,7 @@ decoded samples at any speed and direction, with frame-stepped reverse video and
 `<video>` for normal playback (PLAN.md §4).
 **Considered:** a negative `playbackRate` (only Safari supports it); jumping back a frame and playing a short forward
 snippet at each stop, which is how most web editors fake it; full WebCodecs reverse video from the start.
-**Why:** the user wants reverse to sound like a record spun backwards, the way a desktop NLE behaves, and it should
+**Why:** the user wants reverse to sound like a record spun backward, the way a desktop NLE behaves, and it should
 work in every browser. Audio carries the meaning in speech edits, so it gets the real treatment first. Smooth
 reverse video is worth doing, but costs far more memory and code, so it waits. A standalone spec
 (`docs/REVERSE_PLAYBACK.md`) comes first, because the user wants to understand the technique and share it.
@@ -246,11 +246,11 @@ position differently on each load. Video files had the same flaw in their totals
 NLE exports depend on exact frames, so timing has one source: ffmpeg's exact counts.
 
 ## 34. Edits never overlap; ripple by default; stereo in two lanes
-**Chose:** region and clip edges clamp to their neighbours and the file's ends, so a trim never shortens, merges or
+**Chose:** region and clip edges clamp to their neighbors and the file's ends, so a trim never shortens, merges or
 overwrites anything else. Ripple delete is the default, with a Leave gaps toggle; after a cut, clip edges ripple
-later clips (ripple mode) or stop at the neighbour (gaps mode). The track shows a Mono/Stereo badge and two lanes
+later clips (ripple mode) or stop at the neighbor (gaps mode). The track shows a Mono/Stereo badge and two lanes
 for stereo; 3+ channels show one mixed lane. A clip detection kept can be deleted, which marks its range for removal
-without covering its neighbours.
+without covering its neighbors.
 **Considered:** merging regions an edge is dragged into (what trimRegion did); ripple only; showing every channel.
 **Why:** dragging one edge silently changing another region is the kind of surprise an editor never expects. Gaps
 let editors tighten by hand in their NLE. Two lanes show who is talking on a two-mic interview, while more than two
@@ -283,7 +283,7 @@ and the point of the sliders is seeing the silences change.
 ## 37. The window is the app: no page scroll
 **Chose:** the shell is exactly the window's height (`h-dvh`, overflow hidden) at every size. The timeline keeps its
 height, the viewer takes what's left and letterboxes its picture, and panels scroll inside themselves.
-**Considered:** a minimum height with page scroll (the old behaviour, which let a tall Detection panel push the
+**Considered:** a minimum height with page scroll (the old behavior, which let a tall Detection panel push the
 timeline below the fold); a fixed 16:9 viewer below 1024 px (it squeezed the timeline off screen on short windows).
 **Why:** an editor should behave like a desktop app, with every control in view. One rule for every size also keeps
 the layout from changing shape as the window narrows.
@@ -316,9 +316,9 @@ component that starts collecting jobs.
 **Why:** one job per file is easier to read, review and test, and matches how `lib/` already reads. A hard line limit
 would split by count rather than meaning.
 
-## 41. No shared clock or canvas memoisation (measured)
+## 41. No shared clock or canvas memoization (measured)
 **Chose:** leave the timeline canvas and the playback time readers as they are.
-**Considered:** one shared animation-frame clock instead of each time display running its own; explicit memoised
+**Considered:** one shared animation-frame clock instead of each time display running its own; explicit memoized
 inputs for the canvas.
 **Why:** measured in the browser, selecting a silence repaints the canvas zero times and a second of playback twice:
 the React Compiler already skips unchanged children. A shared clock would still re-render every component that shows
@@ -344,11 +344,11 @@ need to be as wide as the zoomed file.
 
 ## 44. Reverse video through WebCodecs now, stepping as the fallback
 
-**Chose:** WebCodecs decodes a run of frames forwards and shows it backwards on a canvas, fed by an ffprobe packet
+**Chose:** WebCodecs decodes a run of frames forward and shows it backward on a canvas, fed by an ffprobe packet
 index and byte ranges of the original file; stepping the media element is the fallback when WebCodecs, the codec or
 the index isn't available. The user asked for WebCodecs now rather than later.
 **Considered:** stepping only, WebCodecs later (the first draft); mp4box.js to demux in the browser.
-**Why:** stepping long-GOP video backwards is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
+**Why:** stepping long-GOP video backward is choppy; the ffprobe index needs no dependency and covers MKV and WebM,
 which mp4box.js doesn't.
 
 ## 45. Scrub audio as raw 48 kHz stereo, decoded on first use
@@ -360,13 +360,13 @@ which mp4box.js doesn't.
 **Why:** with no header, sample *n* is always at byte *n* × 4; fixed stereo means the browser needs no channel count;
 decoding at upload would slow every upload for a feature not every session uses; `-ss` seeks to packets, not samples.
 
-## 46. Uploads can be cancelled; cancelled is its own result
+## 46. Uploads can be canceled; canceled is its own result
 
-**Chose:** `uploadMedia` takes an optional `AbortSignal`; its result is `stored`, `failed` or `cancelled`, and every
+**Chose:** `uploadMedia` takes an optional `AbortSignal`; its result is `stored`, `failed` or `canceled`, and every
 way the request ends (load, error, abort) settles it. Cancel in the drop zone, opening another file or closing stops
 the running upload, and only the newest upload may set the state. No timeout.
-**Considered:** `onloadend` as a catch-all; keeping `ok` with an extra `isCancelled` shape; an upload timeout.
-**Why:** one handler per ending maps each outcome directly; a status field lets the UI tell cancelling from failing
+**Considered:** `onloadend` as a catch-all; keeping `ok` with an extra `isCanceled` shape; an upload timeout.
+**Why:** one handler per ending maps each outcome directly; a status field lets the UI tell canceling from failing
 without comparing messages; a big upload to this computer is slow, not stuck. The server already removes a
 half-written upload when the request is aborted.
 
@@ -380,7 +380,7 @@ lint line, because `registerProcessor` only takes a class.
 reversed buffers on `AudioBufferSourceNode` (scrubbing and an exact position get fiddly); a blob URL (blocked by
 `script-src 'self'`, which stays).
 **Why:** Turbopack compiles `new Worker(new URL(…))` but not `audioWorklet.addModule`, so the worklet needs its own
-build; rolldown keeps one tested source for the tape's maths.
+build; rolldown keeps one tested source for the tape's math.
 
 ## 48. The tape clock reaches time displays through a context
 
@@ -413,7 +413,7 @@ decoded within 5 s closes its decoder and falls back to stepping.
 ## 51. Scrubbing and shuttle speeds match DaVinci Resolve
 
 **Chose:** dragging plays ~200 ms snippets at normal speed and pitch from the playhead, back to back while the pointer
-moves, reversed when dragging backwards, silent when it pauses, with a 5 ms fade out and in at each join. J and L
+moves, reversed when dragging backward, silent when it pauses, with a 5 ms fade out and in at each join. J and L
 step through 1×, 1.25×, 1.5×, 2×, 3×, 4× instead of doubling. This replaces decision #49.
 **Considered:** the pointer-chasing tape of #49; one 40 ms frame per step (Kdenlive's way); keeping the doubling.
 **Why:** the user found tape-style scrubbing unintelligible ("everything sounds like a chipmunk") and asked to match
@@ -464,3 +464,192 @@ so playback that continued on the original's audio would jump back to the start.
 upload starts, and the file picker lists them. Considered: uploading and waiting for ffprobe to fail (the server's
 generic "isn't a file this app can read"). Why: raw clips are often tens of gigabytes, and ffmpeg can't read them in
 any case, so the extension alone is a safe test; the server still turns them away if they arrive another way.
+
+**Export format hints say what a format is for, not where it works.** MP4 stays H.264/AAC ("plays almost anywhere"),
+and QuickTime ProRes 422/PCM is the editing format ("opens in every major editor"). Considered: a hint for DaVinci
+Resolve on Linux, which can't decode AAC (and, in the free version, H.264), and PCM inside MP4 (non-standard; many apps
+refuse it). Why: the Linux note fits too few people for the menu's copy, and ProRes/PCM already opens in Resolve on
+every platform and edition, so editors have a format that works without being told about codecs.
+
+**Media exports cut with segment filters, frame- and sample-exact.** The graph splits video with `segment` (frames)
+and audio with `asegment` (each frame's first sample), drops the removed pieces, restarts each kept piece at 0 and
+joins video and audio with separate `concat`s; MP4 and QuickTime get a movie timescale both rates divide into.
+Considered: `split` + `trim` per clip (holds decoded frames in memory until later clips; an hour of 4K would not
+fit), one input per clip with `-ss` (hundreds of inputs and threads on a long interview) and `select`/`aselect`
+(audio is selected by whole frames of ~1,024 samples, not by sample). Why: pieces arrive in order so memory stays
+flat, and a test pins 93 frames and 148,949 samples at 29.97 fps across every format. QuickTime and WAV use 24-bit
+PCM so a 24-bit source loses nothing; Same as source maps DNxHD to DNxHR HQ, since DNxHD's bitrates are tied to
+frame sizes.
+
+**Copies and exports share one job queue.** The copy queue became `createJobQueue`, where each job brings its own run
+function, keyed `copy:<upload>` or by export. Considered: a second queue for exports. Why: both are full ffmpeg
+encodes, so running them together would only slow both; an export started during a copy waits its turn.
+
+**MIT license.** The repo is public as a portfolio piece, under MIT, with a README note crediting the tools and editors
+that inspired the workflow. Considered: Apache 2.0 (adds a patent grant, more than a portfolio needs) and GPL (asks
+anyone reusing the code to share theirs, which can put off readers and employers). Why: MIT is the most common and
+best understood license on GitHub, and the note makes clear nothing was copied and no one endorses the project.
+
+**LAN mode for testing on a phone.** `pnpm dev:lan` binds to the network address with a per-run token, delivered by
+a printed link and kept in an HttpOnly, SameSite=Strict cookie that the guard checks. Considered: binding `0.0.0.0`
+(opens every interface, VPN and Docker included) and a tunnel service (sends the app through a third party). Why:
+the phone test needs only the local network, and the token keeps everyone else on it out.
+
+**Taller lanes instead of a resizable timeline.** Every waveform lane gets at least 64 px (two for stereo), and the
+viewer takes the rest of the window. Considered: dragging the timeline's top edge, and letting the timeline fill the
+space under the viewer on phones (the transport's text changes would then nudge the track on selection). Why: on an
+iPhone the lanes were a squiggly line; a fixed minimum fixes that everywhere with no new control.
+
+**Export progress streams, and a dropped stream cancels.** The page follows an export over one long request of JSON
+lines; when it drops, the server cancels the job. Considered: polling a status route like the playback copy, with a
+time-out for abandoned jobs. Why: PLAN §6 says closing the tab stops ffmpeg, and Chrome slows timers in background
+tabs to about once a minute, so polling can't tell a closed tab from a hidden one. Checked on a real server: dropping
+the stream at 24% left the job canceled, no ffmpeg running and no partial file.
+
+**Leave gaps in a media export mutes, it doesn't cut.** With gaps, the export keeps every frame at the original
+length and silences the audio inside removed parts, split at exact sample edges. Reverses the earlier "media files are
+always rippled" rule. Considered: always rippling (the user's gapped exports came out cut) and `volume`'s time switch
+(acts on whole audio frames of about 1,024 samples, so the silence would start early or late). Why: a gapped file
+stays in sync with other cameras and audio, and its silences land on the exact samples detection marked.
+
+**J/L step in quarters up to 2×.** Each press goes 1, 1.25, 1.5, 1.75, 2, then 3 and 4×. Considered: stopping at 2×.
+Why: speech still turned chipmunk-like too soon with the 1.5 → 2× jump; quarter steps keep it clear for longer, and 3×
+and 4× stay for skimming long files. Replaces the 1.25 / 1.5 / 2 / 3 / 4× ladder above.
+
+**Shuttle speeds keep the pitch; tape-style pitch is a setting.** Faster J/L play at normal pitch, like a video
+player: forward through the browser's `preservesPitch`, reverse through overlap-added grains in the tape worklet.
+Tape-style pitch (Settings, off by default) brings back the raised, NLE-like sound. Considered: keeping tape pitch as
+the default (most NLEs do) and a library time-stretcher (a dependency for what about 30 lines do well for speech).
+Why: most people expect a video player's speed-up; chipmunk voices read as broken.
+
+**Editor exports are written in the page, one shared description.** `toNleTimeline` turns the sequence into frames
+and timecode once, and each editor's writer is a pure function of it, saved with a Blob download. The EDL uses the
+file's base name as the reel (CMX3600's 8 characters of A–Z, 0–9 and _), `AA/V` for video with stereo (`B` with one
+channel, `AA`/`A` for audio only), and `* FROM CLIP NAME` and `* SOURCE FILE` comments so editors can find the
+media. Considered: a server route per format (the server adds nothing: no ffmpeg, no file) and the reel `AX`. Why:
+fewer moving parts, and Avid matches media by reel. The browser can't know the original's folder, so editors relink
+once by name. *Revised:* the XML, FCPXML and OTIO paths are relative (the bare file name), so a timeline saved
+beside the original links on import; `file:///name` pointed at the root of the disk.
+
+**FCPXML is one writer at two versions.** Resolve gets FCPXML 1.9 and Final Cut Pro a newer version from the same
+writer: one asset for the file (with a `media-rep` holding the file's relative path) and a spine of `asset-clip`s, with
+`<gap>`s where Leave gaps keeps space, since a spine has no holes. Times are exact fractions (frames × the frame
+duration). Considered: separate writers per app. Why: the two apps differ only in the version they read; the exact
+versions are confirmed by importing into each app.
+
+**Audio files go to editors at 29.97 drop-frame.** An audio-only edit counts hundredths of a second, which no editor
+uses as a frame rate; the editor timeline is 29.97 drop-frame, with each kept clip rounded outward to whole frames.
+Considered: 100 fps (what the edit uses; editors reject or mangle it), 23.976, 25, 30 and 60. Why: 29.97 is the most
+common rate for video work, drop-frame keeps the timecode on the clock, and rounding outward never clips a word. A
+rate choice could follow if people ask.
+
+**Audio files show a DAW-style clock.** An audio-only file's time reads `0:00:12.34` (hours:minutes:seconds and
+hundredths after a dot) everywhere a timecode appears, through one formatter. Considered: frame-style
+`00:00:12:34` (looks like video timecode but counts hundredths) and milliseconds (suggest a precision the hundredths
+edit grid doesn't have). Why: Pro Tools' Min:Secs and Logic's Time read this way, and the dot says these aren't frames.
+
+**Audio files choose their editor frame rate; Broadcast Wave sets the start.** "Export to editor" offers a Frame rate
+submenu for audio files only (29.97 DF by default, remembered per browser), and a Broadcast Wave time reference
+becomes the timeline's start. Considered: a fixed 29.97 DF (wrong for 25 fps and 23.976 projects), a rate dialog
+after choosing an editor (an extra step every time) and offering the choice for video too (a different rate would
+make the editor conform the clip, breaking frame-exact cuts). Why: the rate should match the project, recorder audio
+should line up with the camera footage it was recorded with, and a remembered choice costs nothing after the first.
+
+**Editor rates for audio files: 23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default.** Drop-frame and 59.94 are gone
+from the list. Why: a simpler list of the common project rates; this replaces the 29.97 drop-frame default above.
+
+**Three text levels, and one shape for menu rows.** Titles 16 px semibold; section headings in menus and lists 12 px
+semibold, uppercase and muted; rows 14 px regular. Every menu row is 32 px (44 px on touch) with the same inset and
+radius, and toolbar controls sit 8 px apart, like the Detection panel's. Considered: headings at 12 px medium in the text color (what we had) and 14 px semibold headings. Why: the
+old headings read like items, and uneven row shapes let hover backgrounds touch; the user asked for a clear hierarchy.
+
+**Transport rethink: no frame-step buttons; speed, volume and one mute.** Agreed from a mockup at three widths. The ‹ ›
+frame-step buttons go (←/→ step frames); a `1×` speed menu (0.5×–2×, pitch kept), a volume slider (a popover on
+touch, hidden on iPhone) and a mute icon on the track header, filled green like every pressed toggle. Considered: an
+`M` text button (unclear to anyone new to editors and DAWs), mute on both the transport and the track (two identical
+speaker buttons), and red or amber for mute (red already means "silence to remove"; amber left for a later talk).
+Mute isn't remembered across reloads; volume and speed are.
+
+**Exports remove the silences even without Cut.** An export made before pressing Cut applies the regions marked
+remove (cut out, or muted with Leave gaps); after a Cut it exports the cut sequence as it is. Considered: exporting
+the timeline as shown (the whole file until Cut is pressed) and a prompt asking to cut first. Why: playback already
+skips the silences, so a file coming back unchanged looks like the app failed; a prompt is one more step for the
+same answer.
+
+**Deleting a clip joins it to the silences beside it.** Silence, deleted clip and silence become one region marked
+remove; a neighbor marked keep stays separate. Considered: three touching regions (what we had) and a rule that
+merges any touching removals after every edit. Why: one long silence is what the person meant, it's easier to trim
+and select, and trimming an edge into a neighbor already merges; the general rule waits until a case needs it.
+
+**Silero VAD moves to Phase 2.** The opt-in AI speech detection (DECISIONS #3 still holds for how) is now a backlog
+item. Why: it adds a runtime, settings and exact-timing tests, about a day, for an opt-in feature; the dB detection
+already does the core job, and the sprint's remaining polish matters more.
+
+**Export becomes a split button after the first export.** The main part repeats the last export by name (`Export
+MP4`), the arrow opens the full menu; the choice is remembered per browser, and phones keep one icon button.
+Considered: a plain menu that only highlights the last choice, and a separate Repeat button. Why: exporting the same
+format again after more edits is the common case, one click; the fixed width keeps the header still.
+
+**Export is disabled when nothing would be left.** If every part of the file is marked as silence, the Export
+button is disabled. Considered: disabling only the menu's items with a note at the top, and letting an export run
+and answer with a message. Why: the Detection panel already says nothing would be left; a disabled button can't
+hand back a misleading file, which is what happened before (the whole file, unchanged, named `-cut`). Later
+extended to no silence marked remove before a cut, which would also hand back the file unchanged.
+
+**axe checks accessibility in the e2e suite.** `@axe-core/playwright` (dev only, pinned) audits the main screens in
+light and dark and on a phone; an open menu or dialog is audited on its own, because Radix hides the page behind it
+from screen readers on purpose. Considered: a manual checklist only, and Lighthouse. Why: axe runs in the tests we
+already have, fails on regressions, and checks contrast in both themes.
+
+**A bound key always wins over the focused control.** Space plays and pauses even when a button has focus, and
+Enter or Tab, once bound, run their action instead of pressing a button or moving focus. Tab and Shift+Tab are no
+longer reserved, and the editor accepts them without a warning. Unbound keys keep their browser behavior; text
+fields, sliders and open menus or dialogs keep their own keys. Considered: the browser default (the focused control
+first), keeping Tab reserved for focus navigation, and a warning when Tab is bound. Why: editors like Resolve work
+this way, pressing Space to stop playback must never repeat the last click, and the keymap is the user's choice.
+Sliders keep their arrows because the defaults bind the arrows and Volume has no number box.
+
+**LAN mode serves HTTPS, with mkcert installed like ffmpeg.** `pnpm dev:lan` asks the user's mkcert for a
+certificate for the network address and passes it to Next's dev server; the phone trusts mkcert's root once. The
+sign-in cookie is now Secure and the guard expects an `https://` origin. Considered: Next's built-in
+`--experimental-https`, which downloads mkcert and runs `mkcert -install` (tried: on Linux it can't show the password
+prompt and silently falls back to plain HTTP), and staying on plain HTTP. Why: iPhone Safari runs AudioWorklet
+(scrub and reverse audio) only on a secure page, making a certificate needs no password, and a README install line
+is clearer than a download at run time.
+
+**One shared audio context, unlocked on the first tap.** The tapes share a page-wide `AudioContext`, resumed by the
+first `touchend`, click or key anywhere, with a one-sample silent sound and Safari's Audio Session set to playback.
+Considered: unlocking each tape's own context (each is made lazily, after a gesture iOS doesn't accept) and resuming
+on `pointerdown` (iOS ignores it). Why: scrub audio was silent on an iPhone. Sharing exposed worklet state kept
+outside the processor, mixing the scrub and reverse tapes; each processor now owns its state.
+
+**A touch overlay for filming touch bugs.** `pnpm dev:lan --touch-debug` sets `NEXT_PUBLIC_TOUCH_DEBUG`, and the page
+then draws a circle under each finger with a log of pointer and touch events and the timeline's zoom. Considered:
+remote Safari debugging (needs a Mac) and a throwaway overlay each time. Why: pinch-to-zoom was fixed from one
+screen recording with it (the zoom halved whenever the second finger landed), and the next touch bug can be filmed
+the same way. Off unless asked for, and never in a build.
+
+**Settings is a bottom sheet on phones.** Below 640 px the gear opens a sheet from the bottom (Radix Dialog) with the
+menu's choices as 44 px rows, and Theme opens its list in place with a way back. Considered: keeping the dropdown and
+expanding Theme inside it. Why: the dropdown's Theme submenu opened beside the menu and ran off a phone's screen; the
+spec already called for a sheet, and a sheet gives thumb-sized rows. Tablets and desktops keep the dropdown.
+
+**Phone sheets drag down to close, and Export is one too.** Both phone sheets (Settings, Export) share one
+`BottomSheet` whose grab bar follows the finger: past a third of the sheet, or with a quick flick, it slides away;
+otherwise it springs back. On a phone, Export lists the video and audio formats and opens the editors on an inner
+page. Considered: a full-height Export sheet with everything on one page (the spec's first plan), and Radix's
+Dialog without drag. Why: iPhone users expect to swipe a sheet away, and the full Export menu is too long for one
+phone screen.
+
+**Editor exports write the standard frame rate.** A video stored at a rate a hair off a standard one (some encoders
+write 29.97 as 2997/100) goes to editors as that standard (30000/1001), within the 0.001 fps that already marks a
+rate as NTSC for drop-frame. Frame counts, positions and the app's own playback and media exports keep the exact
+rate. Considered: writing the file's rate as it is. Why: editors know only the standard rates. Final Cut rejects
+other frame durations, and Premiere's XML would call 2997/100 true 30 and slip cuts by up to 3 frames over 90
+seconds, while the two rates differ by 0.3 ms over the same clip.
+
+**Final Cut gets a named project format.** Final Cut accepts only its standard formats for a project, so its FCPXML
+names the format (`FFVideoFormat1080p2997`); a file of another size keeps its own format and the project gets a
+named 1080p one, which Final Cut scales the file into. Considered: the file's own unnamed format for both apps (Final
+Cut said "Encountered an unexpected value" on a 640x360 sequence), or named formats for Resolve too. Why: Resolve
+already imports the plain formats correctly, so only Final Cut changes.

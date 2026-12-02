@@ -57,7 +57,14 @@ describe("parseProbeOutput", () => {
         isVariableFrameRate: false,
       },
       startTimecode: null,
+      timeReference: null,
     });
+  });
+
+  it("reads a Broadcast Wave file's time reference", () => {
+    const tags = { time_reference: "172800000" };
+    const info = infoOf([audioStream], { tags });
+    expect(info.timeReference).toBe(172_800_000);
   });
 
   it("treats cover art as audio only", () => {
@@ -96,7 +103,7 @@ describe("parseProbeOutput", () => {
     expect(startTimecode).toEqual({ text: "01:00:00;00", dropFrame: true });
   });
 
-  it("reads start timecode from the container and normalises dots", () => {
+  it("reads start timecode from the container and normalizes dots", () => {
     const tags = { tags: { timecode: "10:00:00.12" } };
     expect(infoOf([audioStream], tags).startTimecode).toEqual({
       text: "10:00:00;12",

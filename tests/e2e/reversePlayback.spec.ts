@@ -3,7 +3,7 @@ import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
 import recordTapeMessages from "./recordTapeMessages";
 
-test("J plays backwards and K hands back where it stopped", async ({
+test("J plays backward and K hands back where it stopped", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
@@ -120,7 +120,7 @@ test("L again speeds up forward play, K goes back to 1×", async ({
   expect(await rate()).toBe(1);
 });
 
-test("the picture steps backwards with the tape", async ({ page }) => {
+test("the picture steps backward with the tape", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4", width: 1280 });
   await expect(page.getByRole("button", { name: /^Silence 1/ })).toBeVisible();
   await seekToMiddle(page);
@@ -213,5 +213,28 @@ test("J tapped quickly before the tape starts still speeds up", async ({
     return rates.at(-1);
   };
   await expect.poll(finalRate).toBe(-1.5);
+  await page.keyboard.press("k");
+});
+
+test("Shift+L and Shift+J shuttle at half speed", async ({ page }) => {
+  const readTapeMessages = await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const rate = () => {
+    return page.evaluate(() => {
+      return document.querySelector("video")?.playbackRate ?? 0;
+    });
+  };
+  await page.keyboard.press("Shift+L");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect.poll(rate).toBe(0.5);
+  await page.keyboard.press("Shift+J");
+  const reverseRates = async () => {
+    const messages = await readTapeMessages();
+    return messages.flatMap((message) => {
+      const isReverse = message.type === "play" && (message.rate ?? 0) < 0;
+      return isReverse ? [message.rate] : [];
+    });
+  };
+  await expect.poll(reverseRates).toEqual([-0.5]);
   await page.keyboard.press("k");
 });

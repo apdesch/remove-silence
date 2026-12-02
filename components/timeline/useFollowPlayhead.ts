@@ -96,7 +96,7 @@ const nextScroll = (element: HTMLDivElement, place: Place) => {
 };
 
 // A changed follow mode applies at once, even paused or after scrolling by
-// hand: switching to Fixed centres the playhead now, not on the next play.
+// hand: switching to Fixed centers the playhead now, not on the next play.
 const useApplyModeChange = (
   scrollRef: ScrollRef,
   mode: FollowMode,

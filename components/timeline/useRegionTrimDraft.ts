@@ -44,7 +44,7 @@ const createPreview = (
 // Trimming a silence: while a handle is dragged the regions are drawn with
 // the trim applied through the same clamp the commit uses, so the preview
 // never overlaps; release commits one undo step. The handle snaps to the
-// playhead; neighbours are hard stops.
+// playhead; neighbors are hard stops.
 const useRegionTrimDraft = (trim: RegionTrimDraft): RegionTrimState => {
   const { regions, totalFrames } = trim;
   const [draft, setDraft] = useState<TrimRequest | null>(null);

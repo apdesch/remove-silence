@@ -30,7 +30,7 @@ describe("resolveKeymap defaults", () => {
 });
 
 describe("resolveKeymap overrides", () => {
-  it("applies valid overrides in normalised form", () => {
+  it("applies valid overrides in normalized form", () => {
     const keymap = resolveKeymap({ toggleKeep: ["e"] }, "other");
     expect(keymap.toggleKeep).toEqual(["E"]);
   });

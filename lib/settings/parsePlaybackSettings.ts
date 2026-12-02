@@ -2,6 +2,7 @@ import { z } from "zod";
 import defaultPlaybackSettings, {
   type PlaybackSettings,
 } from "./defaultPlaybackSettings";
+import playbackSpeeds from "./playbackSpeeds";
 
 const defaults = defaultPlaybackSettings;
 const settingsSchema = z.object({
@@ -11,6 +12,17 @@ const settingsSchema = z.object({
   skipSilences: z.boolean().catch(defaults.skipSilences),
   loop: z.boolean().catch(defaults.loop),
   scrubAudio: z.boolean().catch(defaults.scrubAudio),
+  tapePitch: z.boolean().catch(defaults.tapePitch),
+  speed: z
+    .number()
+    .refine((speed) => playbackSpeeds.includes(speed))
+    .catch(defaults.speed),
+  volume: z.number().min(0).max(1).catch(defaults.volume),
+  volumeBeforeSilence: z
+    .number()
+    .gt(0)
+    .max(1)
+    .catch(defaults.volumeBeforeSilence),
 });
 
 const readJson = (stored: string) => {

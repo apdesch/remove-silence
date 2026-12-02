@@ -33,7 +33,7 @@ const moveEdge = (
 };
 
 // Moves one edge to a frame, clamped so it never crosses its own other
-// edge, a neighbouring region or the file's ends. Neighbours are never
+// edge, a neighboring region or the file's ends. Neighbors are never
 // changed: dragging into one stops at its edge.
 const trimRegion = (
   regions: readonly Region[],

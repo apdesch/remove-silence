@@ -4,46 +4,53 @@ import getZoomedScroll from "@/lib/timeline/getZoomedScroll";
 type ScrollRef = RefObject<HTMLDivElement | null>;
 type ZoomBy = (factor: number, anchorX: number) => void;
 
-type ZoomLevel = Readonly<{ zoom: number; maxZoom: number }>;
-type ZoomStep = Readonly<{ factor: number; anchorX: number }>;
+// The zoom and scroll the next paint will show. A pinch or wheel sends
+// several steps per frame; each must build on the last one, not on the
+// zoom React last drew, or the steps overwrite each other and the zoom
+// jumps back.
+type Latest = Readonly<{ zoom: number; scrollLeft: number | null }>;
+type ZoomStep = Readonly<{
+  factor: number;
+  anchorX: number;
+  maxZoom: number;
+}>;
 
-const computeZoom = (
+const planZoom = (
   element: HTMLDivElement,
-  level: ZoomLevel,
+  latest: Latest,
   step: ZoomStep,
-) => {
-  const { zoom, maxZoom } = level;
-  const { factor, anchorX } = step;
-  const next = Math.min(Math.max(zoom * factor, 1), maxZoom);
+): Latest => {
+  const zoom = Math.min(Math.max(latest.zoom * step.factor, 1), step.maxZoom);
   const change = {
-    scrollLeft: element.scrollLeft,
+    scrollLeft: latest.scrollLeft ?? element.scrollLeft,
     viewportWidth: element.clientWidth,
-    fromZoom: zoom,
-    toZoom: next,
-    anchorX,
+    fromZoom: latest.zoom,
+    toZoom: zoom,
+    anchorX: step.anchorX,
   };
-  return { next, scrollLeft: getZoomedScroll(change) };
+  return { zoom, scrollLeft: getZoomedScroll(change) };
 };
 
 // Changes the zoom and, once the wider content is laid out, scrolls so the
 // anchor point stays under the pointer.
 const useZoomLevel = (scrollRef: ScrollRef, maxZoom: number) => {
   const [zoom, setZoom] = useState(1);
-  const pendingScroll = useRef<number | null>(null);
+  const latest = useRef<Latest>({ zoom: 1, scrollLeft: null });
 
   useLayoutEffect(() => {
     const element = scrollRef.current;
-    if (!element || pendingScroll.current === null) return;
-    element.scrollLeft = pendingScroll.current;
-    pendingScroll.current = null;
+    const { scrollLeft } = latest.current;
+    if (!element || scrollLeft === null) return;
+    element.scrollLeft = scrollLeft;
+    latest.current = { zoom, scrollLeft: null };
   }, [zoom, scrollRef]);
 
   const zoomBy: ZoomBy = (factor, anchorX) => {
     const element = scrollRef.current;
     if (!element) return;
-    const zoomed = computeZoom(element, { zoom, maxZoom }, { factor, anchorX });
-    pendingScroll.current = zoomed.scrollLeft;
-    setZoom(zoomed.next);
+    const step = { factor, anchorX, maxZoom };
+    latest.current = planZoom(element, latest.current, step);
+    setZoom(latest.current.zoom);
   };
 
   return { zoom, zoomBy };

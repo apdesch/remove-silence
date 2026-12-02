@@ -1,15 +1,15 @@
 # Reverse playback and scrub audio
 
-How to play audio backwards, at shuttle speeds, and under a dragged playhead in a browser, with the position exact
+How to play audio backward, at shuttle speeds, and under a dragged playhead in a browser, with the position exact
 to the sample. The first part is general and can be read on its own; the last part maps it onto this app.
 
 *Status: approved, with WebCodecs reverse video built now and stepping as its fallback.*
 
 ## 1. Why the media element can't do it
 
-`<video>` and `<audio>` play forwards. `playbackRate` below zero is honoured only by Safari; Chrome and Firefox ignore
+`<video>` and `<audio>` play forward. `playbackRate` below zero is honored only by Safari; Chrome and Firefox ignore
 it or throw. Above 4× Chrome mutes the sound. Scrubbing by setting `currentTime` on every pointer move gives a
-stutter of tiny restarts, each with a click, and never runs backwards.
+stutter of tiny restarts, each with a click, and never runs backward.
 
 So the element keeps doing what it's good at, forward playback at 1×, and everything else (reverse, fast shuttle,
 scrubbing) is rendered by our own code in the Web Audio API, from decoded samples we control.
@@ -52,9 +52,9 @@ for (let i = 0; i < output.length; i += 1) {
 }
 ```
 
-- **Linear interpolation** between neighbouring samples keeps fractional rates smooth. It slightly dulls very high
+- **Linear interpolation** between neighboring samples keeps fractional rates smooth. It slightly dulls very high
   frequencies; a 4-point Hermite curve is the upgrade if anyone hears it. Speech sounds clean with linear.
-- **Reverse is just a negative rate.** The same loop walks backwards, so reversed audio is the real samples in
+- **Reverse is just a negative rate.** The same loop walks backward, so reversed audio is the real samples in
   reverse order, not a trick.
 - **A missing chunk plays silence** and the tape reports "starved", so the loader fetches faster; it never blocks the
   audio thread.
@@ -81,8 +81,8 @@ Resolve scrubbing speech):
   every snippet is ordinary-pitch audio; only J and L change speed.
 - **Snippets of about 200 ms, back to back.** While the pointer moves, a snippet plays from the playhead; when it
   ends, the next one starts from wherever the playhead is now. Short enough to follow the hand, long enough to
-  hear words (one 40 ms frame is too short to recognise).
-- **In the drag's direction.** Dragging backwards plays each snippet reversed, like a short burst of J.
+  hear words (one 40 ms frame is too short to recognize).
+- **In the drag's direction.** Dragging backward plays each snippet reversed, like a short burst of J.
 - **Silence when the hand pauses.** The current snippet finishes, then nothing plays until the pointer moves again.
 - **Clean joins.** Between snippets the tape fades out over 5 ms, jumps, and fades back in, so cuts don't click.
 - **The playhead and picture follow the pointer itself**; the snippets are audio only, on a tape of their own.
@@ -94,8 +94,8 @@ The snippet length is one constant (`snippetMilliseconds`) so it can be tuned by
 | Input | Who plays | Rate |
 |---|---|---|
 | Space, L once | `<video>` | 1× |
-| L again (each press) | `<video>` (`playbackRate`; `preservesPitch = false`, so it sounds like fast tape) | 1.25×, 1.5×, 2×, 3×, 4× |
-| J once, then again | tape | −1×, then −1.25×, −1.5×, −2×, −3×, −4× |
+| L again (each press) | `<video>` (`playbackRate`, pitch kept by the browser; with Tape-style pitch, `preservesPitch = false`) | 1.25×, 1.5×, 1.75×, 2×, 3×, 4× |
+| J once, then again | tape | −1×, then −1.25×, −1.5×, −1.75×, −2×, −3×, −4×; faster than 1× at normal pitch through grains (§13), or raised like tape with Tape-style pitch |
 | Dragging the playhead or ruler (Scrub audio on) | a second tape | ±1× snippets (§5) |
 | K, or releasing the drag | stops; the position is kept | 0 |
 
@@ -106,8 +106,8 @@ timecode never jumps by a frame at a handover.
 
 ## 7. Reverse video
 
-The tape plays the sound; the picture has to follow. A media element can only seek, and seeking backwards in
-long-GOP video (most phone and camera H.264) decodes from the last keyframe every time, so stepping it backwards is
+The tape plays the sound; the picture has to follow. A media element can only seek, and seeking backward in
+long-GOP video (most phone and camera H.264) decodes from the last keyframe every time, so stepping it backward is
 choppy. **WebCodecs** decodes frames ourselves, so reverse is smooth at any speed. Where WebCodecs can't be used, the
 app falls back to stepping the element.
 
@@ -117,7 +117,7 @@ app falls back to stepping the element.
 flowchart LR
   Index["Packet index<br/>(server, ffprobe)"] --> Plan["Plan a run<br/>keyframe … current frame"]
   Plan -->|one byte-range fetch| Bytes["Encoded packets<br/>from the original file"]
-  Bytes --> Decoder["VideoDecoder<br/>decodes forwards"]
+  Bytes --> Decoder["VideoDecoder<br/>decodes forward"]
   Decoder -->|scaled to the stage, then closed| Bitmaps["ImageBitmaps<br/>held for the run"]
   Bitmaps -->|drawn newest first| Canvas["Canvas over the video"]
 ```
@@ -131,7 +131,7 @@ flowchart LR
   for two hours at 30 fps, sent once per file.
 - **A run** is the packets from the keyframe at or before the current frame up to the current frame. They usually sit
   close together in the file, so one range request fetches them (audio packets in between are skipped when slicing).
-- **Decode forwards, show backwards.** `VideoDecoder` decodes the run in order. Each `VideoFrame` is drawn at stage
+- **Decode forward, show backward.** `VideoDecoder` decodes the run in order. Each `VideoFrame` is drawn at stage
   size into an `ImageBitmap` and closed at once, because a full-size frame holds several MB of decoder memory. The
   bitmaps are shown newest first, at the frame the playback clock gives.
 - **Ahead of time.** While one run plays, the previous run (the GOP before it) is fetched and decoded, so playback
@@ -169,7 +169,7 @@ timecode, the playheads, the silence stepper and Skip silences all read the cloc
 ## 9. Skip silences and cut sequences in reverse
 
 The tape respects what playback plays (§11a of `TIMELINE.md`), checked each time the tape clock moves
-(`findReverseAction`, `useReverseJumps`): playing backwards into removed material jumps to the last frame of the
+(`findReverseAction`, `useReverseJumps`): playing backward into removed material jumps to the last frame of the
 previous kept range (the worklet fades out and back in), mirroring the forward rule; with gaps left it mutes outside
 the clips instead; reaching the start stops (or, with Loop, jumps to the last range's end).
 
@@ -188,7 +188,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 - The run planner (which packets and which byte range for a frame, the bitmap limit and the every-*n*th rule) and
   the index reader (typed arrays from ffprobe's output) are pure and unit-tested; the server test checks the index of
   the fixture against its known frame count and keyframes.
-- **Browser tests** check behaviour you can see: J makes the timecode count down, L returns to forward, K stops; a
+- **Browser tests** check behavior you can see: J makes the timecode count down, L returns to forward, K stops; a
   drag moves the position and leaves it on a whole frame; reverse into a removed silence jumps over it;
   reverse video draws on the canvas with WebCodecs, and with `VideoDecoder` removed from the page the same test passes
   on the stepping fallback.
@@ -198,7 +198,7 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Piece | Where |
 |---|---|
 | Scrub audio: decoded once on first request (raw 48 kHz 16-bit stereo, `scrub.pcm`), cached next to the upload; byte-range route `GET /api/media/:id/scrub` | `lib/server/decodeScrubAudio.ts`, `app/api/media/[id]/scrub/route.ts` |
-| Pure tape maths: `readSample`, `smoothRate`, `planChunks`, sample/frame mapping; the reverse jump rule beside the forward one | `lib/tape/*`, `lib/timeline/findReverseJump.ts` |
+| Pure tape math: `readSample`, `smoothRate`, `planChunks`, sample/frame mapping; the reverse jump rule beside the forward one | `lib/tape/*`, `lib/timeline/findReverseJump.ts` |
 | The worklet, wrapping the pure tape (`handleTapeMessage`, `advanceTape`); bundled by `pnpm worklet` (rolldown) into `public/worklets/tape.js`, since Turbopack doesn't compile worklets and the security policy blocks blob scripts | `workers/tape.worklet.ts`, `scripts/buildWorklet.ts` |
 | Audio graph, chunk loader, handover (fades are in the worklet) | `components/player/tape/*` (`createTape`, `createChunkLoader`, `useReversePlayback`) |
 | Playback clock: the tape clock, read by `useCurrentTime` through a context while the tape plays | `components/player/tape/createTapeClock.ts`, `TapeClockContext.ts` |
@@ -211,8 +211,8 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 
 **Build order**, one reviewed commit each:
 1. The scrub audio and its byte-range route (with exact-sample tests).
-2. `lib/tape` pure maths and its tests.
-3. The worklet and `useTape`: J plays genuinely backwards, K stops; offline render test.
+2. `lib/tape` pure math and its tests.
+3. The worklet and `useTape`: J plays genuinely backward, K stops; offline render test.
 4. The playback clock, so timecode and playheads follow the tape.
 5. Shuttle speeds (J/L repeated) and reverse video by stepping (the fallback, first, so reverse always works).
 6. The video packet index and its route (with tests against the fixture's frames and keyframes).
@@ -226,10 +226,20 @@ Built so far: steps 1–10.
 
 ## 12. Decisions for you
 
-1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with pitch not preserved, so it sounds like fast tape,
-   as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
+1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with its pitch kept by the browser, like a
+   video player; Tape-style pitch (Settings, off) turns that off so it sounds like fast tape, as in most NLEs. The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
 3. **The scrub audio is decoded on first use**, not at upload, so uploads stay as fast as now. The first J or drag on a
    long video waits a few seconds while it's decoded (with a short "Preparing audio…" status).
+
+## 13. Normal pitch at speed (grains)
+
+Faster than 1×, the tape keeps the pitch by overlap-adding grains instead of reading the source faster. A grain is
+2,048 output samples; a new one starts every 1,024 (half a grain), so two always overlap. Each grain reads the
+source at 1× in the playing direction, starting where the tape's position has reached at the faster rate, and is
+shaped by a Hann window, $w(x) = \tfrac{1}{2} - \tfrac{1}{2}\cos 2\pi x$; at half-grain overlap the two windows add
+up to exactly 1, so the level stays even. The tape's position (and so the clock, the playhead and the handover) still
+moves at the full rate. At exactly 1× the tape reads directly, so handovers stay sample-exact. Tape-style pitch
+(Settings, off by default) reads the source faster instead, as before.

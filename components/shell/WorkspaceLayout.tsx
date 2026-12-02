@@ -14,7 +14,7 @@ type SectionProps = {
   children: ReactNode;
 };
 
-const sectionClassName = "flex min-w-0 items-center justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground";
+const sectionClassName = "flex min-w-0 items-center-safe justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground max-sm:p-3";
 // The app fills the window and never scrolls as a page, at every size: the
 // timeline keeps its height, the viewer takes the rest, and a panel that
 // needs more room scrolls inside itself.
@@ -25,7 +25,10 @@ const columnClassName = "lg:grid-cols-[minmax(0,1fr)_320px]";
 // whole viewer on phones), so the viewer keeps its size and the timeline
 // stays in view. It's moved off and made invisible rather than removed, so
 // it can animate both ways.
-const drawerClassName = "absolute inset-y-0 right-0 z-20 min-h-0 w-80 overflow-y-auto shadow-lg transition-[translate,visibility] duration-200 ease-out max-lg:items-start max-sm:w-full motion-reduce:transition-none lg:static lg:w-auto lg:translate-x-0 lg:shadow-none lg:transition-none";
+const drawerClassName = "absolute inset-y-0 right-0 z-20 min-h-0 w-80 shadow-lg transition-[translate,visibility] duration-200 ease-out max-sm:w-full motion-reduce:transition-none lg:static lg:w-auto lg:translate-x-0 lg:shadow-none lg:transition-none";
+// The panel scrolls inside its padding, never at its border, so text is
+// never seen cut off by a visible edge.
+const scrollAreaClassName = "flex min-h-0 w-full items-center-safe justify-center self-stretch overflow-y-auto max-lg:items-start";
 const visibilityClassNames = {
   default: "max-lg:invisible max-lg:translate-x-full",
   open: "translate-x-0",
@@ -60,7 +63,7 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
           {video}
         </Section>
         <Section label="Detection" className={detectionClassName}>
-          {detection}
+          <div className={scrollAreaClassName}>{detection}</div>
         </Section>
       </div>
       <Section label="Timeline" className="min-h-48">

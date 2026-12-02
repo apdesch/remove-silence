@@ -71,5 +71,4 @@ const makePlaybackCopy = async (job: CopyJob) => {
   return keep(workingPath, job.outputPath);
 };
 
-export type { CopyJob };
 export default makePlaybackCopy;

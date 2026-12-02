@@ -14,13 +14,13 @@ Every UI change must follow this spec. To change the spec, edit this file first,
 
 ## 2. Color
 
-- **No purple or indigo accents.** The Default theme uses green on grey. Ported themes (§3) use their own palettes, but their
+- **No purple or indigo accents.** The Default theme uses green on gray. Ported themes (§3) use their own palettes, but their
   accent is always taken from the palette's green, blue, teal or orange, never its purple.
-- Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure grey, no blue tint) in dark mode.
+- Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure gray, no blue tint) in dark mode.
 - All colors are CSS variables (shadcn tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
   `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
   `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--kept-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
-- Silence must differ from speech in **lightness and pattern**, not hue alone (colour-blind safe):
+- Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
   speech bars are saturated or dark, silent bars are pale, and the silence region has a tinted fill plus solid edges.
   A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
 - Contrast: body text ≥ 4.5:1, large text and UI glyphs ≥ 3:1, checked in both themes. White text only on accents that pass
@@ -48,7 +48,8 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
 2. **Theme**: one of 10 palette families, each with a light and a dark variant:
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
-3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on).
+   In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:
@@ -59,30 +60,39 @@ Rules:
 - No flash on load: a tiny inline script (CSP-hashed) in `<head>` sets `data-theme` and `.dark` before first paint.
 - Every token set must pass the §2 contrast rules. A unit test computes WCAG ratios for each theme × variant
   (text/background, muted/background, accentOn/accent, silence edge/track), and the build fails if one doesn't pass. Where
-  a theme's native colour fails, we use the nearest darker or lighter shade from the same palette.
-- Video stage stays black in every theme. An audio-only file uses the theme's muted surface instead, with its waveform in theme colours.
+  a theme's native color fails, we use the nearest darker or lighter shade from the same palette.
+- Video stage stays black in every theme. An audio-only file uses the theme's muted surface instead, with its waveform in theme colors.
 - Exact values: see the "Settings menu + theme gallery" board on the design canvas (source of truth until `themes.ts` exists).
 
 ## 4. Typography
 
-- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 px. Weights 400, 500 and 600 only.
+- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 / 16 px. Weights 400, 500 and 600 only.
 - Timecode and numeric inputs: **JetBrains Mono**, tabular. Main TC is 20–24 px semibold (18 px on mobile).
-- Section headings: 14 px semibold. Helper text under each slider: 12 px muted.
+- Hierarchy, three levels, each clearly different from the next:
+  - **Titles** of panels and dialogs (Detection, Keyboard shortcuts): 16 px semibold.
+  - **Section headings** inside menus and lists (Appearance, Follow while playing, Export video, File, Playback):
+    12 px semibold, uppercase, slightly tracked, muted, 8 px above and 4 px below, aligned with the row text.
+  - **Rows and labels:** 14 px regular. Helper text under a row or slider: 12 px muted.
 
 ## 5. Spacing and shape
 
 - 4 px grid. Panel padding 16–20 px (12 px on mobile). Gaps between controls 8 / 12 / 16 px.
 - Radius: 6 px for inputs and small buttons, 8–10 px for buttons and cards, 12 px for app frames, 16 px for top corners of mobile sheets.
 - Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
+- Nothing shifts unless the person expects it (opening a panel or a list): a value that changes length goes after
+  fixed parts, never before them, and controls keep their place whatever they show.
+- A panel that scrolls does so inside its padding: the scroll area is inset from the border on every side, so
+  text is never seen cut off by a visible edge.
+- Timeline regions and clips have square corners and 1 px edges; only the selected one gets the 2 px outline.
 
 ## 6. Icons
 
 - **lucide-react** (the default with shadcn), 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
 - Icon-only buttons always have `aria-label` and a tooltip on desktop.
-- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, StepBack/StepForward (one frame), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
+- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
   Check (keep), Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
 
-## 7. Responsive behaviour (mandatory)
+## 7. Responsive behavior (mandatory)
 
 | Breakpoint | Layout |
 |---|---|
@@ -102,14 +112,20 @@ Rules:
 - **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
 - Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom.
   Two-finger pan scrolls. Long-press opens a region context menu (Keep / Delete).
-- Mobile shows the same features. Export opens as a full-height sheet instead of a dropdown.
+- Mobile shows the same features. Export opens as a bottom sheet instead of a dropdown: `Export video` and `Export
+  audio` with their hints, then `Export to editor ›`, which opens the editors (and an audio file's frame rate) in
+  place, since the whole menu is too long for one screen. Choosing a format closes the sheet and starts it.
 - On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
-  overflow menu, and the Settings menu opens as a bottom sheet.
+  overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
+  screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc
+  or a tap on the dimmed page closes it, and so does dragging the grab bar down, as on iOS: past a third of the
+  sheet or with a quick flick it slides away, otherwise it springs back. Opening it puts focus on the sheet itself,
+  so no focus ring lights up on touch.
 
 ## 8. Components (shadcn primitives)
 
 `Button` (default / outline / ghost), `Slider` + number `Input` pairs, `Checkbox`, `DropdownMenu` (export and settings on desktop,
-settings uses `DropdownMenuRadioGroup` for Theme and a segmented control for Appearance),
+settings uses a submenu of radio items for Theme and a segmented control for Appearance),
 `Sheet` (settings and export on tablet/mobile), `Tooltip`, `Sonner` toasts (export done or failed),
 `Progress` (upload, analysis, export). Only the components we use are added.
 
@@ -138,28 +154,51 @@ One scale for every toolbar, so controls line up and nothing touches:
 - **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. A text toggle (`Skip silences`) is the
   same height as an icon button, with 12 px side padding.
 - **Text:** control labels are 14 px (`text-sm`), toggle labels `font-medium`; counts use tabular numbers.
-- **Spacing:** 4 px between controls in a group, 12 px between groups (8 px on phones) with a 1 px divider.
+- **Spacing:** 8 px between every control in a toolbar (transport, timeline toolbar, header), the same as the
+  Detection panel's controls; a 1 px divider between groups keeps 8 px on each side. The header's icons close up
+  to 4 px on phones, where the file name needs the room.
 - **Groups with a border** (the silence stepper) use small icon buttons (28 px, 40 px on touch) inset 1 px inside the
   border, so a hover or focus background never touches the edge.
-- **Pressed toggles** fill with the primary colour and its foreground; so do show/hide buttons while their panel shows
+- **Menu rows** (Settings, Export, More and their submenus): 32 px tall (44 px on touch), 8 px side padding,
+  6 px radius, inside the menu's 4 px inset, so every hover background has the same width and shape. A row with a
+  helper line grows to fit. Grouped controls inside a menu (the Appearance segments) line up with the rows' hover
+  background and keep 4 px from the next row, so two highlights never touch.
+- **Pressed toggles** fill with the primary color and its foreground; so do show/hide buttons while their panel shows
   (the Detection settings button).
 
 ### Transport and silence stepper
-- Transport: Back one frame · Play/Pause · Forward one frame · **Loop** (a toggle, off by default and remembered: at
-  the end, playback starts again from the top instead of stopping) · a visible **Skip silences** toggle (off by
-  default, remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence
-  stepper, then the timecode. Go to start and end are Home and End on the keyboard, not buttons.
+- Transport, in groups split by dividers: Play/Pause · **Loop** (a toggle, off by default and remembered: at the end,
+  playback starts again from the top instead of stopping) | a visible **Skip silences** toggle (off by default,
+  remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence stepper |
+  **Speed** · **Volume**, then the timecode on the right. No frame-step buttons: on a phone ‹ › read as "next
+  silence", and ←/→ step frames. Go to start and end are Home and End on the keyboard, not buttons.
+- **Speed:** a bordered text button showing the speed (`1×`), filled while its menu is open. The menu, headed
+  `Playback speed`, offers 0.5×, 0.75×, 1× (`Normal`), 1.25×, 1.5×, 1.75× and 2×. Forward playback keeps its pitch.
+  Remembered per browser. J and L start from the chosen speed and step up the shuttle ladder from there.
+- **Volume** (playback only; exports never change): a 96 px slider after Speed on screens with a mouse, remembered per
+  browser. On touch screens a speaker button opens the slider in a popover; it never mutes. Hidden on phones, which
+  have volume buttons and no room in the row, and on iPhone and iPad Safari, which ignore a media element's volume.
+  Applies to the video element and the tape (scrub and reverse).
+- **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track`, also
+  the M key). Muted, it crosses out and fills with the primary color like every pressed toggle; with the volume
+  slider at 0 it does the same, and a press brings back the level the drag to 0 started from (25% if it was at 25%),
+  remembered with the volume, instead of muting; the touch-screen volume speaker crosses out at 0 too; the name
+  stays the same and its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a
+  reload never starts silent without a reason on screen.
+- Below `lg` the stepper shows `‹ 1/2 ›` so the row and the timecode fit on a tablet. On phones the transport takes
+  two rows: Play · Loop · Speed · timecode, then Skip silences · stepper.
 - Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
   marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
   The number is the silence under the playhead, otherwise the next one ahead.
 - It appears once detection has found silences and is hidden before that, never shown disabled. Each arrow disables
-  only past the first or last silence. On phones it shortens to `‹ 2/3 ›`.
+  only past the first or last silence. Below `lg` it shortens to `‹ 2/3 ›`.
 
 ### Timecode
 Timecode never drifts: lengths and positions come from exact counts (decoded samples for audio, the video track's
 frames for video), never from a container's duration or the browser's estimate. The same file always shows the same
 timecode, and it matches what an NLE sees on import.
-Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turns it into an input so you can jump to a typed TC.
+Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. An audio-only file has no frames, so it shows a DAW-style clock
+instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC.
 
 ### Timeline
 - Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
@@ -167,27 +206,30 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
   on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
-  when dragging backwards, as in DaVinci Resolve; audio plays only while you drag, never on hover.
+  when dragging backward, as in DaVinci Resolve; audio plays only while you drag, never on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
   or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout: below `lg` (and
   on touch screens) the toolbar's first row shows the track label, or the selection bar in its place, at one fixed
   height, with the controls on the row below; from `lg` with a mouse it all fits on one row.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
-  timeline under it; **Fixed playhead** keeps it centred from the start; **Off** never scrolls. Scrolling by hand
+  timeline under it; **Fixed playhead** keeps it centered from the start; **Off** never scrolls. Scrolling by hand
   during playback pauses following until the next play.
 - **Hover playhead** (off by default): a thin second line that follows the mouse with its timecode, visual only.
   Never on touch.
-- **Snapping** (on by default; a magnet toggle beside zoom, filled with the primary colour while on, like every
+- **Snapping** (on by default; a magnet toggle beside zoom, filled with the primary color while on, like every
   pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
   ignores snapping for that drag.
 - Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
-- Trimming never overlaps: an edge stops at the neighbouring region's (or clip's) edge and at the file's ends.
+- Trimming never overlaps: an edge stops at the neighboring region's (or clip's) edge and at the file's ends.
 - Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
-  noise burst detection missed.
+  noise burst detection missed. It joins the silences marked remove on either side into one region.
 - Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
   badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
-- Ripple delete sits with a **Leave gaps** toggle (off by default). Copy: `Ripple delete` / `Leave gaps`, with the
-  hint `Media files are always rippled.` when a media export is chosen.
+  Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
+- Ripple delete sits with a **Leave gaps** toggle (off by default): an icon button (lucide `UnfoldHorizontal`,
+  arrows opening a gap) that fills when pressed, like Snap. Copy: `Ripple delete` / `Leave gaps`. Media
+  exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length
+  and only the audio in the removed parts is muted.
 - Keyboard: see §11.
 
 ### Empty, loading and error states
@@ -201,6 +243,11 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. Clicking the main TC turn
 
 Real buttons and labels, visible focus rings (`--ring`), `aria-live` for stats changes, reduced-motion respected,
 every control reachable by keyboard, and region overlays announced as "Silence 5, 01:05:30:12 to 01:05:44:20, will be removed".
+Sliders show the same `--ring` as every other control, drawn inside their edges so a panel's scroll area never clips
+it. A control's spoken name contains its visible text, so voice control can say what's on screen: a shortcut cell
+showing the key caps `Ctrl` `O` is named `Open file: Ctrl O`. The main screens (empty, a file open with a
+selection, the Export and Settings menus, the shortcut editor, light and dark, and the phone layout) pass an axe
+audit in the e2e suite (`accessibility.spec.ts`).
 
 ## 10. Copy
 
@@ -209,12 +256,50 @@ Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", 
 **Proxy progress.** Shown when ffmpeg can read a file but this browser can't play it. The proxy is made
 automatically, with no prompt to confirm. "Proxy" is the word editors already use; the line explains it for
 everyone else.
-- In the stage, while it runs, in the upload notice's style: the title `Making a playback copy`, the progress bar with
-  its percent, one short line `This browser can't play ProRes 422 HQ video.` and `Cancel`.
-- The timeline, waveform and detection are usable while it runs; only the picture waits. When done the video
-  appears in place; no success toast.
-- If cancelled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
+- In the stage, while it runs, in the upload notice's style: the title `Making a playback copy…`, the progress bar
+  with its percent, one short line `This browser can't play ProRes 422 HQ video.` and `Cancel`.
+- **Steps.** When a copy will follow, the upload and the copy count as two steps: `1/2 Uploading interview.mov…`,
+  then `2/2 Making a playback copy…`, the number in a lighter weight. The stepped upload notice has a line under its
+  bar, `This browser can't play this video, so a playback copy follows.`, matching the copy notice's line, so the
+  bar doesn't move between the steps. One progress bar runs across both: the upload
+  fills its first half and the copy its second, with no break between them, and the percent counts the whole load. The viewer keeps the upload notice's look, the panel's color with the dashed edge, until the video is
+  ready; only then does it turn black. Whether a copy will follow is guessed before
+  the upload starts by opening the picked file in a hidden video element (only its header is read, from this
+  computer). Audio files and video the browser plays show plain `Uploading interview.mov…`. The server's check after
+  the upload still decides; if it makes a copy after a plain upload, the copy shows without a number, so the count
+  is never wrong.
+- While it runs, the upload's screen stays as it was, with the notice in the same place; the header, transport,
+  timeline and detection open all at once when the copy is done, with no success toast. If it fails or is canceled,
+  the workspace opens and the viewer offers `Try again`. Once open, the workspace stays open: a new copy after
+  `Try again` shows its progress in the viewer, and every edit stays.
+- If canceled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
   `Try again`. Detection and export still work.
+
+**Export menu.** Three groups of plain buttons, named for what people know, never for file types:
+- `Export video`: `Same as source` (`Same format as your file.`), `MP4` (`Smaller file that plays almost anywhere.`),
+  `QuickTime` (`Larger file for editing. Opens in every major editor.`).
+- `Export audio`: `WAV` (`Uncompressed audio.`), `MP3` (`Plays almost anywhere.`), `Ogg` (`Smaller audio file.`).
+- `Export to editor`: `Adobe Premiere Pro`, `DaVinci Resolve`, `Final Cut Pro`, `Avid Media Composer`,
+  `OpenTimelineIO`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
+  it. Each editor gets the format it imports best.
+- **Split button.** Before any export the header has one `Export` button that opens the menu. After one, it becomes
+  a split button: the main part says what it repeats (`Export MP4`, `Export to Resolve`) and runs it again; the arrow
+  (`More export options`) opens the menu. The choice is remembered per browser. The main part is wide enough for the
+  longest label, so changing formats never moves the header's other buttons. Phones keep the one icon button. Ctrl+E
+  (⌘E on a Mac) opens the menu.
+- **Nothing left, nothing to export.** When every part of the file is marked as silence (the Detection panel says
+  `Removes everything: nothing would be left`), the Export button is disabled, both parts of the split button
+  included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`. The same happens before a
+  cut when no silence is marked remove (none found, or every one kept), since the export would be the file
+  unchanged; hovering it says `No silence to remove`.
+- Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
+  editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
+  kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
+  otherwise it starts at zero. Video files keep their own rate, with no choice.
+- **Every export removes the silences.** Playback already skips them, so an export made without pressing Cut
+  applies the regions marked remove anyway: cut out, or muted in place with Leave gaps on. After a Cut, the export
+  is exactly the cut sequence, trims and deleted clips included. Only a file with nothing marked remove exports
+  whole.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy
@@ -225,7 +310,11 @@ it appears before any upload.
 ## 11. Keyboard shortcuts
 
 On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
-(Esc leaves the input). The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
+(Esc leaves the input). **A bound key always wins over the focused control**, as in Resolve: Space plays and pauses
+even when a button has focus, and a user who binds Enter or Tab gets that action instead of a button press or focus
+moving. A key bound to nothing keeps its browser behavior, so with the defaults Enter presses buttons and Tab moves
+focus. Three places keep their own keys: text fields, sliders (their arrows, Home, End, Page Up/Down, since the
+defaults bind the arrows) and open menus or dialogs. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
 reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
 
 | Area | Key | Action |
@@ -233,13 +322,15 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | File | Ctrl+O | Open file |
 | | Ctrl+E | Open the export menu |
 | Playback | Space | Play / pause |
-| | J / K / L | Shuttle reverse / stop / forward (each press again speeds up: 1.25×, 1.5×, 2×, 3×, 4×, as in Resolve). Reverse plays the audio genuinely backwards |
+| | J / K / L | Shuttle reverse / stop / forward (each press again speeds up in quarters to 2×, then 3× and 4×: 1.25×, 1.5×, 1.75×, 2×, 3×, 4×, at normal pitch like a video player; Tape-style pitch in Settings makes faster speeds raise the pitch instead). Reverse plays the audio genuinely backward |
+| | Shift+J / Shift+L | Slow shuttle reverse / forward at 0.5× |
+| | M | Mute / unmute playback |
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
 | | ↑ / ↓ | Jump to previous / next silence |
 | | S | Toggle "Skip silences" |
-| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in, not reassignable) |
+| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in; a shortcut bound to Tab wins) |
 | | Esc | Clear selection (built in, not reassignable) |
 | | T | Toggle selected region: remove ↔ keep |
 | | Delete / Backspace | Delete the selected region's marker (that audio stays) |
@@ -253,8 +344,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Shift+Z | Zoom to fit the whole clip |
 | Help | ? | Open the shortcut editor |
 
-Live now: everything above except Ctrl+E (with the export menu)
-(with the shortcut editor), which arrive with their features.
+Live now: everything above.
 
 ## 12. Shortcut editor
 
@@ -280,9 +370,9 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 - While the editor is open, all global shortcuts are suspended, so pressing a key never triggers an action behind the dialog.
 
 **Rules**
-- **Reserved, never assignable**: modifier-only presses, Tab / Shift+Tab (focus navigation), Esc, and combos the browser
+- **Reserved, never assignable**: modifier-only presses, Esc, and combos the browser
   doesn't let pages override (Ctrl+W, Ctrl+T, Ctrl+N, Ctrl+Shift+T/N/W, Ctrl+Tab, F11). Ctrl+R, Ctrl+L, Ctrl+P and F5 are allowed but warn first.
-- **Normalised format**: `Ctrl+Alt+Shift+Meta+Key`, in that fixed order. Letters and digits use the typed character (layout aware).
+- **Normalized format**: `Ctrl+Alt+Shift+Meta+Key`, in that fixed order. Letters and digits use the typed character (layout aware).
   Punctuation and named keys use the physical `KeyboardEvent.code` (for example `BracketLeft`), so Shift+[ works on every
   layout. Labels are shown with OS-appropriate names and arrow glyphs.
 - **Storage**: only the differences from the defaults are saved (localStorage, versioned key). On load they're validated
@@ -305,8 +395,8 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Situation | What the user sees |
 |---|---|
 | No media loaded | Drop zone: "Please add a media file", a "Choose file" button, accepted formats |
-| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colours (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
-| Media still loading / analysing | Progress bar with the current step; controls disabled, not hidden |
+| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
+| Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |
 | ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command |

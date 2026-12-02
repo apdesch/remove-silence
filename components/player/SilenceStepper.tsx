@@ -47,10 +47,10 @@ const SilenceStepper: FC<SilenceStepperProps> = ({
       >
         <ChevronLeft className="size-4" />
       </IconButton>
-      <span className="px-2 max-sm:hidden">
+      <span className="px-2 max-lg:hidden">
         Silence {number} of {silences.length}
       </span>
-      <span className="px-1.5 sm:hidden">
+      <span className="px-1.5 lg:hidden">
         {number}/{silences.length}
       </span>
       <IconButton

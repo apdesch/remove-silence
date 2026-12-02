@@ -12,6 +12,8 @@ import ShortcutRow from "./ShortcutRow";
 import type { KeymapStore } from "./useKeymap";
 import type { Recording } from "./useRecording";
 
+const headingClassName = "px-1 pt-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+
 type ShortcutSectionsProps = {
   sections: readonly ShortcutSection[];
   store: KeymapStore;
@@ -56,7 +58,7 @@ const ShortcutSections: FC<ShortcutSectionsProps> = ({
   };
   return sections.map((section) => (
     <section key={section.group} aria-label={section.group}>
-      <h3 className="pt-3 pb-1 text-xs font-medium text-muted-foreground">
+      <h3 className={headingClassName}>
         {section.group}
       </h3>
       <ul>

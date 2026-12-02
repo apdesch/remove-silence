@@ -4,7 +4,7 @@
 
 - `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the code.
 - Keep `docs/SYSTEM_DESIGN.md` and `docs/TIMELINE.md` current: any change to a flow, route, pipeline step, formula or
-  timeline behaviour updates its diagram or section in the same commit.
+  timeline behavior updates its diagram or section in the same commit.
 - Record every notable decision (product, architecture, tooling or code rules) in `docs/DECISIONS.md`: what we
   chose, what we considered, and why. Brief entries, newest last.
 - Code style (PLAN.md §3, mostly enforced by ESLint). The goal: code that reads as if the user wrote it.
@@ -58,7 +58,7 @@
 - **Spend the user's usage carefully** (Claude Pro, 5-hour limits). Run only the affected tests while working and the
   full `pnpm verify` once before the day's review. Keep command output to the lines that matter, don't re-read files
   already in context, keep messages short, and put nice-to-haves in the backlog instead of building them on the spot.
-- Performance: no needless re-renders; memoise derived data; keep hot paths lean.
+- Performance: no needless re-renders; memoize derived data; keep hot paths lean.
 - Fail gracefully (DESIGN_SPEC.md §13): never show `NaN`, `undefined`, `Infinity` or raw error strings; every view has a
   default state.
 - No unused code or dependencies (`pnpm knip`). Add a dependency only in the commit that first uses it. Pin exact versions.
@@ -66,11 +66,11 @@
   fails on any build warning. Never bypass them with `--no-verify`. Still run `pnpm verify` before proposing commits. **Never commit without showing the user the diff and getting approval.**
 - Small, easy-to-review commits: one concern each, aiming for under ~10 files and ~300 hand-written lines. Split
   milestones into several commits. Generated files (lockfile) are called out so they can be skimmed.
-- Never mix unrelated changes. A stray typo fix or a one-token colour tweak is its own commit. Related work belongs together
+- Never mix unrelated changes. A stray typo fix or a one-token color tweak is its own commit. Related work belongs together
   ("add theme menu + toggle that applies it + its unit tests" is one commit; "add theme menu, fix typo" is two).
-- A commit is one completed feature, bug fix or optimisation. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
+- A commit is one completed feature, bug fix or optimization. Real timestamps. Work follows `docs/ROADMAP.md`: one branch
   per day (`sprint<N>/<day>-<topic>`). Commit as you go: show each small commit's diff, get approval, commit, then
   start the next. Never let a day's work pile up into one big review. The branch is merged into `main` with `--no-ff`
   at the end of the day.
   After each merge, run `pnpm clean:temp` to remove test leftovers from the temp folder.
-- Server binds to 127.0.0.1 only. Never pass user input to a shell; spawn ffmpeg with an args array.
+- Server binds to 127.0.0.1 only (except the opt-in `pnpm dev:lan`, PLAN §6, which needs the user's go-ahead to run). Never pass user input to a shell; spawn ffmpeg with an args array.

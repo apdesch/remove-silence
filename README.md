@@ -10,11 +10,41 @@ ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve
 - Roadmap (sprints and daily commits): [docs/ROADMAP.md](docs/ROADMAP.md)
 - Decision log: [docs/DECISIONS.md](docs/DECISIONS.md)
 
+## Notable features
+
+| Area | Feature |
+|---|---|
+| Privacy | Runs entirely on your computer: the server binds to 127.0.0.1, nothing is uploaded anywhere |
+| Timecode | Frame-exact everywhere: lengths come from counted frames and decoded samples, never a container's guess; drop-frame and start timecode supported |
+| Detection | Threshold, pre head, post tail and minimum to strip, with live results; saved detection presets |
+| Timeline | Waveform with zoom and snapping, trim region edges, keep or remove regions, delete clips, ripple delete or leave gaps, undo/redo |
+| Playback | Skip silences, silence stepper, loop, frame steps, fixed or follow playhead |
+| Shuttle | J/K/L like an NLE: reverse playback with real reversed audio, speeds 1× to 4×, smooth reverse video |
+| Scrubbing | Resolve-style scrub: normal-pitch audio snippets, reversed when dragging backward |
+| Any format | Files the browser can't play (ProRes, DNxHR, 10-bit HEVC…) get a frame-exact playback copy automatically; BRAW and R3D get a clear way forward |
+| Shortcuts | Every shortcut rebindable, with conflict checks |
+| Media export | Same as source, MP4 (H.264/AAC), QuickTime (ProRes 422/PCM), WAV, Ogg, cut to the exact frame and sample *(in progress)* |
+| NLE export | Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL *(planned)* |
+| Layout | Light and dark themes; works on desktop, tablet and phone |
+
 ## Requirements
 
 - Node.js 24+
 - pnpm 12+
 - ffmpeg and ffprobe on `PATH`
+- [mkcert](https://github.com/FiloSottile/mkcert) on `PATH`, only for `pnpm dev:lan` (testing on a phone)
+
+### Installing ffmpeg and mkcert
+
+| System | ffmpeg | mkcert |
+|---|---|---|
+| macOS ([Homebrew](https://brew.sh)) | `brew install ffmpeg` | `brew install mkcert` |
+| Ubuntu / Debian | `sudo apt install ffmpeg` | `sudo apt install mkcert` |
+| Fedora | `sudo dnf install ffmpeg` ([RPM Fusion](https://rpmfusion.org)) | `sudo dnf install mkcert` |
+| Windows ([winget](https://learn.microsoft.com/windows/package-manager/)) | `winget install Gyan.FFmpeg` | `winget install FiloSottile.mkcert` |
+
+Check with `ffmpeg -version`, `ffprobe -version` and `mkcert -version`. The sample files use ffmpeg's speech synthesizer
+(flite) when it's there; most packaged builds include it.
 
 ## Run
 
@@ -24,6 +54,24 @@ pnpm build && pnpm start   # http://127.0.0.1:3000 (bound to localhost only)
 ```
 
 For development: `pnpm dev`.
+
+To try it on a phone on the same Wi-Fi: `pnpm dev:lan`, then open the printed link on the phone. It's opt-in, uses a
+fresh token each run, and turns away every other device. FFmpeg still runs on your computer; the phone only needs a
+browser.
+
+LAN mode uses HTTPS, because iPhone Safari plays scrub and reverse audio only on a secure page. `pnpm dev:lan` makes
+a certificate for your network address with mkcert (no password needed) and prints where mkcert's root certificate,
+`rootCA.pem`, lives. Trust it on the phone once:
+
+- **iPhone:** send `rootCA.pem` to the phone (AirDrop works), install it under Settings → Profile Downloaded, then
+  turn on full trust under Settings → General → About → Certificate Trust Settings.
+- **Android:** copy `rootCA.pem` to the phone and install it under Settings → Security → Encryption & credentials →
+  Install a certificate → CA certificate.
+
+Never share `rootCA-key.pem` from that folder: anyone with it can make certificates your phone trusts.
+
+To film a touch bug, start it with `pnpm dev:lan --touch-debug`: a circle follows each finger and a panel shows the
+timeline's zoom and the last touch events, so a screen recording shows what the browser saw.
 
 ## Try it
 
@@ -66,3 +114,26 @@ First time running e2e tests: `pnpm exec playwright install chromium`.
 |---|---|---|
 | pre-commit | typecheck, lint, knip, unit tests | about 15 s |
 | pre-push | full `pnpm verify`, and fails if the build prints any warning | about 20 s |
+
+## How it's built
+
+A non-commercial portfolio project in AI-assisted, spec-driven development. The code is written with Claude Code
+against specs I own: the plan, design spec, code rules and roadmap in `docs/` come first, every change follows them,
+and each small commit is reviewed and tested by me before it lands. Decisions and their trade-offs are logged in
+[docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Inspiration and credits
+
+Remove Silence is an independent project, written from scratch. Its workflow is inspired by silence-removal tools
+such as Recut, TimeBolt and AutoCut, and its editing conventions (J/K/L shuttle, scrubbing, ripple delete) follow
+those of professional editors such as DaVinci Resolve, Premiere Pro and Avid Media Composer. The layout follows the
+standard arrangement of video editors (viewer on top, timeline below, settings beside). No code, designs or
+assets were taken from any of them, and the project isn't affiliated with or endorsed by their makers. Product names
+are trademarks of their respective owners and are used here only to describe compatibility.
+
+Media work is done by [FFmpeg](https://ffmpeg.org), which you install separately and which has its own license. Other
+dependencies keep their own licenses, listed in `node_modules`.
+
+## License
+
+[MIT](LICENSE)

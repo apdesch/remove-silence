@@ -28,6 +28,8 @@ Rules:
 - Source timecode = source start timecode + source frame. Use `lib/timecode` for every conversion; never hand-roll
   timecode math in a writer. **[spec]**
 - The timeline starts at `01:00:00:00` (`01:00:00;00` for drop-frame), the usual NLE default. **[spec]**
+- Every writer gets the standard rate: a rate within 0.001 fps of one (an encoder's 2997/100) is written as it
+  (30000/1001) by `toEditorRate`; frame counts don't change. **[spec]**
 - Drop-frame applies only at 29.97 and 59.94 (`isDropFrameRate`). Every format must state drop-frame vs non-drop
   explicitly. **[spec]**
 - Audio-only sources still need a timeline rate. Use the project's chosen rate (decided in Sprint 4) and say so in the
@@ -45,8 +47,12 @@ Rules:
   frames), and a `file`. **[spec]**
 - Write the full `<file id="file-1">` (with `pathurl`, `rate`, `duration`, `timecode`, `media`) on the first clipitem
   only; later clipitems use `<file id="file-1"/>`. **[spec]**
-- `pathurl` is a `file://` URL of the absolute path, percent-encoded (spaces, `#`, unicode). **[spec]**
-- Link each video clipitem to its audio clipitems with `<link>` entries so they move together. **[spec]**
+- `pathurl` is the file name as a relative URL, percent-encoded (spaces, `#`, unicode): the browser never sees the
+  original's folder, and a relative path resolves against the XML's folder. **[verified: Premiere, 2026-12-01]**
+- Link each video clipitem to its audio clipitems with `<link>` entries (`linkclipref`, `mediatype`, `trackindex`,
+  `clipindex`), every piece listing all of them, so they move together. **[spec]**
+- An audio-only sequence still writes `media > video > format` with a frame size: without a video section Premiere
+  reported "no sequences found". **[spec: confirm the import works]**
 - Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
   <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
 
@@ -58,7 +64,10 @@ Rules:
   reduced, and whole seconds may be written `"${s}s"`. Example: 24 frames at 24000/1001 is `"24024/24000s"`, which
   reduces to `"1001/1000s"`. **[spec]**
 - `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
-  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="file:///…"`). **[spec]**
+  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="…"`). **[spec]**
+- `src` is the file name as a relative URL, percent-encoded. Saved beside the original, the timeline links on
+  import; `file:///name` pointed at the root of the disk and left the clips offline. **[verified: Resolve,
+  2026-12-01]**
 - Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
@@ -68,8 +77,12 @@ Rules:
 ## Final Cut Pro (current): FCPXML
 
 - Current Final Cut Pro imports FCPXML, never the classic FCP7 `xmeml`. **[spec]**
-- It expects a newer FCPXML version than Resolve reads. Write the version the current app accepts and record it here
-  once an import into Final Cut Pro has succeeded. **[unverified until built]**
+- It reads FCPXML 1.11: the sequence imported with its cuts in order. **[verified: Final Cut Pro, 2026-12-01]**
+- The project's format must be one of Final Cut's named formats (`FFVideoFormat1080p2997`, `findFormatName`). A
+  640x360 sequence format failed with "Encountered an unexpected value (…/sequence[1]/@format)". A standard size gets
+  its name on the file's format; any other size keeps an unnamed format for the asset, and the project gets a named
+  1080p format (`r3`) that Final Cut scales the file into. Resolve gets plain formats. **[verified: Final Cut Pro,
+  2026-12-01]**
 - Share the Resolve writer's structure where the versions overlap; keep the version and anything version-specific in
   one place so both targets stay correct.
 
@@ -80,7 +93,8 @@ Rules:
   (`"kind": "Video"` / `"Audio"`), whose children are `Clip.1` and `Gap.1`. **[spec]**
 - Times are `RationalTime.1` (`value`, `rate`) and ranges `TimeRange.1` (`start_time`, `duration`); keep values in
   whole frames at the file's rate so timecode never drifts. **[spec]**
-- Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`). **[spec]**
+- Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
+  the file name as a relative URL, as in the other formats. **[spec]**
 - Resolve and recent Premiere Pro import it; Avid's support is a preview; Final Cut Pro has none natively. Verify by
   importing into Resolve and record the result here. **[unverified until built]**
 

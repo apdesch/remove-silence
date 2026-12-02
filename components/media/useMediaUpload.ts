@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import checkLocalPlayback from "./checkLocalPlayback";
 import deleteMedia from "@/lib/media/deleteMedia";
 import describeVendorFormat from "@/lib/media/describeVendorFormat";
 import uploadMedia, {
@@ -6,19 +7,28 @@ import uploadMedia, {
   type UploadResult,
 } from "@/lib/media/uploadMedia";
 
+// isStepped: the browser couldn't play the file, so a playback copy will
+// likely follow and the upload shows as step 1 of 2.
 type UploadState =
   | { status: "idle" }
-  | { status: "uploading"; fileName: string; progress: number }
-  | { status: "ready"; media: UploadedMedia }
+  | {
+    status: "uploading";
+    fileName: string;
+    progress: number;
+    isStepped: boolean;
+  }
+  | { status: "ready"; media: UploadedMedia; isStepped: boolean }
   | { status: "failed"; message: string };
 
 const idle: UploadState = { status: "idle" };
 
-const toFinalState = (result: UploadResult): UploadState => {
-  const { status } = result;
-  if (status === "stored") return { status: "ready", media: result.media };
+const toFinalState = (
+  result: UploadResult,
+  isStepped: boolean,
+): UploadState => {
   if (result.status === "failed") return result;
-  return idle;
+  if (result.status !== "stored") return idle;
+  return { status: "ready", media: result.media, isStepped };
 };
 
 const failedWith = (message: string): UploadState => {
@@ -30,7 +40,7 @@ const discardReady = (state: UploadState) => {
 };
 
 // Only the newest upload may set the state: starting another, closing or
-// cancelling stops the running one, and its late answer is ignored.
+// canceling stops the running one, and its late answer is ignored.
 type UploadController = Readonly<{
   start: () => AbortController;
   stop: () => void;
@@ -63,12 +73,20 @@ type UploadRun = Readonly<{
 
 const runUpload = async ({ file, uploads, setUploadState }: UploadRun) => {
   const controller = uploads.start();
+  const isStepped = await checkLocalPlayback(file) === "needs-copy";
+  if (!uploads.isCurrent(controller)) return;
   const showProgress = (progress: number) => {
-    setUploadState({ status: "uploading", fileName: file.name, progress });
+    setUploadState({
+      status: "uploading",
+      fileName: file.name,
+      progress,
+      isStepped,
+    });
   };
   showProgress(0);
   const result = await uploadMedia(file, showProgress, controller.signal);
-  if (uploads.isCurrent(controller)) setUploadState(toFinalState(result));
+  const final = toFinalState(result, isStepped);
+  if (uploads.isCurrent(controller)) setUploadState(final);
 };
 
 // Camera raw that ffmpeg can't read fails before a long upload starts.

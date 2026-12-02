@@ -1,5 +1,5 @@
 import type { FC, RefObject } from "react";
-import formatTimecode from "@/lib/format/formatTimecode";
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
@@ -20,20 +20,18 @@ const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
   sequence,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
-  const { rate, isDropFrame, startFrame } = timebase;
-  const sourceFrame = frameAtSeconds(currentTime, rate);
+  const sourceFrame = frameAtSeconds(currentTime, timebase.rate);
   const frame = sourceToSequence(sequence, sourceFrame);
-  const options = { dropFrame: isDropFrame };
   return (
     <div className="flex items-baseline gap-2 font-mono tabular-nums">
       <output
         aria-label="Current timecode"
         className="text-xl font-semibold text-foreground max-sm:text-lg"
       >
-        {formatTimecode(startFrame + frame, rate, options)}
+        {formatTimelineFrame(frame, timebase)}
       </output>
       <span className="text-xs text-muted-foreground max-sm:hidden">
-        / {formatTimecode(startFrame + sequence.totalFrames, rate, options)}
+        / {formatTimelineFrame(sequence.totalFrames, timebase)}
       </span>
     </div>
   );

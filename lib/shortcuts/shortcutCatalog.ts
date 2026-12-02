@@ -24,6 +24,8 @@ const shortcutCatalog: readonly ShortcutSection[] = [
       { action: "shuttleReverse", name: "Shuttle reverse" },
       { action: "shuttleStop", name: "Stop" },
       { action: "shuttleForward", name: "Shuttle forward" },
+      { action: "slowReverse", name: "Slow reverse (0.5×)" },
+      { action: "slowForward", name: "Slow forward (0.5×)" },
       { action: "stepBack", name: "Step 1 frame back" },
       { action: "stepForward", name: "Step 1 frame forward" },
       { action: "secondBack", name: "Step 1 second back" },
@@ -33,6 +35,7 @@ const shortcutCatalog: readonly ShortcutSection[] = [
       { action: "previousSilence", name: "Previous silence" },
       { action: "nextSilence", name: "Next silence" },
       { action: "toggleSkipPreview", name: "Skip silences" },
+      { action: "toggleMute", name: "Mute / unmute" },
     ],
   },
   {

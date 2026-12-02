@@ -14,11 +14,11 @@ describe("describeRecordedCheck", () => {
   it("only cancels for reserved keys, with the reason", () => {
     const builtIn = describeRecordedCheck(
       { kind: "reserved", isBuiltIn: true },
-      "Tab",
+      "Esc",
       "",
     );
     expect(builtIn).toEqual({
-      message: "Tab is built in.",
+      message: "Esc is built in.",
       confirmLabel: null,
     });
     const browser = describeRecordedCheck(

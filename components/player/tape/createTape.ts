@@ -13,6 +13,7 @@ type Tape = Readonly<{
   rate: () => number;
   setRate: (rate: number) => void;
   setMuted: (isMuted: boolean) => void;
+  setLevel: (level: number) => void;
   close: () => void;
 }>;
 type Requests = Readonly<{
@@ -30,6 +31,7 @@ type Starting = Readonly<{
   take: () => number | null;
 }>;
 type TapeParts = Readonly<{
+  readTapePitch: () => boolean;
   loader: ChunkLoader;
   playing: PlayState;
   connection: TapeConnection;
@@ -41,6 +43,7 @@ type TapeSetup = Readonly<{
   mediaId: string;
   onStopped: (position: number) => void;
   clock: TapeMotion;
+  readTapePitch: () => boolean;
 }>;
 
 const isMoving = (parts: TapeParts) => parts.playing.rate() !== null;
@@ -58,6 +61,15 @@ const createRequests = (): Requests => {
   };
 };
 
+// A page without AudioWorklet (plain http over the LAN) can't open the
+// graph: the tape then simply doesn't start, with nothing left pending.
+const openPort = (parts: TapeParts) => {
+  return parts.connection.open().catch(() => {
+    parts.starting.take();
+    return null;
+  });
+};
+
 // Opens the graph and waits for the chunk under the tape, which also
 // tells how long the file is.
 const prepareTape = async (
@@ -65,7 +77,8 @@ const prepareTape = async (
   position: number,
   rate: number,
 ) => {
-  const port = await parts.connection.open();
+  const port = await openPort(parts);
+  if (!port) return { port, totalSamples: Number.NaN };
   const direction = Math.sign(rate);
   await parts.loader.loadAround(port, { position, direction });
   return { port, totalSamples: parts.loader.total() };
@@ -95,7 +108,8 @@ type Start = Readonly<{
 }>;
 
 const playFrom = (parts: TapeParts, port: MessagePort, start: Start) => {
-  port.postMessage({ type: "play", ...start });
+  const isTapePitch = parts.readTapePitch();
+  port.postMessage({ type: "play", ...start, isTapePitch });
   parts.playing.moving(start.rate);
   parts.clock.run(start.position, start.rate);
 };
@@ -104,8 +118,8 @@ const startTape = async (parts: TapeParts, position: number, rate: number) => {
   const request = parts.requests.next();
   parts.starting.set(rate);
   const { port, totalSamples } = await prepareTape(parts, position, rate);
-  const isCurrent = parts.requests.isCurrent(request);
-  if (!isCurrent || !Number.isFinite(totalSamples)) return false;
+  const isReady = port !== null && Number.isFinite(totalSamples);
+  if (!isReady || !parts.requests.isCurrent(request)) return false;
   const startRate = parts.starting.take() ?? rate;
   playFrom(parts, port, { position, rate: startRate, totalSamples });
   return true;
@@ -153,6 +167,7 @@ const createParts = (setup: TapeSetup): TapeParts => {
     requests: createRequests(),
     starting: createStarting(),
     clock: setup.clock,
+    readTapePitch: setup.readTapePitch,
   };
   return parts;
 };
@@ -170,6 +185,7 @@ const createTape = (setup: TapeSetup): Tape => {
     setMuted: (isMuted) => {
       connection.port()?.postMessage({ type: "mute", isMuted });
     },
+    setLevel: (level) => connection.setLevel(level),
     close: () => {
       requests.next();
       connection.close();

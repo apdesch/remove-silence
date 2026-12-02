@@ -9,7 +9,7 @@ describe("readSample", () => {
     expect(readSample(chunk, 3)).toBe(-0.5);
   });
 
-  it("interpolates between neighbours", () => {
+  it("interpolates between neighbors", () => {
     expect(readSample(chunk, 0.25)).toBeCloseTo(0.25);
     expect(readSample(chunk, 2.5)).toBeCloseTo(0);
   });
