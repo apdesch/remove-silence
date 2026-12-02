@@ -6,10 +6,10 @@ How the timeline is built, how its clock and playhead work, and how to read its 
 ## 1. What it is
 
 One track for one file. It shows the waveform, a SMPTE ruler, the silences detection found (as regions you can
-select and, from Friday, trim, keep and delete), and a playhead that follows playback. You can zoom and scroll it.
+select, trim, keep and delete), and a playhead that follows playback. You can zoom and scroll it.
 
 Version 1 deliberately stays with one track: cuts apply to the whole file, so every channel is cut together. How the
-track shows a file's channels (mono, stereo, more) is a proposal in §10, waiting for a decision.
+track shows a file's channels (mono, stereo, more) is in §10.
 
 ## 2. Three units of time
 
@@ -204,9 +204,8 @@ flowchart LR
   Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
   it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
   already does; a neighbor marked keep stays its own region. It's one undo step.
-- **Marking part of a clip** (proposed for Sprint 4): drag across the waveform, or set in and out points, to create a
-  removal region over just that range, clamped to the space between existing regions. This handles a pop inside
-  speech without losing the words around it.
+- **Marking part of a clip** is not built: a pop inside speech needs a split first (the blade tool idea in
+  ROADMAP's postmortem).
 - Undo restores both the regions and the settings that produced them, so re-detection never silently discards edits.
   Each snapshot also records the settings its regions were detected with; detection runs only when those differ
   from the current settings (`useDetectionRuns`), and undo restores both, so it never re-detects.

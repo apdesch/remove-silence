@@ -3,12 +3,11 @@
 A local, offline browser app that marks the silent parts of spoken audio or video on a timeline, lets you edit them,
 ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL).
 
-- Plan: [docs/PLAN.md](docs/PLAN.md)
-- System design (diagrams and formulas): [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
-- Tooling (skills, agents, helpers): [docs/TOOLING.md](docs/TOOLING.md)
-- Design spec (must be followed): [docs/DESIGN_SPEC.md](docs/DESIGN_SPEC.md)
-- Roadmap (sprints and daily commits): [docs/ROADMAP.md](docs/ROADMAP.md)
-- Decision log: [docs/DECISIONS.md](docs/DECISIONS.md)
+- What it does: [docs/PLAN.md](docs/PLAN.md) · how it looks: [docs/DESIGN_SPEC.md](docs/DESIGN_SPEC.md)
+- How it works: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md), [docs/TIMELINE.md](docs/TIMELINE.md),
+  [docs/REVERSE_PLAYBACK.md](docs/REVERSE_PLAYBACK.md) · every file: [docs/CODE_MAP.md](docs/CODE_MAP.md)
+- Why: [docs/DECISIONS.md](docs/DECISIONS.md) · schedule: [docs/ROADMAP.md](docs/ROADMAP.md) · tools:
+  [docs/TOOLING.md](docs/TOOLING.md)
 
 ## Notable features
 
@@ -18,13 +17,13 @@ ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve
 | Timecode | Frame-exact everywhere: lengths come from counted frames and decoded samples, never a container's guess; drop-frame and start timecode supported |
 | Detection | Threshold, pre head, post tail and minimum to strip, with live results; saved detection presets |
 | Timeline | Waveform with zoom and snapping, trim region edges, keep or remove regions, delete clips, ripple delete or leave gaps, undo/redo |
-| Playback | Skip silences, silence stepper, loop, frame steps, fixed or follow playhead |
+| Playback | Skip silences, silence stepper, loop, speed and volume, fixed or follow playhead |
 | Shuttle | J/K/L like an NLE: reverse playback with real reversed audio, speeds 1× to 4×, smooth reverse video |
 | Scrubbing | Resolve-style scrub: normal-pitch audio snippets, reversed when dragging backward |
 | Any format | Files the browser can't play (ProRes, DNxHR, 10-bit HEVC…) get a frame-exact playback copy automatically; BRAW and R3D get a clear way forward |
 | Shortcuts | Every shortcut rebindable, with conflict checks |
-| Media export | Same as source, MP4 (H.264/AAC), QuickTime (ProRes 422/PCM), WAV, Ogg, cut to the exact frame and sample *(in progress)* |
-| NLE export | Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL *(planned)* |
+| Media export | Same as source, MP4 (H.264/AAC), QuickTime (ProRes 422/PCM), WAV, MP3, Ogg, cut to the exact frame and sample |
+| NLE export | Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL; Resolve, Premiere and Final Cut imports verified |
 | Layout | Light and dark themes; works on desktop, tablet and phone |
 
 ## Requirements
@@ -80,13 +79,13 @@ pnpm samples   # writes spoken sample files to samples/
 pnpm dev       # http://127.0.0.1:3000
 ```
 
-`pnpm samples` uses ffmpeg's built-in speech synthesiser (flite) to make a short interview with pauses of different
+`pnpm samples` uses ffmpeg's built-in speech synthesizer (flite) to make a short interview with pauses of different
 lengths, so the sliders have something to work on:
 
 | File | What it's for |
 |---|---|
 | `interview.mp4` | Everyday case: 25 fps video with clean speech |
-| `interview-noisy.mp4` | Background noise; try raising the threshold or AI detection |
+| `interview-noisy.mp4` | Background noise; try raising the threshold |
 | `interview-2997df.mov` | 29.97 drop-frame timecode starting at `01:00:00;00` |
 | `podcast.wav`, `podcast-noisy.wav` | Audio only |
 
@@ -96,7 +95,7 @@ If ffmpeg was built without flite, the samples use tone bursts instead of speech
 
 | Script | What it does |
 |---|---|
-| `pnpm verify` | Everything below, in order. Run before every commit. |
+| `pnpm verify` | Typecheck, lint, knip, unit tests, then e2e on a production build (the pre-push hook and CI run it) |
 | `pnpm typecheck` | Generates Next route types, then `tsc --noEmit` (strict) |
 | `pnpm lint` | ESLint, including the project code rules (arrow functions, declare-then-export, immutability) |
 | `pnpm knip` | Fails on unused files, exports or dependencies |
@@ -113,7 +112,9 @@ First time running e2e tests: `pnpm exec playwright install chromium`.
 | Hook | Runs | Takes |
 |---|---|---|
 | pre-commit | typecheck, lint, knip, unit tests | about 15 s |
-| pre-push | full `pnpm verify`, and fails if the build prints any warning | about 20 s |
+| pre-push | full `pnpm verify`, and fails if the build prints any warning | a few minutes |
+
+CI (`.github/workflows/verify.yml`) runs the same `pnpm verify` on every pull request.
 
 ## How it's built
 

@@ -1,12 +1,11 @@
 # Remove Silence — Design Spec
 
-Status: **DRAFT.** Direction **A · Classic NLE** is chosen. Reference boards: "A · Classic NLE" (desktop) and
-"A · Mobile (bottom sheet)" in the design canvas.
-Every UI change must follow this spec. To change the spec, edit this file first, get it approved, then build.
+How the app looks and behaves, layout **A · Classic NLE** (DECISIONS #5). Every UI change follows this spec; to
+change it, edit this file first, get approval, then build. What the app does is in [PLAN.md](PLAN.md).
 
 ## 1. Principles
 
-1. **Clarity over decoration.** It should look like a stock Tailwind/shadcn app, with no gradients, glows, or motion beyond 150 ms state fades.
+1. **Clarity over decoration.** Plain Tailwind and Radix, with no gradients, glows, or motion beyond 150 ms state fades.
 2. **The timeline is the product.** Silence must be identifiable in under a second, in either theme.
 3. **Live feedback.** Moving a slider updates the regions immediately, with no "Analyze" button for waveform mode.
 4. **Nothing destructive without undo.** Every edit, including ripple delete, can be undone.
@@ -17,7 +16,7 @@ Every UI change must follow this spec. To change the spec, edit this file first,
 - **No purple or indigo accents.** The Default theme uses green on gray. Ported themes (§3) use their own palettes, but their
   accent is always taken from the palette's green, blue, teal or orange, never its purple.
 - Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure gray, no blue tint) in dark mode.
-- All colors are CSS variables (shadcn tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
+- All colors are CSS variables (base tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
   `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
   `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--kept-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
 - Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
@@ -62,7 +61,6 @@ Rules:
   (text/background, muted/background, accentOn/accent, silence edge/track), and the build fails if one doesn't pass. Where
   a theme's native color fails, we use the nearest darker or lighter shade from the same palette.
 - Video stage stays black in every theme. An audio-only file uses the theme's muted surface instead, with its waveform in theme colors.
-- Exact values: see the "Settings menu + theme gallery" board on the design canvas (source of truth until `themes.ts` exists).
 
 ## 4. Typography
 
@@ -87,7 +85,7 @@ Rules:
 
 ## 6. Icons
 
-- **lucide-react** (the default with shadcn), 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
+- **lucide-react**, 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
 - Icon-only buttons always have `aria-label` and a tooltip on desktop.
 - Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
   Check (keep), Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
@@ -111,7 +109,7 @@ Rules:
 - No horizontal page scroll at 320 px. Only the timeline scrolls horizontally inside its own box.
 - **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
 - Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom.
-  Two-finger pan scrolls. Long-press opens a region context menu (Keep / Delete).
+  Two-finger pan scrolls.
 - Mobile shows the same features. Export opens as a bottom sheet instead of a dropdown: `Export video` and `Export
   audio` with their hints, then `Export to editor ›`, which opens the editors (and an audio file's frame rate) in
   place, since the whole menu is too long for one screen. Choosing a format closes the sheet and starts it.
@@ -122,12 +120,10 @@ Rules:
   sheet or with a quick flick it slides away, otherwise it springs back. Opening it puts focus on the sheet itself,
   so no focus ring lights up on touch.
 
-## 8. Components (shadcn primitives)
+## 8. Components
 
-`Button` (default / outline / ghost), `Slider` + number `Input` pairs, `Checkbox`, `DropdownMenu` (export and settings on desktop,
-settings uses a submenu of radio items for Theme and a segmented control for Appearance),
-`Sheet` (settings and export on tablet/mobile), `Tooltip`, `Sonner` toasts (export done or failed),
-`Progress` (upload, analysis, export). Only the components we use are added.
+Hand-written wrappers on Radix primitives (dropdown menu, dialog, popover, tooltip) in `components/ui/`, plus our own
+`BottomSheet`, `SliderField`, `ProgressBar` and `InlineAlert`. Only what's used is added.
 
 ### Slider + numeric input
 Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
@@ -253,27 +249,23 @@ audit in the e2e suite (`accessibility.spec.ts`).
 
 Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", "Minimum to strip"). No exclamation marks.
 
-**Proxy progress.** Shown when ffmpeg can read a file but this browser can't play it. The proxy is made
-automatically, with no prompt to confirm. "Proxy" is the word editors already use; the line explains it for
-everyone else.
-- In the stage, while it runs, in the upload notice's style: the title `Making a playback copy…`, the progress bar
-  with its percent, one short line `This browser can't play ProRes 422 HQ video.` and `Cancel`.
-- **Steps.** When a copy will follow, the upload and the copy count as two steps: `1/2 Uploading interview.mov…`,
-  then `2/2 Making a playback copy…`, the number in a lighter weight. The stepped upload notice has a line under its
-  bar, `This browser can't play this video, so a playback copy follows.`, matching the copy notice's line, so the
-  bar doesn't move between the steps. One progress bar runs across both: the upload
-  fills its first half and the copy its second, with no break between them, and the percent counts the whole load. The viewer keeps the upload notice's look, the panel's color with the dashed edge, until the video is
-  ready; only then does it turn black. Whether a copy will follow is guessed before
-  the upload starts by opening the picked file in a hidden video element (only its header is read, from this
-  computer). Audio files and video the browser plays show plain `Uploading interview.mov…`. The server's check after
-  the upload still decides; if it makes a copy after a plain upload, the copy shows without a number, so the count
-  is never wrong.
-- While it runs, the upload's screen stays as it was, with the notice in the same place; the header, transport,
-  timeline and detection open all at once when the copy is done, with no success toast. If it fails or is canceled,
-  the workspace opens and the viewer offers `Try again`. Once open, the workspace stays open: a new copy after
-  `Try again` shows its progress in the viewer, and every edit stays.
-- If canceled or it fails: `The playback copy couldn't be made. Your original file wasn't changed.` with
-  `Try again`. Detection and export still work.
+**Playback copy progress.** Shown when ffmpeg can read a file but this browser can't play it. The copy is made
+automatically, with no prompt.
+- In the stage, in the upload notice's style: `Making a playback copy…`, the progress bar with its percent, one line
+  `This browser can't play ProRes 422 HQ video.` and `Cancel`.
+- **Steps.** When a copy will follow, upload and copy are two steps, `1/2 Uploading interview.mov…` then
+  `2/2 Making a playback copy…` (the number lighter). The upload notice adds `This browser can't play this video, so
+  a playback copy follows.`, so the bar doesn't move between steps. One bar runs across both halves, and the percent
+  counts the whole load. The viewer keeps the panel color with a dashed edge until the video is ready, then turns
+  black.
+- Whether a copy will follow is guessed before upload by opening the picked file's header in a hidden video element.
+  Audio and playable video show plain `Uploading interview.mov…`. The server still decides; a copy after a plain
+  upload shows without a number, so the count is never wrong.
+- While it runs, the upload screen stays; header, transport, timeline and detection open together when it's done,
+  with no toast. On failure or Cancel the workspace opens and the viewer offers `Try again`; once open, it stays open
+  and edits are kept.
+- Failure text: `The playback copy couldn't be made. Your original file wasn't changed.` with `Try again`. Detection
+  and export still work.
 
 **Export menu.** Three groups of plain buttons, named for what people know, never for file types:
 - `Export video`: `Same as source` (`Same format as your file.`), `MP4` (`Smaller file that plays almost anywhere.`),
@@ -344,13 +336,9 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | Shift+Z | Zoom to fit the whole clip |
 | Help | ? | Open the shortcut editor |
 
-Live now: everything above.
-
 ## 12. Shortcut editor
 
-Opened from **Settings → Keyboard shortcuts…** or with `?`. A shadcn `Dialog` (full-screen sheet below 640 px).
-Reference: "Keyboard shortcuts editor" board on the design canvas (its "Toggle keep / remove → E" row only demonstrates
-the *changed* state; the default stays T).
+Opened from **Settings → Keyboard shortcuts…** or with `?`. A dialog (full-screen sheet below 640 px).
 
 **Layout**: title + close · search field (matches action names and key names) + "Reset all" · a table with columns
 Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-line hint and "Done".
@@ -377,7 +365,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
   layout. Labels are shown with OS-appropriate names and arrow glyphs.
 - **Storage**: only the differences from the defaults are saved (localStorage, versioned key). On load they're validated
   with zod: unknown actions, malformed combos or new conflicts are dropped, falling back to that action's default. A corrupt
-  store quietly falls back to the defaults (the app has no toasts yet).
+  store quietly falls back to the defaults (the app has no toasts).
 - **Reset**: per row (reset icon, only when changed) and "Reset all" (asks to confirm inline: "Reset every shortcut to its
   default?").
 - Touch-only devices: the editor is still reachable (read-only list) with a note that a hardware keyboard is needed to record.
@@ -400,7 +388,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |
 | ffmpeg not installed | Full-page notice: "ffmpeg wasn't found. Install it and restart the app." with the one command |
-| Export fails | Toast with a short cause ("Export failed: disk is full"). Details go to the server log, not the screen |
+| Export fails | In the header: "The export couldn’t be made." with "Try again". Details go to the server log, not the screen |
 | Unknown error | Section-level error boundary: "Something went wrong in the timeline." with "Try again" |
 
 - **Messages are short and human.** One sentence with cause and next step. Raw errors are mapped to known messages

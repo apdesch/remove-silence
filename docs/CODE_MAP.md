@@ -12,6 +12,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
   loudness levels and waveform peaks → `useDetectionRuns` asks for detection whenever settings change → regions.
 - **Editing:** timeline actions → `useEditorHistory` (`timelineReducer` + undo snapshots) → the timeline redraws.
 - **Playback:** `<video>` is the clock → `useCurrentTime` → timecode display, playhead and waveform scrubber.
+- **Playback copy:** `useMediaPlayback` asks whether the browser can play the file → `usePlaybackCopy` →
+  `POST …/playback-copy` → the job queue runs `makePlaybackCopy` → the copy swaps in.
+- **Reverse and scrub:** J or a drag → `useReversePlayback` / `useScrubAudio` → `createTape` (the AudioWorklet reading
+  `scrub.pcm`) → the tape clock drives the displays.
+- **Export:** `ExportMenu` → media: `useMediaExport` → `POST …/exports` → `planExport` and ffmpeg; editors:
+  `toNleTimeline` → a writer in `lib/export/nle/` → a download in the page.
 
 ## `app/` — Next.js pages and API routes
 
