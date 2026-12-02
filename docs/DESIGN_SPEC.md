@@ -1,7 +1,8 @@
 # Remove Silence — Design Spec
 
-How the app looks and behaves, layout **A · Classic NLE** (DECISIONS #5). Every UI change follows this spec; to
-change it, edit this file first, get approval, then build. What the app does is in [PLAN.md](PLAN.md).
+How the app looks and behaves, layout **A · Classic NLE** (DECISIONS #5); an NLE is a non-linear editor, such as
+Premiere Pro or DaVinci Resolve. Every UI change follows this spec; to change it, edit this file first, get approval,
+then build. What the app does is in [PLAN.md](PLAN.md).
 
 ## 1. Principles
 

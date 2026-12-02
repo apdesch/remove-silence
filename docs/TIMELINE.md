@@ -259,8 +259,8 @@ Ripple is the default.
 
 - **Timeline view:** after ripple the timeline shows the condensed sequence; with gaps it shows the kept clips at
   their original times.
-- **NLE exports:** ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors
-  can tighten by hand.
+- **NLE exports** (timelines for non-linear editors, such as Premiere Pro and DaVinci Resolve): ripple writes clips
+  back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
 - **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
   length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
 - **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the regions marked remove as if

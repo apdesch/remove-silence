@@ -24,8 +24,8 @@ later via pyaaf2. **Why:** Avid imports EDL today, and no maintained JS AAF writ
 
 ## 5. Design A, classic NLE layout
 **Chose:** settings sidebar, video above, full-width timeline; neutral gray dark mode with a green accent.
-**Considered:** a single focused column; an inspector with a region list. **Why:** it matches the NLEs the user
-works in daily.
+**Considered:** a single focused column; an inspector with a region list. **Why:** it matches the NLEs (non-linear
+editors, such as Premiere Pro and DaVinci Resolve) the user works in daily.
 
 ## 6. Themes are token sets only
 **Chose:** 10 themes, each a light and dark set of CSS variables, plus a separate Appearance setting.
