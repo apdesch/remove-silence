@@ -63,6 +63,8 @@ Goal: docs anyone can read quickly, no bloat, and v1.0.0 shipped as a public rep
 ### Tue — README landing page and final audit
 - `docs(readme): badges, screenshots and quick start for the public repo` (screenshots from the production build,
   shown before committing)
+- Setup (from the audit): `docs:` plan it · `feat(setup): check for ffmpeg and mkcert and offer to install them` ·
+  `feat(server): refuse to start without ffmpeg` · `feat(ui): explain when ffmpeg is missing`
 - `chore: audit report` (posted for review, not committed): unused or duplicated code, a 2-hour detection profile,
   re-renders, bundle size, dependencies replaceable by a few lines. One `refactor:`/`perf:` commit per finding.
 

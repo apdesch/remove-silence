@@ -1,139 +1,143 @@
 # Remove Silence
 
-A local, offline browser app that marks the silent parts of spoken audio or video on a timeline, lets you edit them,
-ripple-deletes them, and exports media or an NLE timeline (Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL).
+**Cut the pauses out of spoken audio and video, frame-exact, without leaving your computer.**
 
-- What it does: [docs/PLAN.md](docs/PLAN.md) · how it looks: [docs/DESIGN_SPEC.md](docs/DESIGN_SPEC.md)
-- How it works: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md), [docs/TIMELINE.md](docs/TIMELINE.md),
-  [docs/REVERSE_PLAYBACK.md](docs/REVERSE_PLAYBACK.md) · every file: [docs/CODE_MAP.md](docs/CODE_MAP.md)
-- Why: [docs/DECISIONS.md](docs/DECISIONS.md) · schedule: [docs/ROADMAP.md](docs/ROADMAP.md) · tools:
-  [docs/TOOLING.md](docs/TOOLING.md)
+[![CI](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml/badge.svg)](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/apdesch/remove-silence)](https://github.com/apdesch/remove-silence/releases)
+[![Node 24+](https://img.shields.io/badge/node-24%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e-brightgreen)](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml)
 
-## Notable features
+<p align="center">
+  <img src="docs/images/hero.png" alt="Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eight silences marked on the timeline below">
+</p>
 
-| Area | Feature |
-|---|---|
-| Privacy | Runs entirely on your computer: the server binds to 127.0.0.1, nothing is uploaded anywhere |
-| Timecode | Frame-exact everywhere: lengths come from counted frames and decoded samples, never a container's guess; drop-frame and start timecode supported |
-| Detection | Threshold, pre head, post tail and minimum to strip, with live results; saved detection presets |
-| Timeline | Waveform with zoom and snapping, trim region edges, keep or remove regions, delete clips, ripple delete or leave gaps, undo/redo |
-| Playback | Skip silences, silence stepper, loop, speed and volume, fixed or follow playhead |
-| Shuttle | J/K/L like an NLE: reverse playback with real reversed audio, speeds 1× to 4×, smooth reverse video |
-| Scrubbing | Resolve-style scrub: normal-pitch audio snippets, reversed when dragging backward |
-| Any format | Files the browser can't play (ProRes, DNxHR, 10-bit HEVC…) get a frame-exact playback copy automatically; BRAW and R3D get a clear way forward |
-| Shortcuts | Every shortcut rebindable, with conflict checks |
-| Media export | Same as source, MP4 (H.264/AAC), QuickTime (ProRes 422/PCM), WAV, MP3, Ogg, cut to the exact frame and sample |
-| NLE export | Premiere XML, Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL; Resolve, Premiere and Final Cut imports verified |
-| Layout | Light and dark themes; works on desktop, tablet and phone |
+<p align="center">
+  <img src="docs/images/feature-themes.png" width="272" alt="Ten themes, light and dark: the Settings menu in Everforest, listing all ten themes"><img src="docs/images/feature-detection.png" width="272" alt="Live detection settings: threshold, pre head, post tail and minimum to strip"><img src="docs/images/feature-timeline.png" width="272" alt="Trim, keep or remove silences: a selected silence with trim handles, Keep and Delete marker"><img src="docs/images/feature-export.png" width="272" alt="Export a file or a timeline: the Export menu with video, audio and editor formats"><img src="docs/images/feature-shortcuts.png" width="272" alt="Every shortcut rebindable: the keyboard shortcut editor with search"><img src="docs/images/feature-phone.png" width="272" alt="The full editor on a phone: the editor and its Export sheet">
+</p>
 
-## Requirements
+Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
+regions, cut them in one step, then export a finished file or a timeline your editor opens with every cut in place.
 
-- Node.js 24+
-- pnpm 12+
-- ffmpeg and ffprobe on `PATH`
-- [mkcert](https://github.com/FiloSottile/mkcert) on `PATH`, only for `pnpm dev:lan` (testing on a phone)
+## Features
 
-### Installing ffmpeg and mkcert
+- **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
+- **An editor's timeline:** waveform, zoom, snapping, trim handles, keep or remove each silence, delete a stray
+  clip, ripple delete or leave gaps, and undo for everything.
+- **Playback like an NLE:** J/K/L shuttle with real reversed audio, Resolve-style scrubbing, Skip silences to hear
+  the result before cutting, and a silence stepper.
+- **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame
+  and start timecode are supported.
+- **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, 10-bit HEVC) get a frame-exact
+  playback copy automatically.
+- **Exports:** a finished file (same format as the source, MP4, QuickTime ProRes, WAV, MP3 or Ogg) cut to the exact
+  frame and sample, or a timeline for Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid or OpenTimelineIO.
+- **Yours to shape:** every shortcut rebindable, ten themes in light and dark, and the full app on a phone or tablet.
 
-| System | ffmpeg | mkcert |
+## Quick start
+
+You need [Node.js 24+](https://nodejs.org), [pnpm](https://pnpm.io) and [ffmpeg](https://ffmpeg.org) (with ffprobe)
+on your `PATH`.
+
+```bash
+git clone https://github.com/apdesch/remove-silence.git
+cd remove-silence
+pnpm install
+pnpm samples                # optional: spoken sample files in samples/
+pnpm build && pnpm start    # http://127.0.0.1:3000
+```
+
+| System | ffmpeg | mkcert (only for phone testing) |
 |---|---|---|
 | macOS ([Homebrew](https://brew.sh)) | `brew install ffmpeg` | `brew install mkcert` |
 | Ubuntu / Debian | `sudo apt install ffmpeg` | `sudo apt install mkcert` |
 | Fedora | `sudo dnf install ffmpeg` ([RPM Fusion](https://rpmfusion.org)) | `sudo dnf install mkcert` |
 | Windows ([winget](https://learn.microsoft.com/windows/package-manager/)) | `winget install Gyan.FFmpeg` | `winget install FiloSottile.mkcert` |
 
-Check with `ffmpeg -version`, `ffprobe -version` and `mkcert -version`. The sample files use ffmpeg's speech synthesizer
-(flite) when it's there; most packaged builds include it.
+## Supported editors
 
-## Run
+Each editor gets the format it imports best. Save the timeline next to the original file and it links on import.
 
-```bash
-pnpm install
-pnpm build && pnpm start   # http://127.0.0.1:3000 (bound to localhost only)
+| Editor | Format | Import checked |
+|---|---|---|
+| DaVinci Resolve | FCPXML 1.9 | Yes |
+| Adobe Premiere Pro | FCP7 XML | Yes |
+| Final Cut Pro | FCPXML 1.11 | Yes |
+| Avid Media Composer | CMX3600 EDL | Not yet ([#17](https://github.com/apdesch/remove-silence/issues/17)) |
+| OpenTimelineIO | `.otio` | Not yet ([#18](https://github.com/apdesch/remove-silence/issues/18)) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  Browser["Browser<br/>UI, detection worker,<br/>editor-timeline writers"] -- "upload, PCM,<br/>playback, exports" --> Server["Local Next.js server<br/>127.0.0.1 only"]
+  Server -- "args array,<br/>never a shell" --> Ffmpeg[["ffmpeg / ffprobe"]]
+  Server --> Temp[("private temp folder")]
 ```
 
-For development: `pnpm dev`.
+Every length and position is a whole number of frames taken from exact counts (decoded samples for audio, the video's
+own packets for video), so a file always shows the same timecode its editor will.
+Details: [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
 
-To try it on a phone on the same Wi-Fi: `pnpm dev:lan`, then open the printed link on the phone. It's opt-in, uses a
-fresh token each run, and turns away every other device. FFmpeg still runs on your computer; the phone only needs a
-browser.
+## Privacy
 
-LAN mode uses HTTPS, because iPhone Safari plays scrub and reverse audio only on a secure page. `pnpm dev:lan` makes
-a certificate for your network address with mkcert (no password needed) and prints where mkcert's root certificate,
-`rootCA.pem`, lives. Trust it on the phone once:
+Everything runs on your computer. The server listens on 127.0.0.1 only, rejects requests from other sites, and
+sends nothing anywhere. Uploads stay in a private temp folder and are deleted when you close the file; anything left
+behind for more than a day is cleared the next time the app starts.
 
-- **iPhone:** send `rootCA.pem` to the phone (AirDrop works), install it under Settings → Profile Downloaded, then
-  turn on full trust under Settings → General → About → Certificate Trust Settings.
-- **Android:** copy `rootCA.pem` to the phone and install it under Settings → Security → Encryption & credentials →
-  Install a certificate → CA certificate.
+## Testing on a phone
 
-Never share `rootCA-key.pem` from that folder: anyone with it can make certificates your phone trusts.
+`pnpm dev:lan` serves the app over HTTPS on your network address, with a fresh sign-in link each run that turns away
+every other device. It needs [mkcert](https://github.com/FiloSottile/mkcert), because iPhone Safari plays scrub and
+reverse audio only on a secure page. Trust mkcert's `rootCA.pem` on the phone once (the script prints where it is):
 
-To film a touch bug, start it with `pnpm dev:lan --touch-debug`: a circle follows each finger and a panel shows the
-timeline's zoom and the last touch events, so a screen recording shows what the browser saw.
+- **iPhone:** AirDrop it, install it under Settings → Profile Downloaded, then turn on full trust under Settings →
+  General → About → Certificate Trust Settings.
+- **Android:** Settings → Security → Encryption & credentials → Install a certificate → CA certificate.
 
-## Try it
+Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger for screen recordings of touch bugs.
 
-```bash
-pnpm samples   # writes spoken sample files to samples/
-pnpm dev       # http://127.0.0.1:3000
-```
-
-`pnpm samples` uses ffmpeg's built-in speech synthesizer (flite) to make a short interview with pauses of different
-lengths, so the sliders have something to work on:
-
-| File | What it's for |
-|---|---|
-| `interview.mp4` | Everyday case: 25 fps video with clean speech |
-| `interview-noisy.mp4` | Background noise; try raising the threshold |
-| `interview-2997df.mov` | 29.97 drop-frame timecode starting at `01:00:00;00` |
-| `podcast.wav`, `podcast-noisy.wav` | Audio only |
-
-If ffmpeg was built without flite, the samples use tone bursts instead of speech.
-
-## Scripts
+## Development
 
 | Script | What it does |
 |---|---|
-| `pnpm verify` | Typecheck, lint, knip, unit tests, then e2e on a production build (the pre-push hook and CI run it) |
-| `pnpm typecheck` | Generates Next route types, then `tsc --noEmit` (strict) |
-| `pnpm lint` | ESLint, including the project code rules (arrow functions, declare-then-export, immutability) |
-| `pnpm knip` | Fails on unused files, exports or dependencies |
-| `pnpm test` | Vitest unit tests (`tests/unit`) |
-| `pnpm test:e2e` | Playwright e2e on desktop Chromium and a mobile (Pixel 7) profile (`tests/e2e`) |
-| `pnpm clean:temp` | Removes test leftovers from the temp folder (never the app's real media folder) |
+| `pnpm dev` | Development server on 127.0.0.1:3000 |
+| `pnpm verify` | Typecheck, lint, knip, unit tests, then e2e on a production build |
+| `pnpm test` / `pnpm test:e2e` | Vitest unit tests / Playwright on desktop Chromium and a Pixel 7 |
+| `pnpm samples` | Spoken sample files (ffmpeg's flite voice, or tones without it) |
+| `pnpm clean:temp` | Removes test leftovers from the temp folder |
 
-First time running e2e tests: `pnpm exec playwright install chromium`.
+`pnpm install` turns on git hooks: pre-commit runs typecheck, lint, knip and unit tests; pre-push runs the full
+verify. CI runs the same verify on every pull request. First e2e run: `pnpm exec playwright install chromium`.
 
-## Git hooks
-
-`pnpm install` turns on the hooks in `.githooks/` (via the `prepare` script):
-
-| Hook | Runs | Takes |
-|---|---|---|
-| pre-commit | typecheck, lint, knip, unit tests | about 15 s |
-| pre-push | full `pnpm verify`, and fails if the build prints any warning | a few minutes |
-
-CI (`.github/workflows/verify.yml`) runs the same `pnpm verify` on every pull request.
+Docs: [PLAN](docs/PLAN.md) (what it does) · [DESIGN_SPEC](docs/DESIGN_SPEC.md) (how it looks) ·
+[SYSTEM_DESIGN](docs/SYSTEM_DESIGN.md) · [TIMELINE](docs/TIMELINE.md) ·
+[REVERSE_PLAYBACK](docs/REVERSE_PLAYBACK.md) · [CODE_MAP](docs/CODE_MAP.md) (every file) ·
+[DECISIONS](docs/DECISIONS.md) (why) · [TOOLING](docs/TOOLING.md).
 
 ## How it's built
 
-A non-commercial portfolio project in AI-assisted, spec-driven development. The code is written with Claude Code
-against specs I own: the plan, design spec, code rules and roadmap in `docs/` come first, every change follows them,
-and each small commit is reviewed and tested by me before it lands. Decisions and their trade-offs are logged in
-[docs/DECISIONS.md](docs/DECISIONS.md).
+A portfolio project in AI-assisted, spec-driven development. The code is written with Claude Code against specs I
+own: the plan, design spec, code rules and roadmap come first, every change follows them, and each small commit is
+reviewed and tested before it lands.
 
-## Inspiration and credits
+## Roadmap and contributing
 
-Remove Silence is an independent project, written from scratch. Its workflow is inspired by silence-removal tools
-such as Recut, TimeBolt and AutoCut, and its editing conventions (J/K/L shuttle, scrubbing, ripple delete) follow
-those of professional editors such as DaVinci Resolve, Premiere Pro and Avid Media Composer. The layout follows the
-standard arrangement of video editors (viewer on top, timeline below, settings beside). No code, designs or
-assets were taken from any of them, and the project isn't affiliated with or endorsed by their makers. Product names
-are trademarks of their respective owners and are used here only to describe compatibility.
+Planned work lives in [issues](https://github.com/apdesch/remove-silence/issues) and on the
+[project board](https://github.com/users/apdesch/projects/1); the schedule is in [ROADMAP](docs/ROADMAP.md). Bug
+reports and ideas are welcome through the issue forms.
 
-Media work is done by [FFmpeg](https://ffmpeg.org), which you install separately and which has its own license. Other
-dependencies keep their own licenses, listed in `node_modules`.
+## Credits
+
+An independent project, written from scratch. Its workflow is inspired by silence-removal tools such as Recut,
+TimeBolt and AutoCut, and its editing conventions follow professional editors such as DaVinci Resolve, Premiere Pro
+and Avid Media Composer. No code, designs or assets were taken from any of them, and the project isn't affiliated
+with or endorsed by their makers; product names are their owners' trademarks, used only to describe compatibility.
+Media work is done by [FFmpeg](https://ffmpeg.org), installed separately under its own license. The screenshots show
+NASA's Crew-1 interview with JAXA astronaut Soichi Noguchi (NASA Johnson Space Center, public domain); no
+endorsement by NASA or JAXA is implied.
 
 ## License
 
