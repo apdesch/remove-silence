@@ -48,7 +48,7 @@ Rules:
 - Write the full `<file id="file-1">` (with `pathurl`, `rate`, `duration`, `timecode`, `media`) on the first clipitem
   only; later clipitems use `<file id="file-1"/>`. **[spec]**
 - `pathurl` is the file name as a relative URL, percent-encoded (spaces, `#`, unicode): the browser never sees the
-  original's folder, and a relative path resolves against the XML's folder. **[spec]**
+  original's folder, and a relative path resolves against the XML's folder. **[verified: Premiere, 2026-12-01]**
 - Link each video clipitem to its audio clipitems with `<link>` entries (`linkclipref`, `mediatype`, `trackindex`,
   `clipindex`), every piece listing all of them, so they move together. **[spec]**
 - An audio-only sequence still writes `media > video > format` with a frame size: without a video section Premiere
