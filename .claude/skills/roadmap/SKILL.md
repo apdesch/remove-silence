@@ -50,5 +50,5 @@ Sprint 5 · Mon: Repository and CI
 - One line per entry: its planned subject, or a few words for a task without one. Keep each day's heading.
 - Put a one-line note on an entry only if it's blocked or waiting (stashed, needs the user's go-ahead, discuss
   first).
-- End with one line: how many entries are left in all, and how many items the Phase 2 backlog holds. Don't list the
-  backlog unless asked.
+- End with one line: how many entries are left in all, and how many open issues the Phase 2 backlog holds
+  (`gh issue list --state open --limit 200 --json number --jq length`). Don't list the backlog unless asked.

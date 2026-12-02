@@ -132,65 +132,65 @@ Legend: each bullet is one planned commit (Conventional Commits). Scope in paren
 **Goal:** the full daily-use loop: detect, adjust, cut, export to an NLE.
 
 ### Mon — Editing workflow
-- `fix(player): give the audio-only stage the timeline's playhead marker` (no round knob)
-- `fix(timeline): clear the selection on an empty click, keep it while scrubbing`
-- `fix(timeline): keep the playhead inside the track at the last frame`
-- `fix(layout): keep the timeline visible while detection settings are open` (one header toggle at every
+- `fix(player): give the audio-only stage the timeline's playhead marker` (done; no round knob)
+- `fix(timeline): clear the selection on an empty click, keep it while scrubbing` (done)
+- `fix(timeline): keep the playhead inside the track at the last frame` (done)
+- `fix(layout): keep the timeline visible while detection settings are open` (done; one header toggle at every
   size: collapsible column on large screens, a drawer over the viewer below them)
-- `docs: spec following, hover playhead, snapping and scrub settings` (TIMELINE.md, approved before the build)
-- `feat(timeline): follow the playhead while playing` (Scroll at ¾ default, Fixed playhead, Off; Playback settings)
-- `feat(timeline): add the hover playhead setting and snapping toggle`
-- `feat(edit): add ripple delete action and stats line`
+- `docs: spec following, hover playhead, snapping and scrub settings` (done; TIMELINE.md, approved before the build)
+- `feat(timeline): follow the playhead while playing` (done; Scroll at ¾ default, Fixed playhead, Off; Playback settings)
+- `feat(timeline): add the hover playhead setting and snapping toggle` (done)
+- `feat(edit): add ripple delete action and stats line` (done)
   - With a **Leave gaps** toggle (ripple by default), and clip edges that extend or trim without ever overlapping
     (ripple trim when rippling; clamped to neighbors with gaps). TIMELINE.md §11.
   - Proposed: mark part of a clip for removal by dragging across the waveform or setting in/out points.
-- `feat(playback): add skip-silence preview and silence navigation`
+- `feat(playback): add skip-silence preview and silence navigation` (done)
   - A visible **Skip silences** toggle beside the transport, off by default and remembered.
   - Navigation is the silence stepper pill beside the transport (DESIGN_SPEC.md §8), plus ↑/↓.
-- `feat(shortcuts): add global keyboard handler`
-- `docs: write the reverse playback spec`
+- `feat(shortcuts): add global keyboard handler` (done)
+- `docs: write the reverse playback spec` (done)
   - `docs/REVERSE_PLAYBACK.md`, written before any code and approved by the user before the build starts. It stands
     on its own so it can be shared outside this project: why `playbackRate` can't reverse, the Web Audio graph, the
     worklet's sample-reading loop with interpolation, chunked streaming around the playhead, turning drag speed into
     playback rate, the click-free handover, reverse video by frame stepping and the WebCodecs upgrade, and how to
     test it. Code samples in plain TypeScript and Web Audio, then a short section on how it maps onto this repo.
-- `feat(playback): add real reverse playback and tape-style scrub audio`
+- `feat(playback): add real reverse playback and tape-style scrub audio` (done)
   - An `AudioWorklet` plays decoded audio at any speed and direction (J/K/L shuttle, drag-scrubbing behind the
     **Scrub audio** setting, on by default), with a chunked 48 kHz stream and WebCodecs reverse video (frame stepping as the fallback).
     See PLAN.md §4.
 
 ### Tue — Shortcut editor and presets
-- `feat(shortcuts): add shortcut editor dialog`
-- `feat(presets): save and recall detection presets`
+- `feat(shortcuts): add shortcut editor dialog` (done)
+- `feat(presets): save and recall detection presets` (done)
 
 ### Wed — Playback copies for files the browser can't play
 Moved up from the Phase 2 backlog: a ProRes upload showed a black viewer with no message, which looks broken. Design
 in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automatically.
-- `feat(media): check whether this browser can play the upload`
+- `feat(media): check whether this browser can play the upload` (done)
   - `MediaCapabilities.decodingInfo` from the probe's codec, profile and bit depth, `canPlayType` as a fallback; a
     file that loads but never shows a picture (video width stays 0) also counts as unplayable.
-- `feat(api): make a frame-exact H.264 playback copy with progress and cancel`
+- `feat(api): make a frame-exact H.264 playback copy with progress and cancel` (done)
   - Same frame rate, frame count and start timecode as the original (a test pins the counts); up to 1080p; one job
     at a time; counted in disk use and the stale-file sweep. Detection and exports keep using the original.
-- `feat(ui): show the playback copy's progress in the stage`
-- `feat(upload): explain BRAW and R3D, which ffmpeg can't read`
+- `feat(ui): show the playback copy's progress in the stage` (done)
+- `feat(upload): explain BRAW and R3D, which ffmpeg can't read` (done)
 
 ### Thu — Media export
-- `feat(timeline): give every waveform lane at least 64 px` (first). On the iPhone the lanes were a squiggly line;
+- `feat(timeline): give every waveform lane at least 64 px` (done; first). On the iPhone the lanes were a squiggly line;
   instead of a drag handle, each lane (two for stereo) gets a fixed minimum height and the viewer takes what's left,
   so nothing shifts when selecting.
-- `feat(export): build ffmpeg arguments for media formats`
-- `feat(api): run export jobs with progress and cancel`
-- `feat(ui): add export menu and progress` (lean: video and audio groups, progress and Cancel in the button's place,
+- `feat(export): build ffmpeg arguments for media formats` (done)
+- `feat(api): run export jobs with progress and cancel` (done)
+- `feat(ui): add export menu and progress` (done; lean: video and audio groups, progress and Cancel in the button's place,
   Try again on failure), and "Export to editor" with all five editors from Friday. Ctrl+E and
   remembering the last format come with the split button on the polish day (done Monday).
 
 ### Fri — NLE export
-- `feat(export): write CMX3600 EDL`
-- `feat(export): write Premiere FCP7 XML`
-- `feat(export): write DaVinci Resolve FCPXML`
-- `feat(export): write Final Cut Pro FCPXML`
-- `feat(export): write OpenTimelineIO (.otio)`
+- `feat(export): write CMX3600 EDL` (done)
+- `feat(export): write Premiere FCP7 XML` (done)
+- `feat(export): write DaVinci Resolve FCPXML` (done)
+- `feat(export): write Final Cut Pro FCPXML` (done)
+- `feat(export): write OpenTimelineIO (.otio)` (done)
   - The open, JSON-based interchange format from the Academy Software Foundation. Resolve and recent Premiere Pro
     import it; Avid's support is a preview and Final Cut Pro has none natively, so it complements the other formats
     rather than replacing them. Written from scratch (it's plain JSON), verified by importing into Resolve.
@@ -216,12 +216,12 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     transport, for playback only (exports never change), applied to the video element and the tape (scrub and
     reverse). iPhone Safari ignores a media element's volume, so there the slider is hidden and mute still works.
   - Agreed from the mockup (DESIGN_SPEC §8 Transport): no K-hold or 0.25× slow shuttle for now; mute stays green.
-- `test(e2e): cover edge cases and mobile flows`
-- `fix: accessibility and polish from review`
+- `test(e2e): cover edge cases and mobile flows` (done)
+- `fix: accessibility and polish from review` (done)
   - An axe audit of the main screens, light and dark, desktop and phone, plus a keyboard walk of the whole page:
     every control is reachable and shows a focus ring. Fixed: the sliders used the browser's own outline instead of
     `--ring`, and four shortcut cells were named `Ctrl+O` while showing the caps `Ctrl` `O`.
-- `fix(shortcuts): a bound key always wins over the focused control`
+- `fix(shortcuts): a bound key always wins over the focused control` (done)
   - Like Resolve, Space plays and pauses even when a button has focus. Any key bound to an action, Enter and Tab
     included (Tab is no longer reserved), runs it instead of pressing a button or moving focus. Unbound keys keep
     their browser behavior; text fields, sliders and open menus or dialogs keep their own keys.
@@ -244,7 +244,7 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
 - `feat(ui): drag a bottom sheet down to close it` (done)
 - `feat(export): open Export as a bottom sheet on phones` (done)
   - Export to editor opens its list in place, like Theme in the Settings sheet.
-- `fix(ui): audit spacing, typography and hierarchy at every breakpoint` (branch `sprint4/mon-spacing-audit`;
+- `fix(ui): audit spacing, typography and hierarchy at every breakpoint` (done; branch `sprint4/mon-spacing-audit`;
   requested before moving on, approved by the user from screenshots at desktop, tablet and phone widths)
   - The Settings menu's Appearance segments touched the Theme row's hover background.
   - Menu section headings (Appearance, Follow while playing, Export video…) read like items: one heading style
@@ -255,14 +255,14 @@ in PLAN.md §5, copy in DESIGN_SPEC.md §10. No prompt: the copy is made automat
     so the timeline toolbar fits on one row on a phone; on narrower screens its buttons wrap instead of being cut off.
   - A panel that scrolls (Detection in a short window) scrolls inside its padding, so text is never seen cut off
     by the panel's border; it disappears at an invisible edge 16 px in.
-- `fix(export): remove the silences even when Cut wasn't pressed`
+- `fix(export): remove the silences even when Cut wasn't pressed` (done)
   - Reported by the user: someone who sees silences skipped and exports without pressing Cut gets the file back
     unchanged and thinks the app is broken. Exports now apply the regions marked remove (muted with Leave gaps).
 - `fix(ui): square, 1 px region edges; theme swatches after the name` (done)
   - The red silence regions draw a 2 px border on both edges all the time, which reads heavy across a long file.
     Unselected regions get a hairline (1 px) edge; the selected region keeps the 2 px border (and its trim handles),
     so the selection stands out.
-- `fix(export): disable Export when nothing would be left`
+- `fix(export): disable Export when nothing would be left` (done)
   - Found by the edge-case tests: with every part marked as silence, Export still ran and downloaded the whole file
     unchanged as `name-cut.wav`. The Export button is now disabled until something would be left.
 
@@ -279,19 +279,21 @@ every change merged through a reviewed pull request.
 
 ### Mon — Repository and CI
 - Create the GitHub repository and push `main` with its full history. Name and visibility (public or private) are
-  confirmed with the user before anything is published.
-- `ci: run pnpm verify on GitHub Actions`
+  confirmed with the user before anything is published. (done: private)
+- `ci: run pnpm verify on GitHub Actions` (done)
   - Runs on every push to `main` and every pull request, on an Ubuntu runner.
   - Steps: checkout, pnpm (version from `packageManager`), Node 24 with the pnpm cache, `apt-get install ffmpeg`
     (flite included), `pnpm install --frozen-lockfile`, `playwright install --with-deps chromium`, `pnpm verify`,
     then fail on any build warning (as the pre-push hook does).
   - Uploads the Playwright report when the e2e run fails.
-- Protect `main`: changes only through pull requests, CI must pass, no force-pushes.
+- Protect `main`: changes only through pull requests, CI must pass, no force-pushes. (Not available: GitHub offers
+  branch protection on private repositories only with Pro; pull requests merge only with CI green instead.)
 
 ### Tue — Issue tracker
-- Labels: `bug`, `feature`, `chore`, `docs`, `security`, `performance`.
-- Issue and pull request templates (what changed, how it was tested, screenshots for UI).
+- Labels: `bug`, `feature`, `chore`, `docs`, `security`, `performance`. (done)
+- Issue and pull request templates (what changed, how it was tested, screenshots for UI). (done)
 - File the open work as issues: the Phase 2 backlog, open security review items, and anything left from Sprint 4.
+  (done: #2–#20)
 
 ### Wed — Pull request workflow
 - Day branches become pull requests: each links its issue (`Closes #N`), carries the usual small commits, and is
@@ -368,79 +370,13 @@ every change merged through a reviewed pull request.
 
 ## Phase 2 backlog
 
-**Pro Tools export.** Pro Tools takes timelines only as AAF (or OMF), not EDL, XML or OTIO. First, WAV exports
-carry a Broadcast Wave time reference set to the timeline's start, so *Spot to original time stamp* places the cut
-audio at the right timecode (a few ffmpeg arguments). Then a linked-media AAF timeline (one source clip per kept
-range, pointing at the original), written from scratch in TypeScript: a minimal compound-file writer and the few AAF
-objects a sequence needs, so no Python runtime; about a day or two, verified by importing into Pro Tools. Replaces the
-earlier "Avid AAF (pyaaf2)" idea; Avid reads the same AAF.
+The backlog lives in [GitHub issues](https://github.com/apdesch/remove-silence/issues) since Sprint 5, one issue per
+idea with its full write-up and open questions (`/backlog` files new ones). As filed:
 
-**Accent color.** A choice of accent color for the theme (the primary used by buttons, the playhead and pressed
-toggles), alongside the existing themes and light/dark appearance.
-
-**Audio fades at cuts.** Short fades (a few milliseconds, or a crossfade) where kept pieces meet, so a cut never
-clicks, like the automatic edit fades and Cross Fade transitions in DaVinci Resolve. Applies to media exports
-(`afade` per kept piece, or `acrossfade` at each join) and preview playback; the length is a setting. NLE exports
-could carry the same fades as audio transitions. Lengths stay exact: fades shape samples, never add or drop them.
-
-**Real waveforms (discuss first).** The timeline draws the audio as separated bars, which hides where a word
-starts or ends. Draw it like an editor or DAW instead: a continuous filled shape from each pixel column's minimum
-and maximum sample, mirrored around the center line, turning into the sample line itself when zoomed in far enough,
-so a cut can be placed by eye on the exact attack or tail. To decide: the same look for the viewer's waveform on
-audio files, how silences tint the shape, and the cost of drawing at deep zoom (peaks per zoom level, built from the
-decoded samples detection already uses, so timing stays exact).
-
-**Volume meter (discuss first).** A toggle that shows a live level meter with a fader, like the meters in
-DaVinci Resolve's Mixer but only the meter: on the right side of the timeline and/or beside the viewer. The meter
-moves with playback (and J reverse and scrubbing) and clearly shows green, yellow and red regions, so the person
-can see how loud the file is and where it peaks. The fader is the volume slider in another form: playback only,
-exports never change. To decide: where it sits on each screen size (and whether phones get it), the dB scale and
-where yellow and red start, whether it shows each channel (L and R for stereo), and the colors in every theme
-(the contrast test, and lightness so yellow and red differ without relying on hue).
-
-**AI speech detection (Silero VAD).** An opt-in "AI speech detection" checkbox that marks non-speech as silence
-alongside the dB threshold, for noisy rooms where loudness alone misses pauses. The model (about 2 MB, ONNX) ships in
-`/public` with a checksum and runs locally through `onnxruntime-web`, loaded only when the box is ticked
-(DECISIONS #3). Moved out of Sprint 4: a new runtime, its own settings and frame-exact tests are about a day, and
-today's detection already does the core job. To decide: its own worker or the detection worker, and the default
-way VAD and the threshold combine (PLAN says either can mark silence).
-
-**Syncing several sources (likely out of scope; discuss first).** Lining up separate recordings of one take (a
-camera with scratch audio, a recorder, a lav per speaker) by their audio or timecode, then removing silence across
-all of them. For: two- and three-person podcasts and interviews where each voice has its own mic, so a cut should
-only fall where everyone is quiet, and recorder-plus-camera shoots. Against: every editor already syncs (Resolve,
-Premiere, Final Cut); recorders drift apart, so matching by sound means stretching audio, which breaks the
-exact-timing rule; and it turns a one-file, one-track app into a multi-file editor. Middle ground: open already
-synced material (a multitrack WAV, or files that share timecode or a Broadcast Wave start) and detect silence across
-the tracks, with no sound matching. To decide: whether to do the middle ground at all, and how the tracks combine
-(silent only when every track is silent).
-
-**Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
-Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
-`braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
-before uploading, lazily, cached in memory per format, with a Re-check; other files never run the check. Missing tool:
-a not-supported view with Re-check and Choose another file. Audio decodes through the tool at upload; video frames
-pipe from the tool into ffmpeg only for playback copies and media exports (no mezzanine). Tool paths must be
-absolute executables; arguments hold only server-made paths, never the user's file name.
-- `docs: plan optional BRAW and R3D support` (PLAN §5 step 4, DESIGN_SPEC §10 states, DECISIONS)
-- `feat(server): find BRAW and RED tools lazily, cached, with re-check`
-- `feat(upload): check BRAW and R3D support before uploading`
-- `feat(media): read BRAW and R3D through their tools at upload` (exact frame counts pinned by tests)
-- `feat(media): decode BRAW and R3D frames for playback copies and media exports`
-- `docs(readme): set up the optional BRAW and RED tools`
-
-**Buttery-smooth video scrubbing (discuss first).** Dragging the playhead over video pauses and jumps instead of
-gliding the way pro editors scrub. Each move seeks the `<video>` element (`useSteppedVideo`), and the browser decodes
-from the last keyframe every time, so long-GOP files stall. Options: a scrub-friendly playback copy (a keyframe every
-few frames, or all-intra at a small size), or decoding frames with WebCodecs into a cache around the playhead (the
-same work as reverse video below). Playback only: the frame shown must stay the exact frame under the playhead, and
-exports never change. To decide: copy or WebCodecs, the extra disk use and copy time, and which files need it.
-
-batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
-cap simultaneous ffmpeg processes (Sprint 2 security review, low) · reverse video (WebCodecs) from the playback copy;
-files with a copy reverse by stepping today.
-
-**Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): reuse bars between
-frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on scroll · skip
-repaints when the view's frames haven't changed. Not planned: painting in a worker (brings back the scroll lag) or
-WebGL.
+- Features: Pro Tools export (#2) · accent color (#3) · audio fades at cuts (#4) · real waveforms (#5) · volume
+  meter (#6) · AI speech detection, Silero VAD (#7) · syncing several sources (#8) · optional BRAW and R3D (#9) ·
+  batch processing (#12) · Whisper filler words (#13)
+- Performance: smooth video scrubbing (#10) · timeline canvas speed-ups (#11) · reverse video with WebCodecs (#15)
+- Security: cap simultaneous ffmpeg processes (#16)
+- Chores and docs: WebKit/iPhone e2e (#14) · confirm the EDL imports (#17) · confirm the OTIO import (#18) · mark
+  Sprint 4 entries done (#19) · pull requests from `/day` (#20)
