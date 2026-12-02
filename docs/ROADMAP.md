@@ -429,6 +429,13 @@ absolute executables; arguments hold only server-made paths, never the user's fi
 - `feat(media): decode BRAW and R3D frames for playback copies and media exports`
 - `docs(readme): set up the optional BRAW and RED tools`
 
+**Buttery-smooth video scrubbing (discuss first).** Dragging the playhead over video pauses and jumps instead of
+gliding the way pro editors scrub. Each move seeks the `<video>` element (`useSteppedVideo`), and the browser decodes
+from the last keyframe every time, so long-GOP files stall. Options: a scrub-friendly playback copy (a keyframe every
+few frames, or all-intra at a small size), or decoding frames with WebCodecs into a cache around the playhead (the
+same work as reverse video below). Playback only: the frame shown must stay the exact frame under the playhead, and
+exports never change. To decide: copy or WebCodecs, the extra disk use and copy time, and which files need it.
+
 batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
 cap simultaneous ffmpeg processes (Sprint 2 security review, low) · reverse video (WebCodecs) from the playback copy;
 files with a copy reverse by stepping today.
