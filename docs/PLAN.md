@@ -95,6 +95,16 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 5. Copies count toward disk use and the stale-file sweep; one encode at a time; hardware encoders when present,
    software as the fallback.
 
+**Setup**
+1. `pnpm setup` checks for ffmpeg and ffprobe (version 6 or newer, required) and mkcert (optional, only for
+   `pnpm dev:lan`). For anything missing it names what it's for, shows the install command for this system
+   (Homebrew, apt, dnf, pacman or winget) and runs it only after a yes. mkcert defaults to no. It never installs a
+   package manager, and in CI or a non-interactive shell it only reports.
+2. `pnpm dev` and `pnpm start` refuse to start without ffmpeg and ffprobe 6+, and point to `pnpm setup`: the app
+   can't work without them.
+3. If the server still finds no ffmpeg, the page says so with the fix (DESIGN_SPEC §13) instead of failing on
+   upload.
+
 **Phase 2:** the [issues](https://github.com/apdesch/remove-silence/issues), such as VAD (#7), AAF (#2) and batch
 processing (#12).
 
