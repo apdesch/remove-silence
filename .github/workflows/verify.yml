@@ -1,0 +1,61 @@
+# Runs the same checks as the pre-push hook on every push to main and every
+# pull request: typecheck, lint, knip, unit tests, build and e2e, failing
+# on any build warning.
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # The version comes from package.json's packageManager field.
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # Ubuntu's ffmpeg includes flite, which the e2e fixtures use.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright's Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # "shell: bash" runs with -e and pipefail (the default shell has no
+      # pipefail), so a failing verify stops the step before the warning
+      # check instead of passing through tee.
+      - name: Verify, failing on any warning
+        run: |
+          pnpm --silent verify 2>&1 | tee verify.log
+          if grep -qi "warning" verify.log; then
+            grep -i -B2 -A6 "warning" verify.log
+            echo "The build printed warnings."
+            exit 1
+          fi
+        shell: bash
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

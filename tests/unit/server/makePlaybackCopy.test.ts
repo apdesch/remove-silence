@@ -31,6 +31,8 @@ const probeVideo = async (name: string) => {
   return JSON.parse(result.stdout).streams[0];
 };
 
+// Encoding the 1440p ProRes source takes longer than the default 10 s
+// hook timeout on CI's two-core runners.
 beforeAll(async () => {
   await mkdir(directory, { recursive: true });
   // 61 frames at 29.97 drop-frame, larger than 1080p, starting at 1:00:00.
@@ -43,7 +45,7 @@ beforeAll(async () => {
     pathTo("dropframe.mov"),
   ], { timeoutMs: 60_000 });
   await writeFile(pathTo("notes.txt"), "not media");
-});
+}, 60_000);
 
 afterAll(async () => {
   await rm(directory, { recursive: true, force: true });
