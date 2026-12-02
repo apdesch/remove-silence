@@ -52,24 +52,11 @@ Goal: run the project like a real team.
 
 ## Sprint 6 — Docs, final audit and release
 Goal: docs anyone can read quickly, no bloat, and v1.0.0 shipped as a public repo.
-
-### Mon — Docs cleanup and code map review
-- `docs: shorten every decision to 2–4 lines and number them all` (done)
-- `docs: collapse the finished sprints in the roadmap`
-- One commit per doc: PLAN, DESIGN_SPEC, SYSTEM_DESIGN, TIMELINE, REVERSE_PLAYBACK, EDGE_CASES, CODE_MAP, TOOLING,
-  CLAUDE.md, README and the skills. Stale claims checked against the code, duplicates linked instead of repeated,
-  PLAN and DESIGN_SPEC meaning unchanged (questionable rules listed for the user).
-
-### Tue — README landing page and final audit
-- `docs(readme): badges, screenshots and quick start for the public repo` (screenshots from the production build,
-  shown before committing)
-- Setup (from the audit): `docs:` plan it · `feat(setup): check for ffmpeg and mkcert and offer to install them` ·
-  `feat(server): refuse to start without ffmpeg` · `feat(ui): explain when ffmpeg is missing`
-- `chore: audit report` (posted for review, not committed): unused or duplicated code, a 2-hour detection profile,
-  re-renders, bundle size, dependencies replaceable by a few lines. One `refactor:`/`perf:` commit per finding.
-
-### Wed — Release
-- `chore: release v1.0.0` (tag and GitHub release)
+- Mon: docs cleanup: decisions numbered and shortened, finished sprints collapsed, every doc checked against the
+  code. (done)
+- Tue: README landing page with real screenshots, and the setup plan from the audit. (done)
+- Wed: diagram and formula fixes, `pnpm setup:system`, the ffmpeg start check and notice, supported files in the
+  README, the final audit and its refactors, and the v1.0.0 release with a CHANGELOG. (done)
 - Go public: scan the history for secrets, set the description and topics, make the repo public (confirmed with the
   user first), then protect `main` (CI required, no force-pushes).
 

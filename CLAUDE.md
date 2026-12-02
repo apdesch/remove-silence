@@ -63,6 +63,8 @@ The goal: code that reads as if the user wrote it. ESLint enforces most of this.
 - A commit is one completed feature, bug fix or optimization, with its tests: one concern, under ~10 files and ~300
   hand-written lines, with real timestamps. Unrelated changes never mix (a stray typo fix is its own commit). Call
   out generated files.
+- A change people using the app would notice (a feature, a fix, a new limit) adds one line under `[Unreleased]` in
+  `CHANGELOG.md`, in the same commit. A release turns that section into the version's notes.
 - Git hooks run the checks (pre-commit: typecheck, lint, knip, unit tests; pre-push: `pnpm verify`, failing on build
   warnings). Never use `--no-verify`.
 - At the end of the day `/day` pushes the branch and opens its pull request (`Closes #N`); the user merges on GitHub
