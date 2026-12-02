@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import buildCopyArgs from "@/lib/media/playback/buildCopyArgs";
 import readProgressFrame from "@/lib/media/playback/readProgressFrame";
 import runFfmpegJob from "./runFfmpegJob";
@@ -10,7 +11,11 @@ type Encode = Readonly<{
   onFrame: (frame: number) => void;
 }>;
 
-const encodePlaybackCopy = (encode: Encode) => {
+// Starts from no output: a hardware encoder with no device fails after
+// creating an empty file, which ffmpeg then refuses to overwrite when the
+// next encoder tries.
+const encodePlaybackCopy = async (encode: Encode) => {
+  await rm(encode.outputPath, { force: true });
   return runFfmpegJob({
     args: buildCopyArgs(encode),
     signal: encode.signal,
