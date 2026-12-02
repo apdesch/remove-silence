@@ -32,9 +32,9 @@ regions, cut them in one step, then export a finished file or a timeline your ed
   and start timecode are supported.
 - **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, 10-bit HEVC) get a frame-exact
   playback copy automatically.
-- **Exports:** MP4, QuickTime (ProRes), same as source, WAV, MP3 and Ogg, cut to the exact frame and sample, or a
-  timeline for Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid or OpenTimelineIO.
-- **Yours to shape:** every shortcut rebindable, 10 themes in light and dark, and the full app on a phone or tablet.
+- **Exports:** a finished file (same format as the source, MP4, QuickTime ProRes, WAV, MP3 or Ogg) cut to the exact
+  frame and sample, or a timeline for Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid or OpenTimelineIO.
+- **Yours to shape:** every shortcut rebindable, ten themes in light and dark, and the full app on a phone or tablet.
 
 ## Quick start
 
@@ -77,15 +77,15 @@ flowchart LR
   Server --> Temp[("private temp folder")]
 ```
 
-Every length, position and timecode is an integer frame count taken from exact counts (decoded samples for audio,
-the video's own packets for video), so the same file always shows the same timecode its editor will.
+Every length and position is a whole number of frames taken from exact counts (decoded samples for audio, the video's
+own packets for video), so a file always shows the same timecode its editor will.
 Details: [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
 
 ## Privacy
 
 Everything runs on your computer. The server listens on 127.0.0.1 only, rejects requests from other sites, and
-sends nothing anywhere; uploads stay in a private temp folder and are deleted when you close the file (or after 24
-hours).
+sends nothing anywhere. Uploads stay in a private temp folder and are deleted when you close the file; anything left
+behind for more than a day is cleared the next time the app starts.
 
 ## Testing on a phone
 
