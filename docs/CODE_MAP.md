@@ -217,6 +217,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
 - `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
+- `components/settings/TapePitchLabel.tsx` — The Tape-style pitch label and its one-line explanation, shared by the menu and the sheet.
 - `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with color swatches as a submenu.
 - `components/settings/SettingsSheet.tsx` — Settings on a phone: a bottom sheet with a main page and a Theme page.
 - `components/settings/SheetMainPage.tsx` — The sheet's first page: appearance, the Theme row, playback and shortcuts.
