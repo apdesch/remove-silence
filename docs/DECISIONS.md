@@ -658,3 +658,9 @@ already imports the plain formats correctly, so only Final Cut changes.
 any build warning, exactly as the pre-push hook does, for every push to `main` and every pull request; a newer push
 cancels a running check on the same branch. Actions are pinned to exact versions. Considered: separate jobs for lint,
 unit and e2e. Why: one job matches the local hook, and the whole run is a few minutes.
+
+**The backlog moves to GitHub issues; `main` stays unprotected.** Each backlog idea, open security item and Sprint 4
+leftover is a labeled issue with its full write-up, and `/backlog` files new ones; `ROADMAP.md` keeps a short index.
+Branch protection needs GitHub Pro on a private repository, so instead pull requests merge only with CI green.
+Considered: keeping the backlog in `ROADMAP.md`, making the repository public, paying for Pro. Why: issues link to
+the pull requests that close them, and for a one-person repository the hooks and CI already enforce the checks.

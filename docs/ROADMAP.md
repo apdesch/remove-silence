@@ -279,19 +279,21 @@ every change merged through a reviewed pull request.
 
 ### Mon — Repository and CI
 - Create the GitHub repository and push `main` with its full history. Name and visibility (public or private) are
-  confirmed with the user before anything is published.
-- `ci: run pnpm verify on GitHub Actions`
+  confirmed with the user before anything is published. (done: private)
+- `ci: run pnpm verify on GitHub Actions` (done)
   - Runs on every push to `main` and every pull request, on an Ubuntu runner.
   - Steps: checkout, pnpm (version from `packageManager`), Node 24 with the pnpm cache, `apt-get install ffmpeg`
     (flite included), `pnpm install --frozen-lockfile`, `playwright install --with-deps chromium`, `pnpm verify`,
     then fail on any build warning (as the pre-push hook does).
   - Uploads the Playwright report when the e2e run fails.
-- Protect `main`: changes only through pull requests, CI must pass, no force-pushes.
+- Protect `main`: changes only through pull requests, CI must pass, no force-pushes. (Not available: GitHub offers
+  branch protection on private repositories only with Pro; pull requests merge only with CI green instead.)
 
 ### Tue — Issue tracker
-- Labels: `bug`, `feature`, `chore`, `docs`, `security`, `performance`.
-- Issue and pull request templates (what changed, how it was tested, screenshots for UI).
+- Labels: `bug`, `feature`, `chore`, `docs`, `security`, `performance`. (done)
+- Issue and pull request templates (what changed, how it was tested, screenshots for UI). (done)
 - File the open work as issues: the Phase 2 backlog, open security review items, and anything left from Sprint 4.
+  (done: #2–#20)
 
 ### Wed — Pull request workflow
 - Day branches become pull requests: each links its issue (`Closes #N`), carries the usual small commits, and is
@@ -368,79 +370,13 @@ every change merged through a reviewed pull request.
 
 ## Phase 2 backlog
 
-**Pro Tools export.** Pro Tools takes timelines only as AAF (or OMF), not EDL, XML or OTIO. First, WAV exports
-carry a Broadcast Wave time reference set to the timeline's start, so *Spot to original time stamp* places the cut
-audio at the right timecode (a few ffmpeg arguments). Then a linked-media AAF timeline (one source clip per kept
-range, pointing at the original), written from scratch in TypeScript: a minimal compound-file writer and the few AAF
-objects a sequence needs, so no Python runtime; about a day or two, verified by importing into Pro Tools. Replaces the
-earlier "Avid AAF (pyaaf2)" idea; Avid reads the same AAF.
+The backlog lives in [GitHub issues](https://github.com/apdesch/remove-silence/issues) since Sprint 5, one issue per
+idea with its full write-up and open questions (`/backlog` files new ones). As filed:
 
-**Accent color.** A choice of accent color for the theme (the primary used by buttons, the playhead and pressed
-toggles), alongside the existing themes and light/dark appearance.
-
-**Audio fades at cuts.** Short fades (a few milliseconds, or a crossfade) where kept pieces meet, so a cut never
-clicks, like the automatic edit fades and Cross Fade transitions in DaVinci Resolve. Applies to media exports
-(`afade` per kept piece, or `acrossfade` at each join) and preview playback; the length is a setting. NLE exports
-could carry the same fades as audio transitions. Lengths stay exact: fades shape samples, never add or drop them.
-
-**Real waveforms (discuss first).** The timeline draws the audio as separated bars, which hides where a word
-starts or ends. Draw it like an editor or DAW instead: a continuous filled shape from each pixel column's minimum
-and maximum sample, mirrored around the center line, turning into the sample line itself when zoomed in far enough,
-so a cut can be placed by eye on the exact attack or tail. To decide: the same look for the viewer's waveform on
-audio files, how silences tint the shape, and the cost of drawing at deep zoom (peaks per zoom level, built from the
-decoded samples detection already uses, so timing stays exact).
-
-**Volume meter (discuss first).** A toggle that shows a live level meter with a fader, like the meters in
-DaVinci Resolve's Mixer but only the meter: on the right side of the timeline and/or beside the viewer. The meter
-moves with playback (and J reverse and scrubbing) and clearly shows green, yellow and red regions, so the person
-can see how loud the file is and where it peaks. The fader is the volume slider in another form: playback only,
-exports never change. To decide: where it sits on each screen size (and whether phones get it), the dB scale and
-where yellow and red start, whether it shows each channel (L and R for stereo), and the colors in every theme
-(the contrast test, and lightness so yellow and red differ without relying on hue).
-
-**AI speech detection (Silero VAD).** An opt-in "AI speech detection" checkbox that marks non-speech as silence
-alongside the dB threshold, for noisy rooms where loudness alone misses pauses. The model (about 2 MB, ONNX) ships in
-`/public` with a checksum and runs locally through `onnxruntime-web`, loaded only when the box is ticked
-(DECISIONS #3). Moved out of Sprint 4: a new runtime, its own settings and frame-exact tests are about a day, and
-today's detection already does the core job. To decide: its own worker or the detection worker, and the default
-way VAD and the threshold combine (PLAN says either can mark silence).
-
-**Syncing several sources (likely out of scope; discuss first).** Lining up separate recordings of one take (a
-camera with scratch audio, a recorder, a lav per speaker) by their audio or timecode, then removing silence across
-all of them. For: two- and three-person podcasts and interviews where each voice has its own mic, so a cut should
-only fall where everyone is quiet, and recorder-plus-camera shoots. Against: every editor already syncs (Resolve,
-Premiere, Final Cut); recorders drift apart, so matching by sound means stretching audio, which breaks the
-exact-timing rule; and it turns a one-file, one-track app into a multi-file editor. Middle ground: open already
-synced material (a multitrack WAV, or files that share timecode or a Broadcast Wave start) and detect silence across
-the tracks, with no sound matching. To decide: whether to do the middle ground at all, and how the tracks combine
-(silent only when every track is silent).
-
-**Optional BRAW and R3D support** (nice to have; planned in full, moved out of Sprint 4):
-Uses tools the user installs, never bundled: a BRAW decoder CLI built against Blackmagic's free SDK (such as
-`braw-decode`, set with `BRAW_DECODER`) and RED's `REDline` (`REDLINE`). Picking a `.braw`/`.r3d` checks the tool
-before uploading, lazily, cached in memory per format, with a Re-check; other files never run the check. Missing tool:
-a not-supported view with Re-check and Choose another file. Audio decodes through the tool at upload; video frames
-pipe from the tool into ffmpeg only for playback copies and media exports (no mezzanine). Tool paths must be
-absolute executables; arguments hold only server-made paths, never the user's file name.
-- `docs: plan optional BRAW and R3D support` (PLAN §5 step 4, DESIGN_SPEC §10 states, DECISIONS)
-- `feat(server): find BRAW and RED tools lazily, cached, with re-check`
-- `feat(upload): check BRAW and R3D support before uploading`
-- `feat(media): read BRAW and R3D through their tools at upload` (exact frame counts pinned by tests)
-- `feat(media): decode BRAW and R3D frames for playback copies and media exports`
-- `docs(readme): set up the optional BRAW and RED tools`
-
-**Buttery-smooth video scrubbing (discuss first).** Dragging the playhead over video pauses and jumps instead of
-gliding the way pro editors scrub. Each move seeks the `<video>` element (`useSteppedVideo`), and the browser decodes
-from the last keyframe every time, so long-GOP files stall. Options: a scrub-friendly playback copy (a keyframe every
-few frames, or all-intra at a small size), or decoding frames with WebCodecs into a cache around the playhead (the
-same work as reverse video below). Playback only: the frame shown must stay the exact frame under the playhead, and
-exports never change. To decide: copy or WebCodecs, the extra disk use and copy time, and which files need it.
-
-batch processing · Whisper filler-word detection · WebKit/iPhone e2e (needs system libraries) ·
-cap simultaneous ffmpeg processes (Sprint 2 security review, low) · reverse video (WebCodecs) from the playback copy;
-files with a copy reverse by stepping today.
-
-**Timeline canvas speed-ups** (only if long files stutter; measure first, see DECISIONS #41): reuse bars between
-frames (the source grid keeps them valid at a zoom) · pre-drawn strips per zoom level, copied on scroll · skip
-repaints when the view's frames haven't changed. Not planned: painting in a worker (brings back the scroll lag) or
-WebGL.
+- Features: Pro Tools export (#2) · accent color (#3) · audio fades at cuts (#4) · real waveforms (#5) · volume
+  meter (#6) · AI speech detection, Silero VAD (#7) · syncing several sources (#8) · optional BRAW and R3D (#9) ·
+  batch processing (#12) · Whisper filler words (#13)
+- Performance: smooth video scrubbing (#10) · timeline canvas speed-ups (#11) · reverse video with WebCodecs (#15)
+- Security: cap simultaneous ffmpeg processes (#16)
+- Chores and docs: WebKit/iPhone e2e (#14) · confirm the EDL imports (#17) · confirm the OTIO import (#18) · mark
+  Sprint 4 entries done (#19) · pull requests from `/day` (#20)
