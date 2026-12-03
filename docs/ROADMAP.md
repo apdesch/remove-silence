@@ -1,7 +1,7 @@
 # Remove Silence — Roadmap
 
 Six one-week sprints. Each day is a branch (`sprint<N>/<day>-<topic>`) of small commits, each shown and approved;
-working rules live in [CLAUDE.md](../CLAUDE.md). Sprints 1–5 are done and summarized by day; the commits and pull
+working rules live in [CLAUDE.md](../CLAUDE.md). Sprints 1–6 are done and summarized by day; the commits and pull
 requests hold the detail. Planned work uses one bullet per commit (Conventional Commits).
 
 ## Sprint 1 — Foundations and pure core (done)
@@ -50,15 +50,15 @@ Goal: run the project like a real team.
 - Tue: labels, issue forms, backlog filed as issues #2–#20, Kanban board. (done)
 - Wed: day branches merge through pull requests opened by `/day`. (done)
 
-## Sprint 6 — Docs, final audit and release
+## Sprint 6 — Docs, final audit and release (done)
 Goal: docs anyone can read quickly, no bloat, and v1.0.0 shipped as a public repo.
 - Mon: docs cleanup: decisions numbered and shortened, finished sprints collapsed, every doc checked against the
   code. (done)
 - Tue: README landing page with real screenshots, and the setup plan from the audit. (done)
 - Wed: diagram and formula fixes, `pnpm setup:system`, the ffmpeg start check and notice, supported files in the
   README, the final audit and its refactors, and the v1.0.0 release with a CHANGELOG. (done)
-- Go public: scan the history for secrets, set the description and topics, make the repo public (confirmed with the
-  user first), then protect `main` (CI required, no force-pushes).
+- Go public: history scanned for secrets, description and topics set, the repo made public, and `main` protected
+  (pull requests with passing CI, no force-pushes or deletion). (done)
 
 ### After release — Postmortem
 - What worked and what didn't, and recommendations for the next project: skills, agents, workflows, and planning
