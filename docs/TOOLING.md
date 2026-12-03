@@ -11,6 +11,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | [Kanban board](https://github.com/users/apdesch/projects/1) | Every issue as a card: Backlog → Ready → This sprint → In progress → In review → Done, with Priority, Size and a weekly Sprint. |
 | Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, how it was tested and screenshots. |
 | `/day` (`.claude/commands/day.md`) | End-of-day review: verify, commit sizes, merge check, diff; then pushes the branch, opens its pull request and waits for CI. |
+| `/commit` skill | One commit the house way: one concern, the diff approved first, the noreply email and attribution, hooks never skipped. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/roadmap` skill | Read-only status: sprint, day, branch, the task in progress and what's left. |
 | `nle-formats` skill | Format rules for the editor exports, each tagged **[spec]** or **[verified]** by a real import. |
