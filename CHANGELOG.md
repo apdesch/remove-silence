@@ -1,8 +1,9 @@
 # Changelog
 
 Every notable change to Remove Silence, newest first. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each version's section is also its release notes.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions go by size: a patch (1.0.1) for copy and bug
+fixes, a minor (1.1.0) for small features, a major (2.0.0) for big ones. Each version's section is also its release
+notes.
 
 ## [Unreleased]
 

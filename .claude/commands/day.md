@@ -1,11 +1,12 @@
 ---
-description: Review the current day branch (verify, commit summary, merge check, diff), then push it and open or update its pull request
+description: Review the current branch (verify, commit summary, merge check, diff), then push it and open or update its pull request
 ---
 
-Run the end-of-day review for the current branch. Follow these steps in order and stop at the first problem.
+Run the review for the current branch. Follow these steps in order and stop at the first problem.
 
-1. **Branch and tree.** Confirm the current branch matches `sprint<N>/<day>-<topic>` and the working tree is clean
-   (`git status --short` prints nothing). If it's `main`, or the tree has changes, stop and say what you found.
+1. **Branch and tree.** Confirm the current branch matches `v<version>/<topic>` or `internal/<topic>` and the
+   working tree is clean (`git status --short` prints nothing). If it's `main`, or the tree has changes, stop and
+   say what you found.
 
 2. **Verify.** Run `pnpm verify`, writing its output to a log file rather than piping it, so the exit code is
    preserved. Report the exit code, the unit and e2e test counts, and the number of lines containing "warning"
@@ -21,13 +22,13 @@ Run the end-of-day review for the current branch. Follow these steps in order an
 5. **Diff.** Open the diff pane for the whole branch so the user can review it.
 
 6. **Summary.** Give a short table of the commits, what each changed, and anything the user should look at closely.
-   Name the next day from `docs/ROADMAP.md`. Ask whether to open the pull request.
+   Name the next open issue in the branch's milestone. Ask whether to open the pull request.
 
 On approval, and only then:
 - `git push -u origin <branch>` (the pre-push hook runs the full verify)
 - if the branch has no pull request yet (`gh pr view --json url` fails), open one with
-  `gh pr create --base main --title "Sprint <N> <Day>: <topic>" --body-file <file>`, following
-  `.github/pull_request_template.md`: `Closes #N` for each issue the day finishes, what changed, how it was tested,
+  `gh pr create --base main --title "<milestone>: <topic>" --body-file <file>`, following
+  `.github/pull_request_template.md`: `Closes #N` for each issue the branch finishes, what changed, how it was tested,
   screenshots for UI. Otherwise the push has already updated it; say so.
 - wait for CI (`gh pr checks --watch`) and report the result with the pull request's link
 - the user merges it on GitHub with a merge commit (the same as `--no-ff`), only when CI is green
@@ -35,6 +36,6 @@ On approval, and only then:
 After the user says it's merged:
 - `git checkout main && git pull --ff-only`, then delete the merged branch with `git branch -d <branch>`
 - run `pnpm clean:temp` and report what it removed
-- create the next day's branch from `main`, named from the roadmap
+- create the next branch from `main`, named for the next issue's milestone
 
 Never use `--no-verify`, never force-push, and never merge a pull request yourself.

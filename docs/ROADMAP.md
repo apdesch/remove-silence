@@ -60,29 +60,30 @@ Goal: docs anyone can read quickly, no bloat, and v1.0.0 shipped as a public rep
 - Go public: history scanned for secrets, description and topics set, the repo made public, and `main` protected
   (pull requests with passing CI, no force-pushes or deletion). (done)
 
-### After release — Postmortem
-- What worked and what didn't, and recommendations for the next project: skills, agents, workflows, and planning
-  from the brainstorming stage, like a two-to-five-person startup that draws flows and diagrams before code.
-- Anti-pattern audit of the code and of the house rules (CLAUDE.md, PLAN §3, lint), judged by real harm, not by
-  difference from convention; each finding discussed first.
-- Ideas to discuss, not planned:
-  - Blade tool (B): split a clip at the playhead as a zero-length `kind: "split"` region, so Delete clip and undo
-    work as they do now.
-  - Shortcut presets (Pro Tools, Premiere, Resolve and others) plus saved user presets: filed as #31.
-  - A transcript view with pause markers and SRT export (needs local speech-to-text; maybe a separate app).
-  - Decided against: video thumbnails on the timeline (talking-head footage barely changes).
+### After release — Postmortem (done)
+Retrospective, a house-rules and code audit, and backlog triage; the outcomes are in DECISIONS (#100–#107) and
+the plan below.
 
-## Phase 2 backlog
+## Phase 2 — Releases after v1.0.0
 
-The backlog lives in [GitHub issues](https://github.com/apdesch/remove-silence/issues) since Sprint 5, one issue per
-idea with its full write-up and open questions (`/backlog` files new ones), tracked on the
-[Kanban board](https://github.com/users/apdesch/projects/1). As filed:
+Versions go by size: **patch** (1.0.1) for copy and bug fixes, **minor** (1.1.0) for small features, **major**
+(2.0.0) for big ones. Each release is a [GitHub milestone](https://github.com/apdesch/remove-silence/milestones)
+holding its issues; the issues hold the detail, and this file holds the order and the reasons. Branches are named
+for their release (`v1.1.0/waveforms`); internal work uses `internal/<topic>` and ships between releases with no
+version. Each release ends with `/release`.
 
-- Features: Pro Tools export (#2) · accent color (#3) · audio fades at cuts (#4) · real waveforms (#5) · volume
-  meter (#6) · AI speech detection, Silero VAD (#7) · syncing several sources (#8) · optional BRAW and R3D (#9) ·
-  batch processing (#12) · Whisper filler words (#13)
-- Performance: smooth video scrubbing (#10) · timeline canvas speed-ups (#11) · reverse video with WebCodecs (#15)
-- Security: cap simultaneous ffmpeg processes (#16)
-- Chores and docs: WebKit/iPhone e2e (#14) · confirm the EDL imports (#17) · confirm the OTIO import (#18) · mark
-  Sprint 4 entries done (#19) · pull requests from `/day` (#20)
-- Later: fully in-browser version, installable as a PWA (#23)
+| Priority | Milestone | Goal |
+|---|---|---|
+| P0 | Internal | House rules, skills, faster verify, steadier tests, lean docs |
+| P0 | 1.0.1 · Fixes | ffmpeg errors in the terminal, a cap on ffmpeg processes, a no-audio popup, an upload-only start screen |
+| P1 | 1.1.0 · See and cut | Real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence |
+| P1 | 1.2.0 · Hear it | Audio fades at cuts and a volume meter |
+| P1 | 1.3.0 · Make it yours | Type a timecode to jump, shortcut presets, an accent color |
+| P1 | 1.4.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse |
+| P2 | 1.5.0 · Long files | Stream audio in chunks, so long files stay light (needed before VAD) |
+| P2 | 2.0.0 · AI speech detection | Silero VAD, to tell speech from room tone, noise and music |
+| P3 | Later | Batch processing, Pro Tools AAF, I/O marks, canvas speed-ups (if measured), BRAW and R3D as 3.0.0; order decided after 2.0.0 |
+
+**Not planned** (closed with a reason, can be reopened): syncing several sources, a standalone audio engine, an
+in-browser PWA, transcription of any kind (out of scope: the app finds and removes silence), high frame rates, and
+video thumbnails.

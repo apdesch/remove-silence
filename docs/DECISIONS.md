@@ -455,3 +455,43 @@ status isn't worth building; dropped at the Sprint 6 audit.
 **Chose:** versions follow semantic versioning from 1.0.0, each tagged on `main`; `CHANGELOG.md` (Keep a Changelog)
 records every version, and its section is the GitHub release's notes. **Considered:** release notes on GitHub only.
 **Why:** the history travels with the code, to a clone or to another host such as GitLab.
+
+## 100. Versions by size, with GitHub milestones
+**Chose:** patch for copy and bug fixes, minor for small features, major for big ones (VAD, BRAW); each release is a
+milestone holding its issues, and ROADMAP keeps the order and goals. Branches are named for their release.
+**Considered:** strict semver (major only for breaking changes); item lists in ROADMAP. **Why:** an app has no API to
+break, and one list per item in milestones can't drift from the file.
+
+## 101. Postmortem: house rules
+**Chose:** keep CODE_MAP (its check reads tracked and staged files), keep the formulas and remove repetition, trim
+CLAUDE.md by moving workflow into skills (`/commit`, `/qa`, `/release`), get verify under 5 minutes. **Considered:**
+dropping CODE_MAP and the docs. **Why:** they make the code readable without a black box; the cost was friction.
+
+## 102. One job per file
+**Chose:** a helper used by one module stays private in it; max-lines-per-function 30, max-statements removed;
+complexity 8, max-params 3 and 80 columns kept. **Considered:** keeping one function per file. **Why:** 46 tiny
+single-use modules added files and tests without clarity; branching, not length, is what makes code hard to follow.
+
+## 103. Postmortem: code findings
+**Chose:** log ffmpeg's error tail in the terminal on failure (#38); replace fixed e2e sleeps with waits on real
+state (#30). **Considered:** the effects, lint exceptions and silent catches, all fine. **Why:** both findings hide
+what went wrong, which matters more now that the repo is public.
+
+## 104. Scope: silence only
+**Chose:** no transcription of any kind, including filler words (#13) and SRT. **Considered:** a transcript view with
+SRT export. **Why:** the app finds and removes silence; transcription invites text-based editing requests.
+
+## 105. Postmortem cuts
+**Chose:** close syncing sources (#8), the standalone audio engine (#25), the in-browser PWA (#23) and high frame
+rates (#27, reopenable); merge reverse with WebCodecs (#15) into smooth scrubbing (#10). **Considered:** keeping them
+as P3. **Why:** small quality-of-life features first, then VAD; one frame cache serves both scrubbing and reverse.
+
+## 106. A resizable timeline on top of taller lanes
+**Chose:** drag the timeline's top edge to trade height with the viewer, remembered, with the 64 px lane minimum from
+#64 kept (#46). **Considered:** the minimum alone, as decided in Sprint 4. **Why:** real waveforms and the blade tool
+are about placing cuts by eye, which needs a bigger waveform on demand.
+
+## 107. The upload panel alone before a file opens
+**Chose:** with no file open, only the header and a full upload panel show, with progress in the same panel and no
+Detection toggle (#47). **Considered:** the editor's layout with placeholder notes, so nothing moves. **Why:** empty
+panels look unfinished, and the editor appearing when the file is ready is the expected change.
