@@ -14,6 +14,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/commit` skill | One commit the house way: one concern, the diff approved first, the noreply email and attribution, hooks never skipped. |
 | `/qa` skill | Checks a UI change before it's shown: production build, screenshots at 1440, 820 and 390 px, spacing and layout against DESIGN_SPEC. |
 | `/design` skill | A design discussion for a proposed feature: the problem, options with trade-offs, scope and spec checks, a flow and a mockup, then an issue draft. Never changes the project. |
+| `/flow` skill | A Mermaid chart of a user flow, data flow or architecture, in the docs' plain style, with no HTML entities. Never changes the project. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/release` skill | Ships a milestone: the version on the size scale, its CHANGELOG section, the release pull request, then the tag and GitHub release after the merge. |
 | `/roadmap` skill | Read-only status: the branch, the current milestone and its issues, and the releases after it. |
