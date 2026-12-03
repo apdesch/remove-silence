@@ -14,7 +14,8 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/commit` skill | One commit the house way: one concern, the diff approved first, the noreply email and attribution, hooks never skipped. |
 | `/qa` skill | Checks a UI change before it's shown: production build, screenshots at 1440, 820 and 390 px, spacing and layout against DESIGN_SPEC. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
-| `/roadmap` skill | Read-only status: sprint, day, branch, the task in progress and what's left. |
+| `/release` skill | Ships a milestone: the version on the size scale, its CHANGELOG section, the release pull request, then the tag and GitHub release after the merge. |
+| `/roadmap` skill | Read-only status: the branch, the current milestone and its issues, and the releases after it. |
 | `nle-formats` skill | Format rules for the editor exports, each tagged **[spec]** or **[verified]** by a real import. |
 | `pnpm worklet` (`scripts/buildWorklet.ts`) | Bundles the tape AudioWorklet into `public/worklets/tape.js` before `dev` and `build` (Turbopack doesn't compile worklets). |
 | `pnpm setup:system` (`scripts/setupSystem.ts`) | Checks for ffmpeg/ffprobe 6+ and mkcert, shows this system's install command and runs it after a yes; only reports in CI. |
