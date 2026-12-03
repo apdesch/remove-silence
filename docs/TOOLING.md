@@ -17,6 +17,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/flow` skill | A Mermaid chart of a user flow, data flow or architecture, in the docs' plain style, with no HTML entities. Never changes the project. |
 | `/mockup` skill | A mockup as ASCII, a working HTML example in the app's theme, or an image, at desktop and phone widths. Never changes the project. |
 | `/audit` skill | A review of your choice (security, code, performance, patterns, docs, dependencies, accessibility or full) reported as findings to decide on. Never fixes anything. |
+| `/explain` skill | Walks through one part of the app: what it does, the files in order, how data moves, the key function, and why it's built that way. Read-only. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/release` skill | Ships a milestone: the version on the size scale, its CHANGELOG section, the release pull request, then the tag and GitHub release after the merge. |
 | `/stats` skill | The project's numbers in a grid: size, tests, commits, pull requests, issues, releases, and hours estimated from commit times. Read-only. |
