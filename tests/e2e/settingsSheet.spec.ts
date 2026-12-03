@@ -77,6 +77,7 @@ const dragGrabBar = async (page: Page, distance: number) => {
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y + distance, { steps: 20 });
+  // Holding still before letting go, so the release has no fling speed.
   await page.waitForTimeout(100);
   await page.mouse.up();
 };

@@ -243,6 +243,7 @@ test("putting two fingers down doesn't change the zoom", async ({ page }) => {
       }));
     }
   });
+  // A deliberate window: nothing should happen, with no event to wait on.
   await page.waitForTimeout(100);
   expect(await readZoom()).toBeCloseTo(1.5, 1);
 });

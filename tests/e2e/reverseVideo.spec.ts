@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import firstTapeWait from "./firstTapeWait";
 import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
 
@@ -57,8 +58,9 @@ test("a decode that fails falls back to stepping", async ({ page }) => {
   await openVideo(page);
   const start = await readMediaTime(page);
   await page.keyboard.press("j");
-  await page.waitForTimeout(1500);
-  await expect.poll(() => readMediaTime(page)).toBeLessThan(start - 0.3);
+  await expect
+    .poll(() => readMediaTime(page), firstTapeWait)
+    .toBeLessThan(start - 0.3);
   await expect(page.getByTestId("reverse-canvas")).toBeHidden();
   await page.keyboard.press("k");
 });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import firstTapeWait from "./firstTapeWait";
 import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
 import recordTapeMessages from "./recordTapeMessages";
@@ -12,11 +13,16 @@ test("J plays backward and K hands back where it stopped", async ({
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   const start = await readMediaTime(page);
+  const timecode = page.getByLabel("Current timecode");
+  const startCode = await timecode.textContent();
   await page.keyboard.press("j");
-  await page.waitForTimeout(1500);
+  await expect(timecode).not.toHaveText(startCode ?? "", firstTapeWait);
+  // A second of travel, so the tape stops well before where it started.
+  await page.waitForTimeout(1000);
   await page.keyboard.press("k");
   await expect.poll(() => readMediaTime(page)).toBeLessThan(start - 0.5);
   const stopped = await readMediaTime(page);
+  // A deliberate window: the time must not move after K.
   await page.waitForTimeout(300);
   expect(await readMediaTime(page)).toBe(stopped);
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
@@ -29,8 +35,12 @@ test("Play while reversing stops the tape first", async ({ page }) => {
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   const start = await readMediaTime(page);
+  const timecode = page.getByLabel("Current timecode");
+  const startCode = await timecode.textContent();
   await page.keyboard.press("j");
-  await page.waitForTimeout(1200);
+  await expect(timecode).not.toHaveText(startCode ?? "", firstTapeWait);
+  // A second of travel, so forward play starts well before the start.
+  await page.waitForTimeout(1000);
   await page.keyboard.press("l");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   // Forward play picks up from where the tape stopped, before the start.
@@ -54,7 +64,7 @@ test("the timecode and playhead follow the tape while it plays", async ({
   const startCode = await timecode.textContent();
   const startLeft = await readLeft();
   await page.keyboard.press("j");
-  await expect(timecode).not.toHaveText(startCode ?? "");
+  await expect(timecode).not.toHaveText(startCode ?? "", firstTapeWait);
   const firstCode = await timecode.textContent();
   await expect(timecode).not.toHaveText(firstCode ?? "");
   expect(await readLeft()).toBeLessThan(startLeft);
@@ -67,6 +77,7 @@ test("the timecode and playhead follow the tape while it plays", async ({
   };
   await expect.poll(isSettled).toBe(true);
   const stoppedCode = await timecode.textContent();
+  // A deliberate window: the timecode must not move once settled.
   await page.waitForTimeout(300);
   await expect(timecode).toHaveText(stoppedCode ?? "");
 });
@@ -167,6 +178,7 @@ test("seeking while J plays stops the tape there", async ({ page }) => {
   await page.mouse.click(canvas.x + canvas.width * 0.2, canvas.y + 10);
   await expect.poll(() => readMediaTime(page)).toBeLessThan(3);
   const landed = await readMediaTime(page);
+  // A deliberate window: the playhead must stay where it landed.
   await page.waitForTimeout(400);
   expect(await readMediaTime(page)).toBe(landed);
 });
