@@ -21,6 +21,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/release` skill | Ships a milestone: the version on the size scale, its CHANGELOG section, the release pull request, then the tag and GitHub release after the merge. |
 | `/stats` skill | The project's numbers in a grid: size, tests, commits, pull requests, issues, releases, and hours estimated from commit times. Read-only. |
+| `/update` skill | Checks for security fixes and new dependency versions, reads what changed, and recommends update now, later or skip. Never updates anything itself. |
 | `/roadmap` skill | Read-only status: the branch, the current milestone and its issues, and the releases after it. |
 | `nle-formats` skill | Format rules for the editor exports, each tagged **[spec]** or **[verified]** by a real import. |
 | `pnpm worklet` (`scripts/buildWorklet.ts`) | Bundles the tape AudioWorklet into `public/worklets/tape.js` before `dev` and `build` (Turbopack doesn't compile worklets). |
