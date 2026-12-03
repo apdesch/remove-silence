@@ -29,7 +29,8 @@ One commit per run. Approval for one commit never carries over to the next.
 ## 3. Commit
 
 - Stage this concern's files by name, never `git add -A` when other work is in the tree.
-- **Other uncommitted work** with new files fails the code-map check. Set it aside around the commit:
+- **Other uncommitted work** is fine for the code-map check, which reads only tracked and staged files. If that work
+  would fail typecheck, lint or tests, set it aside so the hooks test exactly this commit:
   `git stash push --keep-index --include-untracked`, commit, then `git stash pop`, and confirm the stash list is
   empty afterward.
 - Commit with the noreply email, ending with the attribution line from Claude Code's instructions:
