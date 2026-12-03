@@ -58,8 +58,9 @@ The goal: code that reads as if the user wrote it. ESLint enforces most of this.
 
 ## Workflow
 - **Never commit without showing the user the diff and getting approval.**
-- Work follows `docs/ROADMAP.md`, one branch per day (`sprint<N>/<day>-<topic>`). Commit as you go: show each
-  small commit's diff, get approval, commit, start the next.
+- Work follows `docs/ROADMAP.md` and its GitHub milestones, one branch per piece of work, named for its release
+  (`v1.1.0/waveforms`) or `internal/<topic>`. Commit as you go: show each small commit's diff, get approval, commit,
+  start the next.
 - A commit is one completed feature, bug fix or optimization, with its tests: one concern, under ~10 files and ~300
   hand-written lines, with real timestamps. Unrelated changes never mix (a stray typo fix is its own commit). Call
   out generated files.
@@ -67,7 +68,7 @@ The goal: code that reads as if the user wrote it. ESLint enforces most of this.
   `CHANGELOG.md`, in the same commit. A release turns that section into the version's notes.
 - Git hooks run the checks (pre-commit: typecheck, lint, knip, unit tests; pre-push: `pnpm verify`, failing on build
   warnings). Never use `--no-verify`.
-- At the end of the day `/day` pushes the branch and opens its pull request (`Closes #N`); the user merges on GitHub
+- When a branch is done, `/day` pushes it and opens its pull request (`Closes #N`); the user merges on GitHub
   once CI is green. Never merge a pull request yourself. After each merge, run `pnpm clean:temp`.
 - **Spend the user's usage carefully** (Claude Pro, 5-hour limits): run only the affected tests while working and
   the full `pnpm verify` once before the day's review; keep output and messages short; don't re-read files already
