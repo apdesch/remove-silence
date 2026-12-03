@@ -30,9 +30,37 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      # Ubuntu's ffmpeg includes flite, which the e2e fixtures use.
+      # Ubuntu's ffmpeg includes flite, which the e2e fixtures use, and is the
+      # same 6.1.1 as on the development machine. Its packages are cached per
+      # runner image, so a slow or stalled package mirror only affects the
+      # first run after the image changes.
+      - name: Read the runner image version
+        id: image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the ffmpeg packages
+        id: ffmpeg-debs
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/ffmpeg-debs
+          key: ffmpeg-debs-${{ steps.image.outputs.version }}
+
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        timeout-minutes: 5
+        env:
+          CACHE_HIT: ${{ steps.ffmpeg-debs.outputs.cache-hit }}
+        run: |
+          if [ "$CACHE_HIT" = "true" ]; then
+            sudo dpkg -i ~/ffmpeg-debs/*.deb
+          else
+            mkdir -p ~/ffmpeg-debs/partial
+            sudo apt-get update
+            sudo apt-get install -y --download-only \
+              -o Dir::Cache::archives="$HOME/ffmpeg-debs" ffmpeg
+            sudo dpkg -i ~/ffmpeg-debs/*.deb
+            sudo rm -rf ~/ffmpeg-debs/partial ~/ffmpeg-debs/lock
+          fi
+          ffmpeg -version | head -1
 
       - run: pnpm install --frozen-lockfile
 
