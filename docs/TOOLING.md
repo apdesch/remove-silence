@@ -12,6 +12,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, how it was tested and screenshots. |
 | `/day` (`.claude/commands/day.md`) | End-of-day review: verify, commit sizes, merge check, diff; then pushes the branch, opens its pull request and waits for CI. |
 | `/commit` skill | One commit the house way: one concern, the diff approved first, the noreply email and attribution, hooks never skipped. |
+| `/qa` skill | Checks a UI change before it's shown: production build, screenshots at 1440, 820 and 390 px, spacing and layout against DESIGN_SPEC. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/roadmap` skill | Read-only status: sprint, day, branch, the task in progress and what's left. |
 | `nle-formats` skill | Format rules for the editor exports, each tagged **[spec]** or **[verified]** by a real import. |
