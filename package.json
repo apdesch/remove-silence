@@ -19,6 +19,7 @@
     "fixtures": "node scripts/makeFixtures.ts",
     "samples": "node scripts/makeSamples.ts",
     "clean:temp": "node scripts/cleanTemp.ts",
+    "card": "node scripts/moveCard.ts",
     "setup:system": "node scripts/setupSystem.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test && pnpm test:e2e",
     "prepare": "git config core.hooksPath .githooks"

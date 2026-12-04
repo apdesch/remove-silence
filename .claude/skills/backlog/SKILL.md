@@ -18,11 +18,11 @@ If that's empty, ask in one line what to add and stop.
 2. **Check for a match.** If an issue already covers the idea, add the new detail as a comment on it instead of filing
    a second one, and say which issue you extended.
 
-3. **Check it belongs there.** If the idea is a bug in something already built, or work the current sprint plans,
-   say so in one line and ask whether it goes into today's sprint list instead. Otherwise carry on.
+3. **Check it belongs there.** If the idea is a bug in something already built, or work the current milestone plans,
+   say so in one line and ask whether it goes into the current milestone instead. Otherwise carry on.
 
 4. **Write the issue** with the same sections as the feature form (`.github/ISSUE_TEMPLATE/feature.yml`), so every
-   issue reads the same way at Friday triage. For a bug, use the bug form's sections instead (Summary, Steps to
+   issue reads the same way when it's triaged. For a bug, use the bug form's sections instead (Summary, Steps to
    reproduce, Expected, Actual, Severity, Environment).
    - **Title:** a short name for the idea; add `(discuss first)` when it needs a decision before it can be built.
    - **Summary:** one or two sentences on what it is and who it's for.
@@ -38,6 +38,7 @@ If that's empty, ask in one line what to add and stop.
    - Each bullet starts with a short bold lead when that helps scanning (`- **Speed:** …`). Keep the user's own
      wording where it's clear. Plain sentences, US English.
    - One label: `feature`, `bug`, `performance`, `security`, `chore` or `docs` (two only when both clearly apply).
+   - One priority label, `P0` to `P3`: its milestone's priority in the ROADMAP table (`P3` with no milestone).
    - Leave out a section that has nothing to say rather than padding it; small ideas can be Summary, Proposal and
      Acceptance criteria only.
 
@@ -45,4 +46,6 @@ If that's empty, ask in one line what to add and stop.
    related code is fine). Backlog items are for later.
 
 6. **Show and ask.** Show the title, label and body, then file it only after the user approves:
-   `gh issue create --title "…" --label … --body-file <file in the scratchpad>`. Give the user the issue's link.
+   `gh issue create --title "…" --label …,P<n> --body-file <file in the scratchpad>`. Give the user the issue's link.
+   Then place its card: `pnpm card <n> Ready` when it has a scheduled milestone, `pnpm card <n> "Up next"` for the
+   current one; with no milestone it stays in Backlog.

@@ -516,3 +516,15 @@ will remove them; the new rules also caught three missing trailing commas and on
 at least 2; the rest wait in order. **Considered:** a fixed number; putting every run on the one-at-a-time queue.
 **Why:** many uploads at once started one process each with no limit (#16). Half the cores scales with the computer
 and keeps it usable, while uploads still read in parallel; the queue would make each upload wait for exports.
+
+## 112. The board follows milestones, not sprints
+**Chose:** columns Backlog (no scheduled milestone), Ready (triaged into a milestone), Up next (the current
+milestone), In progress (its branch exists), In review (pull request open) and Done; no Sprint field and no days in
+any description. Branches and pull requests move cards (`pnpm card`), GitHub moves merged or closed issues to Done,
+and anyone may move cards into Up next at any time. Priority is a P0–P3 label from the milestone's ROADMAP row, not a
+board field, so it shows on GitHub and the board alike and can't drift; branches are made from their issue
+(`gh issue develop`) so GitHub links them. **Considered:** keeping the sprint columns; a GitHub Action
+moving cards on push. **Why:** since 1.0.0 the work goes by milestone with a branch per issue, and the sprint
+columns (Friday triage, Monday planning, day branches) no longer matched. An Action can't edit a user-owned board
+with the repo's token, so it would need a personal token stored as a secret; the steps already in `/day`, `/merge`
+and `/release` move cards without one.
