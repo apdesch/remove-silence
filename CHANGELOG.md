@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Changed
+
+- A video with no audio track now opens a dialog that says why (slow-motion clips often record no sound) and offers
+  to choose another file, instead of a line that was easy to miss.
+
 ### Security
 
 - Many uploads at once no longer start an unlimited number of ffmpeg processes: they share a cap of half the

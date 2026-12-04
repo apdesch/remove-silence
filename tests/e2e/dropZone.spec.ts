@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import type { Page } from "@playwright/test";
+
 import fixturePath from "../../scripts/fixturePath";
 
 const notMedia = {
@@ -63,4 +65,43 @@ test("Blackmagic RAW explains the way forward without uploading", async ({
       + "then add that file.",
   );
   expect(uploads).toEqual([]);
+});
+
+const answerNoAudio = (page: Page) => {
+  return page.route("**/api/media", (route) => {
+    return route.fulfill({ status: 422, json: { error: "no-audio" } });
+  });
+};
+
+test("a video with no sound opens a dialog with the slow-motion hint", async ({
+  page,
+}) => {
+  await answerNoAudio(page);
+  await page.goto("/");
+  await page.getByLabel("Choose file").setInputFiles(
+    fixturePath("tone-silence.mp4"),
+  );
+  const dialog = page.getByRole("dialog", { name: "This video has no sound" });
+  await expect(dialog).toContainText(
+    "Slow-motion clips often record no sound.",
+  );
+  const video = page.getByRole("region", { name: "Video" });
+  await expect(video.getByRole("alert")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Drop an audio or video file")).toBeVisible();
+});
+
+test("Choose another file in the no-sound dialog opens the picker", async ({
+  page,
+}) => {
+  await answerNoAudio(page);
+  await page.goto("/");
+  await page.getByLabel("Choose file").setInputFiles(
+    fixturePath("tone-silence.mp4"),
+  );
+  const dialog = page.getByRole("dialog", { name: "This video has no sound" });
+  const chooser = page.waitForEvent("filechooser");
+  await dialog.getByText("Choose another file").click();
+  await chooser;
 });

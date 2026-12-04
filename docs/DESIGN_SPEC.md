@@ -385,6 +385,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 |---|---|
 | No media loaded | Drop zone: "Please add a media file", a "Choose file" button, accepted formats |
 | Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
+| Video with no audio track | A dialog: "This video has no sound", "There’s nothing to find silences in. Slow-motion clips often record no sound.", with Close and Choose another file (which opens the file picker). Other unreadable files keep the short line under the drop zone |
 | Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
 | Whole file is silent | "No speech found. Try lowering the threshold." |

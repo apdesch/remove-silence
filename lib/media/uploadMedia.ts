@@ -28,7 +28,7 @@ type UploadedMedia = Readonly<{
 }>;
 type UploadResult =
   | Readonly<{ status: "stored"; media: UploadedMedia }>
-  | Readonly<{ status: "failed"; message: string }>
+  | Readonly<{ status: "failed"; message: string; isNoAudio: boolean }>
   | Readonly<{ status: "canceled" }>;
 type Settle = (result: UploadResult) => void;
 
@@ -71,8 +71,12 @@ const readResult = (request: XMLHttpRequest): UploadResult => {
   const media = uploadedMediaSchema.safeParse(body);
   const isStored = request.status === 201 && media.success;
   if (isStored) return { status: "stored", media: media.data };
-  const errorBody = errorBodySchema.safeParse(body);
-  return { status: "failed", message: getErrorMessage(errorBody.data?.error) };
+  const error = errorBodySchema.safeParse(body).data?.error;
+  return {
+    status: "failed",
+    message: getErrorMessage(error),
+    isNoAudio: error === "no-audio",
+  };
 };
 
 const openRequest = (file: File) => {
@@ -88,7 +92,11 @@ const openRequest = (file: File) => {
 const settleOnEnd = (request: XMLHttpRequest, settle: Settle) => {
   request.addEventListener("load", () => settle(readResult(request)));
   request.addEventListener("error", () => {
-    settle({ status: "failed", message: getErrorMessage("offline") });
+    settle({
+      status: "failed",
+      message: getErrorMessage("offline"),
+      isNoAudio: false,
+    });
   });
   request.addEventListener("abort", () => settle(canceled));
 };
