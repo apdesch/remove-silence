@@ -1,7 +1,10 @@
 import padTwo from "@/lib/padTwo";
 
 import emptyValue from "./emptyValue";
-import isFiniteNumber from "./isFiniteNumber";
+
+const isFiniteNumber = (value: unknown): value is number => {
+  return typeof value === "number" && Number.isFinite(value);
+};
 
 const formatDuration = (seconds?: number | null) => {
   if (!isFiniteNumber(seconds) || seconds < 0) return emptyValue;

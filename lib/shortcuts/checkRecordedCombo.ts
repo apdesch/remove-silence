@@ -3,7 +3,21 @@ import type { Keymap } from "./resolveKeymap";
 
 import findConflict from "./findConflict";
 import isReservedCombo from "./isReservedCombo";
-import needsWarning from "./needsWarning";
+import normalizeCombo from "./normalizeCombo";
+
+const warningCombos = new Set([
+  "F5",
+  "Ctrl+R",
+  "Ctrl+L",
+  "Ctrl+P",
+  "Meta+R",
+  "Meta+L",
+  "Meta+P",
+]);
+
+const needsWarning = (combo: string) => {
+  return warningCombos.has(normalizeCombo(combo) ?? "");
+};
 
 type RecordedCheck =
   | Readonly<{ kind: "free" }>

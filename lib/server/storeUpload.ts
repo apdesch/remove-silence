@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 
 import type { ReadableStream } from "node:stream/web";
 import type { MediaInfo } from "@/lib/media/parseProbeOutput";
@@ -13,7 +13,12 @@ import probeMedia from "./probeMedia";
 import readUploadLimit from "./readUploadLimit";
 import removeMedia from "./removeMedia";
 import saveStream from "./saveStream";
-import writeMetadata from "./writeMetadata";
+
+const writeMetadata = async (id: string, metadata: unknown) => {
+  const paths = getMediaPaths(id);
+  if (!paths) return;
+  await writeFile(paths.metadata, JSON.stringify(metadata), { mode: 0o600 });
+};
 
 type UploadError =
   | "too-large"

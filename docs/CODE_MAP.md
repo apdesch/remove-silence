@@ -59,7 +59,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
 - `components/editor/MediaLoader.tsx` — Keeps the upload's screen while the playback copy is made, then opens the workspace.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
-- `components/editor/useHistoryLog.ts` — Development only: logs each undo snapshot, the whole stack and the index.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
 - `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
 - `components/editor/useSequencePlayback.ts` — The sequence (ripple or gaps) and what playback plays: clips, skips, loop.
@@ -81,7 +80,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/export/ExportSheetEditors.tsx` — The Export sheet's inner page: the editors, with the frame rate for an audio file.
 - `components/export/exportOptions.ts` — The export menu's formats and editors, with their hints and split-button labels.
 - `components/export/useMediaExport.ts` — Starts an export of the kept ranges, follows its progress stream, downloads it, cancels (also when the file closes).
-- `components/export/downloadText.ts` — Saves text the page made (an editor timeline) as a file.
 - `components/export/EditorFrameRateMenu.tsx` — For audio files, the editor timeline's frame rate, as a submenu of the Export menu.
 - `components/export/useLastExport.ts` — The last export chosen, remembered per browser, for the split button.
 - `components/export/useEditorFrameRate.ts` — The chosen editor frame rate for audio files, remembered per browser.
@@ -100,7 +98,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
 - `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
-- `components/player/useLatch.ts` — A flag that turns true once and stays true, so an open workspace never closes again.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — The volume slider by the transport, or a speaker that opens it on touch screens.
@@ -308,7 +305,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
-- `lib/timeline/leavesNothing.ts` — Whether the regions marked remove would leave nothing to export.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
@@ -401,7 +397,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
 - `lib/isWholeNonNegative.ts` — Whether a number is a whole frame count: an integer, zero or more.
 - `lib/padTwo.ts` — Pads a number to two digits for timecode.
-- `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
 - `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
 - `lib/errors/errorMessages.ts` — Every short, user-facing error message by code.
 - `lib/errors/getErrorMessage.ts` — The message for a code; anything unknown gets the generic one.
@@ -437,7 +432,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
 - `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
-- `lib/server/writeMetadata.ts` — Saves an upload's details as `metadata.json`.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
@@ -516,7 +510,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/resetBinding.ts` — Drops an action's saved change so it goes back to its defaults.
 - `lib/shortcuts/changeBinding.ts` — Sets or clears one of an action's bindings, taking the combo from its holder.
 - `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
-- `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)

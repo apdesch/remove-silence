@@ -34,6 +34,10 @@ describe("findExportBlock", () => {
     expect(findExportBlock(withRegion("remove", 10))).toBeNull();
   });
 
+  it("allows a removed silence that leaves one frame", () => {
+    expect(findExportBlock(withRegion("remove", 99))).toBeNull();
+  });
+
   it("allows any export once cut", () => {
     const cut = { ...withRegion("keep", 10), cuts: [{ start: 0, end: 50 }] };
     expect(findExportBlock(cut)).toBeNull();
