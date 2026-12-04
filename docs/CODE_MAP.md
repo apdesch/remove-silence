@@ -400,7 +400,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/clampToStep.ts` — Rounds a slider value to its step and keeps it in range.
 - `lib/isWholeNonNegative.ts` — Whether a number is a whole frame count: an integer, zero or more.
 - `lib/padTwo.ts` — Pads a number to two digits for timecode.
-- `lib/format/isFiniteNumber.ts` — Whether a value is a real, finite number.
 - `lib/format/emptyValue.ts` — `—`, shown for any other value that can't be computed.
 - `lib/errors/errorMessages.ts` — Every short, user-facing error message by code.
 - `lib/errors/getErrorMessage.ts` — The message for a code; anything unknown gets the generic one.
@@ -436,7 +435,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
 - `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
-- `lib/server/writeMetadata.ts` — Saves an upload's details as `metadata.json`.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
