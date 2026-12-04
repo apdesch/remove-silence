@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import type { Page } from "@playwright/test";
 
+import openFixture from "./openFixture";
+
 const sections = ["Video", "Detection", "Timeline"];
 const desktop = { width: 1280, height: 800 };
 const phone = { width: 375, height: 800 };
@@ -16,18 +18,42 @@ const boxOf = async (page: Page, name: string) => {
   return box;
 };
 
-test("shows every section with its default state", async ({ page }) => {
-  await page.setViewportSize(desktop);
-  await page.goto("/");
+for (const size of [desktop, phone]) {
+  test(`before a file, ${size.width}px shows only the upload panel`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    await expect(page.getByRole("heading", {
+      name: "Find and remove silences in audio and video",
+    })).toBeVisible();
+    await expect(page.getByText("Drop an audio or video file")).toBeVisible();
+    await expect(page.getByText("No file open")).toBeAttached();
+    const editor = /^(Video|Detection|Timeline)$/;
+    await expect(page.getByRole("region", { name: editor })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /detection settings$/ }))
+      .toHaveCount(0);
+    const fileButtons = /^(Undo|Redo|Export)$/;
+    await expect(page.getByRole("button", { name: fileButtons }))
+      .toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Switch to/ }))
+      .toBeVisible();
+  });
+}
+
+test("a file opens every section at once", async ({ page }) => {
+  await openFixture(page, { width: desktop.width });
   for (const name of sections) await expect(region(page, name)).toBeVisible();
-  await expect(page.getByText("No file open")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Export" })).toBeDisabled();
+  await expect(page.getByRole("heading", {
+    name: "Find and remove silences in audio and video",
+  })).toHaveCount(0);
 });
 
 test("puts detection beside the video on wide screens", async ({ page }) => {
-  await page.setViewportSize(desktop);
-  await page.goto("/");
+  await openFixture(page, { width: desktop.width });
+  // Measure once the stage has settled: the waveform is drawn.
+  const stage = page.getByRole("slider", { name: "Playhead position" });
+  await expect(stage).toBeVisible();
   const video = await boxOf(page, "Video");
   const detection = await boxOf(page, "Detection");
   const timeline = await boxOf(page, "Timeline");
@@ -39,8 +65,9 @@ test("puts detection beside the video on wide screens", async ({ page }) => {
 test("a phone stacks video and timeline, Detection closed", async ({
   page,
 }) => {
-  await page.setViewportSize(phone);
-  await page.goto("/");
+  await openFixture(page, { width: phone.width });
+  const stage = page.getByRole("slider", { name: "Playhead position" });
+  await expect(stage).toBeVisible();
   await expect(region(page, "Detection")).toBeHidden();
   const video = await boxOf(page, "Video");
   const timeline = await boxOf(page, "Timeline");

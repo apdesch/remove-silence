@@ -43,13 +43,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Shell**
 - `components/shell/FfmpegNotice.tsx` — The full-page notice when the server has no ffmpeg, with `pnpm setup:system`.
 - `components/shell/useFfmpegMissing.ts` — Asks `/api/health` once on load whether ffmpeg is missing.
-- `components/shell/AppShell.tsx` — Top level: the empty state with the drop zone, or the open file's workspace.
+- `components/shell/AppShell.tsx` — Top level: the empty screen with the drop zone, or the open file's workspace; a file dropped anywhere opens.
 - `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
 - `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
-- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: drop zone, upload and playback copy.
-- `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export.
+- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: the header, the page heading and one fixed-size panel for the drop zone, upload and playback copy.
+- `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export; only the theme and settings before a file is open.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
 - `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
+- `components/shell/useFileDrop.ts` — Takes a file dropped anywhere in the window, with the drag highlight; off while uploading.
 - `components/shell/SectionBoundary.tsx` — Catches a crash in one section and offers Try again, so the rest keeps working.
 - `components/shell/useScreenSize.ts` — Says whether the screen is a phone, tablet or desktop, matching the CSS breakpoints.
 - `components/shell/AppearanceToggle.tsx` — The header's light/dark switch.

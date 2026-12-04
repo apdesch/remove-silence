@@ -2,7 +2,7 @@
 
 import * as Tooltip from "@radix-ui/react-tooltip";
 
-import type { DragEvent, FC } from "react";
+import type { FC } from "react";
 
 import TouchDebug from "@/components/dev/TouchDebug";
 import MediaLoader from "@/components/editor/MediaLoader";
@@ -18,6 +18,7 @@ import EmptyWorkspace from "./EmptyWorkspace";
 import FfmpegNotice from "./FfmpegNotice";
 import useDetectionDrawer from "./useDetectionDrawer";
 import useFfmpegMissing from "./useFfmpegMissing";
+import useFileDrop from "./useFileDrop";
 
 // Set by pnpm dev:lan --touch-debug; Next writes it into the page.
 const isTouchDebug = process.env.NEXT_PUBLIC_TOUCH_DEBUG === "1";
@@ -31,14 +32,11 @@ const AppShell: FC = () => {
   const shortcutEditor = useShortcutEditor();
   const isFfmpegMissing = useFfmpegMissing();
 
-  // With a file open, a file dropped anywhere replaces it. The drop zone
-  // handles drops itself when nothing is open.
-  const handleDrop = (event: DragEvent) => {
-    const file = event.dataTransfer.files[0];
-    if (!media || !file) return;
-    event.preventDefault();
+  const openFile = (file: File) => {
     upload(file).catch(() => undefined);
   };
+  // A file dropped anywhere opens, or replaces the open one.
+  const drop = useFileDrop(openFile, uploadState.status !== "uploading");
 
   if (isFfmpegMissing) return <FfmpegNotice />;
 
@@ -47,8 +45,9 @@ const AppShell: FC = () => {
       <Tooltip.Provider delayDuration={400}>
         <div
           className="flex h-dvh flex-col overflow-hidden"
-          onDragOver={(event) => media && event.preventDefault()}
-          onDrop={handleDrop}
+          onDragOver={drop.onDragOver}
+          onDragLeave={drop.onDragLeave}
+          onDrop={drop.onDrop}
         >
           {media && (
             <UploadStepsContext value={isStepped}>
@@ -56,23 +55,21 @@ const AppShell: FC = () => {
                 key={media.id}
                 media={media}
                 isStepped={isStepped}
-                onOpenFile={(file) => upload(file).catch(() => undefined)}
+                onOpenFile={openFile}
                 onCloseFile={close}
                 drawer={drawer}
               />
             </UploadStepsContext>
           )}
           {!media && (
-            <EmptyWorkspace
-              viewer={
-                <DropZone
-                  state={uploadState}
-                  onFile={upload}
-                  onCancel={close}
-                />
-              }
-              drawer={drawer}
-            />
+            <EmptyWorkspace>
+              <DropZone
+                state={uploadState}
+                isDragging={drop.isDragging}
+                onFile={upload}
+                onCancel={close}
+              />
+            </EmptyWorkspace>
           )}
         </div>
         <ShortcutEditor

@@ -1,4 +1,4 @@
-import { Download, Redo2, Undo2 } from "lucide-react";
+import { Redo2, Undo2 } from "lucide-react";
 
 import type { FC, ReactNode } from "react";
 
@@ -14,6 +14,7 @@ type EditHistory = {
   onUndo: () => void;
   onRedo: () => void;
 };
+type EditControlsProps = { history: EditHistory };
 type AppHeaderProps = {
   fileName: string | null;
   fileActions: ReactNode;
@@ -22,7 +23,32 @@ type AppHeaderProps = {
   exportMenu: ReactNode;
 };
 
-const exportClassName = "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50 pointer-coarse:h-11";
+// Before a file is open there's nothing to undo or export, so only the
+// theme and settings show, the theme in the header even on a phone.
+const EditControls: FC<EditControlsProps> = ({ history }) => (
+  <>
+    <IconButton
+      label="Undo"
+      disabled={!history.canUndo}
+      onClick={history.onUndo}
+    >
+      <Undo2 className="size-4" />
+    </IconButton>
+    <span className="contents max-sm:hidden">
+      <IconButton
+        label="Redo"
+        disabled={!history.canRedo}
+        onClick={history.onRedo}
+      >
+        <Redo2 className="size-4" />
+      </IconButton>
+      <AppearanceToggle />
+    </span>
+    <span className="sm:hidden">
+      <MoreMenu canRedo={history.canRedo} onRedo={history.onRedo} />
+    </span>
+  </>
+);
 
 const AppHeader: FC<AppHeaderProps> = ({
   fileName,
@@ -41,36 +67,11 @@ const AppHeader: FC<AppHeaderProps> = ({
       </span>
       {fileActions}
     </div>
-    <IconButton
-      label="Undo"
-      disabled={!history?.canUndo}
-      onClick={history?.onUndo}
-    >
-      <Undo2 className="size-4" />
-    </IconButton>
-    <span className="contents max-sm:hidden">
-      <IconButton
-        label="Redo"
-        disabled={!history?.canRedo}
-        onClick={history?.onRedo}
-      >
-        <Redo2 className="size-4" />
-      </IconButton>
-      <AppearanceToggle />
-    </span>
-    {history && (
-      <span className="sm:hidden">
-        <MoreMenu canRedo={history.canRedo} onRedo={history.onRedo} />
-      </span>
-    )}
+    {history && <EditControls history={history} />}
+    {!history && <AppearanceToggle />}
     <SettingsMenu />
     {actions}
-    {exportMenu ?? (
-      <button type="button" className={exportClassName} disabled>
-        <Download className="size-4" aria-hidden />
-        <span className="max-sm:sr-only">Export</span>
-      </button>
-    )}
+    {exportMenu}
   </header>
 );
 

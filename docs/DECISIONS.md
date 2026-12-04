@@ -528,3 +528,12 @@ moving cards on push. **Why:** since 1.0.0 the work goes by milestone with a bra
 columns (Friday triage, Monday planning, day branches) no longer matched. An Action can't edit a user-owned board
 with the repo's token, so it would need a personal token stored as a secret; the steps already in `/day`, `/merge`
 and `/release` move cards without one.
+
+## 113. The empty screen is only the upload panel
+**Chose:** before a file is ready, only the header (theme and Settings only) and one upload panel centered in
+the workspace, under a 24 px page heading, "Find and remove silences in audio and video". Upload and playback-copy
+progress stay in that panel, the whole workspace takes a dropped file, and the editor's layout appears once, when
+the file is ready. **Considered:** keeping the editor's layout with placeholder notes ("The timeline appears here.")
+so nothing moves when the file opens; a 16 px heading. **Why:** the placeholders looked unfinished and the Detection
+toggle opened an empty panel; the layout still changes only once. At 16 px the heading matched the drop prompt
+beside it, so neither read as the title.

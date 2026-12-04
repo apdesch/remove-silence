@@ -61,7 +61,7 @@ test("the copy's progress shows where the upload's did", async ({
   );
   await expect(message.getByRole("button", { name: "Cancel" })).toBeVisible();
   // The workspace waits for the copy: nothing else has opened yet.
-  await expect(page.getByText("The timeline appears here.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Timeline" })).toHaveCount(0);
   await expect(page.getByText("No file open")).toBeVisible();
 });
 
@@ -90,7 +90,7 @@ test("a failed copy offers Try again, keeping the edits", async ({
   });
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Making a playback copy")).toBeVisible();
-  await expect(page.getByText("The timeline appears here.")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Timeline" })).toBeVisible();
   await expect(skip).toHaveAttribute("aria-pressed", "true");
 });
 

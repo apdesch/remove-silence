@@ -34,9 +34,7 @@ const MediaLoader: FC<MediaLoaderProps> = ({ media, isStepped, ...rest }) => {
   );
   return (
     <MediaPlaybackContext value={playback}>
-      {playback.isLoading && (
-        <EmptyWorkspace viewer={copyNotice} drawer={rest.drawer} />
-      )}
+      {playback.isLoading && <EmptyWorkspace>{copyNotice}</EmptyWorkspace>}
       {!playback.isLoading && <MediaWorkspace media={media} {...rest} />}
     </MediaPlaybackContext>
   );

@@ -67,6 +67,8 @@ Rules:
 
 - UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 / 16 px. Weights 400, 500 and 600 only.
 - Timecode and numeric inputs: **JetBrains Mono**, tabular. Main TC is 20–24 px semibold (18 px on mobile).
+- **Page heading,** on the empty screen only (§8): 24 px semibold, centered, 32 px line height. The one size above
+  16 px, because it titles the whole screen.
 - Hierarchy, three levels, each clearly different from the next:
   - **Titles** of panels and dialogs (Detection, Keyboard shortcuts): 16 px semibold.
   - **Section headings** inside menus and lists (Appearance, Follow while playing, Export video, File, Playback):
@@ -102,7 +104,8 @@ Rules:
 - **It's an app, not a page.** The layout fills the window exactly at every size and never scrolls as a page: the
   timeline keeps its height, the viewer takes the rest, and a panel that needs more room (Detection on a short
   window) scrolls inside itself. An e2e test checks several window sizes.
-- **One Detection toggle at every size**, in the same place in the header (panel icon, `Show/Hide detection settings`).
+- **One Detection toggle at every size**, in the same place in the header (panel icon, `Show/Hide detection settings`),
+  once a file is open; the empty screen has none, since there's nothing to detect yet.
   On large screens it collapses the column (the viewer widens), open by default. Below 1024 px the same panel slides
   in over the viewer from the right (200 ms, none with reduced motion), closed by default: 320 px wide on tablets and
   covering the whole viewer on phones, never half of it; the viewer keeps its size and the timeline stays visible
@@ -230,10 +233,16 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Keyboard: see §11.
 
 ### Empty, loading and error states
-- Empty: centered drop zone ("Drop an audio or video file", button "Choose file", accepted formats line).
-- Loading: progress bar with a step label (Uploading → Reading audio → Detecting silence). While uploading, a
-  **Cancel** button stops the upload and returns to the empty drop zone with no error; opening another file or
-  closing also cancels a running upload, so an older upload can never finish over a newer one.
+- Empty: only the header (the theme and Settings buttons, even on a phone; no Undo, Redo, Export or Detection until
+  a file is open) and the upload panel, centered in the workspace, at most 560 px wide. The page heading
+  "Find and remove silences in audio and video", then 16 px below it the drop zone (upload icon, "Drop an audio or
+  video file", button "Choose file", accepted formats line). The whole workspace accepts a dropped file, and the
+  panel's dashed edge highlights while one is dragged over. No editor panels or placeholder notes; the editor's
+  layout appears once, when the file is ready.
+- Loading: inside the same panel, which keeps its size, a progress bar with a step label (Uploading → Reading audio →
+  Detecting silence). While uploading, a **Cancel** button stops the upload and returns to the empty drop zone with no
+  error; opening another file or closing also cancels a running upload, so an older upload can never finish over a
+  newer one.
 - Errors: inline alert with plain cause and fix ("No audio stream found in this file").
 
 ## 9. Accessibility
@@ -383,7 +392,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 
 | Situation | What the user sees |
 |---|---|
-| No media loaded | Drop zone: "Please add a media file", a "Choose file" button, accepted formats |
+| No media loaded | Only the header and the upload panel (§8): the page heading, "Drop an audio or video file", a "Choose file" button, accepted formats |
 | Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
 | Video with no audio track | A dialog: "This video has no sound", "There’s nothing to find silences in. Slow-motion clips often record no sound.", with Close and Choose another file (which opens the file picker). Other unreadable files keep the short line under the drop zone |
 | Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
