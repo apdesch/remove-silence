@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
@@ -17,7 +17,16 @@ import undo from "@/lib/history/undo";
 import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
 import timelineReducer from "@/lib/timeline/timelineReducer";
 
-import useHistoryLog from "./useHistoryLog";
+const isDevelopment = process.env.NODE_ENV === "development";
+
+const useHistoryLog = <Snapshot>(history: History<Snapshot>) => {
+  useEffect(() => {
+    if (!isDevelopment) return;
+    const stack = [...history.past, history.present, ...history.future];
+    const index = history.past.length;
+    console.log("[undo history]", { snapshot: history.present, stack, index });
+  }, [history]);
+};
 
 type EditorSnapshot = {
   document: TimelineDocument;

@@ -18,7 +18,6 @@ import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
 
-import downloadText from "./downloadText";
 import EditorFrameRateMenu from "./EditorFrameRateMenu";
 import ExportButton from "./ExportButton";
 import exportOptions from "./exportOptions";
@@ -27,6 +26,17 @@ import ExportSheet from "./ExportSheet";
 import useEditorFrameRate from "./useEditorFrameRate";
 import useLastExport from "./useLastExport";
 import useMediaExport from "./useMediaExport";
+
+// Saves text the page made itself (an editor timeline) as a file.
+const downloadText = (fileName: string, text: string, type: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // The click has started the download; the URL isn't needed after it.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+};
 
 const blockReasons: Readonly<Record<ExportBlock, string>> = {
   "nothing-removed": "No silence to remove",
