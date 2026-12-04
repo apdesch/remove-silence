@@ -68,42 +68,42 @@ jobs:
         id: playwright
         run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
 
-      # Chromium's system libraries and fonts come from the same slow mirror
+      # The browsers' system libraries and fonts come from the same slow mirror
       # as ffmpeg (59 kB/s, six minutes for 21 MB), so their .deb files are
       # cached per runner image and Playwright version, and saved as soon as
       # they're downloaded, even if a later step fails.
-      - name: Restore Chromium's system packages
-        id: chromium-debs
+      - name: Restore the browsers' system packages
+        id: browser-debs
         uses: actions/cache/restore@v6.1.0
         with:
-          path: ~/chromium-debs
-          key: chromium-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
+          path: ~/browser-debs
+          key: browser-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
 
-      - name: Download Chromium's system packages
-        if: steps.chromium-debs.outputs.cache-hit != 'true'
+      - name: Download the browsers' system packages
+        if: steps.browser-debs.outputs.cache-hit != 'true'
         timeout-minutes: 10
         run: |
-          packages=$(pnpm exec playwright install-deps --dry-run chromium \
+          packages=$(pnpm exec playwright install-deps --dry-run chromium webkit \
             | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
-          mkdir -p ~/chromium-debs/partial
+          mkdir -p ~/browser-debs/partial
           sudo apt-get update
           sudo apt-get install -y --download-only \
-            -o Dir::Cache::archives="$HOME/chromium-debs" $packages
-          sudo rm -rf ~/chromium-debs/partial ~/chromium-debs/lock
+            -o Dir::Cache::archives="$HOME/browser-debs" $packages
+          sudo rm -rf ~/browser-debs/partial ~/browser-debs/lock
 
-      - name: Save Chromium's system packages
-        if: steps.chromium-debs.outputs.cache-hit != 'true'
+      - name: Save the browsers' system packages
+        if: steps.browser-debs.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
-          path: ~/chromium-debs
-          key: chromium-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
+          path: ~/browser-debs
+          key: browser-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install Playwright's Chromium
+      - name: Install Playwright's Chromium and WebKit
         run: |
-          if ls ~/chromium-debs/*.deb > /dev/null 2>&1; then
-            sudo dpkg -i ~/chromium-debs/*.deb
+          if ls ~/browser-debs/*.deb > /dev/null 2>&1; then
+            sudo dpkg -i ~/browser-debs/*.deb
           fi
-          pnpm exec playwright install chromium
+          pnpm exec playwright install chromium webkit
 
       # "shell: bash" runs with -e and pipefail (the default shell has no
       # pipefail), so a failing verify stops the step before the warning
