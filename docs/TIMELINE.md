@@ -214,11 +214,9 @@ flowchart LR
   Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
   it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
   already does; a neighbor marked keep stays its own region. It's one undo step.
-- **Marking part of a clip** is not built: a pop inside speech needs a split first (the blade tool idea in
-  ROADMAP's postmortem).
-- Undo restores both the regions and the settings that produced them, so re-detection never silently discards edits.
-  Each snapshot also records the settings its regions were detected with; detection runs only when those differ
-  from the current settings (`useDetectionRuns`), and undo restores both, so it never re-detects.
+- **Marking part of a clip** is not built: a pop inside speech needs a split first (the blade tool, #39).
+- Undo restores the regions, the settings and the settings those regions were detected with. Detection runs only
+  when the settings differ from the detected ones (`useDetectionRuns`), so undo never re-detects and discards edits.
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
 - **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
   and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
@@ -229,19 +227,16 @@ flowchart LR
 
 ## 10. Channels (decided: lanes up to two)
 
-Today the waveform comes from a mono mix (the PCM is decoded with `-ac 1`), and that mix is also what detection
-listens to, which is right: silence means silence on every channel. What's missing is showing the user what they
-actually have.
+Detection listens to a mono mix of every channel, which is right: silence means silence on every channel. The
+track shows what the file has:
 
-| Option | Mono | Stereo | 3+ channels |
-|---|---|---|---|
-| **A. Label only** | `Mono` badge | `Stereo` badge, one mixed lane | `6 channels` badge, one mixed lane |
-| **B. Lanes up to two** (recommended) | One lane, `Mono` badge | Two lanes, L above R, `Stereo` badge | One mixed lane, `6 ch · shown mixed` badge |
-| **C. A lane per channel** | One lane | Two lanes | One lane each |
+- **Mono:** one lane and a `Mono` badge.
+- **Stereo:** two lanes, L above R, and a `Stereo` badge. Interviews often put one lavalier on each side, so seeing
+  each side tells you who is talking; regions and the playhead span both lanes because cuts apply to both.
+- **3 or more channels:** one mixed lane and a `6 ch · shown mixed` badge. Lanes that thin are hard to read on a
+  laptop, and surround speech files are rare.
 
-**Chosen: B.** Stereo is common in interviews (two lavaliers, one per side) and seeing each side tells you who
-is talking; regions and the playhead still span both lanes because cuts apply to both. Beyond two, lanes get too
-thin to read on a laptop, and surround speech files are rare, so a mixed lane with a clear badge is honest and simple.
+Considered: a badge only (hides who's talking), and a lane per channel (unreadable past two).
 
 How it works:
 - The upload info carries `audio.channels`; the track shows `describeChannels` as a badge.
@@ -259,22 +254,14 @@ Ripple is the default.
 
 - **Timeline view:** after ripple the timeline shows the condensed sequence; with gaps it shows the kept clips at
   their original times.
-- **NLE exports** (timelines for non-linear editors, such as Premiere Pro and DaVinci Resolve): ripple writes clips
-  back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
+- **Editor timeline exports** (Premiere Pro, DaVinci Resolve and others): ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
 - **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
   length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
 - **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the regions marked remove as if
   Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
   After a cut, exports use the cut sequence as it is.
 
-**Clip edges after a cut.** Each kept piece becomes a clip whose edges can be dragged to extend or trim it, never past
-its source material and never over another clip:
-- With **ripple**, extending or trimming an edge moves every later clip with it (an NLE ripple trim), so nothing can
-  overlap by construction.
-- With **gaps**, an edge stops at the neighboring clip's edge; dragging further does nothing.
-
-Deleting a clip after a cut removes it from the sequence: later clips move up with ripple, or a gap is left. Both are
-undoable, one step per drag or delete.
+After a cut, clip edges can be dragged and clips deleted, with ripple or gaps (§11a).
 
 ### 11a. After a cut: the sequence model
 
@@ -313,8 +300,8 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
 - **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
   the cut brings back exactly the regions you had.
 - **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` icon toggle sit in the timeline toolbar beside the zoom
-  buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard (with the global handler). There's no separate "uncut" button: Undo
-  does that. The toggle can change after a cut, and the view re-lays out at once.
+  buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard. There's no separate "uncut"
+  button: Undo does that. The toggle can change after a cut, and the view re-lays out at once.
 - **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
   sliders move, `aria-live="polite"`, and `—` before detection finishes.
 
@@ -387,7 +374,7 @@ never as a control that does nothing yet.
 | Hover playhead | Settings menu, Playback | Off |
 | Scrub audio | Settings menu, Playback | On |
 | Snapping | Magnet toggle beside the zoom buttons | On |
-| Skip silences (arrives with skip-silence preview) | Toggle beside the transport | Off |
+| Skip silences | Toggle beside the transport | Off |
 
 **Following.** All in content pixels: `x` is the playhead (`fraction × contentWidth`), `s` the scroll position, `W`
 the visible width. One pure function, `getFollowScroll`, returns the new `s` or `null` for no change, clamped to
