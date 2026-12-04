@@ -34,23 +34,10 @@ flowchart LR
 ## 3. The tape: reading samples at any speed
 
 The tape holds a position in source samples (a float: whole samples plus a fraction) and a rate (samples of source
-per sample of output; `1` is normal, `-1` reverse, `2` double speed, `0` stopped). For every output sample:
+per sample of output; `1` is normal, `-1` reverse, `2` double speed, `0` stopped). For every output sample, with
+$i = \lfloor p \rfloor$ and $f = p - i$ (`lib/tape/readSample.ts`, `advanceTape.ts`):
 
-```ts
-const readSample = (chunk: Float32Array, position: number) => {
-  const index = Math.floor(position);
-  const fraction = position - index;
-  const here = chunk[index] ?? 0;
-  const next = chunk[index + 1] ?? here;
-  return here + (next - here) * fraction;
-};
-
-// In process(): one block of 128 output samples.
-for (let i = 0; i < output.length; i += 1) {
-  output[i] = readSample(samples, position - chunkStart);
-  position += rate * (sourceRate / contextRate);
-}
-```
+$$\text{out} = s_i + (s_{i+1} - s_i)\,f \qquad p \leftarrow p + \text{rate} \times \frac{\text{source rate}}{\text{context rate}}$$
 
 - **Linear interpolation** between neighboring samples keeps fractional rates smooth. It slightly dulls very high
   frequencies; a 4-point Hermite curve is the upgrade if anyone hears it. Speech sounds clean with linear.
@@ -69,8 +56,9 @@ seconds in the direction it's moving:
 - **Chunks are transferred**, not copied, into the worklet (`postMessage(buffer, [buffer])`).
 - **Sample-exact addressing.** The server decodes the file's audio once into raw 48 kHz 16-bit stereo samples with
   no header and serves byte ranges of them: sample *n* is at byte *n* × 4. No header to skip and no time-based
-  seeking, so a chunk starts exactly where it says it does. Mono is doubled and surround folded down, so the browser
-  never needs a channel count (two hours take about 1.4 GB on disk, removed with the upload). (ffmpeg's `-ss` seeks to the nearest packet, which can be several ms off.)
+  seeking (ffmpeg's `-ss` seeks to the nearest packet, which can be several ms off), so a chunk starts exactly where
+  it says it does. Mono is doubled and surround folded down, so the browser never needs a channel count. Two hours
+  take about 1.4 GB on disk, removed with the upload.
 
 ## 5. Scrubbing: snippets, as in DaVinci Resolve
 
@@ -178,20 +166,16 @@ playhead back, keeping it a quarter of the way in from the left.
 
 ## 10. Testing it
 
-Ears aren't a test, so the parts that decide what you hear are pure functions with unit tests:
+Ears aren't a test, so what decides what you hear is pure and unit-tested: interpolation and chunk edges, the rate
+response, the chunk planner, the reverse jump rule, position-to-frame mapping (exact frames at 48 kHz for 23.976,
+25, 29.97 DF and audio-only), the run planner and the index reader (checked against the fixture's frames and
+keyframes on the server).
 
-- `readSample` (interpolation, chunk edges), `smooth` (rate response), the chunk planner (which ranges to fetch for a
-  position, direction and holding limit), the reverse jump rule, and position-to-frame mapping (exact frames at
-  48 kHz for 23.976, 25, 29.97 DF and audio-only hundredths).
-- **An offline render test** in the browser: an `OfflineAudioContext` runs the real worklet over a known ramp signal
-  at rate −1 and checks the output is the ramp reversed, sample for sample.
-- The run planner (which packets and which byte range for a frame, the bitmap limit and the every-*n*th rule) and
-  the index reader (typed arrays from ffprobe's output) are pure and unit-tested; the server test checks the index of
-  the fixture against its known frame count and keyframes.
-- **Browser tests** check behavior you can see: J makes the timecode count down, L returns to forward, K stops; a
-  drag moves the position and leaves it on a whole frame; reverse into a removed silence jumps over it;
-  reverse video draws on the canvas with WebCodecs, and with `VideoDecoder` removed from the page the same test passes
-  on the stepping fallback.
+- **An offline render test** runs the real worklet in an `OfflineAudioContext` over a ramp at rate −1 and checks the
+  output is the ramp reversed, sample for sample.
+- **Browser tests** check what you can see: J counts the timecode down, L returns forward, K stops; a drag leaves the
+  position on a whole frame; reverse into a removed silence jumps over it; reverse video draws on the canvas with
+  WebCodecs, and the same test passes on the stepping fallback with `VideoDecoder` removed.
 
 ## 11. How it maps onto this app
 
@@ -207,27 +191,13 @@ Ears aren't a test, so the parts that decide what you hear are pure functions wi
 | Pure run planning: display order, packets and byte range for a frame, bitmap limit | `lib/reverse/sortByPresentation.ts`, `lib/reverse/planRun.ts` |
 | Reverse video: picks WebCodecs or stepping (index fetched on the tape's first play) | `components/player/tape/useReverseVideo.ts`, `fetchReverseIndex.ts` |
 | WebCodecs decoding into bitmaps; the run cache; the canvas over the video | `components/player/tape/decodeRun.ts`, `createRunCache.ts`, `useDecodedVideo.ts`, `components/player/ReverseCanvas.tsx` |
-| The stepping fallback (built first, so reverse always has a picture) | `components/player/tape/useSteppedVideo.ts` |
-
-**Build order**, one reviewed commit each:
-1. The scrub audio and its byte-range route (with exact-sample tests).
-2. `lib/tape` pure math and its tests.
-3. The worklet and `useTape`: J plays genuinely backward, K stops; offline render test.
-4. The playback clock, so timecode and playheads follow the tape.
-5. Shuttle speeds (J/L repeated) and reverse video by stepping (the fallback, first, so reverse always works).
-6. The video packet index and its route (with tests against the fixture's frames and keyframes).
-7. `lib/reverse` run planning and its tests.
-8. WebCodecs reverse video on the canvas, falling back to stepping; browser tests for both paths. Needs a 4:2:0
-   H.264 test video: the current fixture is High 4:4:4, which browsers' decoders usually reject.
-9. Scrub audio on drag, with the setting.
-10. Skip silences and cuts in reverse (§9), with `findReverseJump` (already written in step 2).
-
-Built so far: steps 1–10.
+| The stepping fallback | `components/player/tape/useSteppedVideo.ts` |
 
 ## 12. Decisions made
 
-1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element** with its pitch kept by the browser, like a
-   video player; Tape-style pitch (Settings, off) turns that off so it sounds like fast tape, as in most NLEs (non-linear editors, such as Premiere Pro and DaVinci Resolve). The alternative, the tape for every speed, would make 2× forward heavier for no audible gain.
+1. **Forward shuttle (L at 1.25× up to 4×) stays on the media element**, its pitch kept by the browser; Tape-style
+   pitch (Settings, off) makes it sound like fast tape, as in most editing apps. The tape for every speed would make
+   2× forward heavier for no audible gain.
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
