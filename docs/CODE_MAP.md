@@ -69,6 +69,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/media/checkLocalPlayback.ts` — Before uploading, whether this browser can play the picked video, from its header.
 - `components/media/UploadStepsContext.ts` — Whether the open file's upload was step 1 of 2, so the playback copy shows as step 2.
 - `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether it's step 1 of 2); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
+- `components/media/NoAudioDialog.tsx` — The dialog for a video with no sound: the slow-motion hint, Close and Choose
+  another file.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
 - `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
 

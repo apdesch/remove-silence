@@ -1,13 +1,15 @@
 "use client";
 
 import { Upload } from "lucide-react";
-import {   useState } from "react";
+import { useState } from "react";
 
 import type { ChangeEvent, DragEvent, FC } from "react";
 import type { UploadState } from "./useMediaUpload";
 
 import ProgressBar from "@/components/ui/ProgressBar";
 import StepNumber from "@/components/ui/StepNumber";
+
+import NoAudioDialog from "./NoAudioDialog";
 
 type DropZoneProps = {
   state: UploadState;
@@ -53,7 +55,7 @@ const DropPrompt: FC<DropPromptProps> = ({ state, onFile }) => (
     <p className="font-medium text-foreground">Drop an audio or video file</p>
     <ChooseFile onFile={onFile} />
     <p className="text-xs text-muted-foreground">{uploadFormats}</p>
-    {state.status === "failed" && (
+    {state.status === "failed" && !state.isNoAudio && (
       <p role="alert" className="text-sm text-silence">
         {state.message}
       </p>
@@ -117,6 +119,11 @@ const DropZone: FC<DropZoneProps> = ({ state, onFile, onCancel }) => {
       {state.status !== "uploading" && (
         <DropPrompt state={state} onFile={onFile} />
       )}
+      <NoAudioDialog
+        isOpen={state.status === "failed" && state.isNoAudio}
+        onFile={onFile}
+        onClose={onCancel}
+      />
     </div>
   );
 };

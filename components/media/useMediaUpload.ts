@@ -9,7 +9,8 @@ import uploadMedia from "@/lib/media/uploadMedia";
 import checkLocalPlayback from "./checkLocalPlayback";
 
 // isStepped: the browser couldn't play the file, so a playback copy will
-// likely follow and the upload shows as step 1 of 2.
+// likely follow and the upload shows as step 1 of 2. isNoAudio: a video
+// with no sound, which gets a dialog instead of a line.
 type UploadState =
   | { status: "idle" }
   | {
@@ -19,7 +20,7 @@ type UploadState =
     isStepped: boolean;
   }
   | { status: "ready"; media: UploadedMedia; isStepped: boolean }
-  | { status: "failed"; message: string };
+  | { status: "failed"; message: string; isNoAudio: boolean };
 
 const idle: UploadState = { status: "idle" };
 
@@ -33,7 +34,7 @@ const toFinalState = (
 };
 
 const failedWith = (message: string): UploadState => {
-  return { status: "failed", message };
+  return { status: "failed", message, isNoAudio: false };
 };
 
 const discardReady = (state: UploadState) => {
