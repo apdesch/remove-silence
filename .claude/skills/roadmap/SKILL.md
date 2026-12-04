@@ -17,7 +17,10 @@ Read-only: don't edit, commit or start any task. Keep it cheap: no tests, no rea
    `gh api "repos/{owner}/{repo}/milestones?state=open&sort=due_on&per_page=50" --jq '.[] | "\(.number) \(.title) \(.open_issues) open \(.closed_issues) closed"'`
    Their order and goals are the table in `docs/ROADMAP.md` (`grep -n "^| P" docs/ROADMAP.md`).
 
-3. **The current milestone** is the branch's; on `main`, the first in the ROADMAP table with open issues (Internal
+3. **The queue:** `pnpm --silent board --dry-run` prints what's in progress and Up next top to bottom (the top is
+   next), and any card out of place, without changing anything. Show its corrections as a note to sync.
+
+4. **The current milestone** is the branch's; on `main`, the first in the ROADMAP table with open issues (Internal
    counts alongside the next release). List its issues:
    `gh issue list --milestone "<title>" --state all --json number,title,state`
 

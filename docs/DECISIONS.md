@@ -537,3 +537,13 @@ the file is ready. **Considered:** keeping the editor's layout with placeholder 
 so nothing moves when the file opens; a 16 px heading. **Why:** the placeholders looked unfinished and the Detection
 toggle opened an empty panel; the layout still changes only once. At 16 px the heading matched the drop prompt
 beside it, so neither read as the title.
+
+## 114. The board's order is the queue, and the work checks every column
+**Chose:** `pnpm board`, run before every task: In progress needs the issue's branch, In review an open pull request
+that closes it, Done a closed issue, and a card without them goes back (to Up next when nothing has started). Up
+next is read top to bottom, each card at least as urgent as those below and the top one P0, so dragging a card to
+the top makes it the next task; Ready is sorted by priority. **Considered:** a GitHub Action reacting to each move;
+sorting Up next by its labels. **Why:** a person, a PM or the owner, moves cards by hand and mistakes happen, so the
+board is checked against branches and pull requests rather than trusted. An Action would need a personal token
+stored as a secret; running before every task catches a move before anything is picked. Sorting by label would undo
+a PM's drag, so the order wins and the labels follow it.

@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import runGh from "./runGh.ts";
 
 type StatusOption = Readonly<{ id: string; name: string }>;
 type StatusField = Readonly<{ id: string; options: readonly StatusOption[] }>;
@@ -13,10 +13,6 @@ const columns = [
   "In review",
   "Done",
 ];
-
-const runGh = (args: readonly string[]) => {
-  return execFileSync("gh", [...args], { encoding: "utf8" }).trim();
-};
 
 const readJson = (args: readonly string[]): unknown => {
   return JSON.parse(runGh([...args, "--format", "json"]));

@@ -44,6 +44,7 @@ After every merge, this one or one the user made on GitHub:
   with unmerged work
 - run `pnpm clean:temp` and report what it removed
 - check each closed issue's card reached Done (GitHub moves it); if not, `pnpm card <issue> Done`
-- name the next open issue in the milestone, and offer to start its branch from the issue
+- run `pnpm board` and report its corrections; the next issue is the top of its queue. Offer to start its branch
+  from the issue
   (`gh issue develop <n> --name <branch> --base main --checkout`), then move it to In progress
   (`pnpm card <n> "In progress"`)
