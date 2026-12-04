@@ -15,8 +15,10 @@ test("J plays backward and K hands back where it stopped", async ({
   const canvas = await timeline.locator("canvas").boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
-  const start = await readMediaTime(page);
   const timecode = page.getByLabel("Current timecode");
+  // WebKit lands the click's seek a moment later; start from where it does.
+  await expect(timecode).not.toHaveText("0:00:00.00");
+  const start = await readMediaTime(page);
   const startCode = await timecode.textContent();
   await page.keyboard.press("j");
   await expect(timecode).not.toHaveText(startCode ?? "", firstTapeWait);
@@ -37,8 +39,10 @@ test("Play while reversing stops the tape first", async ({ page }) => {
   const canvas = await timeline.locator("canvas").boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
-  const start = await readMediaTime(page);
   const timecode = page.getByLabel("Current timecode");
+  // WebKit lands the click's seek a moment later; start from where it does.
+  await expect(timecode).not.toHaveText("0:00:00.00");
+  const start = await readMediaTime(page);
   const startCode = await timecode.textContent();
   await page.keyboard.press("j");
   await expect(timecode).not.toHaveText(startCode ?? "", firstTapeWait);
@@ -64,6 +68,8 @@ test("the timecode and playhead follow the tape while it plays", async ({
   const readLeft = async () => {
     return playhead.evaluate((element) => element.getBoundingClientRect().x);
   };
+  // WebKit lands the click's seek a moment later; start from where it does.
+  await expect(timecode).not.toHaveText("0:00:00.00");
   const startCode = await timecode.textContent();
   const startLeft = await readLeft();
   await page.keyboard.press("j");
@@ -250,7 +256,7 @@ test("Shift+L and Shift+J shuttle at half speed", async ({ page }) => {
       return isReverse ? [message.rate] : [];
     });
   };
-  await expect.poll(reverseRates).toEqual([-0.5]);
+  await expect.poll(reverseRates, firstTapeWait).toEqual([-0.5]);
   await page.keyboard.press("k");
 });
 

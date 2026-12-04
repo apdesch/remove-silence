@@ -25,6 +25,13 @@ const config = defineConfig({
       name: "mobile-pixel",
       use: { ...devices["Pixel 7"] },
     },
+    // WebKit is the heaviest browser here; with fewer at once, its timing
+    // stays close to a real phone's instead of a starved one's.
+    {
+      name: "mobile-iphone",
+      use: { ...devices["iPhone 15"] },
+      workers: 3,
+    },
   ],
   webServer: {
     command: `pnpm build && pnpm exec next start -H 127.0.0.1 -p ${port}`,

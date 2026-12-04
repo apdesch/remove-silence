@@ -68,7 +68,15 @@ test("clicking the ruler moves the playhead", async ({ page }) => {
   await expect(page.getByLabel("Current timecode")).toHaveText(/^0:00:05\./);
 });
 
-test("the timeline zooms with buttons and Ctrl+wheel", async ({ page }) => {
+test("the timeline zooms with buttons and Ctrl+wheel", async ({
+  page,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(
+    browserName === "webkit" && isMobile,
+    "Playwright can't send wheel events to mobile WebKit",
+  );
   await openFixture(page, { width: 1280 });
   const track = timeline(page).locator(".overflow-x-auto");
   const isZoomed = () => {

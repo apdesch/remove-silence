@@ -16,6 +16,12 @@ const firstStart = async (page: Page) => {
   return name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
 };
 
+// The app uses ⌘ on Apple devices, as their own apps do.
+const commandKey = () => {
+  const userAgent = test.info().project.use.userAgent ?? "";
+  return /Mac|iPhone|iPad/.test(userAgent) ? "Meta" : "Control";
+};
+
 const open = (page: Page) => {
   return openFixture(page, { width: 1280, silenceCount: 3 });
 };
@@ -47,7 +53,7 @@ test("edit and view keys: skip, zoom, ripple, undo", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
   await page.keyboard.press("Shift+Delete");
   await expect(silences(page)).toHaveCount(0);
-  await page.keyboard.press("Control+z");
+  await page.keyboard.press(`${commandKey()}+z`);
   await expect(silences(page)).toHaveCount(3);
 });
 
@@ -77,10 +83,10 @@ test("keys typed into a field stay in the field", async ({ page }) => {
   await expect(page.getByLabel("Current timecode")).toHaveText("0:00:00.00");
 });
 
-test("Ctrl+O opens the file picker", async ({ page }) => {
+test("Ctrl+O (⌘O on Apple) opens the file picker", async ({ page }) => {
   await open(page);
   const chooser = page.waitForEvent("filechooser");
-  await page.keyboard.press("Control+o");
+  await page.keyboard.press(`${commandKey()}+o`);
   await chooser;
 });
 

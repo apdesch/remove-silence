@@ -22,6 +22,11 @@ test("a ProRes upload plays from a playback copy", async ({ page }) => {
   await expect(page.getByText("Making a playback copy")).toHaveCount(0);
 });
 
+// WebKit's Linux build reads a ProRes header (so the check before upload
+// says it plays) but can't decode it (so a copy is made anyway); Chrome
+// agrees with itself, and Safari on Apple hardware plays ProRes.
+const proResOnLinuxWebKit = "WebKit on Linux half-supports ProRes";
+
 // The header shows the file only once the copy is done, so these start the
 // upload themselves instead of waiting for it (openFixture does).
 const chooseProRes = async (page: Page) => {
@@ -33,7 +38,9 @@ const chooseProRes = async (page: Page) => {
 
 test("the copy's progress shows where the upload's did", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", proResOnLinuxWebKit);
   await page.route("**/playback-copy/status", (route) => {
     return route.fulfill({ json: { state: "running", progress: 0.42 } });
   });
@@ -101,7 +108,9 @@ const holdUpload = (page: Page) => {
 
 test("a file this browser can't play uploads as step 1 of 2", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", proResOnLinuxWebKit);
   await holdUpload(page);
   await page.goto("/");
   const chooser = page.getByLabel("Choose file");
@@ -123,7 +132,9 @@ test("a file this browser plays uploads with no step number", async ({
 
 test("the playback copy is step 2 after a stepped upload", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", proResOnLinuxWebKit);
   await page.route("**/playback-copy**", (route) => {
     return route.fulfill({ json: { state: "running", progress: 0.42 } });
   });

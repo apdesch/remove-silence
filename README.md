@@ -136,7 +136,7 @@ Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger for
 | `pnpm setup:system` | Checks for ffmpeg 6+ and mkcert and offers to install what's missing |
 | `pnpm dev` | Development server on 127.0.0.1:3000 |
 | `pnpm verify` | Typecheck, lint, knip, unit tests, then e2e on a production build |
-| `pnpm test` / `pnpm test:e2e` | Vitest unit tests / Playwright on desktop Chromium and a Pixel 7 |
+| `pnpm test` / `pnpm test:e2e` | Vitest unit tests / Playwright on desktop Chromium, a Pixel 7 and an iPhone 15 (WebKit) |
 | `pnpm samples` | Spoken sample files (ffmpeg's flite voice, or tones without it) |
 | `pnpm clean:temp` | Removes test leftovers from the temp folder |
 
