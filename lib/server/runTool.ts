@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import type { ExecFileOptionsWithStringEncoding } from "node:child_process";
 
 import logToolFailure from "./logToolFailure";
+import processLimit from "./processLimit";
 
 type ToolError =
   | "not-found"
@@ -71,6 +72,7 @@ const runTool = async (
   args: readonly string[],
   options: ToolOptions = {},
 ): Promise<ToolResult> => {
+  const release = await processLimit.acquire();
   try {
     const execOptions = toExecOptions(options);
     const { stdout } = await execFileAsync(command, [...args], execOptions);
@@ -79,6 +81,8 @@ const runTool = async (
     const failure = toFailure(error);
     if (options.job) logFailure(options.job, failure);
     return failure;
+  } finally {
+    release();
   }
 };
 

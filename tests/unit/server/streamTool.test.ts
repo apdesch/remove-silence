@@ -23,19 +23,19 @@ describe("streamTool", () => {
       "process.stdout.write('first');",
       "process.stdout.write('second');",
     ].join(" ");
-    const stream = streamTool(node, ["-e", script]);
+    const stream = await streamTool(node, ["-e", script]);
     expect(await readText(stream)).toBe("firstsecond");
   });
 
   it("ends quietly when the program cannot start", async () => {
-    const stream = streamTool("definitely-not-a-real-program", []);
+    const stream = await streamTool("definitely-not-a-real-program", []);
     await expect(readText(stream)).resolves.toBeDefined();
   });
 
   it("stops the program when the request is aborted", async () => {
     const controller = new AbortController();
     const script = "console.log(process.pid); setInterval(() => {}, 1000)";
-    const stream = streamTool(node, ["-e", script], controller.signal);
+    const stream = await streamTool(node, ["-e", script], controller.signal);
     const reader = stream.getReader();
     const { value } = await reader.read();
     const pid = Number(new TextDecoder().decode(value).trim());

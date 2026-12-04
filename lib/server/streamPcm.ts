@@ -21,12 +21,13 @@ const pcmArgs = (sourcePath: string, channels: number) => {
   ];
 };
 
-const streamPcm = (
+const streamPcm = async (
   sourcePath: string,
   signal: AbortSignal,
   channels: number,
 ) => {
-  const body = streamTool("ffmpeg", pcmArgs(sourcePath, channels), signal);
+  const args = pcmArgs(sourcePath, channels);
+  const body = await streamTool("ffmpeg", args, signal);
   return new Response(body, {
     headers: {
       "Cache-Control": "no-store",

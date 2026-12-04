@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Security
+
+- Many uploads at once no longer start an unlimited number of ffmpeg processes: they share a cap of half the
+  computer's cores, so it stays usable.
+
 ### Fixed
 
 - When ffmpeg fails, the server's terminal now shows why (the end of ffmpeg's error output), for bug reports; the
