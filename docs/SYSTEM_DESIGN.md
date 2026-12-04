@@ -166,6 +166,9 @@ sequenceDiagram
   end
 ```
 
+Opening another file or closing the current one deletes the old upload (`DELETE /api/media/:id`); the startup sweep
+catches anything a failed delete leaves.
+
 ## Detection pipeline
 
 From raw audio to frame-accurate regions in four pure functions. The same chain runs in the end-to-end test against
@@ -297,17 +300,13 @@ The tape clock anchors on each position report (about 30 a second) and moves at 
 showing the middle of the tape's current frame. At a handback it holds the stopped frame until the element's seek
 lands, so the time never flashes back.
 
-Only the timecode and the scrubber re-render each frame; the waveform canvases are drawn once and passed in. Frame
-steps and timeline seeks aim at the middle of the target frame so rounding can't land on a neighbor. After a cut the
-timecode, ruler and playhead show sequence time (`TIMELINE.md` §11a).
+Only the timecode and the scrubber re-render each frame. Seeks aim at the middle of a frame, and after a cut every
+display shows sequence time (`TIMELINE.md` §15 and §11a).
 
 ## Timeline rendering
 
-The full walkthrough (units, layers, clock, zoom math, editing and a code reading order) is in `TIMELINE.md`.
-
-The canvas is only as wide as the screen and draws the frames in view, so a long file never needs a huge canvas. A
-scroll layer on top, as wide as the zoom makes the file, holds the regions, the ruler and the playhead as real
-elements.
+A screen-sized canvas draws only the frames in view, under a zoomed scroll layer that holds the regions, ruler and
+playhead. The walkthrough (units, layers, clock, zoom math, editing, reading order) is in `TIMELINE.md`.
 
 ```mermaid
 flowchart LR
@@ -323,10 +322,6 @@ flowchart LR
   Doc --> Regions["RegionOverlay buttons<br/>select, Tab, Esc"]
   Ruler["Ruler click or drag"] --> Seek["seekTo"]
 ```
-
-Regions, the ruler and the playhead are positioned as percentages of the zoomed width, so zooming never recomputes
-them. Opening another file or closing the current one deletes the old upload on the server (`DELETE
-/api/media/:id`); the startup sweep catches anything a failed delete leaves.
 
 ## Theme
 
