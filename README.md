@@ -139,6 +139,7 @@ Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger for
 | `pnpm test` / `pnpm test:e2e` | Vitest unit tests / Playwright on desktop Chromium, a Pixel 7 and an iPhone 15 (WebKit) |
 | `pnpm samples` | Spoken sample files (ffmpeg's flite voice, or tones without it) |
 | `pnpm clean:temp` | Removes test leftovers from the temp folder |
+| `pnpm card <issue> "<column>"` | Moves an issue's card on the project board (adding it if it isn't there) |
 
 `pnpm install` turns on git hooks: pre-commit runs typecheck, lint, knip and unit tests; pre-push runs the full
 verify. CI runs the same verify on every pull request. First e2e run: `pnpm exec playwright install chromium`.

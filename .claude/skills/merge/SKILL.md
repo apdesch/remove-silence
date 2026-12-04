@@ -43,4 +43,6 @@ After every merge, this one or one the user made on GitHub:
 - delete any other local branch already merged into `main` (`git branch --merged main`), the same way; never one
   with unmerged work
 - run `pnpm clean:temp` and report what it removed
-- name the next open issue in the milestone, and offer to start its branch
+- check each closed issue's card reached Done (GitHub moves it); if not, `pnpm card <issue> Done`
+- name the next open issue in the milestone, and offer to start its branch; creating it moves the issue to In
+  progress (`pnpm card <issue> "In progress"`)

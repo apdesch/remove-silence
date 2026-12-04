@@ -30,6 +30,7 @@ On approval, and only then:
   `gh pr create --base main --title "<milestone>: <topic>" --body-file <file>`, following
   `.github/pull_request_template.md`: `Closes #N` for each issue the branch finishes, what changed, how it was tested,
   screenshots for UI. Otherwise the push has already updated it; say so.
+- move each issue it closes to In review: `pnpm card <issue> "In review"`
 - wait for CI (`gh pr checks --watch`) and report the result with the pull request's link
 - the user merges it on GitHub with a merge commit (the same as `--no-ff`), or types `/merge`, only when CI is green
 

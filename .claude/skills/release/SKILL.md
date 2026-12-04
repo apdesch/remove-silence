@@ -54,4 +54,5 @@ After the user says it's merged:
 
 ## 4. Report
 
-The release link, the tag's commit, and the next milestone from the ROADMAP table.
+The release link, the tag's commit, and the next milestone from the ROADMAP table. Offer to make that milestone
+current: its open issues move from Ready to Up next (`pnpm card <issue> "Up next"`).

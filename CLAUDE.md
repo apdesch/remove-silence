@@ -44,5 +44,8 @@ The goal: code that reads as if the user wrote it.
   `internal/<topic>`. UI changes go through `/qa` before they're shown.
 - `/day` pushes a finished branch and opens its pull request; the user merges once CI is green. Never merge a pull
   request unless the user runs `/merge`. Delete branches once merged. Releases use `/release`.
+- **The board follows the work** (`pnpm card <issue> "<column>"`): creating an issue's branch moves it to In progress,
+  opening its pull request to In review. GitHub moves it to Done on merge or close. Planning moves cards into Up next
+  (the current milestone) at any time, by anyone.
 - **Spend the user's usage carefully** (Claude Pro, 5-hour limits): run only the affected tests while working and
   the full `pnpm verify` once before the review; keep output and messages short; don't re-read files in context.

@@ -547,4 +547,5 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/fixturePath.ts` — The path to one fixture.
 - `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
 - `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
+- `scripts/moveCard.ts` — `pnpm card`: moves an issue's card to a board column through `gh`, adding it first if needed.
 - `scripts/buildWorklet.ts` — Bundles the tape worklet into `public/worklets/tape.js`; runs before dev and build.
