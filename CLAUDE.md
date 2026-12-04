@@ -50,5 +50,8 @@ The goal: code that reads as if the user wrote it.
 - **The board follows the work** (`pnpm card <issue> "<column>"`): creating an issue's branch moves it to In progress,
   opening its pull request to In review. GitHub moves it to Done on merge or close. Planning moves cards into Up next
   (the current milestone) at any time, by anyone.
+- **`pnpm board` before starting any task.** It puts back any card the work doesn't support (In progress needs a
+  branch, In review an open pull request, Done a closed issue), makes Up next's order its priority (the top card is
+  P0) and sorts Ready. The next task is the top of its queue; report every correction it prints.
 - **Spend the user's usage carefully** (Claude Pro, 5-hour limits): run only the affected tests while working and
   the full `pnpm verify` once before the review; keep output and messages short; don't re-read files in context.

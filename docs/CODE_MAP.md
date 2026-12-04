@@ -549,4 +549,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
 - `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
 - `scripts/moveCard.ts` — `pnpm card`: moves an issue's card to a board column through `gh`, adding it first if needed.
+- `scripts/planBoard.ts` — The board's rules, pure: the column each card's work earns, Up next's priorities from its order, Ready sorted, the queue.
+- `scripts/readBoard.ts` — Reads the board's cards in order through `gh`, with each issue's branch, pull request and priority, checked by zod.
+- `scripts/runGh.ts` — Runs `gh` with an args array and returns its output.
+- `scripts/syncBoard.ts` — `pnpm board`: applies `planBoard` to the board and prints the corrections and the queue.
 - `scripts/buildWorklet.ts` — Bundles the tape worklet into `public/worklets/tape.js`; runs before dev and build.
