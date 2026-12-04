@@ -19,6 +19,7 @@ type Encode = Readonly<{
 const encodePlaybackCopy = async (encode: Encode) => {
   await rm(encode.outputPath, { force: true });
   return runFfmpegJob({
+    job: "Playback copy",
     args: buildCopyArgs(encode),
     signal: encode.signal,
     onProgress: (text) => {

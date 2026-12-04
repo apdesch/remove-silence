@@ -9,6 +9,8 @@ notes.
 
 ### Fixed
 
+- When ffmpeg fails, the server's terminal now shows why (the end of ffmpeg's error output), for bug reports; the
+  page's message is unchanged.
 - Pressing J (or Shift+J) right after L no longer stops the reverse it just started on a busy computer or phone.
 
 ## [1.0.0] - 2026-12-02

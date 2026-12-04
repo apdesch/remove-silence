@@ -5,6 +5,8 @@ import { promisify } from "node:util";
 
 import type { ExecFileOptionsWithStringEncoding } from "node:child_process";
 
+import logToolFailure from "./logToolFailure";
+
 type ToolError =
   | "not-found"
   | "timeout"
@@ -14,7 +16,13 @@ type ToolError =
 type ToolResult =
   | Readonly<{ ok: true; stdout: string }>
   | Readonly<{ ok: false; error: ToolError; stderr: string }>;
-type ToolOptions = Readonly<{ timeoutMs?: number; maxOutputBytes?: number }>;
+// job names a failure in the terminal; without it a failure is the
+// caller's to judge (a missing ffmpeg at startup is reported elsewhere).
+type ToolOptions = Readonly<{
+  timeoutMs?: number;
+  maxOutputBytes?: number;
+  job?: string;
+}>;
 
 const execFileAsync = promisify(execFile);
 const defaultTimeoutMilliseconds = 10_000;
@@ -54,6 +62,10 @@ const toFailure = (error: unknown): ToolResult => {
   };
 };
 
+const logFailure = (job: string, failure: ToolResult) => {
+  if (!failure.ok) logToolFailure(job, failure.error, failure.stderr);
+};
+
 const runTool = async (
   command: string,
   args: readonly string[],
@@ -64,7 +76,9 @@ const runTool = async (
     const { stdout } = await execFileAsync(command, [...args], execOptions);
     return { ok: true, stdout };
   } catch (error) {
-    return toFailure(error);
+    const failure = toFailure(error);
+    if (options.job) logFailure(options.job, failure);
+    return failure;
   }
 };
 

@@ -26,10 +26,13 @@ const readVideoStream = async (path: string) => {
   const args = ["-v", "error", "-show_streams", "-show_data", "-of", "json"];
   const result = await runTool("ffprobe", [...args, `file:${path}`], {
     timeoutMs,
+    job: "Video index",
   });
   if (!result.ok) return null;
   const parsed = probeSchema.safeParse(readJson(result.stdout));
-  return parsed.success ? findVideoStream(parsed.data.streams) : null;
+  if (parsed.success) return findVideoStream(parsed.data.streams);
+  console.warn("Video index: ffprobe's stream details can't be read");
+  return null;
 };
 
 const readPackets = async (path: string, streamIndex: number) => {
@@ -40,6 +43,7 @@ const readPackets = async (path: string, streamIndex: number) => {
   const result = await runTool("ffprobe", [...args, ...output], {
     timeoutMs,
     maxOutputBytes,
+    job: "Video packets",
   });
   return result.ok ? parsePacketLines(result.stdout) : null;
 };

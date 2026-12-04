@@ -7,7 +7,7 @@ const countVideoPackets = async (path: string) => {
     ...["-v", "error", "-select_streams", "v:0", "-count_packets"],
     ...["-show_entries", "stream=nb_read_packets", "-of", "csv=p=0"],
     `file:${path}`,
-  ], { timeoutMs: 120_000 });
+  ], { timeoutMs: 120_000, job: "Frame count" });
   if (!result.ok) return null;
   const count = Number(result.stdout.trim());
   return Number.isSafeInteger(count) && count > 0 ? count : null;

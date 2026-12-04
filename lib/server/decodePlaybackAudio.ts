@@ -44,6 +44,7 @@ const runDecode = async (sourcePath: string, workingPath: string) => {
   const args = decodeArgs(sourcePath, workingPath);
   const result = await runTool("ffmpeg", args, {
     timeoutMs: decodeTimeoutMilliseconds,
+    job: "Playback audio",
   });
   return result.ok;
 };
