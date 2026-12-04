@@ -13,8 +13,8 @@ Outside this skill, never merge.
 ## 1. Show it
 
 - The pull request: the number given, or the current branch's (`gh pr view --json number`).
-- `gh pr view <n> --json number,title,url,state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName,closingIssuesReferences,commits,files,statusCheckRollup`
-- Show: title and link, the issues it closes, the commits, files changed (with lines added and removed), the
+- `gh pr view <n> --json number,title,url,state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName,body,commits,additions,deletions,changedFiles,statusCheckRollup`
+- Show: title and link, the issues it closes (the `Closes #N` lines in its body), the commits, files changed (with lines added and removed), the
   `verify` check's result, and whether GitHub says it can merge. Open the diff pane for it.
 
 ## 2. Stop if it isn't ready
