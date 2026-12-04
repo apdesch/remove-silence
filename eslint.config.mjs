@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import functional from "eslint-plugin-functional";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
 
 const restrictedSyntax = [
   {
@@ -65,13 +66,30 @@ const componentTyping = {
   message: "Type components with FC: const Name: FC<NameProps> = () => …"
 };
 
+// Packages, then every type import (in the same order as the groups after
+// it), then logic, interface and this folder; side effects last. Type imports
+// end in \u0000, so their patterns match the whole path and win.
+const importGroups = [
+  ["^node:", "^@?\\w"],
+  [
+    "^(?!@/)@?\\w.*\\u0000$",
+    "^@/lib/.*\\u0000$",
+    "^@/components/.*\\u0000$",
+    "^\\..*\\u0000$",
+  ],
+  ["^@/lib/"],
+  ["^@/components/"],
+  ["^\\."],
+  ["^\\u0000"],
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
     files: ["**/*.{ts,tsx}"],
-    plugins: { functional },
+    plugins: { functional, "simple-import-sort": simpleImportSort },
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -143,7 +161,9 @@ const eslintConfig = defineConfig([
         { assertionStyle: "never" }
       ],
       "@typescript-eslint/no-non-null-assertion": "error",
-      "@typescript-eslint/no-floating-promises": "error"
+      "@typescript-eslint/no-floating-promises": "error",
+      "simple-import-sort/imports": ["error", { groups: importGroups }],
+      "import/consistent-type-specifier-style": ["error", "prefer-top-level"]
     }
   },
   {
