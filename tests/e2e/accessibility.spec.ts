@@ -61,6 +61,22 @@ test.describe("on a phone", () => {
     await expectNoViolations(page);
   });
 
+  test("every header button is a 44 px touch target", async ({ page }) => {
+    for (const isFileOpen of [false, true]) {
+      if (isFileOpen) await openFixture(page);
+      if (!isFileOpen) await page.goto("/");
+      const buttons = page.getByRole("banner").getByRole("button");
+      await expect(buttons.first()).toBeVisible();
+      const sizes = await buttons.evaluateAll((elements) => {
+        return elements.map((element) => {
+          const box = element.getBoundingClientRect();
+          return Math.min(box.width, box.height);
+        });
+      });
+      expect(sizes.filter((size) => size < 44)).toEqual([]);
+    }
+  });
+
   test("the Settings sheet passes, light and dark", async ({ page }) => {
     await openFixture(page, { silenceCount: 3 });
     for (const scheme of schemes) {

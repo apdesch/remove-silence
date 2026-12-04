@@ -2,7 +2,7 @@ import { Settings } from "lucide-react";
 
 import type { ComponentProps, FC } from "react";
 
-const gearClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-muted data-[state=open]:text-foreground";
+const gearClassName = "inline-flex size-8 shrink-0 pointer-coarse:size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-muted data-[state=open]:text-foreground";
 
 // The header's gear: the trigger of both the Settings menu and the phone's
 // Settings sheet, so they look and are named the same.
