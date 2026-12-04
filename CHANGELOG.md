@@ -24,6 +24,8 @@ notes.
 - When ffmpeg fails, the server's terminal now shows why (the end of ffmpeg's error output), for bug reports; the
   page's message is unchanged.
 - Pressing J (or Shift+J) right after L no longer stops the reverse it just started on a busy computer or phone.
+- On touch screens the Settings and Export buttons are full-size tap targets (44 px) like the rest of the header;
+  Settings was smaller, and got squeezed on a phone with a file open.
 
 ## [1.0.0] - 2026-12-02
 
