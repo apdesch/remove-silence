@@ -547,3 +547,13 @@ sorting Up next by its labels. **Why:** a person, a PM or the owner, moves cards
 board is checked against branches and pull requests rather than trusted. An Action would need a personal token
 stored as a secret; running before every task catches a move before anything is picked. Sorting by label would undo
 a PM's drag, so the order wins and the labels follow it.
+
+## 115. Scope: no audio cleanup or voice isolation
+**Chose:** the app only cuts or leaves gaps where nobody is speaking, and never changes how the kept audio sounds: no
+noise reduction ("clean up audio"), voice isolation or music removal. The README says so near the top, and any
+chatbot tools tell the chatbot it can't isolate voices, so a request for one gets an honest answer and the closest
+thing the app does. **Considered:** a "Clean up voice" option with DeepFilterNet3 (MIT or Apache-2.0, runs locally
+through ONNX), about two to four weeks with previews, exact-length rendering and cleaned media for timelines;
+ffmpeg's built-in `afftdn` and `arnndn` filters on export only; Demucs for separating voice from music (heavy, its
+trained weights' license unclear); paid cloud services (media would leave the computer). **Why:** like
+transcription (#104), it turns a focused tool into an audio editor. The name is the scope.

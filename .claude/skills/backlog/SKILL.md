@@ -18,8 +18,11 @@ If that's empty, ask in one line what to add and stop.
 2. **Check for a match.** If an issue already covers the idea, add the new detail as a comment on it instead of filing
    a second one, and say which issue you extended.
 
-3. **Check it belongs there.** If the idea is a bug in something already built, or work the current milestone plans,
-   say so in one line and ask whether it goes into the current milestone instead. Otherwise carry on.
+3. **Check it fits, then that it belongs there.** First, in scope or out (`/design` step 1): an idea outside the
+   app's job is named out of scope with its DECISIONS entry, and filed only if the user still wants to discuss
+   changing the scope, as a "(discuss first)" issue with no milestone. Then, if the idea is a bug in something
+   already built, or work the current milestone plans, say so in one line and ask whether it goes into the current
+   milestone instead. Otherwise carry on.
 
 4. **Write the issue** with the same sections as the feature form (`.github/ISSUE_TEMPLATE/feature.yml`), so every
    issue reads the same way when it's triaged. For a bug, use the bug form's sections instead (Summary, Steps to

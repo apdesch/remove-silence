@@ -26,6 +26,9 @@ The goal: code that reads as if the user wrote it.
 - Long Tailwind class lists go in a named single-string constant (`triggerClassName`).
 
 ## Product rules
+- **Scope first.** Every proposal (`/design`, `/backlog`, or an idea in conversation) starts with one question: does it
+  fit the app's job, finding and removing the parts where nobody is speaking? Out of scope (DECISIONS #104, #115) is
+  said first, with the reason, before any design.
 - **Timecode never drifts (strict).** Every length, position and timecode comes from exact counts held as integer
   frames: decoded samples for audio (ffmpeg's decode, MP3 padding removed), the video track's own packet count for
   video. Never use the container's duration or the browser's media clock when an exact count exists. Audio-only
