@@ -38,34 +38,43 @@ jobs:
         id: image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
 
-      - name: Restore the ffmpeg packages
-        id: ffmpeg-debs
+      - run: pnpm install --frozen-lockfile
+
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
+
+      # ffmpeg and Chromium's system libraries and fonts come from Ubuntu's
+      # mirror, which can crawl (59 kB/s, six minutes for 21 MB), so their
+      # .deb files are cached per runner image and Playwright version.
+      - name: Restore the system packages
+        id: system-debs
         uses: actions/cache@v6.1.0
         with:
-          path: ~/ffmpeg-debs
-          key: ffmpeg-debs-${{ steps.image.outputs.version }}
+          path: ~/system-debs
+          key: system-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install ffmpeg
-        timeout-minutes: 5
+      - name: Install ffmpeg and Chromium's system packages
+        timeout-minutes: 8
         env:
-          CACHE_HIT: ${{ steps.ffmpeg-debs.outputs.cache-hit }}
+          CACHE_HIT: ${{ steps.system-debs.outputs.cache-hit }}
         run: |
-          if [ "$CACHE_HIT" = "true" ]; then
-            sudo dpkg -i ~/ffmpeg-debs/*.deb
-          else
-            mkdir -p ~/ffmpeg-debs/partial
+          if [ "$CACHE_HIT" != "true" ]; then
+            chromium_packages=$(pnpm exec playwright install-deps --dry-run chromium \
+              | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
+            mkdir -p ~/system-debs/partial
             sudo apt-get update
             sudo apt-get install -y --download-only \
-              -o Dir::Cache::archives="$HOME/ffmpeg-debs" ffmpeg
-            sudo dpkg -i ~/ffmpeg-debs/*.deb
-            sudo rm -rf ~/ffmpeg-debs/partial ~/ffmpeg-debs/lock
+              -o Dir::Cache::archives="$HOME/system-debs" ffmpeg $chromium_packages
+            sudo rm -rf ~/system-debs/partial ~/system-debs/lock
+          fi
+          if ls ~/system-debs/*.deb > /dev/null 2>&1; then
+            sudo dpkg -i ~/system-debs/*.deb
           fi
           ffmpeg -version | head -1
 
-      - run: pnpm install --frozen-lockfile
-
       - name: Install Playwright's Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install chromium
 
       # "shell: bash" runs with -e and pipefail (the default shell has no
       # pipefail), so a failing verify stops the step before the warning
