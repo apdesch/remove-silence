@@ -7,7 +7,7 @@ import readLanAccess from "./readLanAccess";
 
 type RouteHandler<Context> = (
   request: Request,
-  context: Context
+  context: Context,
 ) => Promise<Response>;
 
 // The LAN token comes from the sign-in link, else from its cookie. The link

@@ -1,3 +1,4 @@
+import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -89,7 +90,11 @@ const eslintConfig = defineConfig([
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
     files: ["**/*.{ts,tsx}"],
-    plugins: { functional, "simple-import-sort": simpleImportSort },
+    plugins: {
+      functional,
+      "simple-import-sort": simpleImportSort,
+      "@stylistic": stylistic,
+    },
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -101,7 +106,7 @@ const eslintConfig = defineConfig([
       "prefer-arrow-callback": "error",
       "no-restricted-syntax": ["error", ...restrictedSyntax],
       "import/prefer-default-export": "error",
-      "max-len": [
+      "@stylistic/max-len": [
         "error",
         {
           code: 80,
@@ -112,38 +117,27 @@ const eslintConfig = defineConfig([
       ],
       "max-params": ["error", 3],
       curly: ["error", "multi-or-nest", "consistent"],
-      "nonblock-statement-body-position": ["error", "beside"],
-      "implicit-arrow-linebreak": ["error", "beside"],
-      "object-curly-newline": [
+      "@stylistic/nonblock-statement-body-position": ["error", "beside"],
+      "@stylistic/implicit-arrow-linebreak": ["error", "beside"],
+      // Braces only: all items on one line, or each on its own; objects with
+      // four or more properties always go one per line.
+      "@stylistic/list-style": [
         "error",
         {
-          ObjectExpression: {
-            minProperties: 4,
-            multiline: true,
-            consistent: true
+          overrides: {
+            "()": "off",
+            "[]": "off",
+            "<>": "off",
+            "{}": { singleLine: { spacing: "always" } },
+            ObjectExpression: {
+              singleLine: { spacing: "always", maxItems: 3 },
+            },
           },
-          ObjectPattern: {
-            multiline: true,
-            consistent: true
-          },
-          ImportDeclaration: {
-            multiline: true,
-            consistent: true
-          },
-          ExportDeclaration: {
-            multiline: true,
-            consistent: true
-          }
-        }
+        },
       ],
-      "object-property-newline": [
-        "error",
-        { allowAllPropertiesOnSameLine: true }
-      ],
-      "comma-dangle": ["error", "always-multiline"],
+      "@stylistic/comma-dangle": ["error", "always-multiline"],
       "no-nested-ternary": "error",
-      "object-curly-spacing": ["error", "always"],
-      "no-trailing-spaces": "error",
+      "@stylistic/no-trailing-spaces": "error",
       "id-length": [
         "error",
         {

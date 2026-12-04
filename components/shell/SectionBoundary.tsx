@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 type SectionFallbackProps = { name: string };
 type SectionFallbackRenderer = (
   props: SectionFallbackProps,
-  errorInfo: ErrorInfo
+  errorInfo: ErrorInfo,
 ) => ReactNode;
 
 const SectionFallback: SectionFallbackRenderer = ({ name }, { retry }) => (

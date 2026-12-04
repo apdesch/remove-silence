@@ -505,3 +505,8 @@ never merging. **Why:** the user wants merges done for them, but only when they 
 **Chose:** packages, then every `import type` line (top-level, no inline `type`), then `@/lib`, `@/components` and
 `./`, each sorted by path, enforced and fixed by `eslint-plugin-simple-import-sort`. **Considered:** grouping by hand;
 `import/order`. **Why:** the user's grouping reads well, and an autofix keeps it with no effort.
+
+## 110. Formatting rules from `@stylistic`
+**Chose:** the eight formatting rules from `@stylistic/eslint-plugin`; its `list-style` replaces the three object
+rules, limited to braces. **Considered:** keeping ESLint's own. **Why:** ESLint deprecated its formatting rules and
+will remove them; the new rules also caught three missing trailing commas and one crowded object.
