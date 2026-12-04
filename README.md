@@ -21,6 +21,12 @@
 Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
 regions, cut them in one step, then export a finished file or a timeline your editor opens with every cut in place.
 
+## What it doesn't do
+
+It does one job: it removes the parts where nobody is speaking, by cutting them out or leaving gaps (silenced, with
+the length kept). It never changes how the rest sounds. So there's no noise reduction, voice isolation, music
+removal, transcription or filler-word removal; your editor or a dedicated audio tool does those.
+
 ## Features
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.

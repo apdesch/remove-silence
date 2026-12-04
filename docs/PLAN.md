@@ -10,6 +10,10 @@ A local, single-user browser app, like DaVinci Resolve's *Remove Silence* as a s
 video file with speech; it marks every silence on a one-track timeline; adjust, ripple-delete, then export media or
 an editor timeline.
 
+**Scope: silence only.** The app removes the parts where nobody is speaking, by cutting them or leaving gaps, and
+never changes how the kept audio sounds: no noise reduction, voice isolation, music removal or transcription
+(DECISIONS #104, #115). Anything that reaches the app another way (a future CLI or chatbot tools) says the same.
+
 ## 2. Decisions
 
 | Topic | Decision |

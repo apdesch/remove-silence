@@ -85,5 +85,5 @@ version. Each release ends with `/release`.
 | P3 | Later | Batch processing, Pro Tools AAF, I/O marks, canvas speed-ups (if measured), BRAW and R3D as 3.0.0; order decided after 2.0.0 |
 
 **Not planned** (closed with a reason, can be reopened): syncing several sources, a standalone audio engine, an
-in-browser PWA, transcription of any kind (out of scope: the app finds and removes silence), high frame rates, and
-video thumbnails.
+in-browser PWA, transcription of any kind and audio cleanup or voice isolation (out of scope: the app finds and
+removes silence), high frame rates, and video thumbnails.
