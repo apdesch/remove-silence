@@ -38,43 +38,72 @@ jobs:
         id: image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
 
+      - name: Restore the ffmpeg packages
+        id: ffmpeg-debs
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/ffmpeg-debs
+          key: ffmpeg-debs-${{ steps.image.outputs.version }}
+
+      - name: Install ffmpeg
+        timeout-minutes: 5
+        env:
+          CACHE_HIT: ${{ steps.ffmpeg-debs.outputs.cache-hit }}
+        run: |
+          if [ "$CACHE_HIT" = "true" ]; then
+            sudo dpkg -i ~/ffmpeg-debs/*.deb
+          else
+            mkdir -p ~/ffmpeg-debs/partial
+            sudo apt-get update
+            sudo apt-get install -y --download-only \
+              -o Dir::Cache::archives="$HOME/ffmpeg-debs" ffmpeg
+            sudo dpkg -i ~/ffmpeg-debs/*.deb
+            sudo rm -rf ~/ffmpeg-debs/partial ~/ffmpeg-debs/lock
+          fi
+          ffmpeg -version | head -1
+
       - run: pnpm install --frozen-lockfile
 
       - name: Read the Playwright version
         id: playwright
         run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
 
-      # ffmpeg and Chromium's system libraries and fonts come from Ubuntu's
-      # mirror, which can crawl (59 kB/s, six minutes for 21 MB), so their
-      # .deb files are cached per runner image and Playwright version.
-      - name: Restore the system packages
-        id: system-debs
-        uses: actions/cache@v6.1.0
+      # Chromium's system libraries and fonts come from the same slow mirror
+      # as ffmpeg (59 kB/s, six minutes for 21 MB), so their .deb files are
+      # cached per runner image and Playwright version, and saved as soon as
+      # they're downloaded, even if a later step fails.
+      - name: Restore Chromium's system packages
+        id: chromium-debs
+        uses: actions/cache/restore@v6.1.0
         with:
-          path: ~/system-debs
-          key: system-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
+          path: ~/chromium-debs
+          key: chromium-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install ffmpeg and Chromium's system packages
-        timeout-minutes: 8
-        env:
-          CACHE_HIT: ${{ steps.system-debs.outputs.cache-hit }}
+      - name: Download Chromium's system packages
+        if: steps.chromium-debs.outputs.cache-hit != 'true'
+        timeout-minutes: 10
         run: |
-          if [ "$CACHE_HIT" != "true" ]; then
-            chromium_packages=$(pnpm exec playwright install-deps --dry-run chromium \
-              | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
-            mkdir -p ~/system-debs/partial
-            sudo apt-get update
-            sudo apt-get install -y --download-only \
-              -o Dir::Cache::archives="$HOME/system-debs" ffmpeg $chromium_packages
-            sudo rm -rf ~/system-debs/partial ~/system-debs/lock
-          fi
-          if ls ~/system-debs/*.deb > /dev/null 2>&1; then
-            sudo dpkg -i ~/system-debs/*.deb
-          fi
-          ffmpeg -version | head -1
+          packages=$(pnpm exec playwright install-deps --dry-run chromium \
+            | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
+          mkdir -p ~/chromium-debs/partial
+          sudo apt-get update
+          sudo apt-get install -y --download-only \
+            -o Dir::Cache::archives="$HOME/chromium-debs" $packages
+          sudo rm -rf ~/chromium-debs/partial ~/chromium-debs/lock
+
+      - name: Save Chromium's system packages
+        if: steps.chromium-debs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/chromium-debs
+          key: chromium-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Playwright's Chromium
-        run: pnpm exec playwright install chromium
+        run: |
+          if ls ~/chromium-debs/*.deb > /dev/null 2>&1; then
+            sudo dpkg -i ~/chromium-debs/*.deb
+          fi
+          pnpm exec playwright install chromium
 
       # "shell: bash" runs with -e and pipefail (the default shell has no
       # pipefail), so a failing verify stops the step before the warning
