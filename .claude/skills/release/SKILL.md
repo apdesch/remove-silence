@@ -1,12 +1,13 @@
 ---
 name: release
-description: Ship a milestone as a version - pick the number on the size scale, write its CHANGELOG section, open the release pull request, then tag and publish the GitHub release after the user merges. Use when a milestone's issues are done, or when the user types /release.
+description: Ship a milestone as a version - pick the number on the size scale, write its CHANGELOG section, open the release pull request, then tag and publish the GitHub release after the user merges (or runs /merge). Use when a milestone's issues are done, or when the user types /release.
 argument-hint: <milestone, e.g. 1.1.0>
 ---
 
 # Release a milestone
 
-Each step that changes GitHub or git waits for the user's approval. Never merge a pull request yourself.
+Each step that changes GitHub or git waits for the user's approval. Never merge a pull request unless the user runs
+`/merge`.
 
 ## 1. Check it's ready
 

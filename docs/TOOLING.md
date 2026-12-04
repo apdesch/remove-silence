@@ -6,7 +6,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 
 | Tool | What it does |
 |---|---|
-| Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning. Enabled by `pnpm install`. |
+| Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning, skipped for pushes that only delete branches. Enabled by `pnpm install`. |
 | CI (`.github/workflows/verify.yml`) | The pre-push checks on GitHub for every pull request and push to `main`, on Ubuntu with ffmpeg and Chromium. Uploads the Playwright report on failure. |
 | [Kanban board](https://github.com/users/apdesch/projects/1) | Every issue as a card: Backlog → Ready → This sprint → In progress → In review → Done, with Priority, Size and a weekly Sprint. |
 | Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, how it was tested and screenshots. |
@@ -20,6 +20,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/explain` skill | Walks through one part of the app: what it does, the files in order, how data moves, the key function, and why it's built that way. Read-only. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/release` skill | Ships a milestone: the version on the size scale, its CHANGELOG section, the release pull request, then the tag and GitHub release after the merge. |
+| `/merge` skill | Merges a pull request only when the user types `/merge`: shows it, stops unless `verify` passed and it merges cleanly, asks once, merges with a merge commit, then deletes merged branches. |
 | `/stats` skill | The project's numbers in a grid: size, tests, commits, pull requests, issues, releases, and hours estimated from commit times. Read-only. |
 | `/update` skill | Checks for security fixes and new dependency versions, reads what changed, and recommends update now, later or skip. Never updates anything itself. |
 | `/roadmap` skill | Read-only status: the branch, the current milestone and its issues, and the releases after it. |

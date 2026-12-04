@@ -31,11 +31,11 @@ On approval, and only then:
   `.github/pull_request_template.md`: `Closes #N` for each issue the branch finishes, what changed, how it was tested,
   screenshots for UI. Otherwise the push has already updated it; say so.
 - wait for CI (`gh pr checks --watch`) and report the result with the pull request's link
-- the user merges it on GitHub with a merge commit (the same as `--no-ff`), only when CI is green
+- the user merges it on GitHub with a merge commit (the same as `--no-ff`), or types `/merge`, only when CI is green
 
 After the user says it's merged:
-- `git checkout main && git pull --ff-only`, then delete the merged branch with `git branch -d <branch>`
-- run `pnpm clean:temp` and report what it removed
-- create the next branch from `main`, named for the next issue's milestone
+- confirm with `gh pr view <number> --json state` that it's `MERGED`; if not, say so and wait
+- then tidy up exactly as `/merge` step 5 does: update `main`, delete the merged branch locally and on GitHub and any
+  other merged local branch, run `pnpm clean:temp`, and name the next issue
 
-Never use `--no-verify`, never force-push, and never merge a pull request yourself.
+Never use `--no-verify`, never force-push, and never merge a pull request unless the user runs `/merge`.
