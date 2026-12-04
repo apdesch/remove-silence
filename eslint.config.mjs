@@ -136,6 +136,7 @@ const eslintConfig = defineConfig([
         },
       ],
       "@stylistic/comma-dangle": ["error", "always-multiline"],
+      "@stylistic/comma-spacing": ["error", { before: false, after: true }],
       "no-nested-ternary": "error",
       "@stylistic/no-trailing-spaces": "error",
       "id-length": [
