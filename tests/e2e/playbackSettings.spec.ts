@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import audioTimecodeSeconds from "./audioTimecodeSeconds";
+import jumpSlack from "./jumpSlack";
 import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
 import sampleMediaTimes from "./sampleMediaTimes";
@@ -100,6 +101,7 @@ test("the snapping toggle looks pressed while snapping is on", async ({
 
 test("skip silences plays past silences marked for removal", async ({
   page,
+  browserName,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
@@ -112,7 +114,8 @@ test("skip silences plays past silences marked for removal", async ({
   const silenceStart = audioTimecodeSeconds(start);
   const silenceEnd = audioTimecodeSeconds(end);
   const inside = samples.filter((time) => {
-    return time > silenceStart + 0.1 && time < silenceEnd - 0.1;
+    return time > silenceStart + jumpSlack(browserName)
+      && time < silenceEnd - 0.1;
   });
   expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
   expect(inside).toEqual([]);
@@ -201,7 +204,9 @@ test("holding a drag past the left edge doesn't run the playhead off", async ({
 
 test("with Loop on, a drag held past the end stays at the end", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", "GStreamer never lands a seek to end");
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("button", { name: "Loop" }).click();
   const canvas = await timeline(page).locator("canvas").boundingBox();

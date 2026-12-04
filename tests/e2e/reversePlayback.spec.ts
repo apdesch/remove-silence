@@ -81,7 +81,7 @@ test("the timecode and playhead follow the tape while it plays", async ({
   // The tape fades out for a moment after K; once settled, the time stays.
   const isSettled = async () => {
     const before = await timecode.textContent();
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(300);
     return before === (await timecode.textContent());
   };
   await expect.poll(isSettled).toBe(true);

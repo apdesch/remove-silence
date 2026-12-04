@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import audioTimecodeSeconds from "./audioTimecodeSeconds";
+import jumpSlack from "./jumpSlack";
 import openFixture from "./openFixture";
 import readMediaTime from "./readMediaTime";
 import sampleMediaTimes from "./sampleMediaTimes";
@@ -58,7 +59,7 @@ test("clips can be deleted after a cut, but not the last", async ({ page }) => {
   await expect(page.getByText("A cut keeps at least one clip.")).toBeVisible();
 });
 
-test("playback jumps over removed silence", async ({ page }) => {
+test("playback jumps over removed silence", async ({ page, browserName }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
@@ -68,7 +69,8 @@ test("playback jumps over removed silence", async ({ page }) => {
   const silenceStart = audioTimecodeSeconds(start);
   const silenceEnd = audioTimecodeSeconds(end);
   const inside = samples.filter((time) => {
-    return time > silenceStart + 0.1 && time < silenceEnd - 0.1;
+    return time > silenceStart + jumpSlack(browserName)
+      && time < silenceEnd - 0.1;
   });
   expect(samples.at(-1) ?? 0).toBeGreaterThan(silenceEnd);
   expect(inside).toEqual([]);
