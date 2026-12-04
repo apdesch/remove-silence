@@ -38,6 +38,7 @@ If that's empty, ask in one line what to add and stop.
    - Each bullet starts with a short bold lead when that helps scanning (`- **Speed:** …`). Keep the user's own
      wording where it's clear. Plain sentences, US English.
    - One label: `feature`, `bug`, `performance`, `security`, `chore` or `docs` (two only when both clearly apply).
+   - One priority label, `P0` to `P3`: its milestone's priority in the ROADMAP table (`P3` with no milestone).
    - Leave out a section that has nothing to say rather than padding it; small ideas can be Summary, Proposal and
      Acceptance criteria only.
 
@@ -45,6 +46,6 @@ If that's empty, ask in one line what to add and stop.
    related code is fine). Backlog items are for later.
 
 6. **Show and ask.** Show the title, label and body, then file it only after the user approves:
-   `gh issue create --title "…" --label … --body-file <file in the scratchpad>`. Give the user the issue's link.
+   `gh issue create --title "…" --label …,P<n> --body-file <file in the scratchpad>`. Give the user the issue's link.
    Then place its card: `pnpm card <n> Ready` when it has a scheduled milestone, `pnpm card <n> "Up next"` for the
    current one; with no milestone it stays in Backlog.

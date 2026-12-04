@@ -44,6 +44,9 @@ The goal: code that reads as if the user wrote it.
   `internal/<topic>`. UI changes go through `/qa` before they're shown.
 - `/day` pushes a finished branch and opens its pull request; the user merges once CI is green. Never merge a pull
   request unless the user runs `/merge`. Delete branches once merged. Releases use `/release`.
+- **Every piece of work starts with an issue**, internal or found mid-task, so the board and GitHub both hold its
+  history: file it (`/backlog`), then create its branch from the issue (`gh issue develop <n> --name <branch>
+  --base main --checkout`) so GitHub lists it under Development.
 - **The board follows the work** (`pnpm card <issue> "<column>"`): creating an issue's branch moves it to In progress,
   opening its pull request to In review. GitHub moves it to Done on merge or close. Planning moves cards into Up next
   (the current milestone) at any time, by anyone.
