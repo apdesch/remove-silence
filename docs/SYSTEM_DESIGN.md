@@ -258,7 +258,8 @@ over. Detection and exports never read the copy. Copies and exports run ffmpeg t
 its `-progress` output on and kills it when the job's signal fires.
 
 `POST /api/media/:id/playback-copy` queues the copy (or joins the one under way) on the server's one job queue,
-which runs copies and exports one at a time, in order.
+which runs copies and exports one at a time, in order. Every other ffmpeg and ffprobe run (`runTool`, `streamTool`)
+waits for a slot in the server's process cap, half the cores and at least 2 (`processLimit`).
 The stage polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
 `canceled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
 folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.

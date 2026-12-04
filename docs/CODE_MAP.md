@@ -438,6 +438,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
 - `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies and exports) one at a time, tracking each one's state, progress and cancel signal.
 - `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
+- `lib/server/createProcessLimit.ts` — A cap on programs running at once: up to a maximum, the rest wait in order.
+- `lib/server/processLimit.ts` — The server's one process cap (half the cores, at least 2), shared by `runTool` and
+  `streamTool`.
 - `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
 - `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; canceled by a signal.
@@ -467,7 +470,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/streamFile.ts` — Streams a file with byte ranges; opens it first, so a deleted file is a clean 404.
 - `lib/server/streamSource.ts` — Streams an upload's original file.
 - `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
-- `lib/server/streamTool.ts` — Streams a command's output without a shell.
+- `lib/server/streamTool.ts` — Streams a command's output without a shell, once a process slot is free.
 - `lib/server/readLanAccess.ts` — LAN mode's address and token, if the server was started with `pnpm dev:lan`.
 - `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell. A
   named job's failure is logged.

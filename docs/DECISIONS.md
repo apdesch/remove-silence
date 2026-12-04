@@ -510,3 +510,9 @@ never merging. **Why:** the user wants merges done for them, but only when they 
 **Chose:** the eight formatting rules from `@stylistic/eslint-plugin`; its `list-style` replaces the three object
 rules, limited to braces. **Considered:** keeping ESLint's own. **Why:** ESLint deprecated its formatting rules and
 will remove them; the new rules also caught three missing trailing commas and one crowded object.
+
+## 111. A process cap for everything outside the job queue
+**Chose:** one server-wide cap on ffmpeg and ffprobe runs outside the copy and export queue, at half the cores and
+at least 2; the rest wait in order. **Considered:** a fixed number; putting every run on the one-at-a-time queue.
+**Why:** many uploads at once started one process each with no limit (#16). Half the cores scales with the computer
+and keeps it usable, while uploads still read in parallel; the queue would make each upload wait for exports.

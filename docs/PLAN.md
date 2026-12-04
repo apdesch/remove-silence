@@ -142,6 +142,8 @@ processing (#12).
 
 - The server binds to `127.0.0.1`; every route rejects non-local `Host`/`Origin` (DNS-rebinding guard).
 - ffmpeg runs with `spawn(cmd, argsArray)`, never a shell string; no user string becomes a flag.
+- Copies and exports encode one at a time; every other ffmpeg and ffprobe run (reading uploads, sample streams)
+  shares a cap of half the computer's cores (at least 2), and the rest wait their turn.
 - Media IDs are UUIDv4, checked before any path join. Uploads live in a private per-user folder (DECISIONS #24).
 - File type comes from ffprobe, not the extension. Uploads have a size limit; export requests are validated with zod.
 - A strict CSP, `nosniff`, `frame-ancestors 'none'` and related headers (DECISIONS #26).
