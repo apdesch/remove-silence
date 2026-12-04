@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import expectNoBrokenValues from "./expectNoBrokenValues";
 
 test("pages are sent with security headers", async ({ request }) => {

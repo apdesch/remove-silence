@@ -1,8 +1,10 @@
-import type { FC } from "react";
 import { Scissors, UnfoldHorizontal } from "lucide-react";
-import IconButton from "@/components/ui/IconButton";
+
+import type { FC } from "react";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { RippleState } from "@/lib/timeline/getRippleState";
+
+import IconButton from "@/components/ui/IconButton";
 
 type EditControlsProps = {
   ripple: RippleState;

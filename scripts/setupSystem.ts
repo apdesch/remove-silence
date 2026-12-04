@@ -1,15 +1,17 @@
 import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
+
 import type { Interface } from "node:readline/promises";
-import findInstallCommand from "../lib/setup/findInstallCommand.ts";
 import type {
   InstallCommand,
   SystemPackage,
 } from "../lib/setup/findInstallCommand.ts";
-import pickPackageManager from "../lib/setup/pickPackageManager.ts";
 import type { PackageManager } from "../lib/setup/pickPackageManager.ts";
-import readPackageStatus from "./readPackageStatus.ts";
 import type { PackageStatus } from "./readPackageStatus.ts";
+
+import findInstallCommand from "../lib/setup/findInstallCommand.ts";
+import pickPackageManager from "../lib/setup/pickPackageManager.ts";
+import readPackageStatus from "./readPackageStatus.ts";
 import runQuietly from "./runQuietly.ts";
 
 type Requirement = Readonly<{

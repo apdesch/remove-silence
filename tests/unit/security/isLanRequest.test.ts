@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import isLanRequest from "@/lib/security/isLanRequest";
 
 const lan = { address: "10.0.0.16:3000", token: "a".repeat(32) };

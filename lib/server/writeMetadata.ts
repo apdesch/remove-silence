@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+
 import getMediaPaths from "./getMediaPaths";
 
 const writeMetadata = async (id: string, metadata: unknown) => {

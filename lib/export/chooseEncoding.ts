@@ -1,4 +1,6 @@
-import sourceEncoding, { type SourceCodecs } from "./sourceEncoding";
+import type { SourceCodecs } from "./sourceEncoding";
+
+import sourceEncoding from "./sourceEncoding";
 
 type MediaFormat = "source" | "mp4" | "mov" | "wav" | "mp3" | "ogg";
 type Encoding = Readonly<{

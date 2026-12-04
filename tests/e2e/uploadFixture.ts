@@ -1,4 +1,5 @@
 import type { APIRequestContext } from "@playwright/test";
+
 import readFixture from "./readFixture";
 
 type UploadedMedia = {

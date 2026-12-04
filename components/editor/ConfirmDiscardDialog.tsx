@@ -1,7 +1,8 @@
 "use client";
 
-import type { FC } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+
+import type { FC } from "react";
 
 type ConfirmDiscardDialogProps = {
   title: string | null;

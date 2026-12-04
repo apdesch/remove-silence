@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import isSupportedVersion from "@/lib/setup/isSupportedVersion";
 
 describe("isSupportedVersion", () => {

@@ -1,5 +1,5 @@
-import runTool from "./runTool";
 import parseVersion from "./parseVersion";
+import runTool from "./runTool";
 
 type FfmpegStatus = Readonly<{
   isReady: boolean;

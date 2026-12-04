@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import createJobQueue, {
-  type JobControls,
-} from "@/lib/server/createJobQueue";
+
+import type { JobControls } from "@/lib/server/createJobQueue";
+
+import createJobQueue from "@/lib/server/createJobQueue";
 
 type Running = { controls: JobControls; finish: (isMade: boolean) => void };
 

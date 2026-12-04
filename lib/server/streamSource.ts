@@ -1,6 +1,8 @@
-import mimeTypeFor from "@/lib/media/mimeTypeFor";
 import type { StreamableRange } from "@/lib/media/parseByteRange";
 import type { MediaRecord } from "./readMedia";
+
+import mimeTypeFor from "@/lib/media/mimeTypeFor";
+
 import streamFile from "./streamFile";
 
 type SourceRequest = Readonly<{

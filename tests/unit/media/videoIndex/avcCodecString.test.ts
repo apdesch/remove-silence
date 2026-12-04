@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import avcCodecString from "@/lib/media/videoIndex/avcCodecString";
 
 describe("avcCodecString", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import isWholeNonNegative from "@/lib/isWholeNonNegative";
 
 describe("isWholeNonNegative", () => {

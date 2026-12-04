@@ -1,19 +1,22 @@
 "use client";
 
-import type { DragEvent, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
+
+import type { DragEvent, FC } from "react";
+
 import TouchDebug from "@/components/dev/TouchDebug";
 import MediaLoader from "@/components/editor/MediaLoader";
 import DropZone from "@/components/media/DropZone";
 import UploadStepsContext from "@/components/media/UploadStepsContext";
 import useMediaUpload from "@/components/media/useMediaUpload";
 import useAudioUnlock from "@/components/player/tape/useAudioUnlock";
-import ShortcutEditor from "@/components/shortcuts/ShortcutEditor";
 import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
+import ShortcutEditor from "@/components/shortcuts/ShortcutEditor";
 import useShortcutEditor from "@/components/shortcuts/useShortcutEditor";
-import useDetectionDrawer from "./useDetectionDrawer";
+
 import EmptyWorkspace from "./EmptyWorkspace";
 import FfmpegNotice from "./FfmpegNotice";
+import useDetectionDrawer from "./useDetectionDrawer";
 import useFfmpegMissing from "./useFfmpegMissing";
 
 // Set by pnpm dev:lan --touch-debug; Next writes it into the page.

@@ -1,7 +1,8 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { TimelineDocument } from "../createTimelineDocument";
-import trimCut from "../trimCut";
 import type { RegionEdge } from "../trimRegion";
+
+import trimCut from "../trimCut";
 
 // After a cut, clips are addressed by their place in the cut list, and
 // frames are file frames.

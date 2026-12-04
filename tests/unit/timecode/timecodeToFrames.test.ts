@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
 import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
 

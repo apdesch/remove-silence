@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import toEditorRate from "@/lib/export/nle/toEditorRate";
 
 describe("toEditorRate", () => {

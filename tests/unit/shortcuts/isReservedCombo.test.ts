@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import isReservedCombo from "@/lib/shortcuts/isReservedCombo";
 import needsWarning from "@/lib/shortcuts/needsWarning";
 

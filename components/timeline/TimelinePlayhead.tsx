@@ -1,10 +1,13 @@
 import type { FC, RefObject } from "react";
+import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+import type { Sequence } from "@/lib/timeline/buildSequence";
+
+import sourceToSequence from "@/lib/timeline/sourceToSequence";
+
 import PlayheadMarker from "@/components/player/PlayheadMarker";
 import useIsTapeRunning from "@/components/player/tape/useIsTapeRunning";
 import useCurrentTime from "@/components/player/useCurrentTime";
-import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
-import type { Sequence } from "@/lib/timeline/buildSequence";
-import sourceToSequence from "@/lib/timeline/sourceToSequence";
+
 import useFollowPlayhead from "./useFollowPlayhead";
 
 type TimelinePlayheadProps = {

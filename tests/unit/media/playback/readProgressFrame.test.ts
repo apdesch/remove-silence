@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import readProgressFrame from "@/lib/media/playback/readProgressFrame";
 
 describe("readProgressFrame", () => {

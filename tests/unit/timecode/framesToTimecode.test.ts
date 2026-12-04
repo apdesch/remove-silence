@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
 
 const fps24: FrameRate = { numerator: 24, denominator: 1 };

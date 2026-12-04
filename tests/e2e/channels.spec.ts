@@ -1,6 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
-import uploadFixture from "./uploadFixture";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
+
 import openFixture from "./openFixture";
+import uploadFixture from "./uploadFixture";
 
 
 const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });

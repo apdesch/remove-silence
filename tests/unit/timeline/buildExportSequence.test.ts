@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import buildExportSequence from "@/lib/timeline/buildExportSequence";
+
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+
+import buildExportSequence from "@/lib/timeline/buildExportSequence";
 
 // A 1000-frame file: 200–350 marked remove, 600–700 kept by the user.
 const uncut: TimelineDocument = {

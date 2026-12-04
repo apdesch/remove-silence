@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import movieTimescale from "@/lib/export/movieTimescale";
 
 describe("movieTimescale", () => {

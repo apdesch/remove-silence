@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import encodeVideoIndex from "@/lib/media/videoIndex/encodeVideoIndex";
+
 import type { VideoIndex } from "@/lib/media/videoIndex/encodeVideoIndex";
+
+import encodeVideoIndex from "@/lib/media/videoIndex/encodeVideoIndex";
 import decodeVideoIndex from "@/lib/reverse/decodeVideoIndex";
 
 const index: VideoIndex = {

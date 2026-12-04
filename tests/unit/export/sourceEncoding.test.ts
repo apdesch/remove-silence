@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import sourceEncoding from "@/lib/export/sourceEncoding";
 
 const base = {

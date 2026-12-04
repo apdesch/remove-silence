@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import frameAtSample from "@/lib/tape/frameAtSample";
 
 const ntsc = { numerator: 30_000, denominator: 1001 };

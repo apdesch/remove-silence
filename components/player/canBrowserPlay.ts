@@ -1,5 +1,6 @@
-import toDecodingQuery from "@/lib/media/playback/toDecodingQuery";
 import type { UploadedVideo } from "@/lib/media/uploadMedia";
+
+import toDecodingQuery from "@/lib/media/playback/toDecodingQuery";
 
 // MediaCapabilities wants a bitrate, but only uses it to judge smoothness,
 // not support; a typical camera rate keeps the answer about the codec.

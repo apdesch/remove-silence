@@ -1,4 +1,6 @@
-import defaultKeymap, { type ActionId } from "./defaultKeymap";
+import type { ActionId } from "./defaultKeymap";
+
+import defaultKeymap from "./defaultKeymap";
 
 const isActionId = (key: string): key is ActionId => {
   return Object.hasOwn(defaultKeymap, key);

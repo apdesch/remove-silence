@@ -1,14 +1,14 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import changeBinding, {
-  type BindingChange,
-} from "@/lib/shortcuts/changeBinding";
+
+import type { BindingChange } from "@/lib/shortcuts/changeBinding";
 import type { RecordedCheck } from "@/lib/shortcuts/checkRecordedCombo";
-import decideRecordedKey, {
-  type RecordedKey,
-} from "@/lib/shortcuts/decideRecordedKey";
+import type { RecordedKey } from "@/lib/shortcuts/decideRecordedKey";
 import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
 import type { Keymap } from "@/lib/shortcuts/resolveKeymap";
 import type { KeymapStore } from "./useKeymap";
+
+import changeBinding from "@/lib/shortcuts/changeBinding";
+import decideRecordedKey from "@/lib/shortcuts/decideRecordedKey";
 
 type Slot = Readonly<{ action: ActionId; slot: number }>;
 type Pending = Readonly<{

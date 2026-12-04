@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+
 import getMediaPaths from "@/lib/server/getMediaPaths";
 import isMediaId from "@/lib/server/isMediaId";
 import removeMedia from "@/lib/server/removeMedia";

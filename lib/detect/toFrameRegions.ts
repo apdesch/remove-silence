@@ -1,7 +1,8 @@
-import isWholeNonNegative from "@/lib/isWholeNonNegative";
-import isValidFrameRate from "@/lib/timecode/isValidFrameRate";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { SilentRun } from "./findSilentRuns";
+
+import isWholeNonNegative from "@/lib/isWholeNonNegative";
+import isValidFrameRate from "@/lib/timecode/isValidFrameRate";
 
 type FrameRange = Readonly<{ start: number; end: number }>;
 type FrameRegionSettings = Readonly<{

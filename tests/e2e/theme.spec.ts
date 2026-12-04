@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
 
 const backgroundOf = async (page: Page) => {
   return page.evaluate(() => getComputedStyle(document.body).backgroundColor);

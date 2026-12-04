@@ -1,13 +1,17 @@
-import { useState, type FC } from "react";
 import { Trash2 } from "lucide-react";
-import IconButton from "@/components/ui/IconButton";
-import InlineAlert from "@/components/ui/InlineAlert";
-import defaultDetectionValues, {
-  type DetectionValues,
-} from "@/lib/detect/defaultDetectionValues";
+import { useState } from "react";
+
+import type { FC } from "react";
+import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
+import type { DetectionPreset } from "@/lib/presets/parseDetectionPresets";
+
+import defaultDetectionValues from "@/lib/detect/defaultDetectionValues";
 import decideSaveName from "@/lib/presets/decideSaveName";
 import findMatchingPreset from "@/lib/presets/findMatchingPreset";
-import type { DetectionPreset } from "@/lib/presets/parseDetectionPresets";
+
+import IconButton from "@/components/ui/IconButton";
+import InlineAlert from "@/components/ui/InlineAlert";
+
 import PresetNameField from "./PresetNameField";
 import useDetectionPresets from "./useDetectionPresets";
 

@@ -1,7 +1,10 @@
-import type { FC, ReactNode } from "react";
 import { Download, Redo2, Undo2 } from "lucide-react";
+
+import type { FC, ReactNode } from "react";
+
 import SettingsMenu from "@/components/settings/SettingsMenu";
 import IconButton from "@/components/ui/IconButton";
+
 import AppearanceToggle from "./AppearanceToggle";
 import MoreMenu from "./MoreMenu";
 

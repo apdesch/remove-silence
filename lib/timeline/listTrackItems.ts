@@ -1,5 +1,6 @@
 import type { Sequence } from "./buildSequence";
 import type { Region } from "./createTimelineDocument";
+
 import findClips from "./findClips";
 import sequenceRange from "./sequenceRange";
 

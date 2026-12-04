@@ -1,8 +1,12 @@
-import type { FC } from "react";
 import { ChevronRight } from "lucide-react";
+
+import type { FC } from "react";
+
+import themes from "@/lib/theme/themes";
+
 import useTheme from "@/components/theme/useTheme";
 import SheetButton from "@/components/ui/SheetButton";
-import themes from "@/lib/theme/themes";
+
 import SheetAppearance from "./SheetAppearance";
 import SheetPlayback from "./SheetPlayback";
 import ThemeSwatches from "./ThemeSwatches";

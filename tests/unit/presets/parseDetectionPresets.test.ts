@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import parseDetectionPresets from "@/lib/presets/parseDetectionPresets";
 
 const values = {

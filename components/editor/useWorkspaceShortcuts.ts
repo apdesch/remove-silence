@@ -1,18 +1,21 @@
 import type { RefObject } from "react";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type {
   ReversePlayback,
 } from "@/components/player/tape/useReversePlayback";
 import type { Playback } from "@/components/player/usePlayback";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
-import useShortcuts from "@/components/shortcuts/useShortcuts";
-import createShuttle from "./createShuttle";
-import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
+
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 import findSilenceStep from "@/lib/timeline/findSilenceStep";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+import useShortcuts from "@/components/shortcuts/useShortcuts";
+
+import createShuttle from "./createShuttle";
 
 type WorkspaceShortcuts = Readonly<{
   mediaRef: RefObject<HTMLMediaElement | null>;

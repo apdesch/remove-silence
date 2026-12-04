@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import useShortcuts from "./useShortcuts";
 
 // Whether the shortcut editor is open; ? (showShortcuts) opens it from

@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
-import type { Ranges } from "@/components/analysis/useAnalysis";
-import buildDetectionSettings from "@/lib/detect/buildDetectionSettings";
-import type { DetectionSettings } from "@/lib/detect/detectSilence";
+
 import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
+import type { DetectionSettings } from "@/lib/detect/detectSilence";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
+import type { Ranges } from "@/components/analysis/useAnalysis";
+
+import buildDetectionSettings from "@/lib/detect/buildDetectionSettings";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 
 type DetectionRuns = {

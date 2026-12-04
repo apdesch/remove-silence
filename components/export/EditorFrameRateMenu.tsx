@@ -1,11 +1,13 @@
-import type { FC } from "react";
-import { ChevronRight } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { ChevronRight } from "lucide-react";
+
+import type { FC } from "react";
+import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
+
+import editorFrameRates from "@/lib/export/nle/editorFrameRates";
+
 import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
 import keepMenuOpen from "@/components/ui/keepMenuOpen";
-import editorFrameRates, {
-  type EditorFrameRate,
-} from "@/lib/export/nle/editorFrameRates";
 
 type EditorFrameRateMenuProps = {
   editorRate: EditorFrameRate;

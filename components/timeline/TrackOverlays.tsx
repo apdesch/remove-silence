@@ -1,18 +1,20 @@
 import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import formatFrameRange from "@/lib/format/formatFrameRange";
-import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceClip } from "@/lib/timeline/buildSequence";
-import findClips from "@/lib/timeline/findClips";
-import sequenceRange from "@/lib/timeline/sequenceRange";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
-import ClipOverlay from "./ClipOverlay";
-import CutClipOverlay from "./CutClipOverlay";
-import RegionOverlay from "./RegionOverlay";
 import type { CutEditingState } from "./useCutEditing";
 import type { RegionTrimState } from "./useRegionTrimDraft";
 import type { TimelineSelection } from "./useTimelineSelection";
+
+import formatFrameRange from "@/lib/format/formatFrameRange";
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
+import findClips from "@/lib/timeline/findClips";
+import sequenceRange from "@/lib/timeline/sequenceRange";
+
+import ClipOverlay from "./ClipOverlay";
+import CutClipOverlay from "./CutClipOverlay";
+import RegionOverlay from "./RegionOverlay";
 
 type TrackOverlaysProps = {
   totalFrames: number;

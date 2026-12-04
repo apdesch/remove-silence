@@ -1,7 +1,9 @@
 import type { FC, ReactNode } from "react";
-import DetectionToggle from "@/components/detection/DetectionToggle";
-import AppHeader from "./AppHeader";
 import type { DetectionDrawer } from "./useDetectionDrawer";
+
+import DetectionToggle from "@/components/detection/DetectionToggle";
+
+import AppHeader from "./AppHeader";
 import WorkspaceLayout from "./WorkspaceLayout";
 
 type EmptyWorkspaceProps = { viewer: ReactNode; drawer: DetectionDrawer };

@@ -1,14 +1,15 @@
-import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
-import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
 import type {
   AnalysisReply,
   AnalysisRequest,
 } from "@/lib/analysis/handleAnalysisRequest";
 
+import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
+import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
+
 type WorkerScope = Readonly<{
   addEventListener: (
     type: "message",
-    listener: (event: MessageEvent<AnalysisRequest>) => void
+    listener: (event: MessageEvent<AnalysisRequest>) => void,
   ) => void;
   postMessage: (message: AnalysisReply, transfer: ArrayBuffer[]) => void;
 }>;

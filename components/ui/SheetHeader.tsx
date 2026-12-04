@@ -1,6 +1,7 @@
-import type { FC } from "react";
-import { ChevronLeft, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { ChevronLeft, X } from "lucide-react";
+
+import type { FC } from "react";
 
 type SheetHeaderProps = {
   title: string;

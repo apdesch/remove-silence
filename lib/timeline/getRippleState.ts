@@ -1,5 +1,6 @@
-import computeKeptRanges from "./computeKeptRanges";
 import type { Region } from "./createTimelineDocument";
+
+import computeKeptRanges from "./computeKeptRanges";
 
 type RippleState = Readonly<{ canRipple: boolean; label: string }>;
 

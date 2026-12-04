@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import mimeTypeFor from "@/lib/media/mimeTypeFor";
 
 describe("mimeTypeFor", () => {

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
+
 import getMediaPaths from "./getMediaPaths";
 
 type MediaRecord = Readonly<{

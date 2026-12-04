@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import changeBinding from "@/lib/shortcuts/changeBinding";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 

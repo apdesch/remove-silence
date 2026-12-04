@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import type { SequenceClip } from "@/lib/timeline/buildSequence";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
+
 import TrimHandle from "./TrimHandle";
 
 type CutClipOverlayProps = {

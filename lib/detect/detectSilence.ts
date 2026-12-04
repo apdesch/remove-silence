@@ -1,6 +1,7 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import toFrameRegions from "./toFrameRegions";
+
 import findSilentRuns from "./findSilentRuns";
+import toFrameRegions from "./toFrameRegions";
 
 type DetectionSettings = Readonly<{
   thresholdDb: number;

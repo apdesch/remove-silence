@@ -1,5 +1,7 @@
 import type { Painter } from "./createPainter";
-import paintSlice, { type Lane, type WaveformScene } from "./paintSlice";
+import type { Lane, WaveformScene } from "./paintSlice";
+
+import paintSlice from "./paintSlice";
 import rulerHeight from "./rulerHeight";
 
 const paintLane = (painter: Painter, scene: WaveformScene, lane: Lane) => {

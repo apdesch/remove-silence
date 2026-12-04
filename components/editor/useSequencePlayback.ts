@@ -1,16 +1,17 @@
-import { useState, type RefObject } from "react";
-import usePlaybackJumps from "@/components/player/usePlaybackJumps";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+import { useState } from "react";
+
+import type { RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import buildSequence, {
-  type Sequence,
-  type SequenceMode,
-} from "@/lib/timeline/buildSequence";
+import type { Sequence, SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
-import findPlayedRanges, {
-  type PlayedRanges,
-} from "@/lib/timeline/findPlayedRanges";
+import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
+
+import buildSequence from "@/lib/timeline/buildSequence";
+import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
+
+import usePlaybackJumps from "@/components/player/usePlaybackJumps";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
 type SequencePlayback = {
   mediaRef: RefObject<HTMLMediaElement | null>;

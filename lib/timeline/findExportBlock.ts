@@ -1,4 +1,5 @@
 import type { TimelineDocument } from "./createTimelineDocument";
+
 import leavesNothing from "./leavesNothing";
 
 type ExportBlock = "nothing-removed" | "nothing-left";

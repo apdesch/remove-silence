@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import formatTimecode from "@/lib/format/formatTimecode";
+
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+import formatTimecode from "@/lib/format/formatTimecode";
 
 const timecodePlaceholder = "--:--:--:--";
 const fps24: FrameRate = { numerator: 24, denominator: 1 };

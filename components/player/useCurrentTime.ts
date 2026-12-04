@@ -3,8 +3,10 @@ import {
   useEffect,
   useState,
   useSyncExternalStore,
-  type RefObject,
 } from "react";
+
+import type { RefObject } from "react";
+
 import TapeClockContext from "./tape/TapeClockContext";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;

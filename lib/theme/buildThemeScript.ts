@@ -1,8 +1,8 @@
-import appearanceStorageKey from "./appearanceStorageKey";
 import appearances from "./appearances";
+import appearanceStorageKey from "./appearanceStorageKey";
 import defaultThemeId from "./defaultThemeId";
-import themeStorageKey from "./themeStorageKey";
 import themes from "./themes";
+import themeStorageKey from "./themeStorageKey";
 
 const applyStoredTheme = `
   const read = (key) => {

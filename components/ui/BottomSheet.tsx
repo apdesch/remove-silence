@@ -1,7 +1,9 @@
 "use client";
 
-import type { FC, ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+
+import type { FC, ReactNode } from "react";
+
 import useSheetDrag from "./useSheetDrag";
 
 type BottomSheetProps = {

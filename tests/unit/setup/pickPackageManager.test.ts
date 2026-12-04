@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import pickPackageManager from "@/lib/setup/pickPackageManager";
 
 const installed = (...commands: string[]) => {

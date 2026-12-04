@@ -1,5 +1,6 @@
-import errorMessages from "./errorMessages";
 import type { ErrorCode } from "./errorMessages";
+
+import errorMessages from "./errorMessages";
 
 const errorResponse = (code: ErrorCode, status: number) => {
   const body = { error: code, message: errorMessages[code] };

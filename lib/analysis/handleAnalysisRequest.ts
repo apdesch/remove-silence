@@ -1,12 +1,13 @@
-import detectSilence, {
-  type DetectionSettings,
-} from "@/lib/detect/detectSilence";
+import type { DetectionSettings } from "@/lib/detect/detectSilence";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import computeWindowLevels from "@/lib/detect/computeWindowLevels";
-import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
-import splitStereo from "./splitStereo";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import type { AnalysisState } from "./initialAnalysisState";
+
+import computeWindowLevels from "@/lib/detect/computeWindowLevels";
+import detectSilence from "@/lib/detect/detectSilence";
+import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
+
+import splitStereo from "./splitStereo";
 
 type LoadRequest = Readonly<{
   type: "load";

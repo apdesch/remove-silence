@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+
 import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
-import timelineReducer, {
-  type TimelineAction,
-} from "@/lib/timeline/timelineReducer";
+import timelineReducer from "@/lib/timeline/timelineReducer";
 
 const detected = timelineReducer(createTimelineDocument(1000), {
   type: "replaceRegions",

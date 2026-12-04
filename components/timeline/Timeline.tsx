@@ -1,10 +1,11 @@
 import type { FC, ReactNode, RefObject } from "react";
-import type { Analysis } from "@/components/analysis/useAnalysis";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+import type { Analysis } from "@/components/analysis/useAnalysis";
+
 import TimelineTrack from "./TimelineTrack";
 
 type TimelineProps = {

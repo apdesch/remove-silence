@@ -1,5 +1,6 @@
-import getTimebase from "./getTimebase";
 import type { FrameRate } from "./isValidFrameRate";
+
+import getTimebase from "./getTimebase";
 import toFramesPerSecond from "./toFramesPerSecond";
 
 const isDropFrameRate = (rate: FrameRate) => {

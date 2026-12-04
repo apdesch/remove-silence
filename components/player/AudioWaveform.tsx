@@ -1,7 +1,9 @@
-import type { FC, RefObject } from "react";
 import { Music } from "lucide-react";
-import type { Analysis } from "@/components/analysis/useAnalysis";
+
+import type { FC, RefObject } from "react";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { Analysis } from "@/components/analysis/useAnalysis";
+
 import WaveformCanvas from "./WaveformCanvas";
 import WaveformScrubber from "./WaveformScrubber";
 

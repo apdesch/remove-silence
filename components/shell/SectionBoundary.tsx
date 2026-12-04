@@ -1,12 +1,14 @@
 "use client";
 
+import { catchError  } from "next/error";
+
+import type { ErrorInfo } from "next/error";
 import type { ReactNode } from "react";
-import { catchError, type ErrorInfo } from "next/error";
 
 type SectionFallbackProps = { name: string };
 type SectionFallbackRenderer = (
   props: SectionFallbackProps,
-  errorInfo: ErrorInfo
+  errorInfo: ErrorInfo,
 ) => ReactNode;
 
 const SectionFallback: SectionFallbackRenderer = ({ name }, { retry }) => (

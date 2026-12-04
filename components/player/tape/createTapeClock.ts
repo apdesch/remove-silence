@@ -1,9 +1,10 @@
-import extrapolatePosition, {
-  type TapeAnchor,
-} from "@/lib/tape/extrapolatePosition";
+import type { TapeAnchor } from "@/lib/tape/extrapolatePosition";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+import extrapolatePosition from "@/lib/tape/extrapolatePosition";
 import frameAtSample from "@/lib/tape/frameAtSample";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import createFrameLoop from "./createFrameLoop";
 import createListeners from "./createListeners";
 

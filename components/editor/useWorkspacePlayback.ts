@@ -1,13 +1,16 @@
-import { useState, type RefObject } from "react";
+import { useState } from "react";
+
+import type { RefObject } from "react";
+import type { UploadedMedia } from "@/lib/media/uploadMedia";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
 import type { Playback } from "@/components/player/usePlayback";
-import usePlaybackSpeed from "@/components/player/usePlaybackSpeed";
-import usePlaybackVolume from "@/components/player/usePlaybackVolume";
+
 import useReversePlayback from "@/components/player/tape/useReversePlayback";
 import useScrubAudio from "@/components/player/tape/useScrubAudio";
 import withTapeStops from "@/components/player/tape/withTapeStops";
-import type { UploadedMedia } from "@/lib/media/uploadMedia";
-import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import usePlaybackSpeed from "@/components/player/usePlaybackSpeed";
+import usePlaybackVolume from "@/components/player/usePlaybackVolume";
 
 type WorkspacePlaybackSetup = Readonly<{
   mediaRef: RefObject<HTMLVideoElement | null>;

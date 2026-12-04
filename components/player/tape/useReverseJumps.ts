@@ -1,14 +1,17 @@
-import { useEffect, type RefObject } from "react";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
-import sampleAtFrameMiddle from "@/lib/tape/sampleAtFrameMiddle";
-import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
+import { useEffect } from "react";
+
+import type { RefObject } from "react";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
-import findReverseAction, {
-  type ReverseAction,
-} from "@/lib/timeline/findReverseAction";
+import type { ReverseAction } from "@/lib/timeline/findReverseAction";
 import type { Tape } from "./createTape";
 import type { TapeClock } from "./createTapeClock";
+
+import sampleAtFrameMiddle from "@/lib/tape/sampleAtFrameMiddle";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
+import findReverseAction from "@/lib/timeline/findReverseAction";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
 type ReverseJumps = Readonly<{
   clock: TapeClock;

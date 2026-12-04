@@ -3,9 +3,11 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useRef,
-  type RefObject,
 } from "react";
+
+import type { RefObject } from "react";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+
 import getFollowScroll from "@/lib/timeline/getFollowScroll";
 
 type ScrollRef = RefObject<HTMLDivElement | null>;

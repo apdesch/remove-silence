@@ -1,5 +1,8 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import createTape, { type Tape, type TapeMotion } from "./createTape";
+
+import type { Tape, TapeMotion } from "./createTape";
+
+import createTape from "./createTape";
 
 type TapeHook = Readonly<{
   mediaId: string;

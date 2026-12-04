@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import formatFrameRange from "@/lib/format/formatFrameRange";
 import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 

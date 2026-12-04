@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import extrapolatePosition from "@/lib/tape/extrapolatePosition";
 
 describe("extrapolatePosition", () => {

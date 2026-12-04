@@ -1,4 +1,6 @@
-import appearances, { type Appearance } from "./appearances";
+import type { Appearance } from "./appearances";
+
+import appearances from "./appearances";
 
 const parseAppearance = (value: unknown): Appearance => {
   const match = appearances.find((appearance) => appearance === value);

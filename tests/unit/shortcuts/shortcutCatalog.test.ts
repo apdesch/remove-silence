@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import actionIds from "@/lib/shortcuts/actionIds";
 import shortcutCatalog from "@/lib/shortcuts/shortcutCatalog";
 

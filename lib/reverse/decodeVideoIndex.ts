@@ -1,8 +1,9 @@
 import { z } from "zod";
+
 import type { PacketTable } from "@/lib/media/videoIndex/parsePacketLines";
-import sortByPresentation, {
-  type PresentationOrder,
-} from "./sortByPresentation";
+import type { PresentationOrder } from "./sortByPresentation";
+
+import sortByPresentation from "./sortByPresentation";
 
 type DecoderSetup = Readonly<{
   codec: string;

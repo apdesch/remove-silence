@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+
 import leavesNothing from "@/lib/timeline/leavesNothing";
 
 type State = "remove" | "keep";

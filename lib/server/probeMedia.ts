@@ -1,6 +1,7 @@
-import parseProbeOutput, {
-  type ProbeResult,
-} from "@/lib/media/parseProbeOutput";
+import type { ProbeResult } from "@/lib/media/parseProbeOutput";
+
+import parseProbeOutput from "@/lib/media/parseProbeOutput";
+
 import runTool from "./runTool";
 
 const probeArgs = [

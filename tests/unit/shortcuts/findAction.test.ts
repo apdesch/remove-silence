@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import findAction from "@/lib/shortcuts/findAction";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 

@@ -1,8 +1,12 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { TimelineDocument } from "./createTimelineDocument";
-import editCut, { type CutAction } from "./edits/editCut";
-import editRegion, { type RegionAction } from "./edits/editRegion";
-import removeClip, { type RemoveClipAction } from "./edits/removeClip";
+import type { CutAction } from "./edits/editCut";
+import type { RegionAction } from "./edits/editRegion";
+import type { RemoveClipAction } from "./edits/removeClip";
+
+import editCut from "./edits/editCut";
+import editRegion from "./edits/editRegion";
+import removeClip from "./edits/removeClip";
 import replaceRegions from "./edits/replaceRegions";
 import rippleDelete from "./edits/rippleDelete";
 

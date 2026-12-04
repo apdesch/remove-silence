@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import findSilentBars from "@/lib/waveform/findSilentBars";
 
 describe("findSilentBars", () => {

@@ -1,5 +1,6 @@
-import getTimebase from "@/lib/timecode/getTimebase";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+import getTimebase from "@/lib/timecode/getTimebase";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 // Close enough to be the same rate: the tolerance isDropFrameRate uses.

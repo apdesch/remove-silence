@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import replacePresent from "@/lib/history/replacePresent";
+
 import createHistory from "@/lib/history/createHistory";
+import replacePresent from "@/lib/history/replacePresent";
 
 describe("replacePresent", () => {
   it("changes the present without adding an undo step", () => {

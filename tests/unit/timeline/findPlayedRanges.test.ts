@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+
 import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
 
 // A 1000-frame file with silences at 200–350 and 600–700 removed.

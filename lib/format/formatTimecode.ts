@@ -1,4 +1,5 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
 
 // Shown when the timecode can't be computed, never NaN or garbage.

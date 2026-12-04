@@ -1,7 +1,10 @@
+import type { NleClip, NleTimeline } from "./toNleTimeline";
+import type { XmlNode } from "./toXml";
+
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
 import getTimebase from "@/lib/timecode/getTimebase";
-import type { NleClip, NleTimeline } from "./toNleTimeline";
-import toXml, { type XmlNode } from "./toXml";
+
+import toXml from "./toXml";
 
 type ClipPlace = Readonly<{
   clip: NleClip;

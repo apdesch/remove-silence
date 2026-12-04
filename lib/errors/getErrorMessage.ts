@@ -1,4 +1,6 @@
-import errorMessages, { type ErrorCode } from "./errorMessages";
+import type { ErrorCode } from "./errorMessages";
+
+import errorMessages from "./errorMessages";
 
 
 const isErrorCode = (value: unknown): value is ErrorCode => {

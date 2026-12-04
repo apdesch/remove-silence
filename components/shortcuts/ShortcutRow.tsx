@@ -1,8 +1,12 @@
-import type { FC, ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
-import IconButton from "@/components/ui/IconButton";
+
+import type { FC, ReactNode } from "react";
+
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 import getComboLabelParts from "@/lib/shortcuts/getComboLabelParts";
+
+import IconButton from "@/components/ui/IconButton";
+
 import BindingButton from "./BindingButton";
 import ComboKeys from "./ComboKeys";
 

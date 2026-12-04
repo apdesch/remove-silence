@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import findSilenceStep from "@/lib/timeline/findSilenceStep";
 
 const silences = [

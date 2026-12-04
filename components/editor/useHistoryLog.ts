@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+
 import type { History } from "@/lib/history/createHistory";
 
 const isDevelopment = process.env.NODE_ENV === "development";

@@ -1,9 +1,11 @@
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
-import createChunkLoader, { type ChunkLoader } from "./createChunkLoader";
-import createPlayState, { type PlayState } from "./createPlayState";
-import createTapeConnection, {
-  type TapeConnection,
-} from "./createTapeConnection";
+import type { ChunkLoader } from "./createChunkLoader";
+import type { PlayState } from "./createPlayState";
+import type { TapeConnection } from "./createTapeConnection";
+
+import createChunkLoader from "./createChunkLoader";
+import createPlayState from "./createPlayState";
+import createTapeConnection from "./createTapeConnection";
 
 type Tape = Readonly<{
   play: (position: number, rate: number) => Promise<boolean>;

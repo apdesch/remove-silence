@@ -1,7 +1,10 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
+
+import type { RefObject } from "react";
 import type { ReverseIndex } from "@/lib/reverse/decodeVideoIndex";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { TapeClock } from "./createTapeClock";
+
 import fetchReverseIndex from "./fetchReverseIndex";
 import useDecodedVideo from "./useDecodedVideo";
 import useSteppedVideo from "./useSteppedVideo";

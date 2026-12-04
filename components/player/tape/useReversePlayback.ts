@@ -3,20 +3,25 @@ import {
   useEffectEvent,
   useRef,
   useState,
-  type RefObject,
 } from "react";
+
+import type { RefObject } from "react";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
+import type { Tape } from "./createTape";
+import type { TapeClock } from "./createTapeClock";
+
 import frameAtSample from "@/lib/tape/frameAtSample";
 import nextShuttleRate from "@/lib/tape/nextShuttleRate";
 import sampleAtFrameMiddle from "@/lib/tape/sampleAtFrameMiddle";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
-import type { Tape } from "./createTape";
-import createTapeClock, { type TapeClock } from "./createTapeClock";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+
+import createTapeClock from "./createTapeClock";
 import useReverseJumps from "./useReverseJumps";
 import useReverseVideo from "./useReverseVideo";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useTape from "./useTape";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;

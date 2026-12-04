@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { rename, writeFile } from "node:fs/promises";
+
 import encodeVideoIndex from "@/lib/media/videoIndex/encodeVideoIndex";
+
 import readVideoIndex from "./readVideoIndex";
 
 // Built on first use, not at upload, so uploads stay fast. Written to its

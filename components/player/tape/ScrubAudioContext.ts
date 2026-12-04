@@ -1,4 +1,5 @@
 import { createContext } from "react";
+
 import type { ScrubAudio } from "./useScrubAudio";
 
 // The open file's scrub audio, for every place the playhead can be

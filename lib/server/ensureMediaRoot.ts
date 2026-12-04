@@ -1,4 +1,5 @@
 import { chmod, lstat, mkdir } from "node:fs/promises";
+
 import mediaRoot from "./mediaRoot";
 
 type RootStatus = "ready" | "unsafe";

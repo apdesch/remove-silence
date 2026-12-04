@@ -1,6 +1,7 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
+
 import sampleAtFrameStart from "./sampleAtFrameStart";
 
 type CutSource = Readonly<{

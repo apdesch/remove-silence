@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+
 import type { UploadedVideo } from "@/lib/media/uploadMedia";
+
 import canBrowserPlay from "./canBrowserPlay";
 
 type Playability = "checking" | "playable" | "unplayable";

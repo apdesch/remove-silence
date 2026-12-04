@@ -1,6 +1,10 @@
 import { useEffect } from "react";
+
+import type { FoundAction } from "@/lib/shortcuts/findAction";
+
 import comboFromPress from "@/lib/shortcuts/comboFromPress";
-import findAction, { type FoundAction } from "@/lib/shortcuts/findAction";
+import findAction from "@/lib/shortcuts/findAction";
+
 import isFocusKey from "./isFocusKey";
 import isTypingTarget from "./isTypingTarget";
 import readKeymap from "./readKeymap";

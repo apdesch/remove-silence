@@ -2,11 +2,12 @@ import errorResponse from "@/lib/errors/errorResponse";
 import isLanRequest from "@/lib/security/isLanRequest";
 import isLocalRequest from "@/lib/security/isLocalRequest";
 import readCookie from "@/lib/security/readCookie";
+
 import readLanAccess from "./readLanAccess";
 
 type RouteHandler<Context> = (
   request: Request,
-  context: Context
+  context: Context,
 ) => Promise<Response>;
 
 // The LAN token comes from the sign-in link, else from its cookie. The link

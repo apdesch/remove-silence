@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import toDecodingQuery from "@/lib/media/playback/toDecodingQuery";
+
 import type { UploadedVideo } from "@/lib/media/uploadMedia";
+
+import toDecodingQuery from "@/lib/media/playback/toDecodingQuery";
 
 const video: UploadedVideo = {
   frameRate: { numerator: 25, denominator: 1 },

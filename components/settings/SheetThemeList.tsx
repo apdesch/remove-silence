@@ -1,7 +1,10 @@
 import type { FC } from "react";
-import useTheme from "@/components/theme/useTheme";
+
 import themes from "@/lib/theme/themes";
+
+import useTheme from "@/components/theme/useTheme";
 import SheetRow from "@/components/ui/SheetRow";
+
 import ThemeSwatches from "./ThemeSwatches";
 
 // Every theme with its swatches; choosing one applies it at once and the

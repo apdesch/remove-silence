@@ -1,4 +1,5 @@
 import type { PeakLevel } from "./buildPeakPyramid";
+
 import selectPeakLevel from "./selectPeakLevel";
 
 type WaveformColumns = { minimums: Float32Array; maximums: Float32Array };

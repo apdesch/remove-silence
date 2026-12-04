@@ -1,10 +1,13 @@
+import type { ProbeStream } from "@/lib/media/probe/probeSchema";
 import type { VideoIndex } from "@/lib/media/videoIndex/encodeVideoIndex";
+
+import findVideoStream from "@/lib/media/probe/findVideoStream";
+import parseFrameRate from "@/lib/media/probe/parseFrameRate";
+import probeSchema from "@/lib/media/probe/probeSchema";
 import avcCodecString from "@/lib/media/videoIndex/avcCodecString";
 import parseExtradataHex from "@/lib/media/videoIndex/parseExtradataHex";
 import parsePacketLines from "@/lib/media/videoIndex/parsePacketLines";
-import findVideoStream from "@/lib/media/probe/findVideoStream";
-import parseFrameRate from "@/lib/media/probe/parseFrameRate";
-import probeSchema, { type ProbeStream } from "@/lib/media/probe/probeSchema";
+
 import runTool from "./runTool";
 
 const timeoutMs = 5 * 60 * 1000;

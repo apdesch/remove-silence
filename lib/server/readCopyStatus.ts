@@ -1,5 +1,6 @@
-import copyJobId from "./copyJobId";
 import type { JobStatus } from "./createJobQueue";
+
+import copyJobId from "./copyJobId";
 import jobQueue from "./jobQueue";
 import readFileSize from "./readFileSize";
 

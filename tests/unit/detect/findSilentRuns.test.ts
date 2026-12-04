@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import findSilentRuns from "@/lib/detect/findSilentRuns";
 
 const loud = -10;

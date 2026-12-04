@@ -1,5 +1,6 @@
-import type { ComponentProps, FC } from "react";
 import { Settings } from "lucide-react";
+
+import type { ComponentProps, FC } from "react";
 
 const gearClassName = "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-muted data-[state=open]:text-foreground";
 

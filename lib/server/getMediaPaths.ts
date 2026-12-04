@@ -1,6 +1,7 @@
 import { join } from "node:path";
-import mediaRoot from "./mediaRoot";
+
 import isMediaId from "./isMediaId";
+import mediaRoot from "./mediaRoot";
 
 const getMediaPaths = (id: string) => {
   if (!isMediaId(id)) return null;

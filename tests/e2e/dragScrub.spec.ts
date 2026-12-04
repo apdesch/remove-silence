@@ -1,6 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
+import type { TapeMessage } from "./recordTapeMessages";
+
 import openFixture from "./openFixture";
-import recordTapeMessages, { type TapeMessage } from "./recordTapeMessages";
+import recordTapeMessages from "./recordTapeMessages";
 
 const dragRuler = async (page: Page, from: number, to: number) => {
   const timeline = page.getByRole("region", { name: "Timeline" });

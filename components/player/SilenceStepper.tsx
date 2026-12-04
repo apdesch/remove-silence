@@ -1,11 +1,15 @@
-import type { FC, RefObject } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import IconButton from "@/components/ui/IconButton";
+
+import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import findSilenceStep from "@/lib/timeline/findSilenceStep";
+
+import IconButton from "@/components/ui/IconButton";
+
 import useCurrentTime from "./useCurrentTime";
 
 type SilenceStepperProps = {

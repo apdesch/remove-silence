@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
 
 describe("getOverlayWindow", () => {

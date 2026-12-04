@@ -1,6 +1,8 @@
 import type { RefObject } from "react";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+
 import snapFrame from "@/lib/timeline/snapFrame";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
 type SnapTo = (frame: number, targets: number[], isSnapOff: boolean) => number;
 

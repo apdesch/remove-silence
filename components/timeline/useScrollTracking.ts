@@ -1,5 +1,7 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+
+import type { RefObject } from "react";
 import type { TimelineScroll } from "@/lib/timeline/getTimelineView";
 
 type ScrollRef = RefObject<HTMLDivElement | null>;

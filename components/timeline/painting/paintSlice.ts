@@ -2,10 +2,12 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
-import getBarSpan, { type BarSpan } from "@/lib/waveform/getBarSpan";
-import findSilentBars from "@/lib/waveform/findSilentBars";
-import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
+import type { BarSpan } from "@/lib/waveform/getBarSpan";
 import type { Painter } from "./createPainter";
+
+import findSilentBars from "@/lib/waveform/findSilentBars";
+import getBarSpan from "@/lib/waveform/getBarSpan";
+import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
 
 type WaveformScene = Readonly<{
   lanes: readonly (readonly PeakLevel[])[];

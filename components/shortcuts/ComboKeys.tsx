@@ -1,4 +1,7 @@
-import { Fragment, type FC } from "react";
+import { Fragment } from "react";
+
+import type { FC } from "react";
+
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 import getComboLabelParts from "@/lib/shortcuts/getComboLabelParts";
 

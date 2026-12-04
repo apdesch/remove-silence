@@ -1,11 +1,16 @@
 "use client";
 
-import { useContext, useState, type FC } from "react";
+import { useContext, useState } from "react";
+
+import type { FC } from "react";
+import type { SheetPage } from "./SheetMainPage";
+
 import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
 import BottomSheet from "@/components/ui/BottomSheet";
 import SheetHeader from "@/components/ui/SheetHeader";
+
 import GearButton from "./GearButton";
-import SheetMainPage, { type SheetPage } from "./SheetMainPage";
+import SheetMainPage from "./SheetMainPage";
 import SheetThemeList from "./SheetThemeList";
 
 // Settings on a phone (DESIGN_SPEC §4): the menu's choices as 44 px rows in

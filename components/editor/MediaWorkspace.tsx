@@ -1,25 +1,32 @@
 "use client";
 
-import { useRef, type FC } from "react";
+import { useRef } from "react";
+
+import type { FC } from "react";
+import type { UploadedMedia } from "@/lib/media/uploadMedia";
+import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
+
+import toNleTimeline from "@/lib/export/nle/toNleTimeline";
+import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
+import buildExportSequence from "@/lib/timeline/buildExportSequence";
+import describeRemoval from "@/lib/timeline/describeRemoval";
+import findExportBlock from "@/lib/timeline/findExportBlock";
+
 import useAnalysis from "@/components/analysis/useAnalysis";
 import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import ExportMenu from "@/components/export/ExportMenu";
-import toNleTimeline from "@/lib/export/nle/toNleTimeline";
-import buildExportSequence from "@/lib/timeline/buildExportSequence";
-import findExportBlock from "@/lib/timeline/findExportBlock";
 import FileActions from "@/components/media/FileActions";
+import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
+import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
 import AppHeader from "@/components/shell/AppHeader";
-import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
 import WorkspaceLayout from "@/components/shell/WorkspaceLayout";
 import Timeline from "@/components/timeline/Timeline";
 import TrackLabel from "@/components/timeline/TrackLabel";
-import type { UploadedMedia } from "@/lib/media/uploadMedia";
-import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
-import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
-import describeRemoval from "@/lib/timeline/describeRemoval";
+
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useDiscardGuard from "./useDiscardGuard";
@@ -27,8 +34,6 @@ import useEditorHistory from "./useEditorHistory";
 import useSequencePlayback from "./useSequencePlayback";
 import useWorkspacePlayback from "./useWorkspacePlayback";
 import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
-import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
-import TapeClockContext from "@/components/player/tape/TapeClockContext";
 
 type MediaWorkspaceProps = {
   media: UploadedMedia;

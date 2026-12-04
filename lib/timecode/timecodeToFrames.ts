@@ -1,9 +1,10 @@
+import type { TimecodeParts } from "./framesToTimecode";
+import type { FrameRate } from "./isValidFrameRate";
+
+import getDroppedPerMinute from "./getDroppedPerMinute";
 import getTimebase from "./getTimebase";
 import isDropFrameRate from "./isDropFrameRate";
 import isValidFrameRate from "./isValidFrameRate";
-import type { FrameRate } from "./isValidFrameRate";
-import getDroppedPerMinute from "./getDroppedPerMinute";
-import type { TimecodeParts } from "./framesToTimecode";
 
 type ParsedTimecode = Readonly<{ parts: TimecodeParts; dropFrame: boolean }>;
 

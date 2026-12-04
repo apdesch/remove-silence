@@ -1,4 +1,6 @@
-import createJobQueue, { type JobQueue } from "./createJobQueue";
+import type { JobQueue } from "./createJobQueue";
+
+import createJobQueue from "./createJobQueue";
 
 const queueKey = Symbol.for("remove-silence.jobQueue");
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import resetBinding from "@/lib/shortcuts/resetBinding";
 
 describe("resetBinding", () => {

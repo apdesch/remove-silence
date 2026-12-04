@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type ChangeEvent, type DragEvent, type FC } from "react";
 import { Upload } from "lucide-react";
+import {   useState } from "react";
+
+import type { ChangeEvent, DragEvent, FC } from "react";
+import type { UploadState } from "./useMediaUpload";
+
 import ProgressBar from "@/components/ui/ProgressBar";
 import StepNumber from "@/components/ui/StepNumber";
-import type { UploadState } from "./useMediaUpload";
 
 type DropZoneProps = {
   state: UploadState;

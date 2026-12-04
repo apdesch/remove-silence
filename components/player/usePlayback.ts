@@ -1,7 +1,10 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
+
+import type { RefObject } from "react";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type Playback = {

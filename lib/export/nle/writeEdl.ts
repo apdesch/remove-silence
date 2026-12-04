@@ -1,5 +1,6 @@
-import framesToTimecode from "@/lib/timecode/framesToTimecode";
 import type { NleClip, NleTimeline } from "./toNleTimeline";
+
+import framesToTimecode from "@/lib/timecode/framesToTimecode";
 
 // CMX3600 reel names are at most 8 characters of letters, digits and _.
 const toReel = (fileName: string) => {

@@ -500,3 +500,13 @@ panels look unfinished, and the editor appearing when the file is ready is the e
 **Chose:** a `/merge` skill only the user can start, which shows the pull request, refuses unless `verify` passed
 and it merges cleanly, asks once and never uses `--admin`; every merge ends by deleting merged branches. **Considered:**
 never merging. **Why:** the user wants merges done for them, but only when they explicitly ask.
+
+## 109. Imports in five groups, sorted by lint
+**Chose:** packages, then every `import type` line (top-level, no inline `type`), then `@/lib`, `@/components` and
+`./`, each sorted by path, enforced and fixed by `eslint-plugin-simple-import-sort`. **Considered:** grouping by hand;
+`import/order`. **Why:** the user's grouping reads well, and an autofix keeps it with no effort.
+
+## 110. Formatting rules from `@stylistic`
+**Chose:** the eight formatting rules from `@stylistic/eslint-plugin`; its `list-style` replaces the three object
+rules, limited to braces. **Considered:** keeping ESLint's own. **Why:** ESLint deprecated its formatting rules and
+will remove them; the new rules also caught three missing trailing commas and one crowded object.

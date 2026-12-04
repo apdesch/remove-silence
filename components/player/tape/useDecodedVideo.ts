@@ -1,13 +1,15 @@
-import { useEffect, useEffectEvent, type RefObject } from "react";
+import { useEffect, useEffectEvent } from "react";
+
+import type { RefObject } from "react";
 import type { ReverseIndex } from "@/lib/reverse/decodeVideoIndex";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import type { CachedRun, RunCache } from "./createRunCache";
+import type { TapeClock } from "./createTapeClock";
+
 import pickKeptFrame from "@/lib/reverse/pickKeptFrame";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import createRunCache, {
-  type CachedRun,
-  type RunCache,
-} from "./createRunCache";
-import type { TapeClock } from "./createTapeClock";
+
+import createRunCache from "./createRunCache";
 import decodeRun from "./decodeRun";
 import drawPicture from "./drawPicture";
 import measureStage from "./measureStage";

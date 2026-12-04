@@ -1,5 +1,6 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Encoding } from "./chooseEncoding";
+
 import movieTimescale from "./movieTimescale";
 
 type ExportCommand = Readonly<{

@@ -1,4 +1,7 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
+
+import type { RefObject } from "react";
+
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
 // Playback only: exports never hear the volume or mute. iPhone Safari

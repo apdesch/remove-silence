@@ -1,11 +1,14 @@
 import type { FC } from "react";
+import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
+import type { EditorOption } from "./exportOptions";
+
+import editorFrameRates from "@/lib/export/nle/editorFrameRates";
+
 import SheetButton from "@/components/ui/SheetButton";
 import SheetHeading from "@/components/ui/SheetHeading";
 import SheetRow from "@/components/ui/SheetRow";
-import editorFrameRates, {
-  type EditorFrameRate,
-} from "@/lib/export/nle/editorFrameRates";
-import exportOptions, { type EditorOption } from "./exportOptions";
+
+import exportOptions from "./exportOptions";
 
 type ExportSheetEditorsProps = {
   hasVideo: boolean;

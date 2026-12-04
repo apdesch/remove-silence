@@ -1,5 +1,7 @@
+import type { UploadError } from "@/lib/server/storeUpload";
+
 import errorResponse from "@/lib/errors/errorResponse";
-import storeUpload, { type UploadError } from "@/lib/server/storeUpload";
+import storeUpload from "@/lib/server/storeUpload";
 import withLocalGuard from "@/lib/server/withLocalGuard";
 
 const statusByError: Readonly<Record<UploadError, number>> = {

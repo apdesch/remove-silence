@@ -1,9 +1,10 @@
+import type { RefObject } from "react";
 import type {
   ReversePlayback,
 } from "@/components/player/tape/useReversePlayback";
 import type { Playback } from "@/components/player/usePlayback";
+
 import nextShuttleRate from "@/lib/tape/nextShuttleRate";
-import type { RefObject } from "react";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 type ShuttleSetup = Readonly<{

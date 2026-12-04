@@ -1,6 +1,7 @@
 "use client";
 
 import type { FC } from "react";
+
 import useTouchLog from "./useTouchLog";
 
 const fingerColors = ["#e11d48", "#2563eb", "#16a34a", "#d97706"];

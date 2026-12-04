@@ -1,5 +1,6 @@
-import type { FC } from "react";
 import { TriangleAlert } from "lucide-react";
+
+import type { FC } from "react";
 
 const noticeClassName = "flex h-dvh flex-col items-center justify-center gap-4 p-6 text-center";
 const commandClassName = "rounded-md border border-border bg-muted px-3 py-1.5 font-mono text-sm text-foreground";

@@ -1,8 +1,10 @@
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
+import type { FcpxmlApp } from "@/lib/export/nle/writeFcpxml";
+
 import writeEdl from "@/lib/export/nle/writeEdl";
 import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
-import writeFcpxml, { type FcpxmlApp } from "@/lib/export/nle/writeFcpxml";
+import writeFcpxml from "@/lib/export/nle/writeFcpxml";
 import writeOtio from "@/lib/export/nle/writeOtio";
 
 type FormatOption = Readonly<{

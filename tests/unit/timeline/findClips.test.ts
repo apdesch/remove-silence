@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
 import findClips from "@/lib/timeline/findClips";
 import timelineReducer from "@/lib/timeline/timelineReducer";

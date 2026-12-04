@@ -1,7 +1,8 @@
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import mediaRoot from "./mediaRoot";
+
 import isMediaId from "./isMediaId";
+import mediaRoot from "./mediaRoot";
 import removeMedia from "./removeMedia";
 
 const dayInMilliseconds = 24 * 60 * 60 * 1000;

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
-import timelineReducer, {
-  type TimelineAction,
-} from "@/lib/timeline/timelineReducer";
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+
+import timelineReducer from "@/lib/timeline/timelineReducer";
 
 // A 1000-frame file with silences at 200–350 and 600–700 removed.
 const cuts = [

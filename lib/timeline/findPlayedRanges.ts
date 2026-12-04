@@ -1,7 +1,8 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { SequenceMode } from "./buildSequence";
-import computeKeptRanges from "./computeKeptRanges";
 import type { Region } from "./createTimelineDocument";
+
+import computeKeptRanges from "./computeKeptRanges";
 
 type PlayedRanges = Readonly<{
   ranges: readonly FrameRange[];

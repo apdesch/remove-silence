@@ -1,9 +1,14 @@
-import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import keepMenuOpen from "@/components/ui/keepMenuOpen";
-import useTheme from "@/components/theme/useTheme";
+
+import type { FC } from "react";
+import type { AppearanceOption } from "./appearanceOptions";
+
 import parseAppearance from "@/lib/theme/parseAppearance";
-import appearanceOptions, { type AppearanceOption } from "./appearanceOptions";
+
+import useTheme from "@/components/theme/useTheme";
+import keepMenuOpen from "@/components/ui/keepMenuOpen";
+
+import appearanceOptions from "./appearanceOptions";
 
 type SegmentProps = { option: AppearanceOption };
 

@@ -1,4 +1,5 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import tapeSampleRate from "./tapeSampleRate";
 
 // The frame a tape position falls in, from the whole sample being played,

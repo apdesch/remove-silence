@@ -1,5 +1,6 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { ProbeStream } from "./probeSchema";
+
 import readFrameRates from "./readFrameRates";
 
 type VideoInfo = Readonly<{

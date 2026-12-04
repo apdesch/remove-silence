@@ -1,4 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect  } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
 
 const brokenValuePattern = /\b(NaN|undefined|Infinity|null)\b/;
 

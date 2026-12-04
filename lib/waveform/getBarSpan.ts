@@ -1,5 +1,6 @@
 import type { SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
+
 import visibleSlice from "@/lib/timeline/visibleSlice";
 
 type BarSpan = Readonly<{ first: number; end: number }>;

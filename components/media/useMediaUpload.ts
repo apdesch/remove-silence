@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
-import checkLocalPlayback from "./checkLocalPlayback";
+
+import type { UploadedMedia, UploadResult } from "@/lib/media/uploadMedia";
+
 import deleteMedia from "@/lib/media/deleteMedia";
 import describeVendorFormat from "@/lib/media/describeVendorFormat";
-import uploadMedia, {
-  type UploadedMedia,
-  type UploadResult,
-} from "@/lib/media/uploadMedia";
+import uploadMedia from "@/lib/media/uploadMedia";
+
+import checkLocalPlayback from "./checkLocalPlayback";
 
 // isStepped: the browser couldn't play the file, so a playback copy will
 // likely follow and the upload shows as step 1 of 2.

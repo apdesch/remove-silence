@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import getMaxZoom from "@/lib/timeline/getMaxZoom";
 
 describe("getMaxZoom", () => {

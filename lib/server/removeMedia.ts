@@ -1,4 +1,5 @@
 import { rm } from "node:fs/promises";
+
 import getMediaPaths from "./getMediaPaths";
 
 const removeMedia = async (id: string) => {

@@ -1,6 +1,7 @@
 import type { ReverseIndex } from "@/lib/reverse/decodeVideoIndex";
-import fitPicture from "@/lib/reverse/fitPicture";
 import type { Run } from "@/lib/reverse/planRun";
+
+import fitPicture from "@/lib/reverse/fitPicture";
 
 type Size = Readonly<{ width: number; height: number }>;
 type RunJob = Readonly<{

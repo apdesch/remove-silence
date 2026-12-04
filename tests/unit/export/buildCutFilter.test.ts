@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
-import buildCutFilter from "@/lib/export/buildCutFilter";
+
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
+
+import buildCutFilter from "@/lib/export/buildCutFilter";
 
 const pal = { numerator: 25, denominator: 1 };
 const ripple: SequenceMode = "ripple";
 const gaps: SequenceMode = "gaps";
 const video = {
- rate: pal, sampleRate: 48_000, hasVideo: true, mode: ripple,
+  rate: pal,
+  sampleRate: 48_000,
+  hasVideo: true,
+  mode: ripple,
 };
 
 describe("buildCutFilter", () => {

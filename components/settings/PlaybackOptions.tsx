@@ -1,13 +1,17 @@
-import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+
+import type { FC } from "react";
+import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+
+import followOptions from "@/lib/settings/followOptions";
+
 import DropdownMenuCheckboxItem from "@/components/ui/DropdownMenuCheckboxItem";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
 import keepMenuOpen from "@/components/ui/keepMenuOpen";
-import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
-import followOptions from "@/lib/settings/followOptions";
-import usePlaybackSettings from "./usePlaybackSettings";
+
 import TapePitchLabel from "./TapePitchLabel";
+import usePlaybackSettings from "./usePlaybackSettings";
 
 const toFollowMode = (value: string): FollowMode => {
   const option = followOptions.find((candidate) => candidate.value === value);

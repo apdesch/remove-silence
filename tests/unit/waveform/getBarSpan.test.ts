@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import getBarSpan from "@/lib/waveform/getBarSpan";
 
 const clip = { sourceStart: 0, sourceEnd: 1000, sequenceStart: 0 };

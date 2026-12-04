@@ -1,6 +1,7 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { DetectionValues } from "./defaultDetectionValues";
 import type { DetectionSettings } from "./detectSilence";
+
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 const buildDetectionSettings = (

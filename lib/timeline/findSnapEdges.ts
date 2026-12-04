@@ -1,5 +1,6 @@
 import type { Sequence } from "./buildSequence";
 import type { Region } from "./createTimelineDocument";
+
 import sequenceRange from "./sequenceRange";
 
 const regionEdges = (region: Region) => [region.start, region.end];

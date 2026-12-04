@@ -1,6 +1,9 @@
-import { useEffect, useState, type FC, type RefObject } from "react";
-import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
+import {  useEffect, useState } from "react";
+
+import type { FC, RefObject } from "react";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 
 type HoverPlayheadProps = {
   scrollRef: RefObject<HTMLDivElement | null>;

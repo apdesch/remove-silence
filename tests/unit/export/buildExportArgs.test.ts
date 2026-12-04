@@ -2,11 +2,14 @@ import { mkdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import type { MediaFormat } from "@/lib/export/chooseEncoding";
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
+
 import buildCutFilter from "@/lib/export/buildCutFilter";
 import buildExportArgs from "@/lib/export/buildExportArgs";
-import chooseEncoding, { type MediaFormat } from "@/lib/export/chooseEncoding";
+import chooseEncoding from "@/lib/export/chooseEncoding";
 import runTool from "@/lib/server/runTool";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 
 const directory = join(tmpdir(), `remove-silence-export-${process.pid}`);
 const pathTo = (name: string) => join(directory, name);

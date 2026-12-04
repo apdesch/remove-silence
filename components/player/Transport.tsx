@@ -1,14 +1,17 @@
-import type { FC, RefObject } from "react";
 import { Pause, Play, Repeat } from "lucide-react";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
-import IconButton from "@/components/ui/IconButton";
+
+import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+import IconButton from "@/components/ui/IconButton";
+
 import SilenceStepper from "./SilenceStepper";
 import SpeedMenu from "./SpeedMenu";
-import VolumeControl from "./VolumeControl";
 import TimecodeDisplay from "./TimecodeDisplay";
+import VolumeControl from "./VolumeControl";
 
 type TransportProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;

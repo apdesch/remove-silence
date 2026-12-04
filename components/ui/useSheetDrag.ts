@@ -1,4 +1,6 @@
-import { useState, type PointerEvent } from "react";
+import { useState } from "react";
+
+import type { PointerEvent } from "react";
 
 type Drag = Readonly<{ startY: number; lastY: number; lastTime: number }>;
 type Release = Readonly<{ offset: number; height: number; speed: number }>;

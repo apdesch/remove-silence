@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import findPlaybackJump from "@/lib/timeline/findPlaybackJump";
 
 // A 1000-frame file with silences at 200–350 and 600–700 removed.

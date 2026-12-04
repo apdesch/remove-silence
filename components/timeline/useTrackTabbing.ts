@@ -1,9 +1,9 @@
 import {
   useEffect,
   useState,
-  type KeyboardEvent,
-  type RefObject,
 } from "react";
+
+import type { KeyboardEvent, RefObject } from "react";
 import type { TrackItem } from "@/lib/timeline/listTrackItems";
 import type { TimelineSelection } from "./useTimelineSelection";
 

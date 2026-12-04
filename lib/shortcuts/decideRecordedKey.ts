@@ -1,7 +1,10 @@
-import checkRecordedCombo, { type RecordedCheck } from "./checkRecordedCombo";
-import comboFromPress, { type KeyPress } from "./comboFromPress";
+import type { RecordedCheck } from "./checkRecordedCombo";
+import type { KeyPress } from "./comboFromPress";
 import type { ActionId } from "./defaultKeymap";
 import type { Keymap } from "./resolveKeymap";
+
+import checkRecordedCombo from "./checkRecordedCombo";
+import comboFromPress from "./comboFromPress";
 
 type RecordedKey =
   | Readonly<{ type: "cancel" }>

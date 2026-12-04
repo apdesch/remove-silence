@@ -1,4 +1,5 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import tapeSampleRate from "./tapeSampleRate";
 
 // The tape sample halfway through a frame, where a handover starts, in

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import buildDetectionSettings from "@/lib/detect/buildDetectionSettings";
 import defaultDetectionValues from "@/lib/detect/defaultDetectionValues";
 

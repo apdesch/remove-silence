@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import buildSequence from "@/lib/timeline/buildSequence";
+
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+
+import buildSequence from "@/lib/timeline/buildSequence";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
 
 const region = (start: number, end: number, isKept = false): Region => ({

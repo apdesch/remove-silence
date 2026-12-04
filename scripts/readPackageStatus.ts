@@ -1,5 +1,5 @@
-import isSupportedVersion from "../lib/setup/isSupportedVersion.ts";
 import parseVersion from "../lib/server/parseVersion.ts";
+import isSupportedVersion from "../lib/setup/isSupportedVersion.ts";
 import runQuietly from "./runQuietly.ts";
 
 type PackageStatus = "ready" | "missing" | "outdated";

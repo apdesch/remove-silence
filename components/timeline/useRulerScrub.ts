@@ -1,11 +1,13 @@
 import type { PointerEvent } from "react";
-import useScrubDrag from "@/components/player/tape/useScrubDrag";
-import getPointerFraction from "@/components/ui/getPointerFraction";
-import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
-import sequenceToSource from "@/lib/timeline/sequenceToSource";
 import type { SnapTo } from "./useSnapping";
+
+import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
+import sequenceToSource from "@/lib/timeline/sequenceToSource";
+
+import useScrubDrag from "@/components/player/tape/useScrubDrag";
+import getPointerFraction from "@/components/ui/getPointerFraction";
 
 type RulerScrub = {
   sequence: Sequence;

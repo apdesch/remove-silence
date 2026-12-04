@@ -1,7 +1,10 @@
 import type { FC, KeyboardEvent, ReactNode, RefObject } from "react";
-import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+
+import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
+
 import getPointerFraction from "@/components/ui/getPointerFraction";
+
 import PlayheadMarker from "./PlayheadMarker";
 import useScrubDrag from "./tape/useScrubDrag";
 import useCurrentTime from "./useCurrentTime";

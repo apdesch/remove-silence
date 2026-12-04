@@ -1,10 +1,14 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
+
+import type { RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
-import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import findPlaybackJump from "@/lib/timeline/findPlaybackJump";
 import findPlayStart from "@/lib/timeline/findPlayStart";
+
 import useAnimationLoop from "./useAnimationLoop";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;

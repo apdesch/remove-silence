@@ -1,8 +1,10 @@
 import { useState } from "react";
+
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TrackSelection } from "@/lib/timeline/listTrackItems";
+
 import useClearOnOutsidePress from "./useClearOnOutsidePress";
 
 type Selection = TrackSelection | null;

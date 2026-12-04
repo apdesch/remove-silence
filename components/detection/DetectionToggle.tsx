@@ -1,5 +1,7 @@
-import type { FC } from "react";
 import { PanelRight } from "lucide-react";
+
+import type { FC } from "react";
+
 import IconButton from "@/components/ui/IconButton";
 
 type DetectionToggleProps = { isOpen: boolean; onToggle: () => void };

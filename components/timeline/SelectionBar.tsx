@@ -1,5 +1,6 @@
-import type { FC } from "react";
 import { Check, Trash2, Undo2 } from "lucide-react";
+
+import type { FC } from "react";
 
 type SelectionBarProps = {
   name: string;
