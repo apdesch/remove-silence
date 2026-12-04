@@ -20,7 +20,9 @@ The goal: code that reads as if the user wrote it.
 - Simple `if` on one line; few ternaries (early returns, `&&` in JSX). Clear, written-out names. No module-level
   `let`. Comments only state a *why* the code can't show, never a *what*; no JSDoc.
 - Files and functions do one job: state and handlers in `use*.ts` hooks, UI sections in small components, pure logic
-  in `lib/`. Coordinators read like `storeUpload`: named steps, each with its one-line early return.
+  in `lib/`. Coordinators read like `storeUpload`: named steps, each with its one-line early return. A helper used
+  by one module stays private in it; it gets its own file when two or more modules use it, or when it's a tested
+  domain unit (timing, security, parsing at a boundary).
 - Long Tailwind class lists go in a named single-string constant (`triggerClassName`).
 
 ## Product rules

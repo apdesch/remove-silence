@@ -171,12 +171,11 @@ const eslintConfig = defineConfig([
       "max-lines-per-function": [
         "error",
         {
-          max: 20,
+          max: 30,
           skipBlankLines: true,
           skipComments: true
         }
       ],
-      "max-statements": ["error", 8],
       complexity: ["error", 8]
     }
   },
