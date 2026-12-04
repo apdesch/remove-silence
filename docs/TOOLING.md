@@ -12,7 +12,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, how it was tested and screenshots. |
 | `/day` (`.claude/commands/day.md`) | End-of-day review: verify, commit sizes, merge check, diff; then pushes the branch, opens its pull request and waits for CI. |
 | `/commit` skill | One commit the house way: one concern, the diff approved first, the noreply email and attribution, hooks never skipped. |
-| `/qa` skill | Checks a UI change before it's shown: production build, screenshots at 1440, 820 and 390 px, spacing and layout against DESIGN_SPEC. |
+| `/qa` skill | Checks a UI change before it's shown: production build, screenshots at 1440, 820 and 390 px, spacing and layout against DESIGN_SPEC, and each new interaction driven step by step (before, during and after shots, cursor, frame times). |
 | `/design` skill | A design discussion for a proposed feature: the problem, options with trade-offs, scope and spec checks, a flow and a mockup, then an issue draft. Never changes the project. |
 | `/flow` skill | A Mermaid chart of a user flow, data flow or architecture, in the docs' plain style, with no HTML entities. Never changes the project. |
 | `/mockup` skill | A mockup as ASCII, a working HTML example in the app's theme, or an image, at desktop and phone widths. Never changes the project. |
