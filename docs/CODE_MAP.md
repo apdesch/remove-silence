@@ -450,9 +450,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/exportJobId.ts` — The queue's key for an export, only for a valid export id.
 - `lib/server/attachmentDisposition.ts` — The Content-Disposition header that saves a download under a safe and an exact name.
 - `lib/server/runFfmpegJob.ts` — Runs ffmpeg with an argument list, passing on its progress output; a signal kills it.
+  A failure that wasn't a cancel logs the end of ffmpeg's errors.
+- `lib/server/logToolFailure.ts` — Logs a failed ffmpeg or ffprobe job to the terminal: its name, why, and ffmpeg's last
+  20 lines. Never shown in the page.
 - `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
-- `lib/server/readMedia.ts` — Loads and validates an upload's details and paths.
+- `lib/server/readMedia.ts` — Loads and validates an upload's details and paths; warns when they're there but unreadable.
 - `lib/server/removeMedia.ts` — Deletes an upload's folder.
 - `lib/server/createMediaId.ts` — Creates a new upload folder with a random id.
 - `lib/server/isMediaId.ts` — Whether a string is a valid upload id (guards file paths).
@@ -466,7 +469,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/streamPcm.ts` — Streams ffmpeg-decoded samples for analysis.
 - `lib/server/streamTool.ts` — Streams a command's output without a shell.
 - `lib/server/readLanAccess.ts` — LAN mode's address and token, if the server was started with `pnpm dev:lan`.
-- `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell.
+- `lib/server/runTool.ts` — Runs a command with an argument list, a timeout and an output limit; never a shell. A
+  named job's failure is logged.
 - `lib/server/toResponseBody.ts` — Converts a Node stream into a web response body.
 - `lib/server/rangeNotSatisfiable.ts` — The 416 response for a range past the end.
 - `lib/server/withLocalGuard.ts` — Wraps every API route so only requests from this computer are answered.

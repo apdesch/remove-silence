@@ -16,7 +16,10 @@ const probeArgs = [
 
 const probeMedia = async (absolutePath: string): Promise<ProbeResult> => {
   const args = [...probeArgs, `file:${absolutePath}`];
-  const result = await runTool("ffprobe", args, { timeoutMs: 120_000 });
+  const result = await runTool("ffprobe", args, {
+    timeoutMs: 120_000,
+    job: "Probe",
+  });
   if (!result.ok) return { ok: false, error: "unreadable" };
 
   return parseProbeOutput(result.stdout);

@@ -1,25 +1,48 @@
 import { spawn } from "node:child_process";
 
+import logToolFailure from "./logToolFailure";
+
 type FfmpegJob = Readonly<{
+  job: string;
   args: readonly string[];
   signal: AbortSignal;
   onProgress: (text: string) => void;
 }>;
 
+// Enough for ffmpeg's closing lines without holding a long run's output.
+const keptErrorBytes = 16 * 1024;
+
+const keepTail = (kept: string, chunk: string) => {
+  return (kept + chunk).slice(-keptErrorBytes);
+};
+
 // Runs ffmpeg, passing each chunk of its -progress output on. True when it
 // finished; false if it failed, couldn't start or was canceled through
-// the signal, which kills the process.
-const runFfmpegJob = ({ args, signal, onProgress }: FfmpegJob) => {
+// the signal, which kills the process. A failure that wasn't a cancel logs
+// the end of ffmpeg's error output.
+const runFfmpegJob = ({ job, args, signal, onProgress }: FfmpegJob) => {
   const child = spawn("ffmpeg", [...args], {
-    stdio: ["ignore", "pipe", "ignore"],
+    stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
     signal,
   });
+  const errors = { text: "" };
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", onProgress);
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (chunk: string) => {
+    errors.text = keepTail(errors.text, chunk);
+  });
   return new Promise<boolean>((resolve) => {
-    child.on("error", () => resolve(false));
-    child.on("close", (code) => resolve(code === 0));
+    child.on("error", () => {
+      if (!signal.aborted) logToolFailure(job, "couldn't start ffmpeg", "");
+      resolve(false);
+    });
+    child.on("close", (code) => {
+      const failed = code !== 0 && !signal.aborted;
+      if (failed) logToolFailure(job, `exit code ${String(code)}`, errors.text);
+      resolve(code === 0);
+    });
   });
 };
 

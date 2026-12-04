@@ -20,21 +20,33 @@ const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
   }),
 });
 
-const readJsonFile = async (path: string): Promise<unknown> => {
+const readText = async (path: string) => {
   try {
-    return JSON.parse(await readFile(path, "utf8"));
+    return await readFile(path, "utf8");
   } catch {
     return null;
   }
 };
 
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+// A missing file is an unknown id; one that's there but can't be read is
+// worth a line in the terminal (its contents never are).
 const readMedia = async (id: string) => {
   const paths = getMediaPaths(id);
   if (!paths) return null;
-  const json = await readJsonFile(paths.metadata);
-  const parsed = mediaRecordSchema.safeParse(json);
-  if (!parsed.success) return null;
-  return { record: parsed.data, paths };
+  const text = await readText(paths.metadata);
+  if (text === null) return null;
+  const parsed = mediaRecordSchema.safeParse(parseJson(text));
+  if (parsed.success) return { record: parsed.data, paths };
+  console.warn(`Media ${id}: its stored details can't be read`);
+  return null;
 };
 
 export type { MediaRecord };

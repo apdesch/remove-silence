@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import runTool from "@/lib/server/runTool";
 
@@ -7,6 +7,10 @@ const node = process.execPath;
 const runScript = (script: string, options = {}) => {
   return runTool(node, ["-e", script], options);
 };
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("runTool", () => {
   it("returns stdout on success", async () => {
@@ -46,5 +50,20 @@ describe("runTool", () => {
     const script = "process.stdout.write('x'.repeat(5000))";
     const result = await runScript(script, options);
     expect(result).toMatchObject({ ok: false, error: "output-too-large" });
+  });
+
+  it("logs a named job's failure with its error output", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const script = "process.stderr.write('bad input'); process.exit(3)";
+    await runScript(script, { job: "Probe" });
+    expect(errors).toHaveBeenCalledWith(
+      "Probe failed (exit-code)\n  bad input",
+    );
+  });
+
+  it("logs nothing for a job without a name", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await runScript("process.exit(3)");
+    expect(errors).not.toHaveBeenCalled();
   });
 });

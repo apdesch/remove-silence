@@ -10,6 +10,7 @@ import runFfmpegJob from "./runFfmpegJob";
 
 const encode = (plan: ExportPlan, controls: JobControls) => {
   return runFfmpegJob({
+    job: "Export",
     args: plan.args,
     signal: controls.signal,
     onProgress: (text) => {
