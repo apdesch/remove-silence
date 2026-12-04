@@ -6,7 +6,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 
 | Tool | What it does |
 |---|---|
-| Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning. Enabled by `pnpm install`. |
+| Git hooks (`.githooks/`) | pre-commit: typecheck, lint, knip, unit tests. pre-push: full `pnpm verify`, failing on any build warning, skipped for pushes that only delete branches. Enabled by `pnpm install`. |
 | CI (`.github/workflows/verify.yml`) | The pre-push checks on GitHub for every pull request and push to `main`, on Ubuntu with ffmpeg and Chromium. Uploads the Playwright report on failure. |
 | [Kanban board](https://github.com/users/apdesch/projects/1) | Every issue as a card: Backlog → Ready → This sprint → In progress → In review → Done, with Priority, Size and a weekly Sprint. |
 | Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, how it was tested and screenshots. |
