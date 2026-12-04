@@ -32,4 +32,12 @@ describe("checkRecordedCombo", () => {
       kind: "warn",
     });
   });
+
+  it("warns before taking over reload, address bar and print", () => {
+    ["F5", "Ctrl+L", "Meta+P"].forEach((combo) => {
+      expect(checkRecordedCombo(keymap, "zoomIn", combo)).toEqual({
+        kind: "warn",
+      });
+    });
+  });
 });

@@ -308,7 +308,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
 - `lib/timeline/findClips.ts` — The audio between regions.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
-- `lib/timeline/leavesNothing.ts` — Whether the regions marked remove would leave nothing to export.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
@@ -516,7 +515,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/shortcuts/resetBinding.ts` — Drops an action's saved change so it goes back to its defaults.
 - `lib/shortcuts/changeBinding.ts` — Sets or clears one of an action's bindings, taking the combo from its holder.
 - `lib/shortcuts/isReservedCombo.ts` — Combos that can't be reassigned.
-- `lib/shortcuts/needsWarning.ts` — Combos that override a browser shortcut (reload, print) and deserve a warning.
 - `lib/shortcuts/modifierOrder.ts` — Ctrl, Alt, Shift, Meta: the order combos are written in.
 
 **Settings** (`lib/settings`)
