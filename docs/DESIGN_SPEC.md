@@ -233,7 +233,8 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Keyboard: see §11.
 
 ### Empty, loading and error states
-- Empty: only the header and the upload panel, centered in the workspace, at most 560 px wide. The page heading
+- Empty: only the header (the theme and Settings buttons, even on a phone; no Undo, Redo, Export or Detection until
+  a file is open) and the upload panel, centered in the workspace, at most 560 px wide. The page heading
   "Find and remove silences in audio and video", then 16 px below it the drop zone (upload icon, "Drop an audio or
   video file", button "Choose file", accepted formats line). The whole workspace accepts a dropped file, and the
   panel's dashed edge highlights while one is dragged over. No editor panels or placeholder notes; the editor's

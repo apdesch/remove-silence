@@ -11,6 +11,8 @@ notes.
 
 - A video with no audio track now opens a dialog that says why (slow-motion clips often record no sound) and offers
   to choose another file, instead of a line that was easy to miss.
+- Before a file is open, the app shows only a heading and the upload panel, instead of empty editor panels with
+  notes about what appears later. A file can be dropped anywhere in the window.
 
 ### Security
 

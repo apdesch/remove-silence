@@ -19,7 +19,7 @@ type PlaybackCopyMessageProps = {
 
 // The upload notice's look, so the viewer doesn't change between the upload
 // and the copy; it turns black only when the video is ready.
-const messageClassName = "absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground";
+const messageClassName = "absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground";
 const buttonClassName = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
 
 // After a stepped upload the copy is the bar's second half.

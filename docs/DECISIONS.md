@@ -530,7 +530,7 @@ with the repo's token, so it would need a personal token stored as a secret; the
 and `/release` move cards without one.
 
 ## 113. The empty screen is only the upload panel
-**Chose:** before a file is ready, only the header (without the Detection toggle) and one upload panel centered in
+**Chose:** before a file is ready, only the header (theme and Settings only) and one upload panel centered in
 the workspace, under a 24 px page heading, "Find and remove silences in audio and video". Upload and playback-copy
 progress stay in that panel, the whole workspace takes a dropped file, and the editor's layout appears once, when
 the file is ready. **Considered:** keeping the editor's layout with placeholder notes ("The timeline appears here.")
