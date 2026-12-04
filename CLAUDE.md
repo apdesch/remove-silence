@@ -40,6 +40,6 @@ The goal: code that reads as if the user wrote it.
 - Work follows `docs/ROADMAP.md` and its milestones, one branch per piece of work: `v1.1.0/waveforms` or
   `internal/<topic>`. UI changes go through `/qa` before they're shown.
 - `/day` pushes a finished branch and opens its pull request; the user merges once CI is green. Never merge a pull
-  request yourself. Releases use `/release`.
+  request unless the user runs `/merge`. Delete branches once merged. Releases use `/release`.
 - **Spend the user's usage carefully** (Claude Pro, 5-hour limits): run only the affected tests while working and
   the full `pnpm verify` once before the review; keep output and messages short; don't re-read files in context.

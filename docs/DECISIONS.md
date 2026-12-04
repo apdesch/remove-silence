@@ -495,3 +495,8 @@ are about placing cuts by eye, which needs a bigger waveform on demand.
 **Chose:** with no file open, only the header and a full upload panel show, with progress in the same panel and no
 Detection toggle (#47). **Considered:** the editor's layout with placeholder notes, so nothing moves. **Why:** empty
 panels look unfinished, and the editor appearing when the file is ready is the expected change.
+
+## 108. Merging through `/merge`, and merged branches deleted
+**Chose:** a `/merge` skill only the user can start, which shows the pull request, refuses unless `verify` passed
+and it merges cleanly, asks once and never uses `--admin`; every merge ends by deleting merged branches. **Considered:**
+never merging. **Why:** the user wants merges done for them, but only when they explicitly ask.

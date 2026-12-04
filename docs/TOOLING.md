@@ -20,6 +20,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/explain` skill | Walks through one part of the app: what it does, the files in order, how data moves, the key function, and why it's built that way. Read-only. |
 | `/backlog` skill | Files an idea as a sectioned GitHub issue after approval, checking for an existing one first. |
 | `/release` skill | Ships a milestone: the version on the size scale, its CHANGELOG section, the release pull request, then the tag and GitHub release after the merge. |
+| `/merge` skill | Merges a pull request only when the user types `/merge`: shows it, stops unless `verify` passed and it merges cleanly, asks once, merges with a merge commit, then deletes merged branches. |
 | `/stats` skill | The project's numbers in a grid: size, tests, commits, pull requests, issues, releases, and hours estimated from commit times. Read-only. |
 | `/update` skill | Checks for security fixes and new dependency versions, reads what changed, and recommends update now, later or skip. Never updates anything itself. |
 | `/roadmap` skill | Read-only status: the branch, the current milestone and its issues, and the releases after it. |
