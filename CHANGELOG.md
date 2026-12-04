@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Pressing J (or Shift+J) right after L no longer stops the reverse it just started on a busy computer or phone.
+
 ## [1.0.0] - 2026-12-02
 
 The first public release of Remove Silence: cut the pauses out of spoken audio and video, frame-exact, without

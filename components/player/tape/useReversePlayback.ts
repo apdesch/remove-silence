@@ -41,9 +41,13 @@ type ReversePlayback = Readonly<{
   canvasRef: RefObject<HTMLCanvasElement | null>;
 }>;
 // Pressing Play while the tape runs stops it first, so the two never play
-// at once.
+// at once. A play event that arrives after the element was paused again
+// (L then J in quick succession on a busy device) is stale: it mustn't stop
+// the reverse that J just started.
 const useStopOnPlay = (mediaRef: MediaRef, stop: () => void) => {
-  const handlePlay = useEffectEvent(stop);
+  const handlePlay = useEffectEvent(() => {
+    if (!mediaRef.current?.paused) stop();
+  });
   useEffect(() => {
     const media = mediaRef.current;
     media?.addEventListener("play", handlePlay);

@@ -151,8 +151,10 @@ processing (#12).
 
 - **Unit (Vitest):** formatters never leak `NaN`/`undefined`/`Infinity`; shortcuts; theme contrast in every theme;
   RMS and region building; timecode round-trips; reducers and undo; every exporter; ffmpeg arguments.
-- **E2E (Playwright):** fixtures from `scripts/makeFixtures.ts` with known timings, on desktop Chromium and a Pixel 7
-  with touch; every test asserts the page never shows `NaN`, `undefined` or `Infinity`. WebKit waits on #14.
+- **E2E (Playwright):** fixtures from `scripts/makeFixtures.ts` with known timings, on desktop Chromium, a Pixel 7
+  with touch, and an iPhone 15 on WebKit; every test asserts the page never shows `NaN`, `undefined` or `Infinity`.
+  WebKit's Linux build plays media through GStreamer, so tests of volume and of ProRes playability skip it; those
+  are checked in Safari by hand.
 - `pnpm verify` runs typecheck, lint, knip, unit and e2e, in the pre-push hook and in CI.
 
 The schedule is in [ROADMAP.md](ROADMAP.md); the workflow in [CLAUDE.md](../CLAUDE.md); tools in
