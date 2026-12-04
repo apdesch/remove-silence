@@ -67,6 +67,7 @@ test("without AudioWorklet (plain http) the tapes stay quiet", async ({
   await page.mouse.move(canvas.x + canvas.width * 0.5, canvas.y + 10);
   await page.mouse.up();
   await page.keyboard.press("j");
+  // A deliberate window: no error should appear, with no event to wait on.
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();

@@ -28,6 +28,7 @@ test("the Settings menu opens it, and keys don't act behind it", async ({
   const editor = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   await expect(editor).toBeVisible();
   await page.keyboard.press("l");
+  // A deliberate window: L must not start playback behind the dialog.
   await page.waitForTimeout(300);
   // The page behind a modal dialog is hidden from role queries, so the
   // video element itself says whether L started playback.

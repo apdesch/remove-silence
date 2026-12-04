@@ -188,6 +188,7 @@ test("holding a drag past the left edge doesn't run the playhead off", async ({
   await page.mouse.move(canvas.x + canvas.width / 2, y);
   await page.mouse.down();
   await page.mouse.move(canvas.x + 4, y, { steps: 5 });
+  // Holding the pointer near the edge for a while is what this test checks.
   await page.waitForTimeout(400);
   // Half the zoomed view is about 1.6 s back. Following under the held
   // pointer used to run the playhead all the way to 0.
