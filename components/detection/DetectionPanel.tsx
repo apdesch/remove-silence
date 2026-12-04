@@ -1,10 +1,13 @@
 import type { FC } from "react";
-import SliderField from "@/components/ui/SliderField";
 import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
-import detectionFields from "@/lib/detect/detectionFields";
-import PresetPicker from "./PresetPicker";
-import describeDetectionResult from "@/lib/detect/describeDetectionResult";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+
+import describeDetectionResult from "@/lib/detect/describeDetectionResult";
+import detectionFields from "@/lib/detect/detectionFields";
+
+import SliderField from "@/components/ui/SliderField";
+
+import PresetPicker from "./PresetPicker";
 
 type DetectionPanelProps = {
   values: DetectionValues;

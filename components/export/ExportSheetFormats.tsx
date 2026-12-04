@@ -1,8 +1,12 @@
-import type { FC } from "react";
 import { ChevronRight } from "lucide-react";
+
+import type { FC } from "react";
+import type { FormatOption } from "./exportOptions";
+
 import SheetButton from "@/components/ui/SheetButton";
 import SheetHeading from "@/components/ui/SheetHeading";
-import exportOptions, { type FormatOption } from "./exportOptions";
+
+import exportOptions from "./exportOptions";
 
 type ExportSheetFormatsProps = {
   hasVideo: boolean;

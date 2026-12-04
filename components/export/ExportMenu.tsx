@@ -1,25 +1,27 @@
 "use client";
 
-import { useState, type FC } from "react";
-import { ChevronDown, Download } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
-import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
-import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
-import useShortcuts from "@/components/shortcuts/useShortcuts";
-import useScreenSize from "@/components/shell/useScreenSize";
+import { ChevronDown, Download } from "lucide-react";
+import { useState } from "react";
+
+import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { ExportBlock } from "@/lib/timeline/findExportBlock";
 import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
+import type { ExportBlock } from "@/lib/timeline/findExportBlock";
+import type { EditorOption, FormatOption } from "./exportOptions";
+
+import useScreenSize from "@/components/shell/useScreenSize";
+import useShortcuts from "@/components/shortcuts/useShortcuts";
+import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
+import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
+import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
+
 import downloadText from "./downloadText";
 import EditorFrameRateMenu from "./EditorFrameRateMenu";
-import exportOptions, {
-  type EditorOption,
-  type FormatOption,
-} from "./exportOptions";
 import ExportButton from "./ExportButton";
+import exportOptions from "./exportOptions";
 import ExportProgress from "./ExportProgress";
 import ExportSheet from "./ExportSheet";
 import useEditorFrameRate from "./useEditorFrameRate";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import snapFrame from "@/lib/timeline/snapFrame";
 
 describe("snapFrame", () => {

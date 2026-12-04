@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import buildSequence from "@/lib/timeline/buildSequence";
+
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+
+import buildSequence from "@/lib/timeline/buildSequence";
 import listTrackItems from "@/lib/timeline/listTrackItems";
 
 const region = (start: number, end: number): Region => ({

@@ -1,4 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
+
 import openFixture from "./openFixture";
 
 // Phones only: larger screens keep the Export dropdown (exportMenu.spec.ts).

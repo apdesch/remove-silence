@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
-import readStatusLines, {
-  type JobStatus,
-} from "@/lib/export/readStatusLines";
+import type { JobStatus } from "@/lib/export/readStatusLines";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
+
+import readStatusLines from "@/lib/export/readStatusLines";
 
 type ExportRequest = Readonly<{
   format: MediaFormat;

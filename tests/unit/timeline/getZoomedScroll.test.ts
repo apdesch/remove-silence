@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import getZoomedScroll from "@/lib/timeline/getZoomedScroll";
 
 describe("getZoomedScroll", () => {

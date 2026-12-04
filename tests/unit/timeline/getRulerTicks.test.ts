@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import getRulerTicks from "@/lib/timeline/getRulerTicks";
 
 const majorFrames = (ticks: readonly { frame: number; isMajor: boolean }[]) => {

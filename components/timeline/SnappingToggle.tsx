@@ -1,5 +1,7 @@
-import type { FC } from "react";
 import { Magnet } from "lucide-react";
+
+import type { FC } from "react";
+
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
 

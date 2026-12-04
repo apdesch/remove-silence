@@ -1,5 +1,7 @@
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
-import openTapeNode, { type TapeNode } from "./openTapeNode";
+import type { TapeNode } from "./openTapeNode";
+
+import openTapeNode from "./openTapeNode";
 
 type TapeConnection = Readonly<{
   open: () => Promise<MessagePort>;

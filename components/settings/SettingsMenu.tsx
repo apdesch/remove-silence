@@ -1,15 +1,19 @@
 "use client";
 
-import { useContext, type FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { useContext } from "react";
+
+import type { FC } from "react";
+
+import useScreenSize from "@/components/shell/useScreenSize";
+import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
+
 import AppearanceSegments from "./AppearanceSegments";
-import PlaybackOptions from "./PlaybackOptions";
-import OpenShortcutsContext from "@/components/shortcuts/OpenShortcutsContext";
-import useScreenSize from "@/components/shell/useScreenSize";
 import GearButton from "./GearButton";
+import PlaybackOptions from "./PlaybackOptions";
 import SettingsSheet from "./SettingsSheet";
 import ThemeOptions from "./ThemeOptions";
 

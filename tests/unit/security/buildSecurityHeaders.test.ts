@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import buildSecurityHeaders from "@/lib/security/buildSecurityHeaders";
 
 const headerValue = (isDevelopment: boolean, key: string) => {

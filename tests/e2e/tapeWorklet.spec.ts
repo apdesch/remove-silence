@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
 
 // The real worklet, rendered offline over a known ramp at rate -1: its
 // output must be the ramp reversed, sample for sample.

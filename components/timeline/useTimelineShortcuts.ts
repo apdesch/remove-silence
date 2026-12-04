@@ -1,9 +1,10 @@
-import useShortcuts from "@/components/shortcuts/useShortcuts";
 import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
 import type { CutEditingState } from "./useCutEditing";
 import type { TimelineSelection } from "./useTimelineSelection";
+
+import useShortcuts from "@/components/shortcuts/useShortcuts";
 
 type TimelineShortcuts = Readonly<{
   selection: TimelineSelection;

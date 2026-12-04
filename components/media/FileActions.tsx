@@ -1,7 +1,10 @@
 "use client";
 
-import { useRef, type ChangeEvent, type FC } from "react";
 import { FolderOpen, X } from "lucide-react";
+import {  useRef } from "react";
+
+import type { ChangeEvent, FC } from "react";
+
 import IconButton from "@/components/ui/IconButton";
 
 type FileActionsProps = {

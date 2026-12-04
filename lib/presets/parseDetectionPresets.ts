@@ -1,10 +1,14 @@
 import { z } from "zod";
-import clampToStep, { type StepRange } from "@/lib/clampToStep";
+
+import type { StepRange } from "@/lib/clampToStep";
 import type {
   DetectionField,
   DetectionValues,
 } from "@/lib/detect/defaultDetectionValues";
+
+import clampToStep from "@/lib/clampToStep";
 import detectionFields from "@/lib/detect/detectionFields";
+
 import presetLimits from "./presetLimits";
 
 type DetectionPreset = Readonly<{ name: string; values: DetectionValues }>;

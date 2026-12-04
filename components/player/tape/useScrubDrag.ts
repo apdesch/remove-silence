@@ -1,4 +1,7 @@
-import { useContext, useState, type PointerEvent } from "react";
+import { useContext, useState } from "react";
+
+import type { PointerEvent } from "react";
+
 import ScrubAudioContext from "./ScrubAudioContext";
 
 type DragEvent = PointerEvent<HTMLDivElement>;

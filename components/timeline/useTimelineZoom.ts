@@ -1,6 +1,8 @@
 import type { RefObject } from "react";
+
 import getMaxZoom from "@/lib/timeline/getMaxZoom";
 import getTimelineView from "@/lib/timeline/getTimelineView";
+
 import usePinchZoom from "./usePinchZoom";
 import useScrollTracking from "./useScrollTracking";
 import useWheelZoom from "./useWheelZoom";

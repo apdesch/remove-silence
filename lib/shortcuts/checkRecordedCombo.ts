@@ -1,8 +1,9 @@
 import type { ActionId } from "./defaultKeymap";
+import type { Keymap } from "./resolveKeymap";
+
 import findConflict from "./findConflict";
 import isReservedCombo from "./isReservedCombo";
 import needsWarning from "./needsWarning";
-import type { Keymap } from "./resolveKeymap";
 
 type RecordedCheck =
   | Readonly<{ kind: "free" }>

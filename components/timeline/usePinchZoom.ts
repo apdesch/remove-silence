@@ -1,4 +1,6 @@
-import { useEffect, useRef, type PointerEvent, type RefObject } from "react";
+import {  useEffect, useRef } from "react";
+
+import type { PointerEvent, RefObject } from "react";
 import type { ZoomBy } from "./useZoomLevel";
 
 type Touches = ReadonlyMap<number, number>;

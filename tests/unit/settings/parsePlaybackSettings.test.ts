@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import parsePlaybackSettings from "@/lib/settings/parsePlaybackSettings";
 
 const defaults = {

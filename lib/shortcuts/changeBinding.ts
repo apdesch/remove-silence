@@ -1,6 +1,7 @@
 import type { ActionId } from "./defaultKeymap";
-import findConflict from "./findConflict";
 import type { Keymap } from "./resolveKeymap";
+
+import findConflict from "./findConflict";
 
 type Overrides = Readonly<Partial<Record<ActionId, readonly string[]>>>;
 type BindingChange = Readonly<{

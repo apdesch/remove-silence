@@ -2,9 +2,11 @@ import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import type { SequenceMode } from "@/lib/timeline/buildSequence";
+
 import makeExport from "@/lib/server/makeExport";
 import runTool from "@/lib/server/runTool";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 
 const directory = join(tmpdir(), `remove-silence-make-export-${process.pid}`);
 const exportsDirectory = join(directory, "exports");

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import sanitizeFileName from "@/lib/media/sanitizeFileName";
 
 describe("sanitizeFileName", () => {

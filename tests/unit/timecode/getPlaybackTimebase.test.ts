@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 
 const ntsc = { numerator: 30000, denominator: 1001 };

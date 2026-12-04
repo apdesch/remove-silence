@@ -1,16 +1,18 @@
 import type { FC } from "react";
 import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
+import type { ShortcutSection } from "@/lib/shortcuts/shortcutCatalog";
+import type { KeymapStore } from "./useKeymap";
+import type { Recording } from "./useRecording";
+
 import describeRecordedCheck from "@/lib/shortcuts/describeRecordedCheck";
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 import getComboLabelParts from "@/lib/shortcuts/getComboLabelParts";
 import resetBinding from "@/lib/shortcuts/resetBinding";
-import shortcutCatalog, {
-  type ShortcutSection,
-} from "@/lib/shortcuts/shortcutCatalog";
+import shortcutCatalog from "@/lib/shortcuts/shortcutCatalog";
+
 import InlineAlert from "@/components/ui/InlineAlert";
+
 import ShortcutRow from "./ShortcutRow";
-import type { KeymapStore } from "./useKeymap";
-import type { Recording } from "./useRecording";
 
 const headingClassName = "px-1 pt-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 

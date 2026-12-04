@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import sampleAtFrameStart from "@/lib/export/sampleAtFrameStart";
 
 const ntsc = { numerator: 30000, denominator: 1001 };

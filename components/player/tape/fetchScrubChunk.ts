@@ -1,6 +1,7 @@
 import type { TapeChunk } from "@/lib/tape/handleTapeMessage";
-import decodeScrubPcm from "@/lib/tape/decodeScrubPcm";
 import type { Chunk } from "@/lib/tape/planChunks";
+
+import decodeScrubPcm from "@/lib/tape/decodeScrubPcm";
 import readTotalSamples from "@/lib/tape/readTotalSamples";
 
 type FetchedChunk = Readonly<{ chunk: TapeChunk; totalSamples: number }>;

@@ -1,8 +1,10 @@
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
-import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { EditorFrameRate } from "./editorFrameRates";
+
+import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
+
 import toAudioFrames from "./toAudioFrames";
 import toEditorRate from "./toEditorRate";
 

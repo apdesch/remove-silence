@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import toCanvasFont from "@/components/timeline/painting/toCanvasFont";
 
 describe("toCanvasFont", () => {

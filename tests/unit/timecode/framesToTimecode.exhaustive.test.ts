@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import padTwo from "@/lib/padTwo";
+
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+import padTwo from "@/lib/padTwo";
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
 import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
 

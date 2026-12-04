@@ -1,8 +1,11 @@
-import type { FC } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+
+import type { FC } from "react";
+
+import describeChannels from "@/lib/media/describeChannels";
+
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
-import describeChannels from "@/lib/media/describeChannels";
 
 type TrackLabelProps = {
   channels: number;

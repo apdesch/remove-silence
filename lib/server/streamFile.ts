@@ -1,7 +1,10 @@
 import { createReadStream, open } from "node:fs";
 import { promisify } from "node:util";
-import errorResponse from "@/lib/errors/errorResponse";
+
 import type { StreamableRange } from "@/lib/media/parseByteRange";
+
+import errorResponse from "@/lib/errors/errorResponse";
+
 import toResponseBody from "./toResponseBody";
 
 type StreamedFile = { path: string; sizeBytes: number; contentType: string };

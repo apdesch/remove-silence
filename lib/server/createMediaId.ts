@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import mediaRoot from "./mediaRoot";
+
 import ensureMediaRoot from "./ensureMediaRoot";
+import mediaRoot from "./mediaRoot";
 
 const createMediaId = async () => {
   if (await ensureMediaRoot() === "unsafe") return null;

@@ -1,4 +1,6 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
+
+import type { RefObject } from "react";
 import type { TapeClock } from "./createTapeClock";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;

@@ -1,12 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useRef, type FC } from "react";
-import useTheme from "@/components/theme/useTheme";
+import { useLayoutEffect, useRef } from "react";
+
+import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+
+import useTheme from "@/components/theme/useTheme";
+
 import createPainter from "./painting/createPainter";
 import paintRuler from "./painting/paintRuler";
 import paintWaveform from "./painting/paintWaveform";

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import handleAnalysisRequest, {
-  type AnalysisRequest,
-} from "@/lib/analysis/handleAnalysisRequest";
+
+import type { AnalysisRequest } from "@/lib/analysis/handleAnalysisRequest";
+
+import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
 import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
 
 const sampleRate = 16_000;

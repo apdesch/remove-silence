@@ -1,5 +1,7 @@
+import type { SequenceMode } from "./buildSequence";
 import type { TimelineDocument } from "./createTimelineDocument";
-import buildSequence, { type SequenceMode } from "./buildSequence";
+
+import buildSequence from "./buildSequence";
 import rippleDelete from "./edits/rippleDelete";
 
 // People see silences skipped while playing and expect the export to match,

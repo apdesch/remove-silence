@@ -1,7 +1,9 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { ProbeStream } from "./probeSchema";
-import readDuration from "./readDuration";
+
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
+
+import readDuration from "./readDuration";
 
 const readWholeNumber = (text?: string) => {
   const value = Number(text);

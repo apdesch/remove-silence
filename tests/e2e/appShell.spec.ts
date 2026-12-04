@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
 
 const sections = ["Video", "Detection", "Timeline"];
 const desktop = { width: 1280, height: 800 };

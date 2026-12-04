@@ -1,8 +1,12 @@
-import { useRef, type FC } from "react";
-import { Volume2, VolumeX } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
+import { Volume2, VolumeX } from "lucide-react";
+import { useRef } from "react";
+
+import type { FC } from "react";
+
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
+
 import useCanSetVolume from "./useCanSetVolume";
 
 type VolumeSliderProps = { className: string };

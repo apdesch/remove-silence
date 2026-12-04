@@ -1,8 +1,10 @@
 import type { FC } from "react";
-import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
+
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
+
 import TrimHandle from "./TrimHandle";
 
 type TrimRequest = { id: string; edge: RegionEdge; frame: number };

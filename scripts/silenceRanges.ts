@@ -1,5 +1,6 @@
-import totalSeconds from "./totalSeconds.ts";
 import type { Segment } from "./fixtureSegments.ts";
+
+import totalSeconds from "./totalSeconds.ts";
 
 const silenceRanges = (segments: readonly Segment[]) => {
   return segments.flatMap((segment, index) => {

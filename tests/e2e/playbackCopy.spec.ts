@@ -1,4 +1,7 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { APIRequestContext } from "@playwright/test";
+
 import uploadFixture from "./uploadFixture";
 
 type CopyStatus = { state: string; progress: number };

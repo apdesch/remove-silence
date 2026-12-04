@@ -1,11 +1,15 @@
-import type { FC } from "react";
-import { ChevronRight } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
-import keepMenuOpen from "@/components/ui/keepMenuOpen";
-import useTheme from "@/components/theme/useTheme";
+import { ChevronRight } from "lucide-react";
+
+import type { FC } from "react";
+
 import parseThemeId from "@/lib/theme/parseThemeId";
 import themes from "@/lib/theme/themes";
+
+import useTheme from "@/components/theme/useTheme";
+import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
+import keepMenuOpen from "@/components/ui/keepMenuOpen";
+
 import ThemeSwatches from "./ThemeSwatches";
 
 const triggerClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none select-none data-[highlighted]:bg-muted data-[state=open]:bg-muted pointer-coarse:h-11";

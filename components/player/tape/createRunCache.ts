@@ -1,6 +1,8 @@
 import type { ReverseIndex } from "@/lib/reverse/decodeVideoIndex";
-import planRun, { type Run } from "@/lib/reverse/planRun";
+import type { Run } from "@/lib/reverse/planRun";
 import type { RunPictures } from "./decodeRun";
+
+import planRun from "@/lib/reverse/planRun";
 
 type CachedRun = Readonly<{
   run: Run;

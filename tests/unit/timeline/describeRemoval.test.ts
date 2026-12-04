@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+
 import describeRemoval from "@/lib/timeline/describeRemoval";
 
 const region = (start: number, end: number, isKept = false): Region => ({

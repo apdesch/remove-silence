@@ -1,4 +1,5 @@
 import { rm } from "node:fs/promises";
+
 import makeFixtures from "../../scripts/makeFixtures";
 import e2eMediaRoot from "./e2eMediaRoot";
 

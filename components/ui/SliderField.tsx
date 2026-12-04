@@ -1,7 +1,11 @@
 "use client";
 
-import { useState, type FC, type KeyboardEvent } from "react";
-import clampToStep, { type StepRange } from "@/lib/clampToStep";
+import {  useState } from "react";
+
+import type { FC, KeyboardEvent } from "react";
+import type { StepRange } from "@/lib/clampToStep";
+
+import clampToStep from "@/lib/clampToStep";
 
 type SliderFieldProps = StepRange & {
   id: string;

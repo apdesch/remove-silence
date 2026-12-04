@@ -1,7 +1,8 @@
 import type { Sequence } from "@/lib/timeline/buildSequence";
-import tidyKeptRanges from "../tidyKeptRanges";
 import type { EditorFrameRate } from "./editorFrameRates";
 import type { NleClip } from "./toNleTimeline";
+
+import tidyKeptRanges from "../tidyKeptRanges";
 
 type AudioTarget = Readonly<{
   editorRate: EditorFrameRate;

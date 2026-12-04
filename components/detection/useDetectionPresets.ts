@@ -1,7 +1,8 @@
-import parseDetectionPresets, {
-  type DetectionPreset,
-} from "@/lib/presets/parseDetectionPresets";
+import type { DetectionPreset } from "@/lib/presets/parseDetectionPresets";
+
+import parseDetectionPresets from "@/lib/presets/parseDetectionPresets";
 import savePreset from "@/lib/presets/savePreset";
+
 import createStoredText from "@/components/storage/createStoredText";
 import useStoredText from "@/components/storage/useStoredText";
 

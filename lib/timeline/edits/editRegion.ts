@@ -1,5 +1,7 @@
 import type { Region, TimelineDocument } from "../createTimelineDocument";
-import trimRegion, { type RegionEdge } from "../trimRegion";
+import type { RegionEdge } from "../trimRegion";
+
+import trimRegion from "../trimRegion";
 
 type TrimAction = Readonly<{
   type: "trimRegion";

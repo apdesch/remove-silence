@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
+
 import writeEdl from "@/lib/export/nle/writeEdl";
 
 const timeline: NleTimeline = {

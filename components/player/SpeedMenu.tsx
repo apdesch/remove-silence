@@ -1,10 +1,13 @@
-import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+
+import type { FC } from "react";
+
+import playbackSpeeds from "@/lib/settings/playbackSpeeds";
+
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
-import playbackSpeeds from "@/lib/settings/playbackSpeeds";
 
 const triggerClassName = "inline-flex h-8 min-w-16 items-center justify-center rounded-md border border-border px-3 text-sm font-medium whitespace-nowrap text-muted-foreground tabular-nums hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground pointer-coarse:h-11";
 

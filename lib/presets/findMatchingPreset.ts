@@ -1,6 +1,7 @@
 import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
-import detectionFields from "@/lib/detect/detectionFields";
 import type { DetectionPreset } from "./parseDetectionPresets";
+
+import detectionFields from "@/lib/detect/detectionFields";
 
 // The preset the sliders are on, if any; the picker shows "Custom" when
 // they match none.

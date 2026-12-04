@@ -1,5 +1,6 @@
-import computeKeptRanges from "./computeKeptRanges";
 import type { TimelineDocument } from "./createTimelineDocument";
+
+import computeKeptRanges from "./computeKeptRanges";
 
 // Before a cut, the regions marked remove can cover the whole file. After
 // one, a clip always remains: the last clip can't be deleted.

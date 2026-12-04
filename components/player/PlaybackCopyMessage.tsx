@@ -1,10 +1,14 @@
-import { useContext, type FC } from "react";
-import UploadStepsContext from "@/components/media/UploadStepsContext";
-import StepNumber from "@/components/ui/StepNumber";
-import ProgressBar from "@/components/ui/ProgressBar";
-import describeVideoCodec from "@/lib/media/playback/describeVideoCodec";
+import { useContext } from "react";
+
+import type { FC } from "react";
 import type { UploadedVideo } from "@/lib/media/uploadMedia";
 import type { CopyStatus } from "./usePlaybackCopy";
+
+import describeVideoCodec from "@/lib/media/playback/describeVideoCodec";
+
+import UploadStepsContext from "@/components/media/UploadStepsContext";
+import ProgressBar from "@/components/ui/ProgressBar";
+import StepNumber from "@/components/ui/StepNumber";
 
 type PlaybackCopyMessageProps = {
   video: UploadedVideo;

@@ -1,7 +1,8 @@
 "use client";
 
-import type { ComponentProps, FC } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
+
+import type { ComponentProps, FC } from "react";
 
 type IconButtonSize = "default" | "small";
 type IconButtonProps = ComponentProps<"button"> & {

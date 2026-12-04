@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+
+import type { UploadedMedia } from "@/lib/media/uploadMedia";
+
 import editorFrameRates from "@/lib/export/nle/editorFrameRates";
 import toNleTimeline from "@/lib/export/nle/toNleTimeline";
-import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import buildSequence from "@/lib/timeline/buildSequence";
 
 const media: UploadedMedia = {

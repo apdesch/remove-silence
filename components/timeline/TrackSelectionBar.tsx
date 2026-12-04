@@ -1,11 +1,13 @@
 import type { FC } from "react";
-import formatFrameRange from "@/lib/format/formatFrameRange";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
-import sequenceRange from "@/lib/timeline/sequenceRange";
-import SelectionBar from "./SelectionBar";
 import type { TimelineSelection } from "./useTimelineSelection";
+
+import formatFrameRange from "@/lib/format/formatFrameRange";
+import sequenceRange from "@/lib/timeline/sequenceRange";
+
+import SelectionBar from "./SelectionBar";
 
 type TrackSelectionBarProps = {
   selection: TimelineSelection;

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import uploadFixture from "./uploadFixture";
 
 test.describe("GET /api/media/:id", () => {

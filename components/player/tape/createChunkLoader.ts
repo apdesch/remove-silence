@@ -1,5 +1,8 @@
+import type { ChunkFetcher } from "./createChunkFetcher";
+
 import planChunks from "@/lib/tape/planChunks";
-import createChunkFetcher, { type ChunkFetcher } from "./createChunkFetcher";
+
+import createChunkFetcher from "./createChunkFetcher";
 
 type TapePlace = Readonly<{ position: number; direction: number }>;
 type ChunkLoader = Readonly<{

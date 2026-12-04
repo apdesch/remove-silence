@@ -1,9 +1,10 @@
-import normalizeCombo from "./normalizeCombo";
+import type { ActionId } from "./defaultKeymap";
 import type { Platform } from "./getComboLabelParts";
-import isReservedCombo from "./isReservedCombo";
+
 import actionIds from "./actionIds";
 import defaultKeymap from "./defaultKeymap";
-import type { ActionId } from "./defaultKeymap";
+import isReservedCombo from "./isReservedCombo";
+import normalizeCombo from "./normalizeCombo";
 
 type Keymap = Readonly<Record<ActionId, readonly string[]>>;
 

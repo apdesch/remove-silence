@@ -1,9 +1,12 @@
-import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import getTimebase from "@/lib/timecode/getTimebase";
-import getRulerTicks, { type RulerTick } from "@/lib/timeline/getRulerTicks";
+import type { RulerTick } from "@/lib/timeline/getRulerTicks";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { Painter } from "./createPainter";
+
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
+import getTimebase from "@/lib/timecode/getTimebase";
+import getRulerTicks from "@/lib/timeline/getRulerTicks";
+
 import rulerHeight from "./rulerHeight";
 import toCanvasFont from "./toCanvasFont";
 

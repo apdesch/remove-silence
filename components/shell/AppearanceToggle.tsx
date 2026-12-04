@@ -1,7 +1,9 @@
 "use client";
 
-import type { FC } from "react";
 import { Moon, Sun } from "lucide-react";
+
+import type { FC } from "react";
+
 import useTheme from "@/components/theme/useTheme";
 import IconButton from "@/components/ui/IconButton";
 

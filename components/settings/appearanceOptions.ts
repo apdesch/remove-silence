@@ -1,4 +1,6 @@
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
+
+import type { LucideIcon } from "lucide-react";
 import type { Appearance } from "@/lib/theme/appearances";
 
 type AppearanceOption = Readonly<{

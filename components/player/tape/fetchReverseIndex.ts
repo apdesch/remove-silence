@@ -1,6 +1,6 @@
-import decodeVideoIndex, {
-  type ReverseIndex,
-} from "@/lib/reverse/decodeVideoIndex";
+import type { ReverseIndex } from "@/lib/reverse/decodeVideoIndex";
+
+import decodeVideoIndex from "@/lib/reverse/decodeVideoIndex";
 
 const isSupported = async (index: ReverseIndex) => {
   const checking = VideoDecoder.isConfigSupported(index.setup);

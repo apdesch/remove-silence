@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
+
 import openFixture from "./openFixture";
 
 // The dropdown is for larger screens; a phone gets the Export sheet

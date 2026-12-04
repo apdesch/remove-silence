@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+
 import findExportBlock from "@/lib/timeline/findExportBlock";
 
 type State = "remove" | "keep";

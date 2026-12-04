@@ -1,7 +1,11 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { APIRequestContext } from "@playwright/test";
+
+import computeWindowLevels from "@/lib/detect/computeWindowLevels";
 import detectSilence from "@/lib/detect/detectSilence";
 import toFrameRegions from "@/lib/detect/toFrameRegions";
-import computeWindowLevels from "@/lib/detect/computeWindowLevels";
+
 import fixtureSegments from "../../scripts/fixtureSegments";
 import silenceRanges from "../../scripts/silenceRanges";
 import fetchPcm from "./fetchPcm";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 
 describe("detectPlatform", () => {

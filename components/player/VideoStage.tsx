@@ -1,19 +1,23 @@
 "use client";
 
-import { useContext, useState, type FC, type RefObject } from "react";
-import type { Analysis } from "@/components/analysis/useAnalysis";
+import {  useContext, useState } from "react";
+
+import type { FC, RefObject } from "react";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
+import type { Sequence } from "@/lib/timeline/buildSequence";
+import type { Analysis } from "@/components/analysis/useAnalysis";
+import type { MediaPlayback } from "./useMediaPlayback";
+import type { Playback } from "./usePlayback";
+
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
+
 import AudioWaveform from "./AudioWaveform";
+import MediaPlaybackContext from "./MediaPlaybackContext";
+import PlaybackCopyMessage from "./PlaybackCopyMessage";
 import ReverseCanvas from "./ReverseCanvas";
 import Transport from "./Transport";
-import PlaybackCopyMessage from "./PlaybackCopyMessage";
 import useCopySource from "./useCopySource";
-import type { Playback } from "./usePlayback";
-import MediaPlaybackContext from "./MediaPlaybackContext";
-import type { MediaPlayback } from "./useMediaPlayback";
-import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { Sequence } from "@/lib/timeline/buildSequence";
 
 type VideoStageProps = {
   media: UploadedMedia;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import findReverseJump from "@/lib/timeline/findReverseJump";
 
 const ranges = [

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
 import selectPeakLevel from "@/lib/waveform/selectPeakLevel";
 

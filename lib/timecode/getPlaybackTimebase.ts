@@ -1,5 +1,6 @@
-import isDropFrameRate from "./isDropFrameRate";
 import type { FrameRate } from "./isValidFrameRate";
+
+import isDropFrameRate from "./isDropFrameRate";
 import timecodeToFrames from "./timecodeToFrames";
 
 type PlaybackSource = {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import getFollowScroll from "@/lib/timeline/getFollowScroll";
+
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+
+import getFollowScroll from "@/lib/timeline/getFollowScroll";
 
 const scrollMode: FollowMode = "scroll";
 const base = {

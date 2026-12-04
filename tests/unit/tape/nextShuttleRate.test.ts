@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import nextShuttleRate from "@/lib/tape/nextShuttleRate";
 
 describe("nextShuttleRate", () => {

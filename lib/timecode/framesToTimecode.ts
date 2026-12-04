@@ -1,10 +1,12 @@
-import padTwo from "@/lib/padTwo";
+import type { FrameRate } from "./isValidFrameRate";
+
 import isWholeNonNegative from "@/lib/isWholeNonNegative";
+import padTwo from "@/lib/padTwo";
+
+import getDroppedPerMinute from "./getDroppedPerMinute";
 import getTimebase from "./getTimebase";
 import isDropFrameRate from "./isDropFrameRate";
 import isValidFrameRate from "./isValidFrameRate";
-import type { FrameRate } from "./isValidFrameRate";
-import getDroppedPerMinute from "./getDroppedPerMinute";
 
 type TimecodeParts = Readonly<{
   hours: number;

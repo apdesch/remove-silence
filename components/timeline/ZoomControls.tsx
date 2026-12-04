@@ -1,5 +1,7 @@
-import type { FC } from "react";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+
+import type { FC } from "react";
+
 import IconButton from "@/components/ui/IconButton";
 
 type ZoomControlsProps = {

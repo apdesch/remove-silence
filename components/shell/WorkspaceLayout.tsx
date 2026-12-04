@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from "react";
 import type { DrawerChoice } from "./useDetectionDrawer";
+
 import SectionBoundary from "./SectionBoundary";
 
 type WorkspaceLayoutProps = {

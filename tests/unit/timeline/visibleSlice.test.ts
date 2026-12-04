@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import visibleSlice from "@/lib/timeline/visibleSlice";
 
 const clip = { sourceStart: 350, sourceEnd: 600, sequenceStart: 200 };

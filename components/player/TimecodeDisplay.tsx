@@ -1,9 +1,11 @@
 import type { FC, RefObject } from "react";
-import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
-import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
+
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import sourceToSequence from "@/lib/timeline/sourceToSequence";
+
 import useCurrentTime from "./useCurrentTime";
 
 type TimecodeDisplayProps = {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import comboFromPress from "@/lib/shortcuts/comboFromPress";
+
 import type { KeyPress } from "@/lib/shortcuts/comboFromPress";
+
+import comboFromPress from "@/lib/shortcuts/comboFromPress";
 
 const press = (key: string, code: string, held: Partial<KeyPress> = {}) => {
   return {

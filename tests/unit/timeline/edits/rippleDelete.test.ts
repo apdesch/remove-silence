@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
-import timelineReducer, {
-  type TimelineAction,
-} from "@/lib/timeline/timelineReducer";
+
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+
+import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
+import timelineReducer from "@/lib/timeline/timelineReducer";
 
 type Range = { start: number; end: number };
 

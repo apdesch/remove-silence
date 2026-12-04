@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type FC } from "react";
-import useTheme from "@/components/theme/useTheme";
+import { useEffect, useRef } from "react";
+
+import type { FC } from "react";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+
 import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
+
+import useTheme from "@/components/theme/useTheme";
 
 type WaveformCanvasProps = { peaks: readonly PeakLevel[]; className: string };
 

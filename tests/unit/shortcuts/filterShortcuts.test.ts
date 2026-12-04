@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import filterShortcuts from "@/lib/shortcuts/filterShortcuts";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 import shortcutCatalog from "@/lib/shortcuts/shortcutCatalog";

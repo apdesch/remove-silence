@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
+
 import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
 
 const timeline: NleTimeline = {

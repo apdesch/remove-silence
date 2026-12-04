@@ -1,7 +1,9 @@
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
-import usePlaybackCopy, { type PlaybackCopy } from "./usePlaybackCopy";
-import usePlayability from "./usePlayability";
+import type { PlaybackCopy } from "./usePlaybackCopy";
+
 import useLatch from "./useLatch";
+import usePlayability from "./usePlayability";
+import usePlaybackCopy from "./usePlaybackCopy";
 
 type MediaPlayback = Readonly<{
   isUnplayable: boolean;

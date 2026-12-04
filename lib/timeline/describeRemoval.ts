@@ -1,7 +1,9 @@
-import formatDuration from "@/lib/format/formatDuration";
-import emptyValue from "@/lib/format/emptyValue";
-import computeKeptRanges from "./computeKeptRanges";
 import type { Region } from "./createTimelineDocument";
+
+import emptyValue from "@/lib/format/emptyValue";
+import formatDuration from "@/lib/format/formatDuration";
+
+import computeKeptRanges from "./computeKeptRanges";
 
 const countRemovedFrames = (
   regions: readonly Region[],

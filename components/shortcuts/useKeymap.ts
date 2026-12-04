@@ -1,6 +1,8 @@
 import type { Overrides } from "@/lib/shortcuts/changeBinding";
 import type { Keymap } from "@/lib/shortcuts/resolveKeymap";
+
 import useStoredText from "@/components/storage/useStoredText";
+
 import readKeymap from "./readKeymap";
 import storedShortcuts from "./storedShortcuts";
 

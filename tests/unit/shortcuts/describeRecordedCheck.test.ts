@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { RecordedCheck } from "@/lib/shortcuts/checkRecordedCombo";
+
 import describeRecordedCheck from "@/lib/shortcuts/describeRecordedCheck";
 
 describe("describeRecordedCheck", () => {

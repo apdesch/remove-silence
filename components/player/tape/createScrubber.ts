@@ -1,8 +1,8 @@
-import createFrameLoop from "./createFrameLoop";
-import createSnippetPlayer, {
-  type SnippetPlayer,
-} from "./createSnippetPlayer";
+import type { SnippetPlayer } from "./createSnippetPlayer";
 import type { Tape } from "./createTape";
+
+import createFrameLoop from "./createFrameLoop";
+import createSnippetPlayer from "./createSnippetPlayer";
 
 type Scrubber = Readonly<{
   start: (sample: number) => void;

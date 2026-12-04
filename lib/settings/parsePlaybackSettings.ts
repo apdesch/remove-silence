@@ -1,7 +1,8 @@
 import { z } from "zod";
-import defaultPlaybackSettings, {
-  type PlaybackSettings,
-} from "./defaultPlaybackSettings";
+
+import type { PlaybackSettings } from "./defaultPlaybackSettings";
+
+import defaultPlaybackSettings from "./defaultPlaybackSettings";
 import playbackSpeeds from "./playbackSpeeds";
 
 const defaults = defaultPlaybackSettings;

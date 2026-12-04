@@ -1,4 +1,6 @@
-import buildMediaInfo, { type MediaInfo } from "./probe/buildMediaInfo";
+import type { MediaInfo } from "./probe/buildMediaInfo";
+
+import buildMediaInfo from "./probe/buildMediaInfo";
 import probeSchema from "./probe/probeSchema";
 import readAudio from "./probe/readAudio";
 import readDuration from "./probe/readDuration";

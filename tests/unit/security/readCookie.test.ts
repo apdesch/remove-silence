@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import readCookie from "@/lib/security/readCookie";
 
 describe("readCookie", () => {

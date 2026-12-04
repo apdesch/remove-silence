@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import buildCutFilter from "@/lib/export/buildCutFilter";
+
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
+
+import buildCutFilter from "@/lib/export/buildCutFilter";
 
 const pal = { numerator: 25, denominator: 1 };
 const ripple: SequenceMode = "ripple";

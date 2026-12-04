@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+
 import e2eMediaRoot from "./tests/e2e/e2eMediaRoot";
 
 const port = 3100;

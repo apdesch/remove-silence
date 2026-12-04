@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import createTimelineDocument, {
-  type TimelineDocument,
-} from "@/lib/timeline/createTimelineDocument";
+
+import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+
+import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
 import timelineReducer from "@/lib/timeline/timelineReducer";
 
 const detected = timelineReducer(createTimelineDocument(1000), {

@@ -1,10 +1,12 @@
 import type { FC } from "react";
+import type { UploadedMedia } from "@/lib/media/uploadMedia";
+import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
+
 import MediaPlaybackContext from "@/components/player/MediaPlaybackContext";
 import PlaybackCopyMessage from "@/components/player/PlaybackCopyMessage";
 import useMediaPlayback from "@/components/player/useMediaPlayback";
 import EmptyWorkspace from "@/components/shell/EmptyWorkspace";
-import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
-import type { UploadedMedia } from "@/lib/media/uploadMedia";
+
 import MediaWorkspace from "./MediaWorkspace";
 
 type MediaLoaderProps = {

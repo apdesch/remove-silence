@@ -1,8 +1,10 @@
 "use client";
 
-import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Ellipsis, Moon, Redo2, Sun } from "lucide-react";
+
+import type { FC } from "react";
+
 import useTheme from "@/components/theme/useTheme";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 

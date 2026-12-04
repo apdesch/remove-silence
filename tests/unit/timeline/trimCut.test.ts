@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import trimCut from "@/lib/timeline/trimCut";
+
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
+
+import trimCut from "@/lib/timeline/trimCut";
 
 // A 1000-frame file with silences at 200–350 and 600–700 removed.
 const cuts = [

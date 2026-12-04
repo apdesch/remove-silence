@@ -1,6 +1,7 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import computeKeptRanges from "../computeKeptRanges";
 import type { TimelineDocument } from "../createTimelineDocument";
+
+import computeKeptRanges from "../computeKeptRanges";
 
 const isWholeFile = (cuts: readonly FrameRange[], totalFrames: number) => {
   const [onlyCut] = cuts;

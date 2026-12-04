@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import normalizeCombo from "@/lib/shortcuts/normalizeCombo";
 
 describe("normalizeCombo", () => {

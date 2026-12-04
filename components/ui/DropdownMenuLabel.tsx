@@ -1,5 +1,6 @@
-import type { FC } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+
+import type { FC } from "react";
 
 type DropdownMenuLabelProps = { children: string };
 

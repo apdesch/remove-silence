@@ -1,21 +1,22 @@
 import { useRef, useState } from "react";
+
+import type { DetectionValues } from "@/lib/detect/defaultDetectionValues";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import defaultDetectionValues, {
-  type DetectionValues,
-} from "@/lib/detect/defaultDetectionValues";
+import type { History } from "@/lib/history/createHistory";
+import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+
+import defaultDetectionValues from "@/lib/detect/defaultDetectionValues";
 import canRedo from "@/lib/history/canRedo";
 import canUndo from "@/lib/history/canUndo";
 import commit from "@/lib/history/commit";
-import createHistory, { type History } from "@/lib/history/createHistory";
+import createHistory from "@/lib/history/createHistory";
 import redo from "@/lib/history/redo";
 import replacePresent from "@/lib/history/replacePresent";
 import undo from "@/lib/history/undo";
-import createTimelineDocument, {
-  type TimelineDocument,
-} from "@/lib/timeline/createTimelineDocument";
-import timelineReducer, {
-  type TimelineAction,
-} from "@/lib/timeline/timelineReducer";
+import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
+import timelineReducer from "@/lib/timeline/timelineReducer";
+
 import useHistoryLog from "./useHistoryLog";
 
 type EditorSnapshot = {

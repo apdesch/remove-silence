@@ -1,10 +1,13 @@
+import { Inter, JetBrains_Mono } from "next/font/google";
+
 import type { Metadata } from "next";
 import type { FC } from "react";
-import { Inter, JetBrains_Mono } from "next/font/google";
+
 import buildThemeCss from "@/lib/theme/buildThemeCss";
 import buildThemeScript from "@/lib/theme/buildThemeScript";
 import defaultThemeId from "@/lib/theme/defaultThemeId";
 import themes from "@/lib/theme/themes";
+
 import "./globals.css";
 
 const inter = Inter({

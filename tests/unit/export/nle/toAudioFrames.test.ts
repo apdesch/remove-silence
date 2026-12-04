@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import editorFrameRates from "@/lib/export/nle/editorFrameRates";
 import toAudioFrames from "@/lib/export/nle/toAudioFrames";
 import buildSequence from "@/lib/timeline/buildSequence";

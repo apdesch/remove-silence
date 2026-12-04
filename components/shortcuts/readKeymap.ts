@@ -1,5 +1,6 @@
 import detectPlatform from "@/lib/shortcuts/detectPlatform";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
+
 import storedShortcuts from "./storedShortcuts";
 
 const parseOverrides = (text: string | null): unknown => {

@@ -1,6 +1,11 @@
-import { useState, type RefObject } from "react";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+import { useState } from "react";
+
+import type { RefObject } from "react";
+
 import tapeSampleRate from "@/lib/tape/tapeSampleRate";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+
 import createScrubber from "./createScrubber";
 import useTape from "./useTape";
 

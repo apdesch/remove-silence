@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import uploadFixture from "./uploadFixture";
 
 const rootMeanSquare = (samples: Float32Array) => {

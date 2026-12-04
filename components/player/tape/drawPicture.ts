@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+
 import measureStage from "./measureStage";
 
 type CanvasRef = RefObject<HTMLCanvasElement | null>;

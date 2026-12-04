@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import buildSequence from "@/lib/timeline/buildSequence";
 import sequenceToSource from "@/lib/timeline/sequenceToSource";
 import sourceToSequence from "@/lib/timeline/sourceToSequence";

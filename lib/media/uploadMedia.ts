@@ -1,6 +1,8 @@
 import { z } from "zod";
-import getErrorMessage from "@/lib/errors/getErrorMessage";
+
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+
+import getErrorMessage from "@/lib/errors/getErrorMessage";
 
 type UploadedVideo = Readonly<{
   frameRate: FrameRate;

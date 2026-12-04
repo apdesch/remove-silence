@@ -1,10 +1,15 @@
 "use client";
 
-import { useState, type FC } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { useState } from "react";
+
+import type { FC } from "react";
+
 import filterShortcuts from "@/lib/shortcuts/filterShortcuts";
 import shortcutCatalog from "@/lib/shortcuts/shortcutCatalog";
+
 import InlineAlert from "@/components/ui/InlineAlert";
+
 import ShortcutSections from "./ShortcutSections";
 import useKeymap from "./useKeymap";
 import useRecording from "./useRecording";

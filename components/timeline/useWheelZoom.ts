@@ -1,4 +1,6 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
+
+import type { RefObject } from "react";
 import type { ZoomBy } from "./useZoomLevel";
 
 type ScrollRef = RefObject<HTMLDivElement | null>;

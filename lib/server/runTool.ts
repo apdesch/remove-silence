@@ -1,8 +1,9 @@
 import {
   execFile,
-  type ExecFileOptionsWithStringEncoding,
 } from "node:child_process";
 import { promisify } from "node:util";
+
+import type { ExecFileOptionsWithStringEncoding } from "node:child_process";
 
 type ToolError =
   | "not-found"

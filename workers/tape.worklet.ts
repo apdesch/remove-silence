@@ -1,11 +1,13 @@
+import type {
+  TapeChunk,
+  TapeReply,
+  TapeRequest,
+  TapeState,
+} from "@/lib/tape/handleTapeMessage";
+
 import advanceTape from "@/lib/tape/advanceTape";
 import grainHop from "@/lib/tape/grainHop";
-import handleTapeMessage, {
-  type TapeChunk,
-  type TapeReply,
-  type TapeRequest,
-  type TapeState,
-} from "@/lib/tape/handleTapeMessage";
+import handleTapeMessage from "@/lib/tape/handleTapeMessage";
 import initialTapeState from "@/lib/tape/initialTapeState";
 import readSample from "@/lib/tape/readSample";
 import tapeStep from "@/lib/tape/tapeStep";

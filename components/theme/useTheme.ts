@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
-import appearanceStorageKey from "@/lib/theme/appearanceStorageKey";
+
 import type { Appearance } from "@/lib/theme/appearances";
+
+import appearanceStorageKey from "@/lib/theme/appearanceStorageKey";
 import defaultThemeId from "@/lib/theme/defaultThemeId";
 import parseAppearance from "@/lib/theme/parseAppearance";
 import parseThemeId from "@/lib/theme/parseThemeId";

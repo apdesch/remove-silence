@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 

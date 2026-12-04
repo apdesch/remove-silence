@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
+
 import findReverseAction from "@/lib/timeline/findReverseAction";
 
 const ranges = [

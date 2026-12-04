@@ -1,4 +1,5 @@
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+
 import formatAudioClock from "./formatAudioClock";
 import formatTimecode from "./formatTimecode";
 

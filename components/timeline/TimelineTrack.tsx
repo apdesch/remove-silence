@@ -1,19 +1,26 @@
 "use client";
 
-import { useRef, type FC, type ReactNode, type RefObject } from "react";
-import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+import {   useRef } from "react";
+
+import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+import type { TimelineAction } from "@/lib/timeline/timelineReducer";
+import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+
+import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
 import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
 import getRippleState from "@/lib/timeline/getRippleState";
 import listTrackItems from "@/lib/timeline/listTrackItems";
-import type { TimelineAction } from "@/lib/timeline/timelineReducer";
-import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+
 import EditControls from "./EditControls";
 import HoverPlayhead from "./HoverPlayhead";
+import rulerHeight from "./painting/rulerHeight";
 import SnappingToggle from "./SnappingToggle";
 import TimelineCanvas from "./TimelineCanvas";
 import TimelinePlayhead from "./TimelinePlayhead";
@@ -22,7 +29,6 @@ import TrackOverlays from "./TrackOverlays";
 import TrackSelectionBar from "./TrackSelectionBar";
 import useCutEditing from "./useCutEditing";
 import useRegionTrimDraft from "./useRegionTrimDraft";
-import rulerHeight from "./painting/rulerHeight";
 import useRulerScrub from "./useRulerScrub";
 import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
@@ -31,7 +37,6 @@ import useTimelineShortcuts from "./useTimelineShortcuts";
 import useTimelineZoom from "./useTimelineZoom";
 import useTrackTabbing from "./useTrackTabbing";
 import ZoomControls from "./ZoomControls";
-import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 
 type TimelineTrackProps = {
   lanes: readonly (readonly PeakLevel[])[];

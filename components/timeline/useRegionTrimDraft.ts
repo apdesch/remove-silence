@@ -1,9 +1,12 @@
-import { useState, type RefObject } from "react";
+import { useState } from "react";
+
+import type { RefObject } from "react";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
-import trimRegion from "@/lib/timeline/trimRegion";
 import type { TrimRequest } from "./RegionOverlay";
 import type { SnapTo } from "./useSnapping";
+
+import trimRegion from "@/lib/timeline/trimRegion";
 
 type RegionTrimState = {
   draft: TrimRequest | null;

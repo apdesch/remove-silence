@@ -1,6 +1,6 @@
 import checkFfmpeg from "./checkFfmpeg";
-import mediaRoot from "./mediaRoot";
 import ensureMediaRoot from "./ensureMediaRoot";
+import mediaRoot from "./mediaRoot";
 import sweepStaleMedia from "./sweepStaleMedia";
 
 const warnIfFfmpegMissing = async () => {

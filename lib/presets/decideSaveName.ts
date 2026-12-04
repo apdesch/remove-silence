@@ -1,4 +1,5 @@
 import type { DetectionPreset } from "./parseDetectionPresets";
+
 import presetLimits from "./presetLimits";
 
 type SaveDecision = "invalid" | "replace" | "full" | "save";

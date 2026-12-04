@@ -1,6 +1,8 @@
-import findFormatName from "./findFormatName";
 import type { NleClip, NleTimeline } from "./toNleTimeline";
-import toXml, { type XmlNode } from "./toXml";
+import type { XmlNode } from "./toXml";
+
+import findFormatName from "./findFormatName";
+import toXml from "./toXml";
 
 type SpineItem = Readonly<{ clip: NleClip | null; from: number; to: number }>;
 type FrameSize = Readonly<{ width: number; height: number }>;

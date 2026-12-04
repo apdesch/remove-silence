@@ -1,4 +1,6 @@
-import { useState, type FC } from "react";
+import { useState } from "react";
+
+import type { FC } from "react";
 
 type PresetNameFieldProps = {
   onSave: (name: string) => void;

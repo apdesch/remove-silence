@@ -1,6 +1,7 @@
-import actionIds from "./actionIds";
 import type { ActionId } from "./defaultKeymap";
 import type { Keymap } from "./resolveKeymap";
+
+import actionIds from "./actionIds";
 
 type FoundAction = Readonly<{ action: ActionId; isLarge: boolean }>;
 

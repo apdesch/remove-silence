@@ -1,5 +1,5 @@
-import normalizeCombo from "./normalizeCombo";
 import modifierOrder from "./modifierOrder";
+import normalizeCombo from "./normalizeCombo";
 
 type Platform = "mac" | "other";
 

@@ -1,4 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import type { Page } from "@playwright/test";
+
 import makeWav from "./makeWav";
 import openFixture from "./openFixture";
 

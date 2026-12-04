@@ -1,5 +1,6 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Region, TimelineDocument } from "../createTimelineDocument";
+
 import findClips from "../findClips";
 import createRegion from "./createRegion";
 

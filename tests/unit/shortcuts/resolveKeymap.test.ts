@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { Platform } from "@/lib/shortcuts/getComboLabelParts";
+
 import isReservedCombo from "@/lib/shortcuts/isReservedCombo";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 

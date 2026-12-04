@@ -1,13 +1,16 @@
 import { useState } from "react";
+
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import buildSequence, {
-  type Sequence,
-  type SequenceClip,
-  type SequenceMode,
+import type {
+  Sequence,
+  SequenceClip,
+  SequenceMode,
 } from "@/lib/timeline/buildSequence";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
-import trimCut from "@/lib/timeline/trimCut";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
+
+import buildSequence from "@/lib/timeline/buildSequence";
+import trimCut from "@/lib/timeline/trimCut";
 
 type CutDraft = { index: number; edge: RegionEdge; frame: number } | null;
 type Cuts = readonly FrameRange[] | null;

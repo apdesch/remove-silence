@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import buildThemeScript from "@/lib/theme/buildThemeScript";
 import parseAppearance from "@/lib/theme/parseAppearance";
 import parseThemeId from "@/lib/theme/parseThemeId";

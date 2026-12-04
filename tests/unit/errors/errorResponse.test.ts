@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import errorResponse from "@/lib/errors/errorResponse";
 
 describe("errorResponse", () => {

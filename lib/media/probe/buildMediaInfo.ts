@@ -1,12 +1,13 @@
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import countVideoFrames from "./countVideoFrames";
-import findVideoStream from "./findVideoStream";
-import parseStartTimecode, {
-  type StartTimecode,
-} from "./parseStartTimecode";
+import type { StartTimecode } from "./parseStartTimecode";
 import type { ProbeData, ProbeStream } from "./probeSchema";
 import type { AudioInfo } from "./readAudio";
-import readVideo, { type VideoInfo } from "./readVideo";
+import type { VideoInfo } from "./readVideo";
+
+import countVideoFrames from "./countVideoFrames";
+import findVideoStream from "./findVideoStream";
+import parseStartTimecode from "./parseStartTimecode";
+import readVideo from "./readVideo";
 
 type MediaInfo = Readonly<{
   durationSeconds: number;

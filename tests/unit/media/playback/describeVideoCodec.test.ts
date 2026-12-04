@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import describeVideoCodec from "@/lib/media/playback/describeVideoCodec";
 
 describe("describeVideoCodec", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import toFrameRegions from "@/lib/detect/toFrameRegions";
 
 const fps25 = { numerator: 25, denominator: 1 };
