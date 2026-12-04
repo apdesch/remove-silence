@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-04
+
+Fixes and polish after 1.0.0: clearer first steps, ffmpeg kept in check, and errors that explain themselves.
+
 ### Changed
 
 - A video with no audio track now opens a dialog that says why (slow-motion clips often record no sound) and offers
@@ -26,6 +30,21 @@ notes.
 - Pressing J (or Shift+J) right after L no longer stops the reverse it just started on a busy computer or phone.
 - On touch screens the Settings and Export buttons are full-size tap targets (44 px) like the rest of the header;
   Settings was smaller, and got squeezed on a phone with a file open.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **Very long files** (2–3 hours) use a lot of memory during analysis, about 1.4 GB for three hours ([#29](https://github.com/apdesch/remove-silence/issues/29)).
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width,
+  and the Avid EDL can't carry those rates (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses the average frame rate for timecode and editor exports.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
+- **The first reverse or scrub** on a long video waits a few seconds while its audio is prepared, with no status
+  shown.
+- **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
 ## [1.0.0] - 2026-12-02
 
@@ -65,5 +84,6 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/apdesch/remove-silence/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/apdesch/remove-silence/releases/tag/v1.0.0
