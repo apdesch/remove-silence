@@ -599,3 +599,12 @@ blocks stay on one line. **Considered:** 80, like the code, which breaks long se
 line, which keeps diffs smallest but reads unevenly in a terminal; no wrapping, which leaves line width to each
 editor. **Why:** the docs already wrap at 120, it reads well in a terminal and a side-by-side diff, and GitHub joins
 the lines, so readers never see where they break.
+
+## 121. Weekly sprints on top of milestones
+**Partly supersedes #112** (no Sprint field). **Chose:** one-week sprints, Monday to Sunday, as a Sprint iteration
+field on the board, numbered on from the six before 1.0.0 (Sprint 7 starts 2026-12-07). `/sprint` reviews the last
+week, keeps a short retro and plans a goal and issues sized to the last sprint's pace; `pnpm board` moves the
+running sprint's work into Up next and reports what's left from earlier ones. Milestones still decide what ships.
+**Considered:** Up next as the sprint, with the goal in ROADMAP only, which keeps no sprint history in GitHub.
+**Why:** the tooling is steady enough now that a weekly goal and review help more than they cost, the way a small
+startup team works.
