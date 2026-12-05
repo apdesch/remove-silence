@@ -63,6 +63,8 @@ The goal: code that reads as if the user wrote it.
 - **Weekly sprints** (DECISIONS #121): one week, Monday to Sunday, on the board's Sprint field. `/sprint` plans each
   week: a review of the last sprint, a short retro, then a goal and the week's issues, applied with `pnpm sprint`
   only after the user approves.
+- **`/standup` each morning:** what shipped, the sprint's progress, what's waiting on the user, and a plan for the
+  day; the top issue starts once the plan is approved.
 - **`pnpm board` before starting any task.** It puts back any card the work doesn't support (In progress needs a
   branch, In review an open pull request, Done a closed issue), moves the running sprint's work into Up next, makes
   Up next's order its priority (the top card is P0) and sorts Ready. It prints the sprint's progress and any open

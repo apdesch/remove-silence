@@ -24,6 +24,7 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `/stats` skill | The project's numbers in a grid: size, tests, commits, pull requests, issues, releases, and hours estimated from commit times. Read-only. |
 | `/update` skill | Checks for security fixes and new dependency versions, reads what changed, and recommends update now, later or skip. Never updates anything itself. |
 | `/roadmap` skill | Read-only status: the branch, the current milestone and its issues, and the releases after it. |
+| `/standup` skill | The morning standup: what shipped since the last working day, the sprint's progress, what's waiting on the user, and a plan for today; starts the top issue once the plan is approved. |
 | `/sprint` skill | Plans each week: a review of the last sprint, a short retro, then a goal and the week's issues sized to the last sprint's pace, applied to the board only after approval. |
 | `nle-formats` skill | Format rules for the editor exports, each tagged **[spec]** or **[verified]** by a real import. |
 | `pnpm worklet` (`scripts/buildWorklet.ts`) | Bundles the tape AudioWorklet into `public/worklets/tape.js` before `dev` and `build` (Turbopack doesn't compile worklets). |
