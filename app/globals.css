@@ -4,6 +4,8 @@
   --wave-unplayed: var(--wave);
   --silence-background: color-mix(in srgb, var(--silence) 16%, transparent);
   --kept-border: var(--muted-foreground);
+  --clip-edge: color-mix(in srgb, var(--muted-foreground) 60%, var(--card));
+  --clip-fill: color-mix(in srgb, var(--foreground) 4%, transparent);
   --playhead: var(--foreground);
   --timecode-background: var(--foreground);
   --timecode-foreground: var(--background);
@@ -25,6 +27,8 @@
   --color-silence: var(--silence);
   --color-silence-background: var(--silence-background);
   --color-kept-border: var(--kept-border);
+  --color-clip-edge: var(--clip-edge);
+  --color-clip-fill: var(--clip-fill);
   --color-playhead: var(--playhead);
   --color-timecode-background: var(--timecode-background);
   --color-timecode-foreground: var(--timecode-foreground);

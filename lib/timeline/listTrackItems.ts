@@ -1,7 +1,7 @@
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence } from "./buildSequence";
 import type { Region } from "./createTimelineDocument";
 
-import findClips from "./findClips";
 import sequenceRange from "./sequenceRange";
 
 type TrackSelection =
@@ -19,8 +19,11 @@ const byStart = (first: TrackItem, second: TrackItem) => {
   return first.start - second.start;
 };
 
-const listUncut = (regions: readonly Region[], totalFrames: number) => {
-  const clips = findClips(regions, totalFrames).map((clip): TrackItem => ({
+const listUncut = (
+  regions: readonly Region[],
+  clips: readonly FrameRange[],
+) => {
+  const clipItems = clips.map((clip): TrackItem => ({
     key: `clip-${clip.start}`,
     ...clip,
     selection: { kind: "clip", ...clip },
@@ -31,17 +34,18 @@ const listUncut = (regions: readonly Region[], totalFrames: number) => {
     end: region.end,
     selection: { kind: "silence", id: region.id },
   }));
-  return [...clips, ...silences].toSorted(byStart);
+  return [...clipItems, ...silences].toSorted(byStart);
 };
 
 // Everything selectable on the track in time order, in sequence frames:
-// clips and silences before a cut, the cut sequence's clips after one.
+// clips (from findClips) and silences before a cut, the cut sequence's
+// clips after one.
 const listTrackItems = (
   sequence: Sequence,
   regions: readonly Region[],
-  totalFrames: number,
+  clips: readonly FrameRange[],
 ): readonly TrackItem[] => {
-  if (!sequence.isCut) return listUncut(regions, totalFrames);
+  if (!sequence.isCut) return listUncut(regions, clips);
   return sequence.clips.map((clip, index) => ({
     key: `cut-${index}`,
     ...sequenceRange(clip),

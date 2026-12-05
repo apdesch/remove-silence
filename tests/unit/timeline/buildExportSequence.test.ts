@@ -22,6 +22,7 @@ const uncut: TimelineDocument = {
     },
   ],
   cuts: null,
+  splits: [],
 };
 const sources = (document: TimelineDocument, mode: "ripple" | "gaps") => {
   return buildExportSequence(document, mode).clips.map((clip) => {

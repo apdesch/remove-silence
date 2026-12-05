@@ -13,7 +13,12 @@ const cuts = [
 ];
 
 describe("cut actions", () => {
-  const document: TimelineDocument = { totalFrames: 1000, regions: [], cuts };
+  const document: TimelineDocument = {
+    totalFrames: 1000,
+    regions: [],
+    cuts,
+    splits: [],
+  };
 
   it("trims a clip and is a no-op when nothing changes", () => {
     const trim: TimelineAction = {
@@ -44,6 +49,7 @@ describe("removing clips after a cut", () => {
       totalFrames: 1000,
       regions: [],
       cuts: [{ start: 0, end: 200 }],
+      splits: [],
     };
     const remove: TimelineAction = { type: "removeCut", index: 0 };
     expect(timelineReducer(document, remove)).toBe(document);

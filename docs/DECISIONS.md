@@ -564,3 +564,22 @@ transcription (#104), it turns a focused tool into an audio editor. The name is 
 The grip shows on phones too, with a 24 px touch area. **Considered:** a fixed set of sizes (S, M, L); hiding the
 grip on phones. **Why:** real waveforms and the blade tool (1.1.0) are about placing things by eye, and the right
 size depends on the file and the screen; on a phone in landscape a taller timeline helps most.
+
+## 117. Splits as frames in the document, not as regions
+**Chose:** the blade (B) stores a split as a source frame in the document's `splits` before a cut, and as two
+touching kept ranges after one; B on a split joins the pieces; the reducer drops splits an edit made pointless.
+**Considered:** a zero-length region of a new kind (every region reader, the silence stepper, labels and exports,
+would have to skip it); a blade mode that splits where you click (a mode to leave, and nothing for the keyboard).
+**Why:** regions stay silences, clips come from one place (`findClips`), and B at the playhead works the same from
+the keyboard, the toolbar and a phone.
+
+## 118. Cuts show as touching clips with rounded corners
+**Chose:** every clip has 6 px corners and its own 1 px edge, and clips touch, so a cut (a removed silence or a blade
+split) is two edges side by side with a notch where the corners meet. The playhead stays 2 px in the text color,
+which the gray clip edges never match.
+**Considered:** a through-edit mark (Final Cut's dotted line, Premiere's triangles), which made a split look unlike a
+cut silence; a gap between clips for the playhead to sit in (Resolve), wasted width at every cut; a 1 px bevel (Avid),
+a style nothing else in the app uses; a 1 px or colored playhead, which blended with the edges or needed a new color
+per theme; Reason's cut-off corners, close but a clip path instead of one class.
+**Why:** one look for every cut, the least code, and nothing about the playhead, spacing or edge widths changes.
+

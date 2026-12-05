@@ -84,7 +84,10 @@ Rules:
   fixed parts, never before them, and controls keep their place whatever they show.
 - A panel that scrolls does so inside its padding: the scroll area is inset from the border on every side, so
   text is never seen cut off by a visible edge.
-- Timeline regions and clips have square corners and 1 px edges; only the selected one gets the 2 px outline.
+- Timeline regions have square corners and 1 px edges. Clips have 6 px corners, their own 1 px edge (the muted
+  foreground mixed 60% into the card) and a 4% foreground fill; clips touch, so every cut, a removed silence or a blade
+  split, shows as two edges side by side with a notch where the corners meet. Only the selected one gets the 2 px
+  outline.
 
 ## 6. Icons
 
@@ -112,7 +115,9 @@ Rules:
   and unchanged, so slider changes show on it live. No tabs and no layout that rearranges as the window narrows.
 - No horizontal page scroll at 320 px. Only the timeline scrolls horizontally inside its own box.
 - **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
-- Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom.
+- Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom. On phones with touch, Zoom to fit is hidden so
+  the toolbar stays one row (Zoom out reaches the same view); Zoom out and Zoom in stay, as the one-finger way to
+  zoom.
   Two-finger pan scrolls.
 - Mobile shows the same features. Export opens as a bottom sheet instead of a dropdown: `Export video` and `Export
   audio` with their hints, then `Export to editor ›`, which opens the editors (and an audio file's frame rate) in
@@ -231,6 +236,11 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   the viewer keeps at least 120 px. Double-click the grip, or press Home on it, to go back to the default height.
   The grip is focusable (`Resize timeline`); ↑ and ↓ resize by 16 px. The height is remembered as a share of the workspace, so it carries between screens. On touch its hit
   area is 24 px tall, on every width.
+- **Split** (lucide `Slice`, a blade; `Split clip`, key B): splits the clip under the playhead at the start of
+  the frame on screen, so each side selects and deletes on its own. A split shows the way every cut does: the two
+  pieces touch, each with its own edge and rounded corners (§5). B on a split joins the pieces again; B inside a
+  silence, at a region's edge or at either end of the file does nothing. After a cut it splits the clip there the
+  same way. It sits before Ripple delete in the toolbar.
 - Ripple delete sits with a **Leave gaps** toggle (off by default): an icon button (lucide `UnfoldHorizontal`,
   arrows opening a gap) that fills when pressed, like Snap. Copy: `Ripple delete` / `Leave gaps`. Media
   exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length
@@ -344,7 +354,8 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | [ / ] | Nudge selected region's start edge −1 / +1 frame |
 | | Shift+[ / Shift+] | Nudge selected region's end edge −1 / +1 frame |
 | | Alt + any nudge | Nudge by 10 frames instead of 1 (follows the nudge bindings) |
-| Edit | Shift+Delete | Ripple delete all regions marked "remove" |
+| Edit | B | Split the clip under the playhead (on a split already there, join the two pieces again) |
+| | Shift+Delete | Ripple delete all regions marked "remove" |
 | | Ctrl+Z | Undo |
 | | Ctrl+Shift+Z / Ctrl+Y | Redo |
 | View | = / − | Zoom timeline in / out (also Ctrl+scroll, pinch on touch) |

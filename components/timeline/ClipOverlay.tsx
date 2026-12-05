@@ -11,7 +11,9 @@ type ClipOverlayProps = {
   onSelect: (clip: FrameRange) => void;
 };
 
-const clipClassName = "absolute top-[22px] bottom-0 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+// Clips touch, each with its own 1 px edge and rounded corners, so every cut
+// (a removed silence or a blade split) shows as two edges with a notch.
+const clipClassName = "absolute top-[22px] bottom-0 rounded-md border border-clip-edge bg-clip-fill outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const ClipOverlay: FC<ClipOverlayProps> = ({
   clip,

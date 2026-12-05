@@ -1,7 +1,9 @@
 import type { FC, RefObject } from "react";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
+import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import sourceToSequence from "@/lib/timeline/sourceToSequence";
 
 import PlayheadMarker from "@/components/player/PlayheadMarker";
@@ -14,7 +16,7 @@ type TimelinePlayheadProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
   sequence: Sequence;
-  framesPerSecond: number;
+  rate: FrameRate;
   scrollRef: RefObject<HTMLDivElement | null>;
   contentWidth: number;
   followMode: FollowMode;
@@ -27,14 +29,17 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   mediaRef,
   isPlaying,
   sequence,
-  framesPerSecond,
+  rate,
   scrollRef,
   contentWidth,
   followMode,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
   const isTapeRunning = useIsTapeRunning();
-  const frame = sourceToSequence(sequence, currentTime * framesPerSecond);
+  // The start of the frame on screen, where B splits, so zoomed in the line
+  // sits on the cut instead of partway into the frame.
+  const onScreen = frameAtSeconds(currentTime, rate);
+  const frame = sourceToSequence(sequence, onScreen);
   const isPlaceable = sequence.totalFrames > 0 && Number.isFinite(frame);
   const share = isPlaceable ? frame / sequence.totalFrames : 0;
   const fraction = Math.min(Math.max(share, 0), 1);

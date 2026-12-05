@@ -117,6 +117,9 @@ sequenceDiagram
   playhead jump. Reading `currentTime` on each `requestAnimationFrame` (about 60 times a second) moves it smoothly.
 - **Why only the playhead re-renders:** `useCurrentTime` is called inside `TimelinePlayhead` (and the timecode
   display), not in the track. The track, canvas and regions don't re-render during playback.
+- **On the frame, not between frames:** the line is drawn at the start of the frame on screen (`frameAtSeconds`),
+  the same frame B splits at, so zoomed in it sits on a cut instead of partway into the frame. Playing, it steps a
+  frame at a time, which only shows when a frame is wider than a pixel.
 - **Clipped at the ends:** the playhead sits in an `overflow-hidden` layer the size of the content. At the last frame
   its line and triangle would otherwise poke past the content and give the scroll box a scrollbar.
 - **Seeking:** clicking or dragging the ruler converts the pointer to a frame, snaps it (§15), and calls `seekTo`
@@ -214,7 +217,16 @@ flowchart LR
   Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
   it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
   already does; a neighbor marked keep stays its own region. It's one undo step.
-- **Marking part of a clip** is not built: a pop inside speech needs a split first (the blade tool, #39).
+- **Splitting a clip (B, the blade).** `splitAtFrame` adds a split at the start of the frame under the playhead, so
+  a pop inside speech becomes its own clip to select and delete. Before a cut, splits live in the document's
+  `splits` (source frames) and `findClips` cuts clips at them; after a cut, the clip's kept range in `cuts` becomes
+  two touching ranges. Either way the pieces draw as touching clips, the same as at a removed silence. B on a split
+  joins the pieces again (before a cut, the split goes; after, two ranges that
+  touch in the file become one). A split only sits strictly inside a clip: B in a silence, on a region's edge or at
+  either end of the file does nothing, and the reducer drops any split an edit has covered or put on a region's edge
+  (deleting a piece, trimming a silence over it, re-detecting), so none is ever left invisible. A cut carries splits
+  into `cuts` as boundaries. Splits are whole frames, so cuts and exports stay frame-exact; a split that's never
+  used to delete anything changes no export but an editor timeline's clip count after a cut.
 - Undo restores the regions, the settings and the settings those regions were detected with. Detection runs only
   when the settings differ from the detected ones (`useDetectionRuns`), so undo never re-detects and discards edits.
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.

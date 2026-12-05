@@ -13,6 +13,7 @@ type TimelineProps = {
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
   cuts: readonly FrameRange[] | null;
+  splits: readonly number[];
   sequenceMode: SequenceMode;
   onSequenceModeChange: (mode: SequenceMode) => void;
   timebase: PlaybackTimebase;

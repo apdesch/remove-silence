@@ -9,7 +9,6 @@ import type { TimelineSelection } from "./useTimelineSelection";
 
 import formatFrameRange from "@/lib/format/formatFrameRange";
 import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
-import findClips from "@/lib/timeline/findClips";
 import sequenceRange from "@/lib/timeline/sequenceRange";
 
 import ClipOverlay from "./ClipOverlay";
@@ -18,6 +17,7 @@ import RegionOverlay from "./RegionOverlay";
 
 type TrackOverlaysProps = {
   totalFrames: number;
+  clips: readonly FrameRange[];
   timebase: PlaybackTimebase;
   selection: TimelineSelection;
   regionTrim: RegionTrimState;
@@ -41,6 +41,7 @@ const isNear = (range: FrameRange, window: FrameRange) => {
 
 const TrackOverlays: FC<TrackOverlaysProps> = ({
   totalFrames,
+  clips,
   timebase,
   selection,
   regionTrim,
@@ -78,7 +79,7 @@ const TrackOverlays: FC<TrackOverlaysProps> = ({
   }
   return (
     <>
-      {findClips(shownRegions, totalFrames).map((clip, index) => {
+      {clips.map((clip, index) => {
         if (!isDrawn(clip, `clip-${clip.start}`)) return null;
         return (
           <ClipOverlay
