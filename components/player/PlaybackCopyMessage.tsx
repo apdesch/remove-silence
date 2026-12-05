@@ -7,7 +7,7 @@ import type { CopyStatus } from "./usePlaybackCopy";
 import describeVideoCodec from "@/lib/media/playback/describeVideoCodec";
 
 import UploadStepsContext from "@/components/media/UploadStepsContext";
-import ProgressBar from "@/components/ui/ProgressBar";
+import ProgressNotice from "@/components/ui/ProgressNotice";
 import StepNumber from "@/components/ui/StepNumber";
 
 type PlaybackCopyMessageProps = {
@@ -50,22 +50,18 @@ const PlaybackCopyMessage: FC<PlaybackCopyMessageProps> = ({
         </>
       )}
       {!hasFailed && (
-        <>
-          <p className="max-w-full font-medium text-foreground">
-            {isStepped && <StepNumber step={2} />}
-            Making a playback copy…
-          </p>
-          <ProgressBar
-            label="Playback copy progress"
-            fraction={toOverall(status?.progress ?? 0, isStepped)}
-          />
-          <p className="text-xs">
-            This browser can’t play {describeVideoCodec(video)} video.
-          </p>
-          <button type="button" onClick={onCancel} className={buttonClassName}>
-            Cancel
-          </button>
-        </>
+        <ProgressNotice
+          title={(
+            <>
+              {isStepped && <StepNumber step={2} />}
+              Making a playback copy…
+            </>
+          )}
+          label="Playback copy progress"
+          fraction={toOverall(status?.progress ?? 0, isStepped)}
+          note={`This browser can’t play ${describeVideoCodec(video)} video.`}
+          onCancel={onCancel}
+        />
       )}
     </div>
   );

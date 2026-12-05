@@ -5,7 +5,7 @@ import { Upload } from "lucide-react";
 import type { ChangeEvent, FC } from "react";
 import type { UploadState } from "./useMediaUpload";
 
-import ProgressBar from "@/components/ui/ProgressBar";
+import ProgressNotice from "@/components/ui/ProgressNotice";
 import StepNumber from "@/components/ui/StepNumber";
 
 import NoAudioDialog from "./NoAudioDialog";
@@ -27,7 +27,6 @@ type UploadingNoticeProps = {
 
 const uploadFormats = "MP4, MOV, MKV, WebM, WAV, MP3, M4A, AAC, OGG or FLAC";
 const chooseClassName = "cursor-pointer rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 pointer-coarse:py-3";
-const cancelClassName = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";
 const dropClassName = "flex size-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-card p-6 text-center data-[dragging=true]:border-ring data-[dragging=true]:bg-muted";
 
 const ChooseFile: FC<ChooseFileProps> = ({ onFile }) => {
@@ -63,30 +62,27 @@ const DropPrompt: FC<DropPromptProps> = ({ state, onFile }) => (
   </>
 );
 
+const steppedNote = "This browser can’t play this video, so a playback copy "
+  + "follows.";
+
 const UploadingNotice: FC<UploadingNoticeProps> = ({
   fileName,
   progress,
   isStepped,
   onCancel,
 }) => (
-  <>
-    <p className="max-w-full truncate font-medium text-foreground">
-      {isStepped && <StepNumber step={1} />}
-      Uploading {fileName}…
-    </p>
-    <ProgressBar
-      label="Upload progress"
-      fraction={isStepped ? progress / 2 : progress}
-    />
-    {isStepped && (
-      <p className="text-xs text-muted-foreground">
-        This browser can’t play this video, so a playback copy follows.
-      </p>
+  <ProgressNotice
+    title={(
+      <>
+        {isStepped && <StepNumber step={1} />}
+        Uploading {fileName}…
+      </>
     )}
-    <button type="button" onClick={onCancel} className={cancelClassName}>
-      Cancel
-    </button>
-  </>
+    label="Upload progress"
+    fraction={isStepped ? progress / 2 : progress}
+    note={isStepped ? steppedNote : null}
+    onCancel={onCancel}
+  />
 );
 
 const DropZone: FC<DropZoneProps> = ({

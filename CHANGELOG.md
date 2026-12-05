@@ -15,6 +15,8 @@ notes.
 
 ### Fixed
 
+- The progress bar no longer jumps when an upload hands over to making a playback copy (a ProRes .mov, for
+  example): both steps share one layout, with the bar fixed in the middle of the panel.
 - Shift+J (or J) pressed just after starting playback sometimes played forward instead of reversing in WebKit, the
   engine behind Safari: the browser resumed on its own right after the pause, and that was taken as a press of Play.
 
