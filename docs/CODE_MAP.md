@@ -244,6 +244,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labeled progress bar that never shows a broken percentage.
+- `components/ui/ProgressNotice.tsx` — The upload's and the playback copy's shared notice, with the bar fixed in the middle so it never moves.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
 - `components/ui/DropdownMenuCheckboxItem.tsx` — A checkbox choice inside a dropdown menu.
 - `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.

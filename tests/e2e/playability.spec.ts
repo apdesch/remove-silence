@@ -141,3 +141,25 @@ test("the playback copy is step 2 after a stepped upload", async ({
   await chooseProRes(page);
   await expect(page.getByText("2/2 Making a playback copy…")).toBeVisible();
 });
+
+test("the bar stays put from the upload to the copy", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", proResOnLinuxWebKit);
+  await holdUpload(page);
+  await chooseProRes(page);
+  const upload = page.getByRole("progressbar", { name: "Upload progress" });
+  const uploadBox = await upload.boundingBox();
+  const copyPage = await page.context().newPage();
+  await copyPage.route("**/playback-copy**", (route) => {
+    return route.fulfill({ json: { state: "running", progress: 0.42 } });
+  });
+  await chooseProRes(copyPage);
+  const copy = copyPage.getByRole("progressbar", {
+    name: "Playback copy progress",
+  });
+  const copyBox = await copy.boundingBox();
+  expect(copyBox?.y).toBe(uploadBox?.y);
+  expect(copyBox?.x).toBe(uploadBox?.x);
+});
