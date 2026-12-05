@@ -26,7 +26,8 @@ test("a file that isn't media shows a short message", async ({ page }) => {
   await expect(panel.getByRole("alert")).toHaveText(
     "That file isn't an audio or video file this app can read.",
   );
-  await expect(page.getByText("No file open")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close file" }))
+    .toHaveCount(0);
 });
 
 test("Cancel stops an upload and leaves no error", async ({ page }) => {

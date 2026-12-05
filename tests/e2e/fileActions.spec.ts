@@ -29,7 +29,8 @@ test("opening another file replaces the current one", async ({ page }) => {
 test("closing the file returns to the drop zone", async ({ page }) => {
   const firstId = await openFirstFile(page);
   await header(page).getByRole("button", { name: "Close file" }).click();
-  await expect(header(page).getByText("No file open")).toBeVisible();
+  await expect(header(page).getByRole("button", { name: "Close file" }))
+    .toHaveCount(0);
   await expect(page.getByText("Drop an audio or video file")).toBeVisible();
   await expect.poll(async () => {
     return (await page.request.get(`/api/media/${firstId}`)).status();

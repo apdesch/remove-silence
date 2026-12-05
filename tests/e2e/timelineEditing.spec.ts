@@ -108,5 +108,5 @@ test("closing a file with edits asks first", async ({ page }) => {
   await expect(header(page).getByText("tone-silence.wav")).toBeVisible();
   await header(page).getByRole("button", { name: "Close file" }).click();
   await page.getByRole("button", { name: "Close file" }).last().click();
-  await expect(header(page).getByText("No file open")).toBeVisible();
+  await expect(header(page).getByText("tone-silence.wav")).toHaveCount(0);
 });

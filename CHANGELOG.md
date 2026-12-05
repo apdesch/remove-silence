@@ -18,6 +18,10 @@ notes.
 - Clips draw with their own edge and rounded corners and touch, so every cut, a removed silence or a blade split,
   shows as a notch between two clips.
 
+### Changed
+
+- Before a file is open, the header shows only the title and its menus, without "No file open".
+
 ### Fixed
 
 - The progress bar no longer jumps when an upload hands over to making a playback copy (a ProRes .mov, for

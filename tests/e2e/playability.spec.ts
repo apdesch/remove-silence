@@ -62,7 +62,8 @@ test("the copy's progress shows where the upload's did", async ({
   await expect(message.getByRole("button", { name: "Cancel" })).toBeVisible();
   // The workspace waits for the copy: nothing else has opened yet.
   await expect(page.getByRole("region", { name: "Timeline" })).toHaveCount(0);
-  await expect(page.getByText("No file open")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close file" }))
+    .toHaveCount(0);
 });
 
 test("a failed copy offers Try again, keeping the edits", async ({
