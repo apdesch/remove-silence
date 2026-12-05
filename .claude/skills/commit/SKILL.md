@@ -17,6 +17,8 @@ One commit per run. Approval for one commit never carries over to the next.
     changes
   - a `docs/DECISIONS.md` entry for a notable decision (2–4 lines: chose, considered, why)
   - one line under `[Unreleased]` in `CHANGELOG.md` when people using the app would notice it
+  - `README.md` when its text no longer matches the app, and a retake of only the screenshots that show what changed
+    (made the way the others were: same footage, crop, size and caption style)
   - a dependency added at an exact version, only in the commit that first uses it
 
 ## 2. Show and ask
