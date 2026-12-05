@@ -55,7 +55,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shell/useTimelineResize.ts` — Drags and keys for the grip; previews on the page, saves the height once a drag ends.
 - `components/shell/useTimelineHeight.ts` — The timeline's dragged height as a share of the workspace, remembered; none means the default layout.
 - `components/shell/useTimelineShare.ts` — How much of the workspace the timeline takes, for the grip's screen-reader value.
-- `components/shell/toTimelineRows.ts` — The workspace's grid rows for a timeline size, keeping 120 px for the viewer.
+- `components/shell/toTimelineRows.ts` — The workspace's grid rows for a timeline size, keeping room for the viewer and the Threshold field.
+- `components/shell/useStageLimit.ts` — Measures how tall the stage must stay for Detection to show through its Threshold note, for the grid's limit.
 - `components/shell/SectionBoundary.tsx` — Catches a crash in one section and offers Try again, so the rest keeps working.
 - `components/shell/useScreenSize.ts` — Says whether the screen is a phone, tablet or desktop, matching the CSS breakpoints.
 - `components/shell/AppearanceToggle.tsx` — The header's light/dark switch.

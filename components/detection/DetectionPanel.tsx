@@ -32,13 +32,16 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
     <h2 className="text-base font-semibold text-foreground">Detection</h2>
     <PresetPicker values={values} onApply={onChange} />
     {detectionFields.map(({ key, ...field }) => (
-      <SliderField
-        key={key}
-        id={key}
-        {...field}
-        value={values[key]}
-        onChange={(value) => onChange({ ...values, [key]: value })}
-      />
+      // On wide screens the timeline stops just below the threshold field, so
+      // the main detection control always stays in view (useStageLimit).
+      <div key={key} data-stage-limit={key === "thresholdDb" || undefined}>
+        <SliderField
+          id={key}
+          {...field}
+          value={values[key]}
+          onChange={(value) => onChange({ ...values, [key]: value })}
+        />
+      </div>
     ))}
     <p aria-live="polite" className="text-sm text-foreground">
       {describeDetectionResult(silences, totalFrames)}

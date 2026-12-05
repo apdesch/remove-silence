@@ -25,6 +25,8 @@ notes.
 
 ### Fixed
 
+- Dragging the timeline taller on a wide screen stops just below the Threshold field, so Detection's main control
+  stays in view.
 - The progress bar no longer jumps when an upload hands over to making a playback copy (a ProRes .mov, for
   example): both steps share one layout, with the bar fixed in the middle of the panel.
 - Shift+J (or J) pressed just after starting playback sometimes played forward instead of reversing in WebKit, the
