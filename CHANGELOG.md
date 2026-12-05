@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+See and cut: real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence.
+
 ### Added
 
 - The timeline and the audio-only stage draw audio as one continuous waveform shape, as editors and DAWs do,
@@ -33,6 +37,21 @@ notes.
   example): both steps share one layout, with the bar fixed in the middle of the panel.
 - Shift+J (or J) pressed just after starting playback sometimes played forward instead of reversing in WebKit, the
   engine behind Safari: the browser resumed on its own right after the pause, and that was taken as a press of Play.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **Very long files** (2–3 hours) use a lot of memory during analysis, about 1.4 GB for three hours ([#29](https://github.com/apdesch/remove-silence/issues/29)).
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width,
+  and the Avid EDL can't carry those rates (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses the average frame rate for timecode and editor exports.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
+- **The first reverse or scrub** on a long video waits a few seconds while its audio is prepared, with no status
+  shown.
+- **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
 ## [1.0.1] - 2026-12-04
 
@@ -111,6 +130,7 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/apdesch/remove-silence/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/apdesch/remove-silence/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/apdesch/remove-silence/releases/tag/v1.0.0

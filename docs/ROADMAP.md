@@ -76,7 +76,7 @@ version. Each release ends with `/release`.
 |---|---|---|
 | P0 | Internal | House rules, skills, faster verify, steadier tests, lean docs |
 | P0 | 1.0.1 · Fixes (done) | ffmpeg errors in the terminal, a cap on ffmpeg processes, a no-audio popup, an upload-only start screen |
-| P1 | 1.1.0 · See and cut | Real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence |
+| P1 | 1.1.0 · See and cut (done) | Real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence |
 | P1 | 1.2.0 · Hear it | Audio fades at cuts and a volume meter |
 | P1 | 1.3.0 · Keyboard and selection | Shortcuts in tooltips, type a timecode, shortcut presets, the whole app by keyboard, multi-select |
 | P1 | 1.4.0 · Make it yours | An accent color and workspaces |
