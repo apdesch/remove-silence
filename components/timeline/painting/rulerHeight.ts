@@ -1,3 +1,3 @@
-const rulerHeight = 22;
+const rulerHeight = 32;
 
 export default rulerHeight;

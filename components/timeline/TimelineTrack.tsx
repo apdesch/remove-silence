@@ -60,7 +60,7 @@ type TimelineTrackProps = {
 // Tall enough that a waveform reads as a waveform on a phone, two lanes
 // for stereo, not a squiggly line.
 const laneMinHeight = 64;
-const rulerClassName = "absolute inset-x-0 top-0 h-[22px] cursor-pointer";
+const rulerClassName = "absolute inset-x-0 top-0 h-[32px] cursor-pointer";
 const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
 // Clips the playhead's line and marker at the ends, so at the last frame
 // they can't widen the scroll area and add a scrollbar.

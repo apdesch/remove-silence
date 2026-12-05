@@ -206,7 +206,8 @@ Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. An audio-only file has no
 instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC (planned, #28).
 
 ### Timeline
-- Ruler on top: major ticks with TC labels, minor ticks, and label density that adapts to zoom.
+- Ruler on top, 32 px tall: 12 px major ticks with 11 px TC labels, 6 px minor ticks, in the label color at 60% so
+  they read against the panel, and label density that adapts to zoom.
 - One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**

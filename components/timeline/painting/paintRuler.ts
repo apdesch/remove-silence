@@ -17,6 +17,8 @@ type RulerScene = Readonly<{
 }>;
 type PlacedTick = RulerTick & Readonly<{ x: number }>;
 
+const tickAlpha = 0.6;
+
 const paintBaseline = (painter: Painter) => {
   const { context, ratio, width, colors } = painter;
   context.fillStyle = colors.line;
@@ -29,13 +31,16 @@ const paintTick = (
   timebase: PlaybackTimebase,
 ) => {
   const { context, ratio, colors } = painter;
-  const tickHeight = (tick.isMajor ? 8 : 4) * ratio;
-  context.fillStyle = colors.line;
+  const tickHeight = (tick.isMajor ? 12 : 6) * ratio;
+  // The label color, dimmed: the border color was too faint to read the
+  // ticks by, and the full label color would compete with the labels.
+  context.fillStyle = colors.label;
+  context.globalAlpha = tickAlpha;
   context.fillRect(tick.x, rulerHeight * ratio - tickHeight, ratio, tickHeight);
+  context.globalAlpha = 1;
   if (!tick.isMajor) return;
   const label = formatTimelineFrame(tick.frame, timebase);
-  context.fillStyle = colors.label;
-  context.fillText(label, tick.x + 3 * ratio, 11 * ratio);
+  context.fillText(label, tick.x + 4 * ratio, 13 * ratio);
 };
 
 const ticksInView = (ruler: RulerScene) => {
@@ -53,7 +58,7 @@ const paintRuler = (painter: Painter, ruler: RulerScene) => {
   const { timebase, view, pixelsPerFrame } = ruler;
   const ticks = ticksInView(ruler);
   paintBaseline(painter);
-  context.font = toCanvasFont(10 * ratio, painter.monoFont);
+  context.font = toCanvasFont(11 * ratio, painter.monoFont);
   for (const tick of ticks) {
     const offset = (tick.frame - view.firstFrame) * pixelsPerFrame;
     paintTick(painter, { ...tick, x: Math.round(offset * ratio) }, timebase);
