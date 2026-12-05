@@ -77,8 +77,10 @@ test("the grip resizes with the arrow keys and Home resets it", async ({
   await expect.poll(() => heightOf(timeline)).toBeCloseTo(before, 0);
 });
 
+// On a tablet Detection slides over the viewer, so only the viewer's own
+// minimum applies.
 test("the viewer and the lanes keep their minimums", async ({ page }) => {
-  await openFixture(page, { width: 1440, height: 800, silenceCount: 3 });
+  await openFixture(page, { width: 820, height: 800, silenceCount: 3 });
   const { timeline, video } = parts(page);
   const before = await heightOf(timeline);
   await dragGrip(page, -2000);
@@ -89,4 +91,20 @@ test("the viewer and the lanes keep their minimums", async ({ page }) => {
     return document.documentElement.scrollHeight;
   });
   expect(pageHeight).toBe(800);
+});
+
+test("the timeline stops just below the threshold note", async ({ page }) => {
+  await openFixture(page, { width: 1440, height: 900, silenceCount: 3 });
+  await dragGrip(page, -2000);
+  const detection = page.getByRole("region", { name: "Detection" });
+  const note = detection.getByText("Quieter than this counts as silence.");
+  const panel = await detection.boundingBox();
+  const noteBox = await note.boundingBox();
+  const panelBottom = (panel?.y ?? 0) + (panel?.height ?? 0);
+  const noteBottom = (noteBox?.y ?? 0) + (noteBox?.height ?? 0);
+  // The panel's 16 px padding and 1 px edge below the note, give or take the
+  // pixel rounding of the measured limit.
+  expect(panelBottom - noteBottom).toBeGreaterThanOrEqual(16);
+  expect(panelBottom - noteBottom).toBeLessThanOrEqual(18);
+  await expect(note).toBeInViewport({ ratio: 1 });
 });

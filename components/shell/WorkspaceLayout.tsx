@@ -6,6 +6,7 @@ import type { DrawerChoice } from "./useDetectionDrawer";
 import SectionBoundary from "./SectionBoundary";
 import TimelineResizeGrip from "./TimelineResizeGrip";
 import toTimelineRows from "./toTimelineRows";
+import useStageLimit from "./useStageLimit";
 import useTimelineHeight from "./useTimelineHeight";
 
 type WorkspaceLayoutProps = {
@@ -59,9 +60,12 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
 }) => {
   const mainRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const detectionRef = useRef<HTMLDivElement>(null);
   const { share } = useTimelineHeight();
   const rows = share === null ? undefined : toTimelineRows(`${share * 100}%`);
   const hasColumn = detectionChoice !== "closed";
+  useStageLimit({ mainRef, stageRef, detectionRef }, hasColumn);
   const detectionClassName = [
     drawerClassName,
     visibilityClassNames[detectionChoice],
@@ -72,12 +76,17 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
       className={mainClassName}
       style={{ gridTemplateRows: rows }}
     >
-      <div className={`${stageClassName} ${hasColumn ? columnClassName : ""}`}>
+      <div
+        ref={stageRef}
+        className={`${stageClassName} ${hasColumn ? columnClassName : ""}`}
+      >
         <Section label="Video" className="min-h-0 p-2">
           {video}
         </Section>
         <Section label="Detection" className={detectionClassName}>
-          <div className={scrollAreaClassName}>{detection}</div>
+          <div ref={detectionRef} className={scrollAreaClassName}>
+            {detection}
+          </div>
         </Section>
       </div>
       <div ref={timelineRef} className="relative grid min-h-0">
