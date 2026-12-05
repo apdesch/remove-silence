@@ -17,6 +17,7 @@ notes.
   and undo reverts it.
 - Clips draw with their own edge and rounded corners and touch, so every cut, a removed silence or a blade split,
   shows as a notch between two clips.
+- The timeline's ruler is taller, with longer, clearer tick marks and larger timecode labels.
 
 ### Fixed
 

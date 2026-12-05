@@ -19,7 +19,7 @@ type CutClipOverlayProps = {
   onTrimStep: (index: number, edge: RegionEdge, frames: number) => void;
 };
 
-const boxClassName = "absolute top-[22px] bottom-0";
+const boxClassName = "absolute top-[32px] bottom-0";
 const clipClassName = "absolute inset-0 rounded-md border border-clip-edge bg-clip-fill outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const CutClipOverlay: FC<CutClipOverlayProps> = ({

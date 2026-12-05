@@ -145,9 +145,9 @@ test.describe("on a Retina screen", () => {
       if (!(canvas instanceof HTMLCanvasElement)) return "";
       return canvas.getContext("2d")?.font ?? "";
     });
-    // 10 CSS pixels × 2, in the theme's mono font: a font the canvas
+    // 11 CSS pixels × 2, in the theme's mono font: a font the canvas
     // rejected would fall back to "10px sans-serif".
-    expect(font).toMatch(/^20px .*mono/i);
+    expect(font).toMatch(/^22px .*mono/i);
   });
 });
 
