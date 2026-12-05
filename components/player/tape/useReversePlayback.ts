@@ -43,10 +43,16 @@ type ReversePlayback = Readonly<{
 // Pressing Play while the tape runs stops it first, so the two never play
 // at once. A play event that arrives after the element was paused again
 // (L then J in quick succession on a busy device) is stale: it mustn't stop
-// the reverse that J just started.
-const useStopOnPlay = (mediaRef: MediaRef, stop: () => void) => {
+// the reverse that J just started. While the tape is still starting, every
+// Play in the app has already stopped it, so a play then is the browser
+// resuming on its own (WebKit, just after a pause): the element is paused
+// again and the reverse goes on.
+const useStopOnPlay = (mediaRef: MediaRef, tape: RefObject<Tape | null>) => {
   const handlePlay = useEffectEvent(() => {
-    if (!mediaRef.current?.paused) stop();
+    const media = mediaRef.current;
+    if (!media || media.paused) return;
+    if (tape.current?.isStarting()) return media.pause();
+    void stopTape(tape);
   });
   useEffect(() => {
     const media = mediaRef.current;
@@ -117,7 +123,7 @@ const useTapeRules = (
   clock: TapeClock,
   tape: RefObject<Tape | null>,
 ) => {
-  useStopOnPlay(setup.mediaRef, () => void stopTape(tape));
+  useStopOnPlay(setup.mediaRef, tape);
   useReverseJumps({
     clock,
     tape,
