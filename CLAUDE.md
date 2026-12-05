@@ -8,6 +8,8 @@
 - **The README stays current.** A change that alters what the README says or shows updates it in the same branch:
   the text, and only the screenshots whose content no longer matches the app, retaken the way they were made (same
   footage, crop, size and caption style). Screenshots that still match stay as they are.
+- **Markdown wraps at 120 characters** (DECISIONS #120). Lines that can't break are exempt: tables, headings, links
+  and badges, HTML and code blocks.
 
 ## Code style
 The goal: code that reads as if the user wrote it.

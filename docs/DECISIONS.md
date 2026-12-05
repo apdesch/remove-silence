@@ -592,3 +592,10 @@ zoom, which needs zoom past one frame and samples loaded on demand; finer peaks 
 **Why:** cuts sit on whole frames, so samples inside a frame can't place a cut more exactly; at the deepest zoom an
 audio file's frame (10 ms) is 24 px wide, and blending keeps the shape smooth there at about 2.9 MB an hour of mono
 audio.
+
+## 120. Markdown wraps at 120 characters
+**Chose:** prose in every markdown file wraps at 120 characters; tables, headings, links and badges, HTML and code
+blocks stay on one line. **Considered:** 80, like the code, which breaks long sentences too often; one sentence per
+line, which keeps diffs smallest but reads unevenly in a terminal; no wrapping, which leaves line width to each
+editor. **Why:** the docs already wrap at 120, it reads well in a terminal and a side-by-side diff, and GitHub joins
+the lines, so readers never see where they break.
