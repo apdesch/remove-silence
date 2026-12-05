@@ -6,7 +6,9 @@ type PeakLevel = Readonly<{
 
 type Extremes = Readonly<{ minimum: number; maximum: number }>;
 
-const baseSamplesPerPeak = 160;
+// 5 ms of the 16 kHz analysis audio: fine enough that zoomed all the way in
+// the shape still follows a word, at about 2.9 MB an hour of mono audio.
+const baseSamplesPerPeak = 80;
 
 const bucketExtremes = (samples: Float32Array, start: number, end: number) => {
   let minimum = 0;

@@ -137,15 +137,19 @@ $$
 \text{firstFrame} = \frac{\text{scrollLeft}}{\text{viewport} \times \text{zoom}} \times \text{totalFrames}
 $$
 
-**Waveform.** The peak pyramid (built once in the worker) holds min/max pairs at 160 samples per pair, then 320, 640…
-`getWaveformColumns` asks for one pair per bar for just the visible window. It picks the coarsest level that still has
-at least one pair per bar (`selectPeakLevel`), so zoomed out it reads a handful of coarse pairs, zoomed in the fine
-ones. Each bar's frame is checked against the regions; bars inside a silence use `--wave-silent`.
+**Waveform.** The peak pyramid (built once in the worker from the 16 kHz analysis audio) holds min/max pairs at 80
+samples (5 ms) per pair, then 160, 320… The waveform is drawn as one column per device pixel, edge to edge, so the
+columns' minimums and maximums join into one continuous shape. `getWaveformColumns` asks for one pair per column for
+just the visible window. It picks the coarsest level that still has at least one pair per column (`selectPeakLevel`),
+so zoomed out it reads a handful of coarse pairs, zoomed in the fine ones. Zoomed in past one pair per column, each
+column blends the two pairs around its center, so the shape rises and falls smoothly instead of in steps. Each
+column's frame is checked against the regions; columns inside a silence use `--wave-silent`.
 
-Bars sit on a grid fixed to the source audio, not to the view's edge: bar *n* covers source frames *n* × 3/`pixelsPerFrame`
-up to the next bar (`getBarSpan`), and a clip draws only the whole bars inside it. Scrolling or trimming moves the bars
-but never changes what one shows, so the waveform doesn't "boil". Each clip's offset is rounded to a device pixel once,
-so all its bars move together. Bars are gathered into one path per color and filled twice, and the canvas is
+Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames
+*n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a clip draws only the whole
+columns inside it. Scrolling or trimming moves the columns but never changes what one shows, so the waveform doesn't
+"boil". Each clip's offset is rounded to a device pixel once, so all its columns move together. Columns are gathered
+into one path per color and filled twice, and the canvas is
 resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
 once and the canvas paints in a layout effect), so it never lags the overlays.
 
@@ -358,7 +362,7 @@ In this order; each file is short.
    "zoom, then scroll in a layout effect" order.
 6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
 7. **`components/timeline/TimelineCanvas.tsx`**: the effect that resizes and repaints; then `painting/`:
-   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one clip's bars).
+   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one clip's waveform).
 8. **`components/timeline/TimelineTrack.tsx`**: wires the hooks above to the layer stack of §3; then read its parts
    (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with

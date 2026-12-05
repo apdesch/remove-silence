@@ -148,7 +148,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createListeners.ts` — The subscribe half of an external store.
 - `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
-- `components/player/WaveformCanvas.tsx` — Draws a waveform on a canvas in the canvas's text color.
+- `components/player/WaveformCanvas.tsx` — Draws a waveform shape, one column per device pixel, in the canvas's text color.
 - `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
 - `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
 
@@ -177,7 +177,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
 - `components/timeline/painting/toCanvasFont.ts` — A canvas font string in device pixels, never holding var(), which canvas would reject.
 - `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
-- `components/timeline/painting/paintSlice.ts` — Mirrored bars for one slice of one lane; paler inside silences.
+- `components/timeline/painting/paintSlice.ts` — The waveform shape for one slice of one lane, one column per device pixel; paler inside silences.
 - `components/timeline/painting/rulerHeight.ts` — The ruler band's height (22 px); overlays start below it.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
@@ -364,8 +364,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
-- `lib/waveform/findSilentBars.ts` — Which bars start inside a silence, in one walk over the sorted silences.
-- `lib/waveform/getBarSpan.ts` — Which whole timeline bars of a clip are in view, numbered from the file's start.
+- `lib/waveform/findSilentColumns.ts` — Which columns start inside a silence, in one walk over the sorted silences.
+- `lib/waveform/getColumnSpan.ts` — Which whole waveform columns of a clip are in view, numbered from the file's start.
 
 **Export** (`lib/export`)
 - `lib/export/buildExportArgs.ts` — The cut file's ffmpeg arguments: maps, encoders, start timecode and an exact movie clock.

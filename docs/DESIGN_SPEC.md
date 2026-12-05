@@ -21,7 +21,7 @@ then build. What the app does is in [PLAN.md](PLAN.md).
   `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
   `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--kept-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
 - Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
-  speech bars are saturated or dark, silent bars are pale, and the silence region has a tinted fill plus solid edges.
+  the waveform is saturated or dark where someone speaks and pale inside a silence, and the silence region has a tinted fill plus solid edges.
   A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
 - Contrast: body text ≥ 4.5:1, large text and UI glyphs ≥ 3:1, checked in both themes. White text only on accents that pass
   (for example emerald-700, teal-700, blue-600).
@@ -208,7 +208,11 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 ### Timeline
 - Ruler on top, 32 px tall: 12 px major ticks with 11 px TC labels, 6 px minor ticks, in the label color at 60% so
   they read against the panel, and label density that adapts to zoom.
-- One track: waveform drawn on `<canvas>` (peaks, device-pixel-ratio aware) with region overlays on top as DOM elements (accessible, focusable).
+- One track: waveform drawn on `<canvas>` with region overlays on top as DOM elements (accessible, focusable). The
+  waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest
+  and highest sample under it, mirrored around the center line, so a word's start and end can be seen. Zoomed in
+  past the peaks' detail, the shape blends between them instead of stepping. The audio-only stage draws the same
+  shape.
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
   on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed

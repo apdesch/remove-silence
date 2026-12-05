@@ -583,3 +583,12 @@ a style nothing else in the app uses; a 1 px or colored playhead, which blended 
 per theme; Reason's cut-off corners, close but a clip path instead of one class.
 **Why:** one look for every cut, the least code, and nothing about the playhead, spacing or edge widths changes.
 
+## 119. Waveforms as a continuous shape
+**Chose:** one column per device pixel, edge to edge, each from the lowest to the highest sample under it, so the
+waveform reads as one filled shape as in editors and DAWs; peaks every 80 samples of the 16 kHz analysis audio (5 ms);
+zoomed in past them, columns blend the two nearest peaks.
+**Considered:** the 2 px bars with 1 px gaps, which hid where a word starts; turning into the sample line at deep
+zoom, which needs zoom past one frame and samples loaded on demand; finer peaks with no blending.
+**Why:** cuts sit on whole frames, so samples inside a frame can't place a cut more exactly; at the deepest zoom an
+audio file's frame (10 ms) is 24 px wide, and blending keeps the shape smooth there at about 2.9 MB an hour of mono
+audio.
