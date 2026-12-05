@@ -11,6 +11,7 @@ const card = (number: number, overrides: Partial<Card> = {}): Card => ({
   isClosed: false,
   hasBranch: false,
   hasOpenPullRequest: false,
+  sprint: null,
   ...overrides,
 });
 
@@ -98,5 +99,43 @@ describe("planBoard priorities", () => {
       card(23, { priority: "P0" }),
     ]);
     expect(plan.queue).toEqual([22, 21, 23]);
+  });
+});
+
+describe("planBoard sprints", () => {
+  it("moves the current sprint's open work into Up next", () => {
+    const plan = planBoard([
+      card(1, { column: "Ready", sprint: "current" }),
+      card(2, { column: "Backlog", sprint: "current" }),
+      card(3, { column: "Ready", sprint: "upcoming" }),
+    ]);
+    expect(plan.moves).toEqual([
+      { number: 1, from: "Ready", to: "Up next" },
+      { number: 2, from: "Backlog", to: "Up next" },
+    ]);
+  });
+
+  it("lets a sprint's work keep its branch's column", () => {
+    const plan = planBoard([
+      card(4, { column: "In progress", hasBranch: true, sprint: "current" }),
+    ]);
+    expect(plan.moves).toEqual([]);
+  });
+
+  it("reports open work from an earlier sprint as carried over", () => {
+    const plan = planBoard([
+      card(5, { sprint: "past" }),
+      card(6, { sprint: "past", isClosed: true, column: "Done" }),
+    ]);
+    expect(plan.carriedOver).toEqual([5]);
+  });
+
+  it("counts the current sprint's closed issues against planned ones", () => {
+    const plan = planBoard([
+      card(7, { sprint: "current", isClosed: true, column: "Done" }),
+      card(8, { sprint: "current" }),
+      card(9, { sprint: "past", isClosed: true, column: "Done" }),
+    ]);
+    expect(plan.sprint).toEqual({ done: 1, planned: 2 });
   });
 });

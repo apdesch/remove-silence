@@ -1,6 +1,7 @@
 import type { BoardPlan } from "./planBoard.ts";
-import type { Board } from "./readBoard.ts";
+import type { Board, Sprint } from "./readBoard.ts";
 
+import findSprint from "./findSprint.ts";
 import planBoard from "./planBoard.ts";
 import readBoard from "./readBoard.ts";
 import runGh from "./runGh.ts";
@@ -78,6 +79,33 @@ const describeQueue = (board: Board, plan: BoardPlan) => {
   });
 };
 
+const dayInMilliseconds = 24 * 60 * 60 * 1000;
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+const sprintDays = (sprint: Sprint) => {
+  const start = Date.parse(`${sprint.startDate}T00:00:00Z`);
+  const end = start + (sprint.duration - 1) * dayInMilliseconds;
+  return shortDate.formatRange(start, end);
+};
+
+// One line on the sprint: how much of the running one is done, or when the
+// next starts.
+const describeSprint = (board: Board, plan: BoardPlan) => {
+  const sprints = board.sprintField?.sprints ?? [];
+  const today = new Date().toLocaleDateString("en-CA");
+  const current = findSprint(sprints, "current", today);
+  const { done, planned } = plan.sprint;
+  const progress = `${done} of ${planned} done`;
+  if (current) return `${current.title} (${sprintDays(current)}): ${progress}`;
+  const next = findSprint(sprints, "upcoming", today);
+  if (!next) return "No sprint is planned.";
+  return `No sprint is running; ${next.title} (${sprintDays(next)}) is next.`;
+};
+
 const report = (plan: BoardPlan, lines: readonly string[]) => {
   const changes = [
     ...plan.moves.map((move) => {
@@ -89,6 +117,10 @@ const report = (plan: BoardPlan, lines: readonly string[]) => {
     }),
   ];
   console.log(changes.length > 0 ? changes.join("\n") : "The board matches.");
+  if (plan.carriedOver.length > 0) {
+    const numbers = plan.carriedOver.map((number) => `#${number}`).join(", ");
+    console.log(`Open from an earlier sprint: ${numbers}`);
+  }
   console.log(`\nQueue (in progress, then up next):\n${lines.join("\n")}`);
 };
 
@@ -100,6 +132,7 @@ const syncBoard = (isDryRun: boolean) => {
     applyRelabels(plan);
     if (applyReadyOrder(board, plan)) console.log("Ready sorted by priority.");
   }
+  console.log(describeSprint(board, plan));
   report(plan, describeQueue(board, plan));
 };
 

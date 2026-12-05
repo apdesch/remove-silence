@@ -1,3 +1,5 @@
+import type { SprintTiming } from "./sprintTiming.ts";
+
 type Card = Readonly<{
   number: number;
   column: string;
@@ -5,14 +7,18 @@ type Card = Readonly<{
   isClosed: boolean;
   hasBranch: boolean;
   hasOpenPullRequest: boolean;
+  sprint: SprintTiming | null;
 }>;
 type Move = Readonly<{ number: number; from: string; to: string }>;
 type Relabel = Readonly<{ number: number; from: string | null; to: string }>;
+type SprintProgress = Readonly<{ done: number; planned: number }>;
 type BoardPlan = Readonly<{
   moves: readonly Move[];
   relabels: readonly Relabel[];
   readyOrder: readonly number[];
   queue: readonly number[];
+  carriedOver: readonly number[];
+  sprint: SprintProgress;
 }>;
 
 const workColumns = ["In progress", "In review", "Done"];
@@ -23,13 +29,15 @@ const rankOf = (priority: string | null) => {
   return rank === -1 ? 3 : rank;
 };
 
-// The column a card's issue earns from its real state; a card the work
-// doesn't place keeps the column a person chose.
+// The column a card's issue earns from its real state: the current
+// sprint's work waits in Up next. A card neither places keeps the column a
+// person chose.
 const columnFor = (card: Card) => {
   if (card.isClosed) return "Done";
   if (card.hasOpenPullRequest) return "In review";
   if (card.hasBranch) return "In progress";
   if (workColumns.includes(card.column)) return "Up next";
+  if (card.sprint === "current") return "Up next";
   return card.column;
 };
 
@@ -64,6 +72,22 @@ const sortByPriority = (cards: readonly Card[]) => {
     .map(({ card }) => card.number);
 };
 
+// Open work from an earlier sprint, for the next planning to carry over or
+// drop, and how much of this sprint is done.
+const reviewSprints = (cards: readonly Card[]) => {
+  const open = cards.filter((card) => !card.isClosed);
+  const planned = cards.filter((card) => card.sprint === "current");
+  return {
+    carriedOver: open
+      .filter((card) => card.sprint === "past")
+      .map((card) => card.number),
+    sprint: {
+      done: planned.filter((card) => card.isClosed).length,
+      planned: planned.length,
+    },
+  };
+};
+
 const planBoard = (cards: readonly Card[]): BoardPlan => {
   const moves = findMoves(cards);
   const placed = cards.map((card) => ({ ...card, column: columnFor(card) }));
@@ -76,6 +100,7 @@ const planBoard = (cards: readonly Card[]): BoardPlan => {
     relabels: findRelabels(upNext),
     readyOrder: sortByPriority(inColumn("Ready")),
     queue: [...inColumn("In progress"), ...upNext].map((card) => card.number),
+    ...reviewSprints(cards),
   };
 };
 
