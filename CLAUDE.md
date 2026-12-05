@@ -4,7 +4,10 @@
 
 ## Docs
 - `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the
-  code. What else a commit updates (CODE_MAP, SYSTEM_DESIGN, TIMELINE, DECISIONS, CHANGELOG) is in `/commit`.
+  code. What else a commit updates (CODE_MAP, SYSTEM_DESIGN, TIMELINE, DECISIONS, CHANGELOG, README) is in `/commit`.
+- **The README stays current.** A change that alters what the README says or shows updates it in the same branch:
+  the text, and only the screenshots whose content no longer matches the app, retaken the way they were made (same
+  footage, crop, size and caption style). Screenshots that still match stay as they are.
 
 ## Code style
 The goal: code that reads as if the user wrote it.

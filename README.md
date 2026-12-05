@@ -11,7 +11,7 @@
 [![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e-brightgreen)](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml)
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eight silences marked on the timeline below">
+  <img src="docs/images/hero.png" alt="Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eleven silences marked on the timeline below">
 </p>
 
 <p align="center">
@@ -30,8 +30,9 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 ## Features
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
-- **An editor's timeline:** waveform, zoom, snapping, trim handles, keep or remove each silence, delete a stray
-  clip, ripple delete or leave gaps, and undo for everything.
+- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, keep or remove each silence, split a clip
+  at the playhead (B) to delete a cough or a pop on its own, delete a stray clip, ripple delete or leave gaps, a
+  timeline you can drag taller, and undo for everything.
 - **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead
   to hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
 - **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame
