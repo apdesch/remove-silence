@@ -13,6 +13,11 @@ notes.
   viewer takes the rest and keeps at least 120 px. The height is remembered. Double-click the grip (or press Home on
   it) to go back to the default; arrow keys resize it too.
 
+### Fixed
+
+- Shift+J (or J) pressed just after starting playback sometimes played forward instead of reversing in WebKit, the
+  engine behind Safari: the browser resumed on its own right after the pause, and that was taken as a press of Play.
+
 ## [1.0.1] - 2026-12-04
 
 Fixes and polish after 1.0.0: clearer first steps, ffmpeg kept in check, and errors that explain themselves.
