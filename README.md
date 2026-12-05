@@ -30,15 +30,14 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 ## Features
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
-- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, keep or remove each silence, split a clip
-  at the playhead (B) to delete a cough or a pop on its own, delete a stray clip, ripple delete or leave gaps, a
-  timeline you can drag taller, and undo for everything.
-- **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead
-  to hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
-- **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame
-  and start timecode are supported.
-- **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, 10-bit HEVC) get a frame-exact
-  playback copy automatically.
+- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, keep or remove each silence, split a clip,
+  delete a stray clip, ripple delete or leave gaps, a timeline you can drag taller, and undo for everything.
+- **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead to
+  hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
+- **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame and
+  start timecode are supported.
+- **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, 10-bit HEVC) get a frame-exact playback copy
+  automatically.
 - **Exports:** a finished file (same format as the source, MP4, QuickTime ProRes, WAV, MP3 or Ogg) cut to the exact
   frame and sample, or a timeline for Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid or OpenTimelineIO.
 - **Yours to shape:** every shortcut rebindable, ten themes in light and dark, and the full app on a phone or tablet.
