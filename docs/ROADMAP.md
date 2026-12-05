@@ -72,6 +72,12 @@ holding its issues; the issues hold the detail, and this file holds the order an
 for their release (`v1.1.0/waveforms`); internal work uses `internal/<topic>` and ships between releases with no
 version. Each release ends with `/release`.
 
+### Current sprint
+
+**Sprint 7** (Dec 7–13): not planned yet; `/sprint` plans it (DECISIONS #121).
+
+### Milestones
+
 | Priority | Milestone | Goal |
 |---|---|---|
 | P0 | Internal | House rules, skills, faster verify, steadier tests, lean docs |

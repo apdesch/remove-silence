@@ -60,8 +60,12 @@ The goal: code that reads as if the user wrote it.
 - **The board follows the work** (`pnpm card <issue> "<column>"`): creating an issue's branch moves it to In progress,
   opening its pull request to In review. GitHub moves it to Done on merge or close. Planning moves cards into Up next
   (the current milestone) at any time, by anyone.
+- **Weekly sprints** (DECISIONS #121): one week, Monday to Sunday, on the board's Sprint field. `/sprint` plans each
+  week: a review of the last sprint, a short retro, then a goal and the week's issues, applied with `pnpm sprint`
+  only after the user approves.
 - **`pnpm board` before starting any task.** It puts back any card the work doesn't support (In progress needs a
-  branch, In review an open pull request, Done a closed issue), makes Up next's order its priority (the top card is
-  P0) and sorts Ready. The next task is the top of its queue; report every correction it prints.
+  branch, In review an open pull request, Done a closed issue), moves the running sprint's work into Up next, makes
+  Up next's order its priority (the top card is P0) and sorts Ready. It prints the sprint's progress and any open
+  work from an earlier sprint. The next task is the top of its queue; report every correction it prints.
 - **Spend the user's usage carefully** (Claude Pro, 5-hour limits): run only the affected tests while working and
   the full `pnpm verify` once before the review; keep output and messages short; don't re-read files in context.
