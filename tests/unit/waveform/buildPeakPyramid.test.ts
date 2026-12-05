@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
 
-const samplesPerPeak = 160;
+const samplesPerPeak = 80;
 
 const filled = (length: number, valueAt: (index: number) => number) => {
   return Float32Array.from({ length }, (_, index) => valueAt(index));
 };
 
 describe("buildPeakPyramid", () => {
-  it("keeps the lowest and highest sample of every 160", () => {
+  it("keeps the lowest and highest sample of every 80", () => {
     const samples = filled(samplesPerPeak * 2, (index) => {
       if (index === 10) return -0.8;
-      if (index === 200) return 0.6;
+      if (index === 100) return 0.6;
       return 0.1;
     });
     const [base] = buildPeakPyramid(samples);
@@ -40,7 +40,7 @@ describe("buildPeakPyramid", () => {
     const sizes = levels.map((level) => level.minimums.length);
     const spans = levels.map((level) => level.samplesPerPeak);
     expect(sizes).toEqual([10, 5, 3, 2, 1]);
-    expect(spans).toEqual([160, 320, 640, 1280, 2560]);
+    expect(spans).toEqual([80, 160, 320, 640, 1280]);
   });
 
   it("combines neighbors when halving", () => {

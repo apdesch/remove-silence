@@ -9,6 +9,8 @@ notes.
 
 ### Added
 
+- The timeline and the audio-only stage draw audio as one continuous waveform shape, as editors and DAWs do,
+  instead of separate bars, so you can see where a word starts and ends.
 - Drag the gap above the timeline to make it taller or shorter, so the waveform can be as big as the job needs; the
   viewer takes the rest and keeps at least 120 px. The height is remembered. Double-click the grip (or press Home on
   it) to go back to the default; arrow keys resize it too.
