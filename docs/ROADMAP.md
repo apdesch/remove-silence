@@ -78,9 +78,10 @@ version. Each release ends with `/release`.
 | P0 | 1.0.1 · Fixes (done) | ffmpeg errors in the terminal, a cap on ffmpeg processes, a no-audio popup, an upload-only start screen |
 | P1 | 1.1.0 · See and cut | Real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence |
 | P1 | 1.2.0 · Hear it | Audio fades at cuts and a volume meter |
-| P1 | 1.3.0 · Make it yours | Type a timecode to jump, shortcut presets, an accent color |
-| P1 | 1.4.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse |
-| P2 | 1.5.0 · Long files | Stream audio in chunks, so long files stay light (needed before VAD) |
+| P1 | 1.3.0 · Keyboard and selection | Shortcuts in tooltips, type a timecode, shortcut presets, the whole app by keyboard, multi-select |
+| P1 | 1.4.0 · Make it yours | An accent color and workspaces |
+| P1 | 1.5.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse |
+| P2 | 1.6.0 · Long files | Stream audio in chunks, so long files stay light (needed before VAD) |
 | P2 | 2.0.0 · AI speech detection | Silero VAD, to tell speech from room tone, noise and music |
 | P2 | 3.0.0 · CLI and MCP | Find and remove silences from a terminal, scripts or a chatbot, locally; batch processing comes with it |
 | P3 | Later | Pro Tools AAF, I/O marks, canvas speed-ups (if measured), BRAW and R3D as 4.0.0; order decided after 3.0.0 |
