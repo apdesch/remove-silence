@@ -74,7 +74,14 @@ version. Each release ends with `/release`.
 
 ### Current sprint
 
-**Sprint 7** (Dec 7–13): not planned yet; `/sprint` plans it (DECISIONS #121).
+**Sprint 7** (Dec 7–13). **Goal:** cuts never click, and the volume meter's design is settled and being built.
+v1.2.0 ships once the meter feels right, likely in Sprint 8: UI features take as many mockup rounds as they need.
+
+1. #115 A standup skill for each morning
+2. #4 Audio fades at cuts
+3. #6 Volume meter with fader (discuss first: a design session early in the week)
+
+**Change to try:** check the README before every pull request, now part of `/commit`.
 
 ### Milestones
 
