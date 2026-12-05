@@ -51,6 +51,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
 - `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
 - `components/shell/useFileDrop.ts` — Takes a file dropped anywhere in the window, with the drag highlight; off while uploading.
+- `components/shell/TimelineResizeGrip.tsx` — The grip in the gap above the timeline: drag, arrow keys, Home or double-click to reset.
+- `components/shell/useTimelineResize.ts` — Drags and keys for the grip; previews on the page, saves the height once a drag ends.
+- `components/shell/useTimelineHeight.ts` — The timeline's dragged height as a share of the workspace, remembered; none means the default layout.
+- `components/shell/useTimelineShare.ts` — How much of the workspace the timeline takes, for the grip's screen-reader value.
+- `components/shell/toTimelineRows.ts` — The workspace's grid rows for a timeline size, keeping 120 px for the viewer.
 - `components/shell/SectionBoundary.tsx` — Catches a crash in one section and offers Try again, so the rest keeps working.
 - `components/shell/useScreenSize.ts` — Says whether the screen is a phone, tablet or desktop, matching the CSS breakpoints.
 - `components/shell/AppearanceToggle.tsx` — The header's light/dark switch.

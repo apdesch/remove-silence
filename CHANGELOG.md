@@ -7,6 +7,12 @@ notes.
 
 ## [Unreleased]
 
+### Added
+
+- Drag the gap above the timeline to make it taller or shorter, so the waveform can be as big as the job needs; the
+  viewer takes the rest and keeps at least 120 px. The height is remembered. Double-click the grip (or press Home on
+  it) to go back to the default; arrow keys resize it too.
+
 ## [1.0.1] - 2026-12-04
 
 Fixes and polish after 1.0.0: clearer first steps, ffmpeg kept in check, and errors that explain themselves.
