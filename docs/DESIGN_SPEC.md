@@ -51,6 +51,11 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
    In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
 3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
+4. **Fade at cuts**: Off / 5 ms / 10 ms / 20 ms (default 5 ms). One row, `Fade at cuts  5 ms ›`, after Playback,
+   opening its choices beside it like Theme (in place in the phone's Settings sheet, with `‹ Fade at cuts`). Hint
+   under the choices: `Smooths each cut so it never clicks, in playback and in exported files.` It fades wherever
+   the audio jumps: at removed silences and at muted gaps; never at a blade split, where the audio runs on, or at the
+   file's start and end.
 
 Rules:
 - A theme is **only a token set**. It is applied as `data-theme="<id>"` plus a `.dark` class on `<html>`, and each theme is one CSS

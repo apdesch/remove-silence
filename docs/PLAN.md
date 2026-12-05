@@ -86,7 +86,10 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
   Resolve.
 - **Stats line:** silences marked, time removed, new length.
 - **Presets:** save and recall slider settings.
-- **Settings:** Appearance, Theme and Playback options.
+- **Fade at cuts:** a short fade out and in (5 ms by default, in Settings) wherever kept audio meets a cut or a muted
+  gap, so a cut never clicks. Exported files fade by exact sample counts and keep their length (no crossfade, which
+  would overlap the pieces); preview playback dips the volume around each jump. Editor timelines carry no fades.
+- **Settings:** Appearance, Theme, Playback options and Fade at cuts.
 - **Keyboard shortcuts** (DESIGN_SPEC §11) and a **shortcut editor** (DESIGN_SPEC §12).
 
 **Playback copies for files the browser can't play**
@@ -124,6 +127,7 @@ processing (#12).
   would overlap or invert (clamped to at least one frame).
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
+- A kept piece shorter than two fades fades in and out over half its length each, so the fades never overlap.
 - File names with spaces, unicode, `&` or `<` are escaped in XML and EDL; EDL reels are truncated to spec.
 - A file deleted while streaming, and requests the browser abandons, end cleanly.
 - Closing the tab mid-export stops ffmpeg; temp files are swept at startup.
