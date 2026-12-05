@@ -19,6 +19,10 @@ notes.
   shows as a notch between two clips.
 - The timeline's ruler is taller, with longer, clearer tick marks and larger timecode labels.
 
+### Changed
+
+- Before a file is open, the header shows only the title and its menus, without "No file open".
+
 ### Fixed
 
 - The progress bar no longer jumps when an upload hands over to making a playback copy (a ProRes .mov, for

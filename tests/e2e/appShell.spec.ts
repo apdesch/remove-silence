@@ -28,7 +28,8 @@ for (const size of [desktop, phone]) {
       name: "Find and remove silences in audio and video",
     })).toBeVisible();
     await expect(page.getByText("Drop an audio or video file")).toBeVisible();
-    await expect(page.getByText("No file open")).toBeAttached();
+    // Before a file is open the header names no file at all.
+    await expect(page.getByText("No file open")).toHaveCount(0);
     const editor = /^(Video|Detection|Timeline)$/;
     await expect(page.getByRole("region", { name: editor })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /detection settings$/ }))

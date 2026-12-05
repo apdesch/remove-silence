@@ -62,9 +62,11 @@ const AppHeader: FC<AppHeaderProps> = ({
       <h1 className="shrink-0 text-sm font-semibold max-sm:sr-only">
         Remove Silence
       </h1>
-      <span className="truncate text-sm text-muted-foreground">
-        {fileName ?? "No file open"}
-      </span>
+      {fileName && (
+        <span className="truncate text-sm text-muted-foreground">
+          {fileName}
+        </span>
+      )}
       {fileActions}
     </div>
     {history && <EditControls history={history} />}
