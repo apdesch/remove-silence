@@ -37,7 +37,8 @@ const mergeRemoval = (
 };
 
 const isExactClip = (document: TimelineDocument, range: FrameRange) => {
-  const clips = findClips(document.regions, document.totalFrames);
+  const { regions, totalFrames, splits } = document;
+  const clips = findClips(regions, totalFrames, splits);
   return clips.some((clip) => {
     return clip.start === range.start && clip.end === range.end;
   });

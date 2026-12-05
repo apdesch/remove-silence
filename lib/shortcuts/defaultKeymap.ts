@@ -23,6 +23,7 @@ type ActionId =
   | "nudgeStartForward"
   | "nudgeEndBack"
   | "nudgeEndForward"
+  | "splitAtPlayhead"
   | "rippleDelete"
   | "undo"
   | "redo"
@@ -56,6 +57,7 @@ const defaultKeymap: Record<ActionId, readonly string[]> = {
   nudgeStartForward: ["BracketRight"],
   nudgeEndBack: ["Shift+BracketLeft"],
   nudgeEndForward: ["Shift+BracketRight"],
+  splitAtPlayhead: ["B"],
   rippleDelete: ["Shift+Delete"],
   undo: ["Mod+Z"],
   redo: ["Mod+Shift+Z", "Mod+Y"],

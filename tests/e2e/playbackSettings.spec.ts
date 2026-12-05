@@ -74,9 +74,9 @@ test("the playhead snaps to a silence edge unless ⇧ is held", async ({
   await expect(current).not.toHaveText(start);
 });
 
-test("snapping and zoom controls show on a phone", async ({ page }) => {
+test("snapping, blade and zoom controls show on a phone", async ({ page }) => {
   await openFixture(page, { width: 375, height: 667, silenceCount: 3 });
-  const labels = ["Snapping", "Zoom in", "Zoom out", "Zoom to fit"];
+  const labels = ["Snapping", "Split clip", "Zoom in", "Zoom out"];
   const button = (name: string) => page.getByRole("button", { name });
   for (const label of labels) await expect(button(label)).toBeVisible();
 });

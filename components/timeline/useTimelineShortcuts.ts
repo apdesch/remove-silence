@@ -12,6 +12,7 @@ type TimelineShortcuts = Readonly<{
   onEdit: (action: TimelineAction) => void;
   toggleKeep: () => void;
   deleteSelected: () => void;
+  split: () => void;
   zoom: Readonly<{
     zoomIn: () => void;
     zoomOut: () => void;
@@ -46,13 +47,14 @@ const nudgeSelected = (
   });
 };
 
-// The timeline's keys from the shortcut table: keep, delete, nudges and
-// zoom. They work wherever focus is, unless it's in a field.
+// The timeline's keys from the shortcut table: keep, delete, split, nudges
+// and zoom. They work wherever focus is, unless it's in a field.
 const useTimelineShortcuts = (shortcuts: TimelineShortcuts) => {
   const { zoom } = shortcuts;
   const actions = new Map<ActionId, () => void>([
     ["toggleKeep", shortcuts.toggleKeep],
     ["deleteMarker", shortcuts.deleteSelected],
+    ["splitAtPlayhead", shortcuts.split],
     ["zoomIn", zoom.zoomIn],
     ["zoomOut", zoom.zoomOut],
     ["zoomToFit", zoom.zoomToFit],

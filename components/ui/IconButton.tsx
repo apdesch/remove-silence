@@ -21,6 +21,7 @@ const IconButton: FC<IconButtonProps> = ({
   label,
   size = "default",
   children,
+  className = "",
   ...props
 }) => (
   <Tooltip.Root>
@@ -28,7 +29,7 @@ const IconButton: FC<IconButtonProps> = ({
       <button
         type="button"
         aria-label={label}
-        className={`${buttonClassName} ${sizeClassNames[size]}`}
+        className={`${buttonClassName} ${sizeClassNames[size]} ${className}`}
         {...props}
       >
         {children}

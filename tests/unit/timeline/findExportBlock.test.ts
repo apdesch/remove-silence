@@ -13,12 +13,22 @@ const withRegion = (state: State, end = 100): TimelineDocument => {
     end,
     state,
   };
-  return { totalFrames: 100, regions: [region], cuts: null };
+  return {
+totalFrames: 100,
+regions: [region],
+cuts: null,
+splits: [],
+};
 };
 
 describe("findExportBlock", () => {
   it("blocks when no silence was found", () => {
-    const document = { totalFrames: 100, regions: [], cuts: null };
+    const document = {
+      totalFrames: 100,
+      regions: [],
+      cuts: null,
+      splits: [],
+    };
     expect(findExportBlock(document)).toBe("nothing-removed");
   });
 

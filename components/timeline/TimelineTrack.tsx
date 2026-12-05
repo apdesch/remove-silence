@@ -11,6 +11,7 @@ import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
+import findClips from "@/lib/timeline/findClips";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
 import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
 import getRippleState from "@/lib/timeline/getRippleState";
@@ -32,6 +33,7 @@ import useRegionTrimDraft from "./useRegionTrimDraft";
 import useRulerScrub from "./useRulerScrub";
 import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
+import useSplitAtPlayhead from "./useSplitAtPlayhead";
 import useTimelineSelection from "./useTimelineSelection";
 import useTimelineShortcuts from "./useTimelineShortcuts";
 import useTimelineZoom from "./useTimelineZoom";
@@ -43,6 +45,7 @@ type TimelineTrackProps = {
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
   cuts: readonly FrameRange[] | null;
+  splits: readonly number[];
   sequenceMode: SequenceMode;
   onSequenceModeChange: (mode: SequenceMode) => void;
   timebase: PlaybackTimebase;
@@ -68,6 +71,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   silences,
   regions,
   cuts,
+  splits,
   sequenceMode,
   onSequenceModeChange,
   timebase,
@@ -103,15 +107,18 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const { shownRegions } = regionTrim;
   const selection = useTimelineSelection(shownRegions, sequence);
   const actions = useSelectionActions(selection, onEdit);
+  const split = useSplitAtPlayhead({ mediaRef, rate, onEdit });
   useTimelineShortcuts({
     selection,
     cutEditing,
     onEdit,
     toggleKeep: actions.toggleKeep,
     deleteSelected: actions.deleteSelected,
+    split,
     zoom,
   });
-  const items = listTrackItems(sequence, shownRegions, totalFrames);
+  const clips = findClips(shownRegions, totalFrames, splits);
+  const items = listTrackItems(sequence, shownRegions, clips);
   const firstInView = items.find((item) => item.end >= zoom.view.firstFrame);
   const handleTab = useTrackTabbing({
     items,
@@ -148,6 +155,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         controls={
           <>
             <EditControls
+              onSplit={split}
               ripple={getRippleState(regions, totalFrames, sequence.isCut)}
               onRipple={() => onEdit({ type: "rippleDelete" })}
               sequenceMode={sequenceMode}
@@ -188,6 +196,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           >
             <TrackOverlays
               totalFrames={totalFrames}
+              clips={clips}
               timebase={timebase}
               selection={selection}
               regionTrim={regionTrim}
@@ -214,7 +223,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 mediaRef={mediaRef}
                 isPlaying={isPlaying}
                 sequence={sequence}
-                framesPerSecond={framesPerSecond}
+                rate={rate}
                 scrollRef={scrollRef}
                 contentWidth={zoom.contentWidth}
                 followMode={settings.follow}

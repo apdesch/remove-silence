@@ -164,7 +164,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/TrackLabel.tsx` — "Track 1", its Mono / Stereo badge and the mute toggle.
 - `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
 - `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
-- `components/timeline/EditControls.tsx` — Ripple delete and the Leave gaps checkbox.
+- `components/timeline/EditControls.tsx` — Split clip (the blade), Ripple delete and the Leave gaps toggle.
+- `components/timeline/useSplitAtPlayhead.ts` — B and the blade button: a split at the frame on screen.
 - `components/timeline/SnappingToggle.tsx` — The magnet toggle.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
@@ -215,7 +216,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/useWorkspacePlayback.ts` — The workspace's sound and shuttle: speed, mute, volume, reverse and scrub audio.
 - `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
 - `components/editor/createShuttle.ts` — J, K, L, Shift+J, Shift+L and Space: reverse on the tape, forward on the element, speeds and stop.
-- `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, nudge edges (Alt for ten frames), zoom.
+- `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, split, nudge edges (Alt for ten frames), zoom.
 
 **Settings and theme**
 - `components/settings/SettingsMenu.tsx` — The gear menu: appearance, theme, playback and shortcuts; a phone gets the sheet.
@@ -309,9 +310,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
 - `lib/timeline/edits/editRegion.ts` — Keep, delete or trim one silence; locked after a cut.
 - `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal, joined with the silences it touches.
+- `lib/timeline/edits/splitAtFrame.ts` — The blade: splits the clip at a frame, or joins the pieces at a split; before and after a cut.
+- `lib/timeline/edits/pruneSplits.ts` — Drops splits an edit covered or put on a region's edge.
+- `lib/timeline/edits/isOnRegion.ts` — Whether a frame is inside a region or on its edge.
 - `lib/timeline/edits/editCut.ts` — Trim or delete one clip after a cut; never the last one.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
-- `lib/timeline/findClips.ts` — The audio between regions.
+- `lib/timeline/findClips.ts` — The audio between regions, cut again at blade splits.
+- `lib/timeline/splitRange.ts` — Cuts a range into touching pieces at the splits inside it.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.

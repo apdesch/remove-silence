@@ -71,7 +71,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     record: editor.recordDetection,
   });
 
-  const { regions, cuts } = editor.document;
+  const { regions, cuts, splits } = editor.document;
   const {
     sequence,
     sequenceMode,
@@ -191,6 +191,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               silences={silences}
               regions={regions}
               cuts={cuts}
+              splits={splits}
               sequenceMode={sequenceMode}
               onSequenceModeChange={setSequenceMode}
               timebase={timebase}

@@ -12,6 +12,11 @@ notes.
 - Drag the gap above the timeline to make it taller or shorter, so the waveform can be as big as the job needs; the
   viewer takes the rest and keeps at least 120 px. The height is remembered. Double-click the grip (or press Home on
   it) to go back to the default; arrow keys resize it too.
+- A blade: B (or the Split clip button) splits the clip under the playhead, so part of it, a cough or a pop inside
+  speech, can be selected and deleted on its own. B on a split joins the pieces again. Works before and after a cut,
+  and undo reverts it.
+- Clips draw with their own edge and rounded corners and touch, so every cut, a removed silence or a blade split,
+  shows as a notch between two clips.
 
 ### Fixed
 
