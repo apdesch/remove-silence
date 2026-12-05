@@ -37,7 +37,7 @@ Branch `v1.1.0/waveforms`: 3 commits ahead of main, 0 files uncommitted.
 **Done in 1.1.0:** none yet
 **Internal:** #41, #42 open
 
-**Next releases:** 1.2.0 Hear it · 1.3.0 Make it yours · 1.4.0 Smooth scrubbing · …
+**Next releases:** 1.2.0 Hear it · 1.3.0 Keyboard and selection · 1.4.0 Make it yours · …
 ```
 
 - One line per issue: its number and title. Note an issue only if it's blocked or waiting (needs the user's go-ahead,
