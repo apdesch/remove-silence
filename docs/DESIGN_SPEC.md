@@ -226,6 +226,11 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
   badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
+- **Resize:** drag the gap above the timeline (a short grip shows in it, `row-resize` cursor) to make the timeline
+  taller or shorter; the viewer takes the rest. The timeline never goes below its minimum (the lanes' 64 px), and
+  the viewer keeps at least 120 px. Double-click the grip, or press Home on it, to go back to the default height.
+  The grip is focusable (`Resize timeline`); ↑ and ↓ resize by 16 px. The height is remembered as a share of the workspace, so it carries between screens. On touch its hit
+  area is 24 px tall, on every width.
 - Ripple delete sits with a **Leave gaps** toggle (off by default): an icon button (lucide `UnfoldHorizontal`,
   arrows opening a gap) that fills when pressed, like Snap. Copy: `Ripple delete` / `Leave gaps`. Media
   exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length

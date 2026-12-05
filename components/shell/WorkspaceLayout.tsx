@@ -1,7 +1,12 @@
+import { useRef } from "react";
+
 import type { FC, ReactNode } from "react";
 import type { DrawerChoice } from "./useDetectionDrawer";
 
 import SectionBoundary from "./SectionBoundary";
+import TimelineResizeGrip from "./TimelineResizeGrip";
+import toTimelineRows from "./toTimelineRows";
+import useTimelineHeight from "./useTimelineHeight";
 
 type WorkspaceLayoutProps = {
   video: ReactNode;
@@ -17,8 +22,8 @@ type SectionProps = {
 
 const sectionClassName = "flex min-w-0 items-center-safe justify-center rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground max-sm:p-3";
 // The app fills the window and never scrolls as a page, at every size: the
-// timeline keeps its height, the viewer takes the rest, and a panel that
-// needs more room scrolls inside itself.
+// timeline keeps its height (or the one it was dragged to), the viewer takes
+// the rest, and a panel that needs more room scrolls inside itself.
 const mainClassName = "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3 p-3";
 const stageClassName = "relative grid min-h-0 grid-rows-[minmax(0,1fr)] gap-3 max-lg:overflow-hidden";
 const columnClassName = "lg:grid-cols-[minmax(0,1fr)_320px]";
@@ -52,13 +57,21 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
   detectionChoice,
   timeline,
 }) => {
+  const mainRef = useRef<HTMLElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { share } = useTimelineHeight();
+  const rows = share === null ? undefined : toTimelineRows(`${share * 100}%`);
   const hasColumn = detectionChoice !== "closed";
   const detectionClassName = [
     drawerClassName,
     visibilityClassNames[detectionChoice],
   ].join(" ");
   return (
-    <main className={mainClassName}>
+    <main
+      ref={mainRef}
+      className={mainClassName}
+      style={{ gridTemplateRows: rows }}
+    >
       <div className={`${stageClassName} ${hasColumn ? columnClassName : ""}`}>
         <Section label="Video" className="min-h-0 p-2">
           {video}
@@ -67,9 +80,12 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
           <div className={scrollAreaClassName}>{detection}</div>
         </Section>
       </div>
-      <Section label="Timeline" className="min-h-48">
-        {timeline}
-      </Section>
+      <div ref={timelineRef} className="relative grid min-h-0">
+        <TimelineResizeGrip mainRef={mainRef} timelineRef={timelineRef} />
+        <Section label="Timeline" className="min-h-48">
+          {timeline}
+        </Section>
+      </div>
     </main>
   );
 };

@@ -557,3 +557,10 @@ through ONNX), about two to four weeks with previews, exact-length rendering and
 ffmpeg's built-in `afftdn` and `arnndn` filters on export only; Demucs for separating voice from music (heavy, its
 trained weights' license unclear); paid cloud services (media would leave the computer). **Why:** like
 transcription (#104), it turns a focused tool into an audio editor. The name is the scope.
+
+## 116. A draggable timeline edge, on top of the lane minimum
+**Chose:** drag the gap above the timeline to resize it, remembered, with the 64 px lanes (#64) as its floor and
+120 px kept for the viewer; the grid's row sizing does the limits, so a drag sets one number and nothing is measured.
+The grip shows on phones too, with a 24 px touch area. **Considered:** a fixed set of sizes (S, M, L); hiding the
+grip on phones. **Why:** real waveforms and the blade tool (1.1.0) are about placing things by eye, and the right
+size depends on the file and the screen; on a phone in landscape a taller timeline helps most.
