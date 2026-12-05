@@ -7,7 +7,9 @@
   code. What else a commit updates (CODE_MAP, SYSTEM_DESIGN, TIMELINE, DECISIONS, CHANGELOG, README) is in `/commit`.
 - **The README stays current.** A change that alters what the README says or shows updates it in the same branch:
   the text, and only the screenshots whose content no longer matches the app, retaken the way they were made (same
-  footage, crop, size and caption style). Screenshots that still match stay as they are.
+  footage, crop, size and caption style). Screenshots that still match stay as they are. Closing an issue the README
+  mentions (a known limit, a "not yet") means checking the README in the same branch. The README must be accurate
+  even when other docs lag.
 - **Markdown wraps at 120 characters** (DECISIONS #120). Lines that can't break are exempt: tables, headings, links
   and badges, HTML and code blocks.
 

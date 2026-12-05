@@ -74,8 +74,8 @@ Each editor gets the format it imports best. Save the timeline next to the origi
 | DaVinci Resolve | FCPXML 1.9 | Yes |
 | Adobe Premiere Pro | FCP7 XML | Yes |
 | Final Cut Pro | FCPXML 1.11 | Yes |
-| Avid Media Composer | CMX3600 EDL | Not yet ([#17](https://github.com/apdesch/remove-silence/issues/17)) |
-| OpenTimelineIO | `.otio` | Not yet ([#18](https://github.com/apdesch/remove-silence/issues/18)) |
+| Avid Media Composer | CMX3600 EDL | Yes (Avid and Premiere) |
+| OpenTimelineIO | `.otio` | Yes (Resolve) |
 
 ## Supported files
 
@@ -92,7 +92,8 @@ Not sure about a file? Drop it in: if the app can't open it, it says so and why.
 | Avid DNxHD / DNxHR | Avid and Resolve exports | Yes | Playback copy | DNxHR (DNxHD becomes DNxHR HQ) |
 | MPEG-2 | Sony XDCAM, HDV, older broadcast cameras | Yes | Playback copy | MPEG-2 |
 | VP9, AV1 | Web downloads, screen recordings | Yes | Yes | Same codec |
-| Other codecs ffmpeg reads (CineForm, Motion JPEG…) | Older or specialist cameras | Yes | Playback copy | H.264 |
+| Motion JPEG, MPEG-4 Part 2 | Older cameras and webcams | Yes | Playback copy | Same codec |
+| Other codecs ffmpeg reads (CineForm…) | Older or specialist cameras | Yes | Playback copy | H.264 |
 | Camera raw: Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW | Cinema cameras | No | — | Export a ProRes or H.264 copy from your camera's software or Resolve first |
 
 - **Containers:** MP4, MOV, MXF, MKV, WebM, AVI, MTS/M2TS (AVCHD) and MPEG-TS. Same as source keeps MP4, MOV, MXF,
