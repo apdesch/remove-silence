@@ -83,7 +83,7 @@ test("play at the end of a cut starts again from the first clip", async ({
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await rippleDelete(page);
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width - 20, canvas.y + 10);
   const play = page.getByRole("button", { name: "Play" });
@@ -119,7 +119,7 @@ test("a click in a gap deselects the clip; the ruler keeps it", async ({
   const first = clips(page).first();
   await first.click();
   await expect(first).toHaveAttribute("aria-pressed", "true");
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   const left = await first.boundingBox();
   const right = await clips(page).nth(1).boundingBox();
   if (!canvas || !left || !right) throw new Error("timeline is not visible");

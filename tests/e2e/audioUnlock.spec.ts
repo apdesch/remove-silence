@@ -39,7 +39,7 @@ test("the first click unlocks one audio context the tapes share", async ({
   await page.getByRole("banner").getByText("tone-silence.wav").click();
   await expect.poll(() => readContextState(page)).toBe("running");
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.move(canvas.x + canvas.width * 0.3, canvas.y + 10);
   await page.mouse.down();
@@ -63,7 +63,7 @@ test("without AudioWorklet (plain http) the tapes stay quiet", async ({
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("banner").getByText("tone-silence.wav").click();
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.move(canvas.x + canvas.width * 0.3, canvas.y + 10);
   await page.mouse.down();

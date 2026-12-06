@@ -43,4 +43,15 @@ describe("getRulerTicks", () => {
     const view = { timebase: 25, firstFrame: 0, lastFrame: 10 };
     expect(getRulerTicks({ ...view, pixelsPerFrame: 0 })).toEqual([]);
   });
+
+  it("labels the step it's given instead of the nearest", () => {
+    const ticks = getRulerTicks({
+      timebase: 25,
+      pixelsPerFrame: 4,
+      firstFrame: 0,
+      lastFrame: 100,
+      majorStep: 50,
+    });
+    expect(majorFrames(ticks)).toEqual([0, 50, 100]);
+  });
 });

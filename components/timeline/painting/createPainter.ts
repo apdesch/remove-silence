@@ -10,6 +10,7 @@ type Painter = Readonly<{
   width: number;
   height: number;
   colors: PainterColors;
+  monoFont: string;
 }>;
 
 const readColors = (canvas: HTMLCanvasElement): PainterColors => {
@@ -23,6 +24,14 @@ const readColors = (canvas: HTMLCanvasElement): PainterColors => {
   };
 };
 
+// Canvas fonts can't read CSS variables: a value with var() is thrown out
+// whole, leaving 10px in device pixels, half size on a Retina screen. So
+// the theme's mono font is read here as a plain family name.
+const readMonoFont = (canvas: HTMLCanvasElement) => {
+  const family = getComputedStyle(canvas).getPropertyValue("--font-mono");
+  return family.trim() || "monospace";
+};
+
 const createPainter = (
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
@@ -33,6 +42,7 @@ const createPainter = (
   width: canvas.width,
   height: canvas.height,
   colors: readColors(canvas),
+  monoFont: readMonoFont(canvas),
 });
 
 export type { Painter };

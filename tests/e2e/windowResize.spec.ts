@@ -102,7 +102,7 @@ test("the waveform is redrawn once a resize stops", async ({ page }) => {
   expect(widths).toHaveLength(2);
   expect(widths[1], "no redraw while resizing").toBe(widths[0]);
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = timeline.locator("canvas");
+  const canvas = timeline.locator("canvas").first();
   const isRedrawn = () => {
     return canvas.evaluate((element) => {
       if (!(element instanceof HTMLCanvasElement)) return false;
@@ -111,4 +111,35 @@ test("the waveform is redrawn once a resize stops", async ({ page }) => {
     });
   };
   await expect.poll(isRedrawn).toBe(true);
+});
+
+// The ruler has a small canvas of its own, repainted in the frame the window
+// resizes, so its timecodes never stretch; the waveform's waits (above).
+test("the ruler repaints in the frame the window resizes", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const sizes = await page.evaluate(async () => {
+    const scroller = document.querySelector("[data-timeline-scroller]");
+    const ruler = document.querySelector("[data-timeline-ruler]");
+    if (!scroller || !(ruler instanceof HTMLCanvasElement)) return [];
+    const nextFrame = () => new Promise(requestAnimationFrame);
+    const resized = new Promise<number[]>((resolve) => {
+      let calls = 0;
+      // Made after the app's observers, so it runs after them, before paint.
+      const observer = new ResizeObserver(() => {
+        calls += 1;
+        if (calls < 2) return;
+        observer.disconnect();
+        const onScreen = Math.round(ruler.clientWidth * devicePixelRatio);
+        resolve([ruler.width, onScreen]);
+      });
+      observer.observe(scroller);
+    });
+    // Two frames: the observer's first call comes after the first one's.
+    await nextFrame();
+    await nextFrame();
+    document.querySelector("main")?.style.setProperty("width", "1000px");
+    return resized;
+  });
+  expect(sizes).toHaveLength(2);
+  expect(sizes[0], "the ruler's pixels match its new width").toBe(sizes[1]);
 });

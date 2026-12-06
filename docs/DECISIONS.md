@@ -625,14 +625,14 @@ Snapping's and Leave gaps' state; swapping the tools for the selection's actions
 finger; the track name on the waveform, which covers it. **Why:** rows that wrapped and labels that changed length
 made the app wobble while resizing (#122), and two buttons with one result confused people (#124).
 
-## 123. Canvas for dense pixels, HTML for text and anything you touch
-**Chose:** the timeline's canvas draws only what would be too many elements and takes no input: the waveform's
-columns and the ruler's ticks. Text (the ruler's timecodes, the L and R lane labels), everything clickable or
-focusable (regions, clips, handles, the ruler's hit area) and the few things that move every frame (the playhead)
-are HTML, placed in percent of the zoomed content. While the window is resized the canvas isn't redrawn: the
-browser stretches its last picture and moves the HTML, and the canvas repaints once, 150 ms after the resize stops.
-**Considered:** everything on the canvas, which needs hand-written hit testing, focus and screen reader support and
-repaints on every change; redrawing the canvas on every frame of a resize, which took about 10 ms a frame in Firefox
-and made the window wobble (#122); one element per waveform column, thousands of nodes. **Why:** the canvas is for
-pixels the browser can't lay out cheaply; the browser already lays out, scales, hit-tests and announces HTML for
-free, and text stretched with a canvas looks broken.
+## 123. Canvas sized by its cost, HTML for anything you touch
+**Chose:** the timeline paints what's dense and takes no input on canvases, sized by their cost: the waveform's
+big canvas isn't redrawn while the window is resized (the browser stretches its last picture, and it repaints once,
+150 ms after the resize stops), while the ruler's ticks and timecodes have a 32 px canvas of their own, repainted
+on every frame of a resize, scroll or zoom from the scroller's own geometry, well under a millisecond. Everything
+clickable or focusable (regions, clips, handles, the ruler's hit area), the playhead and the L and R lane labels
+are HTML, placed in percent of the zoomed content. **Considered:** one canvas redrawn every frame, about 10 ms a
+frame in Firefox, which made the window wobble (#122); the ruler's labels as HTML text, which didn't stretch but
+drifted from the stretched ticks during a drag; everything on one canvas, which needs hand-written hit testing,
+focus and screen reader support. **Why:** a canvas is for pixels the browser can't lay out cheaply, and only a small
+one can afford a repaint every frame; the browser lays out, hit-tests and announces HTML for free.

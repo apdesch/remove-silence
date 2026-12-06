@@ -25,7 +25,7 @@ import EditControls from "./EditControls";
 import HoverPlayhead from "./HoverPlayhead";
 import LaneLabels from "./LaneLabels";
 import rulerHeight from "./painting/rulerHeight";
-import RulerLabels from "./RulerLabels";
+import RulerCanvas from "./RulerCanvas";
 import SelectionLabel from "./SelectionLabel";
 import SnappingToggle from "./SnappingToggle";
 import TimelineCanvas from "./TimelineCanvas";
@@ -185,6 +185,11 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           sourceFrames={totalFrames}
           view={zoom.view}
         />
+        <RulerCanvas
+          scrollRef={scrollRef}
+          totalFrames={sequence.totalFrames}
+          timebase={timebase}
+        />
         <LaneLabels laneCount={lanes.length} />
         <div
           ref={scrollRef}
@@ -206,12 +211,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               onEdit={onEdit}
               overlayWindow={getOverlayWindow(zoom.view)}
               tabStopKey={selection.key ?? firstInView?.key ?? null}
-            />
-            <RulerLabels
-              view={zoom.view}
-              contentWidth={zoom.contentWidth}
-              totalFrames={sequence.totalFrames}
-              timebase={timebase}
             />
             <div
               aria-hidden

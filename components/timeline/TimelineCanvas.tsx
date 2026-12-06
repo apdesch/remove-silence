@@ -12,7 +12,6 @@ import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import useTheme from "@/components/theme/useTheme";
 
 import createPainter from "./painting/createPainter";
-import paintRuler from "./painting/paintRuler";
 import paintWaveform from "./painting/paintWaveform";
 
 type TimelineCanvasProps = {
@@ -52,8 +51,6 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
       const pixelsPerFrame =
         canvas.clientWidth / Math.max(1, lastFrame - firstFrame);
       const painter = createPainter(canvas, context, ratio);
-      const { timebase, view } = props;
-      paintRuler(painter, { timebase, view, pixelsPerFrame });
       paintWaveform(painter, {
         lanes: props.lanes,
         silences: props.silences,

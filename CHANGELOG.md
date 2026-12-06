@@ -16,6 +16,8 @@ notes.
   first tool, grayed out until something is selected. On phones the zoom buttons give way to pinching.
 - Mute moved from the timeline into the volume popover; M still mutes.
 - The header is the same height at every size, with a mouse or on a touch screen.
+- The timeline's ruler stays sharp while the window is resized, and keeps the same labels through a small resize or
+  zoom.
 
 ### Removed
 

@@ -45,11 +45,11 @@ flowchart TB
     direction TB
     Toolbar["Zoom toolbar<br/>zoom out · zoom in · fit"]
     subgraph Area["Track area"]
-      Canvas["1 · TimelineCanvas<br/>ruler ticks, waveform<br/>(viewport-sized, no input)"]
+      Canvas["1 · TimelineCanvas<br/>waveform<br/>(viewport-sized, no input)"]
+      RulerCanvas["RulerCanvas<br/>ticks and timecodes, 32 px<br/>(repainted every frame)"]
       Lanes["LaneLabels<br/>L and R as text"]
       subgraph Scroll["2 · Scroll layer (overflow-x)"]
         Content["Content box: zoom × 100% wide"]
-        Labels["RulerLabels<br/>timecodes as text"]
         Regions["3 · RegionOverlay buttons<br/>select, Tab, Esc"]
         Ruler["4 · Ruler hit area<br/>click or drag to scrub"]
         Playhead["5 · TimelinePlayhead<br/>line + head marker"]
@@ -62,13 +62,16 @@ flowchart TB
   screen, draws only the frames in view.
 - **Why DOM for regions and the playhead:** regions are interactive and must be focusable and announced; the playhead
   moves every frame and a single positioned element is cheaper to move than repainting the canvas.
-- **Why text is HTML over the canvas:** the ruler's timecodes and the L and R lane labels are text elements, placed
-  in percent like the regions. While the window is resized the canvas isn't redrawn (§6): the browser stretches its
-  last picture, which a waveform hides well and text doesn't. HTML text stays sharp, reflows with no script, uses the
-  real web font, and can be selected or announced if that's ever needed.
-- **The rule (DECISIONS #123):** canvas for dense pixels that would be too many elements and that nobody touches (the
-  waveform's columns, the ticks); HTML for text, for anything you click, focus or hear announced, and for a few
-  things that move every frame (one positioned element is cheaper to move than a canvas is to repaint).
+- **Why the ruler has a canvas of its own:** while the window is resized the waveform's canvas isn't redrawn (§6):
+  the browser stretches its last picture, which a waveform hides well and timecodes don't. The ruler is a separate
+  32 px canvas that repaints on every frame of a resize, scroll or zoom, reading the view straight from the scroller;
+  its few labels and ticks cost well under a millisecond, so it stays sharp and exact. HTML labels in percent were
+  tried first: they didn't stretch, but they and the stretched ticks drifted apart during a drag.
+- **Why L and R are HTML:** they never move, so text placed once is simplest.
+- **The rule (DECISIONS #123):** paint what's dense and nobody touches on a canvas, sized by its cost: a big canvas
+  (the waveform) waits for a resize to stop, a small one (the ruler) repaints every frame. HTML for anything you
+  click, focus or hear announced, and for a few things that move every frame (one positioned element is cheaper to
+  move than a canvas is to repaint).
 - **Why a scroll layer above the canvas:** it gives native scrolling (trackpads, scrollbars, two-finger pan) for free.
   Its content box is as wide as the zoom makes the file; regions, the ruler and the playhead are positioned in it as
   percentages, so zooming changes one width instead of recalculating every element.
@@ -162,10 +165,12 @@ into one path per color and filled twice, and the canvas is
 resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
 once and the canvas paints in a layout effect), so it never lags the overlays.
 
-**Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
-(1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
-Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame and its label;
-labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
+**Ruler.** `chooseRulerStep` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
+(1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and `getRulerTicks` adds a minor step
+that divides it. `RulerCanvas` remembers the step: it moves to a sparser one once its labels crowd under 96 px, but
+to a denser one only once that one's labels would sit 192 px apart, so a small resize or zoom keeps the labels it
+shows. Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame
+and its label; labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
 
 **When it repaints:** when the view, peaks or regions change, and when the theme changes (colors come from CSS
 variables). A resize reaches it through the scroller over the canvas, which has the same box: a new width (the window
@@ -356,7 +361,7 @@ leaves the timeline as usual.
 | Zooming | The track | The canvas |
 | Dragging a slider | Workspace and regions | The canvas (new regions) |
 | Theme change | The canvas | The canvas |
-| Resizing the window | Nothing until it stops, then the track | Nothing while dragging (the browser stretches the canvas and moves the HTML), then the canvas once |
+| Resizing the window | Nothing until it stops, then the track | The ruler every frame; the waveform's canvas stretched by the browser, then repainted once |
 
 The canvas never exceeds the viewport, so a two-hour file costs the same to draw as a ten-second one.
 

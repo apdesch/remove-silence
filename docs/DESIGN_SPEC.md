@@ -82,6 +82,9 @@ Rules:
 - Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
 - Nothing shifts unless the person expects it (opening a panel or a list): a value that changes length goes after
   fixed parts, never before them, and controls keep their place whatever they show.
+- Motion only explains something appearing or disappearing: a fade of 150 ms at most (drawers and sheets keep their
+  200 ms slide). Anything dragged (the playhead, trim handles, the timeline's height, the window) follows the pointer
+  exactly and never animates. Reduced motion turns every fade and slide off.
 - A panel that scrolls does so inside its padding: the scroll area is inset from the border on every side, so
   text is never seen cut off by a visible edge.
 - Timeline regions have square corners and 1 px edges. Clips have 6 px corners, their own 1 px edge (the muted
@@ -214,7 +217,10 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 
 ### Timeline
 - Ruler on top, 32 px tall: 12 px major ticks with 11 px TC labels, 6 px minor ticks, in the label color at 60% so
-  they read against the panel, and label density that adapts to zoom.
+  they read against the panel, and label density that adapts to zoom. The labels' step (1 s, 2 s, 5 s…) changes to a
+  sparser one once labels would sit under 96 px apart, but to a denser one only once they'd sit 192 px apart, so a
+  small resize or zoom keeps the same labels. The ruler has its own canvas, repainted on every frame of a resize, so
+  its labels never stretch.
 - One track: waveform drawn on `<canvas>` with region overlays on top as DOM elements (accessible, focusable). The
   waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest
   and highest sample under it, mirrored around the center line, so a word's start and end can be seen. Zoomed in

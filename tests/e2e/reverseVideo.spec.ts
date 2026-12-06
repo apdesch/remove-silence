@@ -10,7 +10,7 @@ const openVideo = async (page: Page) => {
   await openFixture(page, { name: "reverse-420.mp4", width: 1280 });
   await expect(page.getByRole("button", { name: /^Silence 1/ })).toBeVisible();
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   await expect.poll(() => readMediaTime(page)).toBeGreaterThan(5);

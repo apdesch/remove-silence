@@ -173,12 +173,13 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
 - `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
-- `components/timeline/RulerLabels.tsx` — The ruler's timecodes as text over the canvas, so a resize can't stretch them.
+- `components/timeline/RulerCanvas.tsx` — The ruler's own small canvas, repainted every frame of a resize or zoom.
 - `components/timeline/LaneLabels.tsx` — L and R at the top of each stereo lane, as text.
 - `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
 - `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
 - `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colors.
-- `components/timeline/painting/paintRuler.ts` — The ruler's baseline and ticks at exact frames; the labels are text.
+- `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
+- `components/timeline/painting/toCanvasFont.ts` — A canvas font in device pixels, without var(), which canvas rejects.
 - `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
 - `components/timeline/painting/paintSlice.ts` — The waveform shape for one slice of one lane, one column per device pixel; paler inside silences.
 - `components/timeline/painting/rulerHeight.ts` — The ruler band's height (32 px); overlays start below it.
@@ -330,6 +331,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.
 - `lib/timeline/snapFrame.ts` — The nearest target within the tolerance, else the frame itself.
 - `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
+- `lib/timeline/chooseRulerStep.ts` — The ruler's labeled step: 96 px apart at least, and a denser one only at 192 px.
 - `lib/history/createHistory.ts` — An empty undo history around a first snapshot.
 - `lib/history/commit.ts` — Adds a snapshot as a new undo step (keeps the last 200).
 - `lib/history/replacePresent.ts` — Updates the current snapshot without adding a step.
