@@ -43,6 +43,8 @@ notes.
   format"): the header squeezed it 2 px narrower than its text.
 - On phones and tablets, dragging the timeline taller no longer pushes the video out of view: the picture keeps at
   least 120 px and the transport stays whole, as on wide screens.
+- WAV and QuickTime exports keep the source's own audio format, so a 32-bit float recording stays 32-bit float and
+  its peaks above full scale are no longer clipped at 24-bit.
 
 ## [1.1.0] - 2026-12-05
 

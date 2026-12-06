@@ -83,7 +83,9 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
   leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Resolve
-  FCPXML · Final Cut FCPXML · OpenTimelineIO · Avid EDL.
+  FCPXML · Final Cut FCPXML · OpenTimelineIO · Avid EDL. QuickTime and WAV keep a PCM source's own sample format
+  (16-, 24- or 32-bit, float included), so a float recording's peaks above full scale survive; other audio becomes
+  24-bit PCM.
 
 **Additions** (from Recut, TimeBolt and AutoCut, kept small)
 - **Skip silences** beside the transport, to hear the result before cutting.

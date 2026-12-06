@@ -57,6 +57,48 @@ const exportAs = async (
   return outputPath;
 };
 
+// The same cut of the float take, audio only.
+const exportFloat = async (format: MediaFormat) => {
+  const floatSource = {
+    ...source,
+    fileName: "take-float.wav",
+    videoCodec: null,
+    audioCodec: "pcm_f32le",
+  };
+  const encoding = chooseEncoding(format, floatSource);
+  const timing = { rate: ntsc, sampleRate: 48_000 };
+  const filter = buildCutFilter(kept, {
+    ...timing,
+    hasVideo: false,
+    mode: ripple,
+    fades: false,
+  });
+  const outputPath = pathTo(`cut-float-${format}.${encoding.extension}`);
+  const result = await runTool("ffmpeg", buildExportArgs({
+    ...timing,
+    sourcePath: pathTo("take-float.wav"),
+    outputPath,
+    encoding,
+    filterArgs: ["-filter_complex", filter],
+    startTimecode: null,
+  }), { timeoutMs: 60_000 });
+  if (!result.ok) throw new Error(result.stderr);
+  return outputPath;
+};
+
+// The loudest float sample in a file, decoded as floats.
+const floatPeak = async (path: string) => {
+  const rawPath = `${path}.f32`;
+  const result = await runTool("ffmpeg", [
+    ...["-v", "error", "-i", path, "-map", "0:a", "-ac", "1"],
+    ...["-f", "f32le", "-y", rawPath],
+  ], { timeoutMs: 60_000 });
+  if (!result.ok) throw new Error(result.stderr);
+  const raw = await readFile(rawPath);
+  const samples = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
+  return samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+};
+
 const probe = async (path: string, entries: string) => {
   const result = await runTool("ffprobe", [
     ...["-v", "error", "-count_packets", "-show_entries", entries],
@@ -111,6 +153,14 @@ beforeAll(async () => {
     ...["-frames:v", "200", "-shortest", "-c:v", "prores_ks"],
     ...["-c:a", "pcm_s16le", "-timecode", "01:00:00;00"],
     pathTo("take.mov"),
+  ], { timeoutMs: 60_000 });
+  // A float recorder's take: peaks at twice full scale, which only float
+  // can hold (sine plays at 1/8 of full scale, so ×16).
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi"],
+    ...["-i", "sine=frequency=440:sample_rate=48000:duration=7"],
+    ...["-af", "aformat=sample_fmts=flt,volume=16"],
+    ...["-c:a", "pcm_f32le", pathTo("take-float.wav")],
   ], { timeoutMs: 60_000 });
 }, 60_000);
 
@@ -220,5 +270,21 @@ describe("buildExportArgs", () => {
     expect(await peakIn(path, 65_666, 158_559)).toBe(0);
     expect(await peakIn(path, 158_559, 160_160)).toBeGreaterThan(0);
     expect(await peakIn(path, 262_663, 300_000)).toBe(0);
+  }, 60_000);
+
+  // 24-bit integer would clip the take at full scale (#140).
+  it("keeps a float take's format and peaks above full scale", async () => {
+    const formats: readonly MediaFormat[] = ["wav", "mov"];
+    const results = await Promise.all(formats.map(async (format) => {
+      const path = await exportFloat(format);
+      const [audio] = await probe(path, "stream=codec_name");
+      const samples = await decodedSamples(path);
+      return [audio.codec_name, samples, await floatPeak(path)];
+    }));
+    results.forEach(([codec, samples, peak]) => {
+      expect(codec).toBe("pcm_f32le");
+      expect(samples).toBe(keptSamples);
+      expect(peak).toBeGreaterThan(1.9);
+    });
   }, 60_000);
 });
