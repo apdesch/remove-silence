@@ -80,6 +80,9 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
   1 frame. Audio-only files count their own timebase, hundredths, as frames, so their fades are 2 hundredths. A clip
   under 3 frames keeps hard cuts, since its blends would leave none of its own audio. Video stays a hard cut; the
   preview keeps its hard skip (#137) and editor exports their hard cuts (#135).
+- **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
+  analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
+  scale. It shows the file's own level; the volume slider doesn't change it. Phones open it as a drawer over the video.
 - Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
   leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Resolve
