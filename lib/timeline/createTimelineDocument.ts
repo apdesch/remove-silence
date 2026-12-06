@@ -1,12 +1,10 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
-type RegionState = "remove" | "keep";
-
+// Every region is a silence to remove; deleting its marker leaves it in.
 type Region = Readonly<{
   id: string;
   start: number;
   end: number;
-  state: RegionState;
 }>;
 
 type TimelineDocument = Readonly<{

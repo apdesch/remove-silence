@@ -1,8 +1,8 @@
 "use client";
 
-import * as Tooltip from "@radix-ui/react-tooltip";
-
 import type { ComponentProps, FC } from "react";
+
+import ButtonTooltip from "./ButtonTooltip";
 
 type IconButtonSize = "default" | "small";
 type IconButtonProps = ComponentProps<"button"> & {
@@ -15,7 +15,6 @@ const sizeClassNames = {
   default: "size-8 pointer-coarse:size-11",
   small: "size-7 rounded-[5px] pointer-coarse:size-10",
 };
-const tooltipClassName = "z-50 rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-md";
 
 const IconButton: FC<IconButtonProps> = ({
   label,
@@ -24,23 +23,16 @@ const IconButton: FC<IconButtonProps> = ({
   className = "",
   ...props
 }) => (
-  <Tooltip.Root>
-    <Tooltip.Trigger asChild>
-      <button
+  <ButtonTooltip label={label}>
+    <button
         type="button"
         aria-label={label}
         className={`${buttonClassName} ${sizeClassNames[size]} ${className}`}
         {...props}
       >
         {children}
-      </button>
-    </Tooltip.Trigger>
-    <Tooltip.Portal>
-      <Tooltip.Content sideOffset={6} className={tooltipClassName}>
-        {label}
-      </Tooltip.Content>
-    </Tooltip.Portal>
-  </Tooltip.Root>
+    </button>
+  </ButtonTooltip>
 );
 
 export default IconButton;

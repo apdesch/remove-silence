@@ -9,15 +9,7 @@ type TrimAction = Readonly<{
   edge: RegionEdge;
   frame: number;
 }>;
-type RegionAction =
-  | Readonly<{ type: "toggleKeep"; id: string }>
-  | Readonly<{ type: "deleteRegion"; id: string }>
-  | TrimAction;
-
-const toggleRegionState = (region: Region): Region => ({
-  ...region,
-  state: region.state === "remove" ? "keep" : "remove",
-});
+type RegionAction = Readonly<{ type: "deleteRegion"; id: string }> | TrimAction;
 
 const mapRegions = (
   document: TimelineDocument,
@@ -32,13 +24,7 @@ const applyRegionAction = (
   action: RegionAction,
   totalFrames: number,
 ) => {
-  const { id } = action;
-  if (action.type === "toggleKeep") {
-    return regions.map((region) => {
-      return region.id === id ? toggleRegionState(region) : region;
-    });
-  }
-  const isOther = (region: Region) => region.id !== id;
+  const isOther = (region: Region) => region.id !== action.id;
   if (action.type === "deleteRegion") return regions.filter(isOther);
   return trimRegion(regions, action, totalFrames);
 };

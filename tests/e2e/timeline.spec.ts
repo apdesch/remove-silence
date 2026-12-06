@@ -31,7 +31,7 @@ test("a press outside clears the selection, scrubbing keeps it", async ({
   await openFixture(page, { width: 1280 });
   const first = timeline(page).getByRole("button", { name: /^Silence 1/ });
   await first.click();
-  const area = await timeline(page).locator("canvas").boundingBox();
+  const area = await timeline(page).locator("canvas").first().boundingBox();
   if (!area) throw new Error("timeline is not visible");
   await page.mouse.click(area.x + area.width * 0.8, area.y + 10);
   await expect(first).toHaveAttribute("aria-pressed", "true");
@@ -62,7 +62,7 @@ test("the playhead at the last frame adds no scrollbar", async ({ page }) => {
 
 test("clicking the ruler moves the playhead", async ({ page }) => {
   await openFixture(page, { width: 1280 });
-  const area = await timeline(page).locator("canvas").boundingBox();
+  const area = await timeline(page).locator("canvas").first().boundingBox();
   if (!area) throw new Error("timeline is not visible");
   await page.mouse.click(area.x + area.width / 2, area.y + 10);
   await expect(page.getByLabel("Current timecode")).toHaveText(/^0:00:05\./);
@@ -121,7 +121,7 @@ test("zoomed in, Tab walks clips and silences drawn or not", async ({
 for (const width of [375, 768, 1280]) {
   test(`selecting doesn't move the track at ${width}px`, async ({ page }) => {
     await openFixture(page, { width, height: 800, silenceCount: 3 });
-    const canvas = timeline(page).locator("canvas");
+    const canvas = timeline(page).locator("canvas").first();
     const top = async () => (await canvas.boundingBox())?.y ?? -1;
     const before = await top();
     await timeline(page).getByRole("button", { name: /^Silence 1/ }).click();
@@ -135,18 +135,26 @@ for (const width of [375, 768, 1280]) {
   });
 }
 
+// Lane labels are text, never stretched; the ruler's own canvas draws its
+// timecodes at full size: a font the canvas rejected would fall back to
+// "10px sans-serif".
 test.describe("on a Retina screen", () => {
   test.use({ deviceScaleFactor: 2 });
 
   test("ruler labels are drawn at full size", async ({ page }) => {
-    await openFixture(page, { width: 1280, silenceCount: 3 });
+    await openFixture(page, {
+      name: "tone-silence-stereo.wav",
+      width: 1280,
+      silenceCount: 3,
+    });
     const timeline = page.getByRole("region", { name: "Timeline" });
-    const font = await timeline.locator("canvas").evaluate((canvas) => {
+    await expect(timeline.getByText("R", { exact: true })).toBeVisible();
+    const ruler = timeline.locator("[data-timeline-ruler]");
+    const font = await ruler.evaluate((canvas) => {
       if (!(canvas instanceof HTMLCanvasElement)) return "";
       return canvas.getContext("2d")?.font ?? "";
     });
-    // 11 CSS pixels × 2, in the theme's mono font: a font the canvas
-    // rejected would fall back to "10px sans-serif".
+    // 11 CSS pixels × 2, in the theme's mono font.
     expect(font).toMatch(/^22px .*mono/i);
   });
 });

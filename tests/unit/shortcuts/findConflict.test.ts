@@ -14,7 +14,7 @@ describe("findConflict", () => {
   });
 
   it("ignores the action being edited and unused combos", () => {
-    expect(findConflict(defaults, "T", "toggleKeep")).toBeNull();
-    expect(findConflict(defaults, "Q", "toggleKeep")).toBeNull();
+    expect(findConflict(defaults, "B", "splitAtPlayhead")).toBeNull();
+    expect(findConflict(defaults, "Q", "splitAtPlayhead")).toBeNull();
   });
 });

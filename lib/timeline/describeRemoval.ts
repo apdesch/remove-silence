@@ -35,7 +35,7 @@ const describeRemoval = (
 ) => {
   const isUnknown = !regions || totalFrames <= 0 || framesPerSecond <= 0;
   if (isUnknown) return emptyValue;
-  const cutCount = regions.filter((region) => region.state === "remove").length;
+  const cutCount = regions.length;
   if (cutCount === 0) return "Removes nothing";
   const removed = countRemovedFrames(regions, totalFrames);
   if (removed >= totalFrames) return removesEverything;

@@ -14,7 +14,7 @@ const getRippleState = (
   totalFrames: number,
   isCut: boolean,
 ): RippleState => {
-  const hasRemovals = regions.some((region) => region.state === "remove");
+  const hasRemovals = regions.length > 0;
   const leavesNothing = computeKeptRanges(regions, totalFrames).length === 0;
   if (hasRemovals && leavesNothing) return nothingLeft;
   return { canRipple: !isCut && hasRemovals, label: "Ripple delete" };

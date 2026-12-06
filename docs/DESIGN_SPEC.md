@@ -19,7 +19,7 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 - Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure gray, no blue tint) in dark mode.
 - All colors are CSS variables (base tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
   `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
-  `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--kept-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
+  `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
 - Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
   the waveform is saturated or dark where someone speaks and pale inside a silence, and the silence region has a tinted fill plus solid edges.
   A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
@@ -82,6 +82,9 @@ Rules:
 - Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
 - Nothing shifts unless the person expects it (opening a panel or a list): a value that changes length goes after
   fixed parts, never before them, and controls keep their place whatever they show.
+- Motion only explains something appearing or disappearing: a fade of 150 ms at most (drawers and sheets keep their
+  200 ms slide). Anything dragged (the playhead, trim handles, the timeline's height, the window) follows the pointer
+  exactly and never animates. Reduced motion turns every fade and slide off.
 - A panel that scrolls does so inside its padding: the scroll area is inset from the border on every side, so
   text is never seen cut off by a visible edge.
 - Timeline regions have square corners and 1 px edges. Clips have 6 px corners, their own 1 px edge (the muted
@@ -92,9 +95,12 @@ Rules:
 ## 6. Icons
 
 - **lucide-react**, 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
-- Icon-only buttons always have `aria-label` and a tooltip on desktop.
-- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2,
-  Check (keep), Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
+- Icon-only buttons, and text buttons too terse to explain themselves (Speed's `1×`), always have `aria-label` and a
+  tooltip on desktop (`ButtonTooltip`, also for menu triggers). It opens on hover or on Tab, never when a menu or
+  popover hands focus back as it closes.
+- Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), SkipForward
+  (skip silences), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence
+  stepper), Undo2/Redo2, Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
 
 ## 7. Responsive behavior (mandatory)
 
@@ -113,15 +119,19 @@ Rules:
   in over the viewer from the right (200 ms, none with reduced motion), closed by default: 320 px wide on tablets and
   covering the whole viewer on phones, never half of it; the viewer keeps its size and the timeline stays visible
   and unchanged, so slider changes show on it live. No tabs and no layout that rearranges as the window narrows.
+- **Resizing never wobbles:** dragging the window's edge moves nothing but what has to. Toolbars never wrap as the
+  width changes (each is one row from tablet up; phones have their own layout), text that changes length keeps a fixed
+  width, and canvases redraw in the same frame as the layout, so nothing jitters.
 - No horizontal page scroll at 320 px. Only the timeline scrolls horizontally inside its own box.
 - **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
-- Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or `ctrl+wheel` to zoom. On phones with touch, Zoom to fit is hidden so
-  the toolbar stays one row (Zoom out reaches the same view); Zoom out and Zoom in stay, as the one-finger way to
-  zoom.
-  Two-finger pan scrolls.
+- Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or
+  `ctrl+wheel` to zoom. On phones the zoom buttons are hidden so the toolbar stays one row; pinch zooms. Two-finger pan
+  scrolls.
 - Mobile shows the same features. Export opens as a bottom sheet instead of a dropdown: `Export video` and `Export
   audio` with their hints, then `Export to editor ›`, which opens the editors (and an audio file's frame rate) in
   place, since the whole menu is too long for one screen. Choosing a format closes the sheet and starts it.
+- The header is 60 px tall at every size, its 1 px bottom edge included: touch screens keep 8 px around their 44 px
+  buttons, and with a mouse the 32 px buttons sit centered in the same height, so it never changes with the device.
 - On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
   overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
   screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc
@@ -156,8 +166,8 @@ Save and recall the four slider settings, at the top of the Detection panel:
 
 ### Control sizes and spacing
 One scale for every toolbar, so controls line up and nothing touches:
-- **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. A text toggle (`Skip silences`) is the
-  same height as an icon button, with 12 px side padding.
+- **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. Toggles are icon buttons, their name in
+  the tooltip.
 - **Text:** control labels are 14 px (`text-sm`), toggle labels `font-medium`; counts use tabular numbers.
 - **Spacing:** 8 px between every control in a toolbar (transport, timeline toolbar, header), the same as the
   Detection panel's controls; a 1 px divider between groups keeps 8 px on each side. The header's icons close up
@@ -173,30 +183,36 @@ One scale for every toolbar, so controls line up and nothing touches:
 
 ### Transport and silence stepper
 - Transport, in groups split by dividers: Play/Pause · **Loop** (a toggle, off by default and remembered: at the end,
-  playback starts again from the top instead of stopping) | a visible **Skip silences** toggle (off by default,
-  remembered; when on, playback jumps over regions marked remove and kept ones still play) · the silence stepper |
+  playback starts again from the top instead of stopping) | a **Skip silences** icon toggle (SkipForward; off by
+  default, remembered; when on, playback jumps over the silences) · the silence stepper |
   **Speed** · **Volume**, then the timecode on the right. No frame-step buttons: on a phone ‹ › read as "next
   silence", and ←/→ step frames. Go to start and end are Home and End on the keyboard, not buttons.
 - **Speed:** a bordered text button showing the speed (`1×`), filled while its menu is open. The menu, headed
   `Playback speed`, offers 0.5×, 0.75×, 1× (`Normal`), 1.25×, 1.5×, 1.75× and 2×. Forward playback keeps its pitch.
   Remembered per browser. J and L start from the chosen speed and step up the shuttle ladder from there.
-- **Volume** (playback only; exports never change): a 96 px slider after Speed on screens with a mouse, remembered per
-  browser. On touch screens a speaker button opens the slider in a popover; it never mutes. Hidden on phones, which
-  have volume buttons and no room in the row, and on iPhone and iPad Safari, which ignore a media element's volume.
+- **Volume** (playback only; exports never change): a speaker button after Speed opens a popover with a vertical
+  slider, the level under it (`80%`) and the mute toggle at the bottom; remembered per browser. The button crosses out
+  while muted or at 0. Phones, which have volume buttons and no room in the row, get only the mute (below); so do
+  iPhone and iPad Safari, which ignore a media element's volume.
   Applies to the video element and the tape (scrub and reverse).
-- **Mute** is one place only: a speaker icon toggle on the track header, after the channel badge (`Mute track`, also
-  the M key). Muted, it crosses out and fills with the primary color like every pressed toggle; with the volume
-  slider at 0 it does the same, and a press brings back the level the drag to 0 started from (25% if it was at 25%),
-  remembered with the volume, instead of muting; the touch-screen volume speaker crosses out at 0 too; the name
-  stays the same and its pressed state says it's on, as screen readers expect of a toggle. Not remembered, so a
-  reload never starts silent without a reason on screen.
-- Below `lg` the stepper shows `‹ 1/2 ›` so the row and the timecode fit on a tablet. On phones the transport takes
-  two rows: Play · Loop · Speed · timecode, then Skip silences · stepper.
-- Silence stepper: a separate pill after a divider, `‹ Silence 2 of 3 ›`, kept apart from playback the way NLEs keep
+- **Mute** is one toggle (`Mute`, also the M key): at the bottom of the volume popover; in the speaker button's place
+  where volume can't be set (iPhone and iPad Safari); and on a phone at the right end of the second row, alone there
+  after a cut. Muted, it crosses out and fills with the primary color like every
+  pressed toggle; with the volume slider at 0 it does the same, and a press brings back the level the drag to 0 started
+  from (25% if it was at 25%), remembered with the volume, instead of muting; the name stays the same and its pressed
+  state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts silent without a
+  reason on screen.
+- The transport is one row from tablet up and never wraps. Phones always have two rows: Play · Loop · Speed ·
+  timecode, then Skip silences · stepper · Mute (Mute alone after a cut).
+- The timecode shows the file's length after it (`/ 00:01:29:20`, smaller and muted) only when the whole row fits with
+  it; a narrower row (a phone, a small tablet, a touch screen beside the Detection sidebar) shows the playing timecode
+  alone. It's never split onto a second line.
+- Silence stepper: a separate pill after a divider, `‹ 2/3 ›` at every width, sized for its largest count so stepping
+  never changes its width, kept apart from playback the way NLEs keep
   marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
   The number is the silence under the playhead, otherwise the next one ahead.
 - It appears once detection has found silences and is hidden before that, never shown disabled. Each arrow disables
-  only past the first or last silence. Below `lg` it shortens to `‹ 2/3 ›`.
+  only past the first or last silence.
 
 ### Timecode
 Timecode never drifts: lengths and positions come from exact counts (decoded samples for audio, the video track's
@@ -207,7 +223,10 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 
 ### Timeline
 - Ruler on top, 32 px tall: 12 px major ticks with 11 px TC labels, 6 px minor ticks, in the label color at 60% so
-  they read against the panel, and label density that adapts to zoom.
+  they read against the panel, and label density that adapts to zoom. The labels' step (1 s, 2 s, 5 s…) changes to a
+  sparser one once labels would sit under 96 px apart, but to a denser one only once they'd sit 192 px apart, so a
+  small resize or zoom keeps the same labels. The ruler has its own canvas, repainted on every frame of a resize, so
+  its labels never stretch.
 - One track: waveform drawn on `<canvas>` with region overlays on top as DOM elements (accessible, focusable). The
   waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest
   and highest sample under it, mirrored around the center line, so a word's start and end can be seen. Zoomed in
@@ -218,9 +237,14 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
   when dragging backward, as in DaVinci Resolve; audio plays only while you drag, never on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
-  or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout: below `lg` (and
-  on touch screens) the toolbar's first row shows the track label, or the selection bar in its place, at one fixed
-  height, with the controls on the row below; from `lg` with a mouse it all fits on one row.
+  or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout.
+- **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel
+  badge; phones show the badge alone. While something is selected, a divider follows, then its name and range
+  (`Silence 5 00:00:19:22 – 00:00:23:13`; the name alone on touch screens, neither on phones). On the right, the
+  tools, from what acts on one spot to the whole timeline, then the view: Delete · Split clip · Ripple delete · Leave
+  gaps · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is always there, disabled until something is selected,
+  and its name says what it removes (`Delete marker`, `Delete clip`). No track name (there's only ever one track) and
+  no mute, which is in the volume popover.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
   timeline under it; **Fixed playhead** keeps it centered from the start; **Off** never scrolls. Scrolling by hand
   during playback pauses following until the next play.
@@ -229,12 +253,12 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - **Snapping** (on by default; a magnet toggle beside zoom, filled with the primary color while on, like every
   pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
   ignores snapping for that drag.
-- Region states: `remove` (tint + solid edges), `keep` (dashed outline), `selected` (ring + handles), `hover` (slightly stronger tint).
+- Region states: `remove` (tint + solid edges), `selected` (ring + handles), `hover` (slightly stronger tint).
 - Trimming never overlaps: an edge stops at the neighboring region's (or clip's) edge and at the file's ends.
 - Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
-  noise burst detection missed. It joins the silences marked remove on either side into one region.
-- Channels: a `Mono` / `Stereo` badge on the track; stereo draws two lanes (L above R), 3+ channels one mixed lane
-  badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
+  noise burst detection missed. It joins the silences on either side into one region.
+- Channels: a `Mono` / `Stereo` badge after the `Timeline` heading; stereo draws two lanes (L above R), 3+ channels
+  one mixed lane badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
 - **Resize:** drag the gap above the timeline (a short grip shows in it, `row-resize` cursor) to make the timeline
   taller or shorter; the viewer takes the rest. The timeline never goes below its minimum (the lanes' 64 px), and
@@ -315,16 +339,15 @@ automatically, with no prompt.
 - **Nothing left, nothing to export.** When every part of the file is marked as silence (the Detection panel says
   `Removes everything: nothing would be left`), the Export button is disabled, both parts of the split button
   included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`. The same happens before a
-  cut when no silence is marked remove (none found, or every one kept), since the export would be the file
+  cut when there's no silence to remove (none found, or every marker deleted), since the export would be the file
   unchanged; hovering it says `No silence to remove`.
 - Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
   editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
   kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
   otherwise it starts at zero. Video files keep their own rate, with no choice.
 - **Every export removes the silences.** Playback already skips them, so an export made without pressing Cut
-  applies the regions marked remove anyway: cut out, or muted in place with Leave gaps on. After a Cut, the export
-  is exactly the cut sequence, trims and deleted clips included. Only a file with nothing marked remove exports
-  whole.
+  applies the silences anyway: cut out, or muted in place with Leave gaps on. After a Cut, the export
+  is exactly the cut sequence, trims and deleted clips included. Only a file with no silences left exports whole.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy
@@ -357,7 +380,6 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | S | Toggle "Skip silences" |
 | Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in; a shortcut bound to Tab wins) |
 | | Esc | Clear selection (built in, not reassignable) |
-| | T | Toggle selected region: remove ↔ keep |
 | | Delete / Backspace | Delete the selected region's marker (that audio stays) |
 | | [ / ] | Nudge selected region's start edge −1 / +1 frame |
 | | Shift+[ / Shift+] | Nudge selected region's end edge −1 / +1 frame |

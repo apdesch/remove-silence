@@ -2,7 +2,7 @@
 
 import {   useRef } from "react";
 
-import type { FC, ReactNode, RefObject } from "react";
+import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
@@ -19,15 +19,20 @@ import listTrackItems from "@/lib/timeline/listTrackItems";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
+import DeleteButton from "./DeleteButton";
+import describeSelection from "./describeSelection";
 import EditControls from "./EditControls";
 import HoverPlayhead from "./HoverPlayhead";
+import LaneLabels from "./LaneLabels";
 import rulerHeight from "./painting/rulerHeight";
+import RulerCanvas from "./RulerCanvas";
+import SelectionLabel from "./SelectionLabel";
 import SnappingToggle from "./SnappingToggle";
 import TimelineCanvas from "./TimelineCanvas";
+import TimelineHeading from "./TimelineHeading";
 import TimelinePlayhead from "./TimelinePlayhead";
 import TimelineToolbar from "./TimelineToolbar";
 import TrackOverlays from "./TrackOverlays";
-import TrackSelectionBar from "./TrackSelectionBar";
 import useCutEditing from "./useCutEditing";
 import useRegionTrimDraft from "./useRegionTrimDraft";
 import useRulerScrub from "./useRulerScrub";
@@ -52,7 +57,7 @@ type TimelineTrackProps = {
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
-  trackLabel: ReactNode;
+  channels: number;
   onSeek: (seconds: number) => void;
   onEdit: (action: TimelineAction) => void;
 };
@@ -78,7 +83,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   totalFrames,
   mediaRef,
   isPlaying,
-  trackLabel,
+  channels,
   onSeek,
   onEdit,
 }) => {
@@ -112,10 +117,15 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     selection,
     cutEditing,
     onEdit,
-    toggleKeep: actions.toggleKeep,
     deleteSelected: actions.deleteSelected,
     split,
     zoom,
+  });
+  const summary = describeSelection({
+    selection,
+    regions: shownRegions,
+    sequence,
+    timebase,
   });
   const clips = findClips(shownRegions, totalFrames, splits);
   const items = listTrackItems(sequence, shownRegions, clips);
@@ -140,20 +150,11 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
       onKeyDown={(event) => handleTab(event) || actions.handleKeyDown(event)}
     >
       <TimelineToolbar
-        trackLabel={trackLabel}
-        hasSelection={selection.key !== null}
-        selection={
-          <TrackSelectionBar
-            selection={selection}
-            regions={shownRegions}
-            sequence={sequence}
-            timebase={timebase}
-            onToggleKeep={actions.toggleKeep}
-            onDelete={actions.deleteSelected}
-          />
-        }
-        controls={
+        heading={<TimelineHeading channels={channels} />}
+        selection={summary && <SelectionLabel {...summary} />}
+        tools={
           <>
+            <DeleteButton summary={summary} onDelete={actions.deleteSelected} />
             <EditControls
               onSplit={split}
               ripple={getRippleState(regions, totalFrames, sequence.isCut)}
@@ -184,6 +185,12 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           sourceFrames={totalFrames}
           view={zoom.view}
         />
+        <RulerCanvas
+          scrollRef={scrollRef}
+          totalFrames={sequence.totalFrames}
+          timebase={timebase}
+        />
+        <LaneLabels laneCount={lanes.length} />
         <div
           ref={scrollRef}
           data-timeline-scroller

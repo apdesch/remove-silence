@@ -7,13 +7,13 @@ const keymap = resolveKeymap({}, "other");
 
 describe("checkRecordedCombo", () => {
   it("lets a free combo through", () => {
-    expect(checkRecordedCombo(keymap, "toggleKeep", "E")).toEqual({
+    expect(checkRecordedCombo(keymap, "splitAtPlayhead", "E")).toEqual({
       kind: "free",
     });
   });
 
   it("names the action already holding a combo", () => {
-    expect(checkRecordedCombo(keymap, "toggleKeep", "S")).toEqual({
+    expect(checkRecordedCombo(keymap, "splitAtPlayhead", "S")).toEqual({
       kind: "taken",
       holder: "toggleSkipPreview",
     });

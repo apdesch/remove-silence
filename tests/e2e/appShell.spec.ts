@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 
 import openFixture from "./openFixture";
 
-const sections = ["Video", "Detection", "Timeline"];
+const sections = ["Viewer", "Detection", "Timeline"];
 const desktop = { width: 1280, height: 800 };
 const phone = { width: 375, height: 800 };
 
@@ -55,7 +55,7 @@ test("puts detection beside the video on wide screens", async ({ page }) => {
   // Measure once the stage has settled: the waveform is drawn.
   const stage = page.getByRole("slider", { name: "Playhead position" });
   await expect(stage).toBeVisible();
-  const video = await boxOf(page, "Video");
+  const video = await boxOf(page, "Viewer");
   const detection = await boxOf(page, "Detection");
   const timeline = await boxOf(page, "Timeline");
   expect(detection.x).toBeGreaterThan(video.x + video.width - 1);
@@ -70,7 +70,7 @@ test("a phone stacks video and timeline, Detection closed", async ({
   const stage = page.getByRole("slider", { name: "Playhead position" });
   await expect(stage).toBeVisible();
   await expect(region(page, "Detection")).toBeHidden();
-  const video = await boxOf(page, "Video");
+  const video = await boxOf(page, "Viewer");
   const timeline = await boxOf(page, "Timeline");
   expect(timeline.y).toBeGreaterThan(video.y + video.height - 1);
 });

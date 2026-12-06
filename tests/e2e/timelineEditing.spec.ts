@@ -55,12 +55,15 @@ test("a dragged edge stops at the next silence", async ({ page }) => {
   await expect.poll(endOf).toBe(secondStart);
 });
 
-test("keep, delete marker, undo and redo", async ({ page }) => {
+test("delete marker, undo and redo", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
+  const deleteButton = page.getByRole("button", {
+    name: "Delete",
+    exact: true,
+  });
+  await expect(deleteButton).toBeDisabled();
   await silences(page).first().click();
-  await page.getByRole("button", { name: "Keep" }).click();
-  await expect(silences(page).first()).toHaveAccessibleName(/will be kept$/);
-  await expect(page.getByText("3 silences found · 1 kept")).toBeVisible();
+  await expect(page.getByText("Silence 1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Delete marker" }).click();
   await expect(silences(page)).toHaveCount(2);
   await header(page).getByRole("button", { name: "Undo" }).click();

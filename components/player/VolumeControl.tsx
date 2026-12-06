@@ -1,23 +1,23 @@
 import * as Popover from "@radix-ui/react-popover";
 import { Volume2, VolumeX } from "lucide-react";
-import { useRef } from "react";
+import { useContext, useRef } from "react";
 
 import type { FC } from "react";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
 
+import MuteContext from "./MuteContext";
+import MuteToggle from "./MuteToggle";
 import useCanSetVolume from "./useCanSetVolume";
 
-type VolumeSliderProps = { className: string };
-
-const sliderClassName = "h-8 w-24 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none accent-primary";
-const popoverSliderClassName = "h-11 w-48 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none accent-primary";
-const popoverClassName = "z-50 rounded-lg border border-border bg-card px-4 py-3 shadow-md";
+const popoverClassName = "z-50 flex flex-col items-center gap-2 rounded-lg border border-border bg-card px-1.5 pt-3 pb-1.5 shadow-md";
+const sliderClassName = "h-32 w-8 cursor-pointer rounded-full accent-primary [direction:rtl] [writing-mode:vertical-lr] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-40 pointer-coarse:w-11";
+const levelClassName = "w-10 text-center text-xs text-muted-foreground tabular-nums";
 
 // A drag (or keys, from focus) that ends at 0 remembers where it started,
 // so unmuting goes back to 25% rather than full.
-const VolumeSlider: FC<VolumeSliderProps> = ({ className }) => {
+const VolumeSlider: FC = () => {
   const { settings, saveSettings } = usePlaybackSettings();
   const startVolume = useRef(settings.volume);
   const markStart = () => {
@@ -34,40 +34,52 @@ const VolumeSlider: FC<VolumeSliderProps> = ({ className }) => {
     <input
       type="range"
       aria-label="Volume"
+      aria-orientation="vertical"
       min={0}
       max={100}
       value={Math.round(settings.volume * 100)}
       onFocus={markStart}
       onPointerDown={markStart}
       onChange={(event) => changeTo(Number(event.target.value) / 100)}
-      className={className}
+      className={sliderClassName}
     />
   );
 };
 
-// With a mouse, the slider sits in the transport; on touch screens a
-// speaker button opens it, to keep the row short. Phones have their own
-// volume buttons and no room, so they show neither. It never mutes: the
-// track header's speaker does.
+// A speaker button opens the slider and the mute, so the transport stays
+// one row. iPhone and iPad Safari ignore a media element's volume, so there
+// it's just the mute. Phones get their mute on the second row (Transport).
 const VolumeControl: FC = () => {
   const canSetVolume = useCanSetVolume();
+  const mute = useContext(MuteContext);
   const { volume } = usePlaybackSettings().settings;
-  if (!canSetVolume) return null;
+  if (!canSetVolume) {
+    return (
+      <span className="contents max-sm:hidden">
+        <MuteToggle />
+      </span>
+    );
+  }
+  const isSilent = volume === 0 || mute?.isMuted === true;
   return (
     <span className="contents max-sm:hidden">
-      <VolumeSlider className={`${sliderClassName} pointer-coarse:hidden`} />
       <Popover.Root>
-        <span className="contents pointer-fine:hidden">
-          <Popover.Trigger asChild>
-            <IconButton label="Volume">
-              {volume === 0 && <VolumeX className="size-4" />}
-              {volume > 0 && <Volume2 className="size-4" />}
-            </IconButton>
-          </Popover.Trigger>
-        </span>
+        <Popover.Trigger asChild>
+          <IconButton label="Volume">
+            {isSilent && <VolumeX className="size-4" />}
+            {!isSilent && <Volume2 className="size-4" />}
+          </IconButton>
+        </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content sideOffset={4} className={popoverClassName}>
-            <VolumeSlider className={popoverSliderClassName} />
+          <Popover.Content
+            side="top"
+            sideOffset={4}
+            className={popoverClassName}
+          >
+            <VolumeSlider />
+            <span className={levelClassName}>{Math.round(volume * 100)}%</span>
+            {mute && <span aria-hidden className="h-px w-7 bg-border" />}
+            {mute && <MuteToggle />}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

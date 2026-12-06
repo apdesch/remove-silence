@@ -112,7 +112,7 @@ flowchart TD
   Analyze --> Marked[Silences marked on the timeline]
   Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
   Adjust -- "updates live" --> Marked
-  Marked --> Review[Review regions:<br/>keep, delete marker, trim edges]
+  Marked --> Review[Review regions:<br/>delete marker, trim edges]
   Review --> Preview[Skip silences preview]
   Preview --> Review
   Review --> Cut[Ripple delete]
@@ -348,7 +348,7 @@ and selection are view state and never enter history.
 
 ```mermaid
 flowchart TD
-  Action([User edits: toggle keep, delete marker,<br/>trim, ripple delete, slider change]) --> Gesture{Still dragging?}
+  Action([User edits: delete marker, trim,<br/>ripple delete, slider change]) --> Gesture{Still dragging?}
   Gesture -- Yes --> Draft[Render a live draft.<br/>Nothing is recorded.]
   Draft --> Gesture
   Gesture -- "No: pointer up, Enter or blur" --> Reduce["timelineReducer(present, action)"]
@@ -390,24 +390,19 @@ flowchart LR
 
 ## Region lifecycle
 
-Every region starts marked for removal. Ripple delete records the parts to keep but leaves the regions untouched,
-which is what lets one undo bring the marked timeline back.
+Every region is a silence to remove. Ripple delete records the parts to keep but leaves the regions untouched, which is
+what lets one undo bring the marked timeline back.
 
 ```mermaid
 stateDiagram-v2
   [*] --> Remove: detected
-  Remove --> Keep: toggle (T)
-  Keep --> Remove: toggle (T)
   Remove --> Remove: trim edge (merges into neighbors it touches)
-  Keep --> Keep: trim edge
   Remove --> [*]: delete marker (audio stays)
-  Keep --> [*]: delete marker
   Remove --> Cut: ripple delete
-  Keep --> Cut: ripple delete (kept audio stays in)
   Cut --> Remove: undo
   note right of Cut
     Region edits are ignored while cut.
-    Refused if nothing is marked or if it
+    Refused with no regions or if it
     would remove the whole file.
   end note
 ```
@@ -622,7 +617,7 @@ $$
 \mathit{Kept} = [0, F) \setminus \bigcup_{r \,\in\, \text{remove}} [r_{\text{start}}, r_{\text{end}})
 $$
 
-The parts to keep are the whole file minus every region still marked "remove", walked in order: keep each gap before a
+The parts to keep are the whole file minus every region, walked in order: keep each gap before a
 region, then whatever is left after the last one. New length $= \sum (\mathit{end} - \mathit{start})$ over kept ranges.
 
 > 1000 frames, remove 0–50, 400–450, 600–700, 950–1000 → keep 50–400, 450–600, 700–950 (650 frames).

@@ -67,8 +67,8 @@ test("Export is disabled when nothing would be left or removed", async ({
   await page.keyboard.press("Control+e");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.getByRole("button", { name: /^Silence 1/ }).click();
-  await page.getByRole("button", { name: "Keep" }).click();
-  // Kept, the silence is no longer removed: the export would change nothing.
+  await page.getByRole("button", { name: "Delete marker" }).click();
+  // With its marker gone, nothing is removed: the export would change nothing.
   await expect(page.getByTitle("No silence to remove")).toBeVisible();
   await expect(exportButton).toBeDisabled();
 });

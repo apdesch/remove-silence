@@ -14,7 +14,6 @@ type DetectionPanelProps = {
   onChange: (values: DetectionValues) => void;
   silences: readonly FrameRange[] | null;
   totalFrames: number;
-  keptCount: number;
   removal: string;
   isCut: boolean;
 };
@@ -24,7 +23,6 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
   onChange,
   silences,
   totalFrames,
-  keptCount,
   removal,
   isCut,
 }) => (
@@ -45,7 +43,6 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
     ))}
     <p aria-live="polite" className="text-sm text-foreground">
       {describeDetectionResult(silences, totalFrames)}
-      {keptCount > 0 && ` · ${keptCount} kept`}
     </p>
     <p aria-live="polite" className="text-sm text-muted-foreground">
       {removal}

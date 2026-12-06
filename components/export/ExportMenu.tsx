@@ -14,6 +14,7 @@ import type { EditorOption, FormatOption } from "./exportOptions";
 
 import useScreenSize from "@/components/shell/useScreenSize";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
+import ButtonTooltip from "@/components/ui/ButtonTooltip";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
@@ -69,7 +70,7 @@ const { videoFormats, audioFormats, editorFormats } = exportOptions;
 
 // Wide enough for the longest label ("Export to Final Cut"), so picking
 // another format never moves the header's other buttons.
-const runClassName = "inline-flex h-8 min-w-44 items-center justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
+const runClassName = "inline-flex h-8 min-w-44 shrink-0 items-center whitespace-nowrap justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
 const splitTriggerClassName = "inline-flex h-8 w-8 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 disabled:pointer-events-none disabled:opacity-50";
 const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
@@ -186,13 +187,15 @@ const ExportMenu: FC<ExportMenuProps> = ({
             isDisabled={isDisabled}
             onRun={runLast}
           />
-          <DropdownMenu.Trigger
-            aria-label="More export options"
-            disabled={isDisabled}
-            className={splitTriggerClassName}
-          >
-            <ChevronDown className="size-4" aria-hidden />
-          </DropdownMenu.Trigger>
+          <ButtonTooltip label="More export options">
+            <DropdownMenu.Trigger
+              aria-label="More export options"
+              disabled={isDisabled}
+              className={splitTriggerClassName}
+            >
+              <ChevronDown className="size-4" aria-hidden />
+            </DropdownMenu.Trigger>
+          </ButtonTooltip>
         </span>
       )}
       {!isSplit && (

@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/feature-themes.png" width="272" alt="Ten themes, light and dark: the Settings menu in Everforest, listing all ten themes"><img src="docs/images/feature-detection.png" width="272" alt="Live detection settings: threshold, pre head, post tail and minimum to strip"><img src="docs/images/feature-timeline.png" width="272" alt="Trim, keep or remove silences: a selected silence with trim handles, Keep and Delete marker"><img src="docs/images/feature-export.png" width="272" alt="Export a file or a timeline: the Export menu with video, audio and editor formats"><img src="docs/images/feature-shortcuts.png" width="272" alt="Every shortcut rebindable: the keyboard shortcut editor with search"><img src="docs/images/feature-phone.png" width="272" alt="The full editor on a phone: the editor and its Export sheet">
+  <img src="docs/images/feature-themes.png" width="272" alt="Ten themes, light and dark: the Settings menu in Everforest, listing all ten themes"><img src="docs/images/feature-detection.png" width="272" alt="Live detection settings: threshold, pre head, post tail and minimum to strip"><img src="docs/images/feature-timeline.png" width="272" alt="Trim or remove silences: a selected silence with trim handles, its name and range in the timeline's toolbar, and Delete first among the tools"><img src="docs/images/feature-export.png" width="272" alt="Export a file or a timeline: the Export menu with video, audio and editor formats"><img src="docs/images/feature-shortcuts.png" width="272" alt="Every shortcut rebindable: the keyboard shortcut editor with search"><img src="docs/images/feature-phone.png" width="272" alt="The full editor on a phone: the editor and its Export sheet">
 </p>
 
 Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
@@ -30,8 +30,8 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 ## Features
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
-- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, keep or remove each silence, split a clip,
-  delete a stray clip, ripple delete or leave gaps, a timeline you can drag taller, and undo for everything.
+- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, delete a marker to leave a pause in, split a
+  clip, delete a stray clip, ripple delete or leave gaps, a timeline you can drag taller, and undo for everything.
 - **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead to
   hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
 - **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame and

@@ -172,6 +172,26 @@ test("after an export the split button repeats it", async ({ page }) => {
     .toBeVisible();
 });
 
+// The header squeezed it once and the label wrapped onto two lines.
+test("the split button's label stays on one line", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("lastExport.v1", "source");
+  });
+  await openFixture(page, { name: "tone-silence.mp4", width: 640 });
+  const run = page.getByRole("button", { name: "Export same format" });
+  // The label's line boxes: one per line it takes.
+  const lines = await run.evaluate((button) => {
+    const text = [...button.childNodes].find((node) => {
+      return node.nodeType === Node.TEXT_NODE && node.textContent?.trim();
+    });
+    if (!text) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    return range.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+});
+
 test("Ctrl+E opens the export menu", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.keyboard.press("Control+e");

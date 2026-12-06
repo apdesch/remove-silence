@@ -12,7 +12,7 @@ const heightOf = async (locator: Locator) => {
 const parts = (page: Page) => ({
   grip: page.getByRole("separator", { name: "Resize timeline" }),
   timeline: page.getByRole("region", { name: "Timeline" }),
-  video: page.getByRole("region", { name: "Video" }),
+  video: page.getByRole("region", { name: "Viewer" }),
   picture: page.locator("[data-stage-picture]"),
 });
 

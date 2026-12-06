@@ -45,7 +45,9 @@ flowchart TB
     direction TB
     Toolbar["Zoom toolbar<br/>zoom out · zoom in · fit"]
     subgraph Area["Track area"]
-      Canvas["1 · TimelineCanvas<br/>ruler ticks, labels, waveform bars<br/>(viewport-sized, no input)"]
+      Canvas["1 · TimelineCanvas<br/>waveform<br/>(viewport-sized, no input)"]
+      RulerCanvas["RulerCanvas<br/>ticks and timecodes, 32 px<br/>(repainted every frame)"]
+      Lanes["LaneLabels<br/>L and R as text"]
       subgraph Scroll["2 · Scroll layer (overflow-x)"]
         Content["Content box: zoom × 100% wide"]
         Regions["3 · RegionOverlay buttons<br/>select, Tab, Esc"]
@@ -60,6 +62,16 @@ flowchart TB
   screen, draws only the frames in view.
 - **Why DOM for regions and the playhead:** regions are interactive and must be focusable and announced; the playhead
   moves every frame and a single positioned element is cheaper to move than repainting the canvas.
+- **Why the ruler has a canvas of its own:** while the window is resized the waveform's canvas isn't redrawn (§6):
+  the browser stretches its last picture, which a waveform hides well and timecodes don't. The ruler is a separate
+  32 px canvas that repaints on every frame of a resize, scroll or zoom, reading the view straight from the scroller;
+  its few labels and ticks cost well under a millisecond, so it stays sharp and exact. HTML labels in percent were
+  tried first: they didn't stretch, but they and the stretched ticks drifted apart during a drag.
+- **Why L and R are HTML:** they never move, so text placed once is simplest.
+- **The rule (DECISIONS #123):** paint what's dense and nobody touches on a canvas, sized by its cost: a big canvas
+  (the waveform) waits for a resize to stop, a small one (the ruler) repaints every frame. HTML for anything you
+  click, focus or hear announced, and for a few things that move every frame (one positioned element is cheaper to
+  move than a canvas is to repaint).
 - **Why a scroll layer above the canvas:** it gives native scrolling (trackpads, scrollbars, two-finger pan) for free.
   Its content box is as wide as the zoom makes the file; regions, the ruler and the playhead are positioned in it as
   percentages, so zooming changes one width instead of recalculating every element.
@@ -153,13 +165,18 @@ into one path per color and filled twice, and the canvas is
 resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
 once and the canvas paints in a layout effect), so it never lags the overlays.
 
-**Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
-(1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
-Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame and its label;
-labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
+**Ruler.** `chooseRulerStep` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
+(1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and `getRulerTicks` adds a minor step
+that divides it. `RulerCanvas` remembers the step: it moves to a sparser one once its labels crowd under 96 px, but
+to a denser one only once that one's labels would sit 192 px apart, so a small resize or zoom keeps the labels it
+shows. Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame
+and its label; labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
 
-**When it repaints:** on resize (a `ResizeObserver`), when the view, peaks or regions change, and when the theme
-changes (colors come from CSS variables). The canvas is scaled by `devicePixelRatio` so bars stay sharp.
+**When it repaints:** when the view, peaks or regions change, and when the theme changes (colors come from CSS
+variables). A resize reaches it through the scroller over the canvas, which has the same box: a new width (the window
+being resized) renders the track 150 ms after it stops, and until then the browser stretches the last picture and
+places the overlays (positioned in percent) with no script at all, so dragging the window stays smooth. A new height
+alone (the timeline dragged taller) renders at once. The canvas is scaled by `devicePixelRatio` so bars stay sharp.
 
 ## 7. Zoom and scroll
 
@@ -187,7 +204,7 @@ last one drawn; otherwise the steps overwrite each other and the zoom jumps back
 ## 8. Regions and the document
 
 ```ts
-type Region = Readonly<{ id: string; start: number; end: number; state: "remove" | "keep" }>;
+type Region = Readonly<{ id: string; start: number; end: number }>;
 ```
 
 - `start` and `end` are frames; `end` is exclusive. Ids come from the start frame, so a silence keeps its id across
@@ -204,7 +221,6 @@ Every edit is an action on the pure reducer, and every committed action is one s
 ```mermaid
 flowchart LR
   Handle["Trim handle drag<br/>(pointer → frame)"] -- "on release" --> Reducer
-  Toggle["Keep / Remove"] --> Reducer
   Delete["Delete marker"] --> Reducer
   DeleteClip["Delete clip<br/>(range becomes a remove region)"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
@@ -218,9 +234,9 @@ flowchart LR
   neither can leave the file or cross its own other edge. Dragging into a neighbor stops at its edge; it never
   trims, merges or swallows it. Regions may touch, never overlap.
 - **Deleting a clip.** The audio between two regions is a clip (for example a pop or burst of noise detection kept).
-  Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
+  Selecting it and pressing Delete marks its whole range for removal. Silences that it touches join
   it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
-  already does; a neighbor marked keep stays its own region. It's one undo step.
+  already does. It's one undo step.
 - **Splitting a clip (B, the blade).** `splitAtFrame` adds a split at the start of the frame under the playhead, so
   a pop inside speech becomes its own clip to select and delete. Before a cut, splits live in the document's
   `splits` (source frames) and `findClips` cuts clips at them; after a cut, the clip's kept range in `cuts` becomes
@@ -234,12 +250,13 @@ flowchart LR
 - Undo restores the regions, the settings and the settings those regions were detected with. Detection runs only
   when the settings differ from the detected ones (`useDetectionRuns`), so undo never re-detects and discards edits.
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
-- **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
-  and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
-  Esc clears the selection, and so does a press anywhere outside the timeline's own controls
+- **The toolbar** shows what's selected (its name and range) and the toolbar's Delete removes it: **Delete marker** for
+  a silence, which leaves that pause in, or **Delete clip** for a clip. Delete and Backspace work while the timeline has
+  focus; Esc clears the selection, and so does a press anywhere outside the timeline's own controls
   (`useClearOnOutsidePress`), a gap between clips included. The ruler, the clip and silence boxes (with their trim
-  handles), the bar, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing never drops
-  what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or replacing a file with edits asks first.
+  handles), the toolbar's Delete, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing
+  never drops what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or
+  replacing a file with edits asks first.
 
 ## 10. Channels (decided: lanes up to two)
 
@@ -273,7 +290,7 @@ Ripple is the default.
 - **Editor timeline exports** (Premiere Pro, DaVinci Resolve and others): ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
 - **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
   length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
-- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the regions marked remove as if
+- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the silences as if
   Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
   After a cut, exports use the cut sequence as it is.
 
@@ -344,6 +361,7 @@ leaves the timeline as usual.
 | Zooming | The track | The canvas |
 | Dragging a slider | Workspace and regions | The canvas (new regions) |
 | Theme change | The canvas | The canvas |
+| Resizing the window | Nothing until it stops, then the track | The ruler every frame; the waveform's canvas stretched by the browser, then repainted once |
 
 The canvas never exceeds the viewport, so a two-hour file costs the same to draw as a ten-second one.
 

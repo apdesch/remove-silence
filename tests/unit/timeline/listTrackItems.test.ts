@@ -10,7 +10,6 @@ const region = (start: number, end: number): Region => ({
   id: `region-${start}`,
   start,
   end,
-  state: "remove",
 });
 const regions = [region(200, 350), region(600, 700)];
 

@@ -8,7 +8,7 @@ import recordTapeMessages from "./recordTapeMessages";
 
 const dragRuler = async (page: Page, from: number, to: number) => {
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   const y = canvas.y + 10;
   await page.mouse.move(canvas.x + canvas.width * from, y);

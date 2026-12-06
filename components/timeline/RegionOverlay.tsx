@@ -25,9 +25,6 @@ type RegionOverlayProps = {
 const boxClassName = "absolute top-[32px] bottom-0";
 const regionClassName = "absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const removeClassName = "border-x border-silence bg-silence-background hover:bg-silence/25";
-const keepClassName = "border border-dashed border-kept-border hover:bg-muted/40";
-const stateClassNames = { remove: removeClassName, keep: keepClassName };
-const outcomes = { remove: "will be removed", keep: "will be kept" };
 
 const describeRegion = (
   region: Region,
@@ -36,7 +33,7 @@ const describeRegion = (
 ) => {
   const start = formatTimelineFrame(region.start, timebase);
   const end = formatTimelineFrame(region.end, timebase);
-  return `Silence ${index + 1}, ${start} to ${end}, ${outcomes[region.state]}`;
+  return `Silence ${index + 1}, ${start} to ${end}, will be removed`;
 };
 
 const RegionOverlay: FC<RegionOverlayProps> = ({
@@ -57,7 +54,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
   const selectedClassName = isSelected ? "ring-2 ring-ring" : "";
   const buttonClassName = [
     regionClassName,
-    stateClassNames[region.state],
+    removeClassName,
     selectedClassName,
   ].join(" ");
 

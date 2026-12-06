@@ -4,11 +4,10 @@ import type { Region } from "@/lib/timeline/createTimelineDocument";
 
 import getRippleState from "@/lib/timeline/getRippleState";
 
-const region = (start: number, end: number, isKept = false): Region => ({
+const region = (start: number, end: number): Region => ({
   id: `region-${start}`,
   start,
   end,
-  state: isKept ? "keep" : "remove",
 });
 
 describe("getRippleState", () => {
@@ -17,8 +16,8 @@ describe("getRippleState", () => {
     expect(state).toEqual({ canRipple: true, label: "Ripple delete" });
   });
 
-  it("refuses with nothing marked, after a cut, or with nothing left", () => {
-    expect(getRippleState([region(0, 100, true)], 1000, false).canRipple)
+  it("refuses with no silences, after a cut, or with nothing left", () => {
+    expect(getRippleState([], 1000, false).canRipple)
       .toBe(false);
     expect(getRippleState([region(200, 350)], 1000, true).canRipple)
       .toBe(false);

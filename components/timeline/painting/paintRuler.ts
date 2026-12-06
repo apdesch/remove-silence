@@ -14,6 +14,7 @@ type RulerScene = Readonly<{
   timebase: PlaybackTimebase;
   view: TimelineView;
   pixelsPerFrame: number;
+  majorStep: number;
 }>;
 type PlacedTick = RulerTick & Readonly<{ x: number }>;
 
@@ -44,10 +45,11 @@ const paintTick = (
 };
 
 const ticksInView = (ruler: RulerScene) => {
-  const { timebase, view, pixelsPerFrame } = ruler;
+  const { timebase, view, pixelsPerFrame, majorStep } = ruler;
   return getRulerTicks({
     timebase: getTimebase(timebase.rate),
     pixelsPerFrame,
+    majorStep,
     firstFrame: view.firstFrame,
     lastFrame: view.lastFrame,
   });
@@ -56,10 +58,9 @@ const ticksInView = (ruler: RulerScene) => {
 const paintRuler = (painter: Painter, ruler: RulerScene) => {
   const { context, ratio } = painter;
   const { timebase, view, pixelsPerFrame } = ruler;
-  const ticks = ticksInView(ruler);
   paintBaseline(painter);
   context.font = toCanvasFont(11 * ratio, painter.monoFont);
-  for (const tick of ticks) {
+  for (const tick of ticksInView(ruler)) {
     const offset = (tick.frame - view.firstFrame) * pixelsPerFrame;
     paintTick(painter, { ...tick, x: Math.round(offset * ratio) }, timebase);
   }

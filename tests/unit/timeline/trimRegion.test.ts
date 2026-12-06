@@ -75,7 +75,6 @@ describe("trimRegion", () => {
       id: "region-100",
       start: 100,
       end: 400,
-      state: "remove",
     });
   });
 

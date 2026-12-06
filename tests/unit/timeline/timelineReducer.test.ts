@@ -24,28 +24,22 @@ const cutDocument: TimelineDocument = {
   cuts: [{ start: 0, end: 100 }],
 };
 
-const toggleKeep = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, { type: "toggleKeep", id });
-};
-
 const deleteRegion = (document: TimelineDocument, id: string) => {
   return timelineReducer(document, { type: "deleteRegion", id });
 };
 
 describe("replaceRegions", () => {
-  it("creates regions marked for removal with stable ids", () => {
+  it("creates a region for each silence, with stable ids", () => {
     expect(detected.regions).toEqual([
       {
         id: "region-100",
         start: 100,
         end: 200,
-        state: "remove",
       },
       {
         id: "region-400",
         start: 400,
         end: 450,
-        state: "remove",
       },
     ]);
   });
@@ -56,34 +50,25 @@ describe("replaceRegions", () => {
   });
 });
 
-describe("toggleKeep", () => {
-  it("switches a region between remove and keep", () => {
-    const kept = toggleKeep(detected, "region-100");
-    expect(kept.regions[0]?.state).toBe("keep");
-    expect(toggleKeep(kept, "region-100").regions[0]?.state).toBe("remove");
-  });
-
-  it("leaves other regions untouched", () => {
-    const kept = toggleKeep(detected, "region-100");
-    expect(kept.regions[1]).toBe(detected.regions[1]);
-  });
-});
-
 describe("deleteRegion", () => {
   it("removes the region marker", () => {
     const remaining = deleteRegion(detected, "region-100");
     const ids = remaining.regions.map((region) => region.id);
     expect(ids).toEqual(["region-400"]);
   });
+
+  it("leaves other regions untouched", () => {
+    const remaining = deleteRegion(detected, "region-100");
+    expect(remaining.regions[0]).toBe(detected.regions[1]);
+  });
 });
 
 describe("no-op actions keep the same document", () => {
   it("ignores unknown ids", () => {
-    expect(toggleKeep(detected, "missing")).toBe(detected);
     expect(deleteRegion(detected, "missing")).toBe(detected);
   });
 
   it("ignores region edits after a ripple delete", () => {
-    expect(toggleKeep(cutDocument, "region-100")).toBe(cutDocument);
+    expect(deleteRegion(cutDocument, "region-100")).toBe(cutDocument);
   });
 });

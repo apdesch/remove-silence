@@ -16,7 +16,7 @@ const silences = (page: Page) => {
 };
 
 const rulerY = async (page: Page) => {
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   return canvas.y + 10;
 };
@@ -40,7 +40,7 @@ test("zoomed-in playback keeps the playhead in view", async ({ page }) => {
 
 test("the hover playhead appears only when turned on", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   const y = canvas.y + canvas.height / 2;
   await page.mouse.move(640, y);
@@ -74,11 +74,21 @@ test("the playhead snaps to a silence edge unless ⇧ is held", async ({
   await expect(current).not.toHaveText(start);
 });
 
-test("snapping, blade and zoom controls show on a phone", async ({ page }) => {
+test("a phone's timeline tools fit one row; pinch zooms", async ({ page }) => {
   await openFixture(page, { width: 375, height: 667, silenceCount: 3 });
-  const labels = ["Snapping", "Split clip", "Zoom in", "Zoom out"];
-  const button = (name: string) => page.getByRole("button", { name });
-  for (const label of labels) await expect(button(label)).toBeVisible();
+  const labels = ["Delete", "Split clip", "Ripple delete", "Snapping"];
+  const button = (name: string) => {
+    return page.getByRole("button", { name, exact: true });
+  };
+  const tops = [];
+  for (const label of labels) {
+    await expect(button(label)).toBeVisible();
+    tops.push((await button(label).boundingBox())?.y);
+  }
+  expect(new Set(tops).size).toBe(1);
+  if (test.info().project.use.isMobile !== true) return;
+  await expect(button("Zoom in")).toBeHidden();
+  await expect(button("Zoom out")).toBeHidden();
 });
 
 test("the snapping toggle looks pressed while snapping is on", async ({
@@ -126,14 +136,14 @@ test("the silence stepper jumps between silences", async ({ page }) => {
   const second = silences(page).nth(1);
   const name = (await second.getAttribute("aria-label")) ?? "";
   const start = name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
-  await expect(page.getByText("Silence 1 of 3")).toBeVisible();
+  await expect(page.getByText("1/3", { exact: true })).toBeVisible();
   const next = page.getByRole("button", { name: "Next silence" });
   await next.click();
   await next.click();
   await expect(page.getByLabel("Current timecode")).toHaveText(start);
-  await expect(page.getByText("Silence 2 of 3")).toBeVisible();
+  await expect(page.getByText("2/3", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Previous silence" }).click();
-  await expect(page.getByText("Silence 1 of 3")).toBeVisible();
+  await expect(page.getByText("1/3", { exact: true })).toBeVisible();
 });
 
 test("loop starts again from the top instead of stopping", async ({
@@ -144,7 +154,7 @@ test("loop starts again from the top instead of stopping", async ({
   const loop = page.getByRole("button", { name: "Loop" });
   await loop.click();
   await expect(loop).toHaveAttribute("aria-pressed", "true");
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.72, canvas.y + 10);
   await page.getByRole("button", { name: "Play" }).click();
@@ -184,7 +194,7 @@ test("holding a drag past the left edge doesn't run the playhead off", async ({
   await page.keyboard.press("Escape");
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
   for (let index = 0; index < 3; index += 1) await zoomIn.click();
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width / 2, canvas.y + 10);
   await page.getByRole("button", { name: "Play" }).click();
@@ -209,7 +219,7 @@ test("with Loop on, a drag held past the end stays at the end", async ({
   test.skip(browserName === "webkit", "GStreamer never lands a seek to end");
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("button", { name: "Loop" }).click();
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   const y = canvas.y + 10;
   const seeks = await page.evaluate(() => {
@@ -243,7 +253,7 @@ test("switching to Fixed playhead centers it at once, while paused", async ({
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
   for (let press = 0; press < 3; press += 1) await zoomIn.click();
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   // Near the right edge of the view, so centering has to scroll.
   await page.mouse.click(canvas.x + canvas.width * 0.9, canvas.y + 10);

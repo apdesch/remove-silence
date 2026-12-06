@@ -11,9 +11,7 @@ const computeKeptRanges = (
   regions: readonly Region[],
   totalFrames: number,
 ): readonly FrameRange[] => {
-  const removed = regions
-    .filter((region) => region.state === "remove")
-    .toSorted(byStart);
+  const removed = regions.toSorted(byStart);
   const kept: FrameRange[] = [];
   let cursor = 0;
   for (const region of removed) {

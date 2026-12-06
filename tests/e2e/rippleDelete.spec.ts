@@ -48,7 +48,7 @@ test("ripple delete shortens the sequence and undo restores", async ({
 test("clips can be deleted after a cut, but not the last", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await rippleDelete(page);
-  const deleteClip = page.getByRole("button", { name: "Delete clip" });
+  const deleteClip = page.getByRole("button", { name: /^Delete clip/ });
   await clips(page).nth(1).click();
   await deleteClip.click();
   await expect(clips(page)).toHaveCount(2);
@@ -56,7 +56,9 @@ test("clips can be deleted after a cut, but not the last", async ({ page }) => {
   await deleteClip.click();
   await clips(page).first().click();
   await expect(deleteClip).toBeDisabled();
-  await expect(page.getByText("A cut keeps at least one clip.")).toBeVisible();
+  await expect(deleteClip).toHaveAccessibleName(
+    "Delete clip (a cut keeps at least one clip)",
+  );
 });
 
 test("playback jumps over removed silence", async ({ page, browserName }) => {
@@ -81,7 +83,7 @@ test("play at the end of a cut starts again from the first clip", async ({
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await rippleDelete(page);
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width - 20, canvas.y + 10);
   const play = page.getByRole("button", { name: "Play" });
@@ -117,7 +119,7 @@ test("a click in a gap deselects the clip; the ruler keeps it", async ({
   const first = clips(page).first();
   await first.click();
   await expect(first).toHaveAttribute("aria-pressed", "true");
-  const canvas = await timeline(page).locator("canvas").boundingBox();
+  const canvas = await timeline(page).locator("canvas").first().boundingBox();
   const left = await first.boundingBox();
   const right = await clips(page).nth(1).boundingBox();
   if (!canvas || !left || !right) throw new Error("timeline is not visible");

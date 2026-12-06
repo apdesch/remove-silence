@@ -12,7 +12,7 @@ test("J plays backward and K hands back where it stopped", async ({
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   const timecode = page.getByLabel("Current timecode");
@@ -36,7 +36,7 @@ test("J plays backward and K hands back where it stopped", async ({
 test("Play while reversing stops the tape first", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   const timecode = page.getByLabel("Current timecode");
@@ -60,7 +60,7 @@ test("the timecode and playhead follow the tape while it plays", async ({
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   const timecode = page.getByLabel("Current timecode");
@@ -93,7 +93,7 @@ test("the timecode and playhead follow the tape while it plays", async ({
 
 const seekToMiddle = async (page: Page) => {
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.8, canvas.y + 10);
 };
@@ -158,7 +158,7 @@ test("J skips silences removed by a ripple cut", async ({ page }) => {
   const box = await secondClip.boundingBox();
   if (!box) throw new Error("clip is not visible");
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   // A little way into the second clip, so J soon reaches the cut.
   await page.mouse.click(box.x + 12, canvas.y + 10);
@@ -182,7 +182,7 @@ test("seeking while J plays stops the tape there", async ({ page }) => {
   await page.keyboard.press("j");
   await expect(timecode).not.toHaveText(before);
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.2, canvas.y + 10);
   await expect.poll(() => readMediaTime(page)).toBeLessThan(3);
@@ -206,7 +206,7 @@ test("a zoomed timeline follows the playhead back during J", async ({
     element.scrollTo({ left: element.scrollWidth / 2 });
   });
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.3, canvas.y + 10);
   const scrolled = () => scroller.evaluate((element) => element.scrollLeft);
@@ -266,7 +266,7 @@ test("a late play event from before J doesn't stop the tape", async ({
   const readTapeMessages = await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = await timeline.locator("canvas").boundingBox();
+  const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
   await page.mouse.click(canvas.x + canvas.width * 0.6, canvas.y + 10);
   const timecode = page.getByLabel("Current timecode");

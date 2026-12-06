@@ -4,7 +4,7 @@ import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
 
 import buildExportSequence from "@/lib/timeline/buildExportSequence";
 
-// A 1000-frame file: 200–350 marked remove, 600–700 kept by the user.
+// A 1000-frame file with one silence, 200–350.
 const uncut: TimelineDocument = {
   totalFrames: 1000,
   regions: [
@@ -12,13 +12,6 @@ const uncut: TimelineDocument = {
       id: "a",
       start: 200,
       end: 350,
-      state: "remove",
-    },
-    {
-      id: "b",
-      start: 600,
-      end: 700,
-      state: "keep",
     },
   ],
   cuts: null,
@@ -46,9 +39,8 @@ describe("buildExportSequence", () => {
     expect(sources(cut, "ripple")).toEqual([[0, 260, 0]]);
   });
 
-  it("is the whole file when nothing is marked remove", () => {
-    const onlyKept = uncut.regions.filter((region) => region.state === "keep");
-    const document = { ...uncut, regions: onlyKept };
+  it("is the whole file when there's no silence to remove", () => {
+    const document = { ...uncut, regions: [] };
     const sequence = buildExportSequence(document, "ripple");
     expect(sequence.clips).toEqual([
       { sourceStart: 0, sourceEnd: 1000, sequenceStart: 0 },

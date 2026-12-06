@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import openFixture from "./openFixture";
 
@@ -18,13 +18,18 @@ test.skip(
   "GStreamer's volume and mute aren't Safari's",
 );
 
-const isTouch = () => test.info().project.use.isMobile === true;
+// The speaker button opens the slider, its level and the mute.
+const openVolume = async (page: Page) => {
+  await page.getByRole("button", { name: "Volume" }).click();
+  return page.getByRole("dialog");
+};
 
 const volumeSlider = async (page: Page) => {
-  if (!isTouch()) return page.getByRole("slider", { name: "Volume" });
-  await page.getByRole("button", { name: "Volume" }).click();
-  return page.getByRole("dialog").getByRole("slider", { name: "Volume" });
+  const popover = await openVolume(page);
+  return popover.getByRole("slider", { name: "Volume" });
 };
+
+const isMuted = async (page: Page) => (await readMedia(page))?.muted;
 
 test("the volume slider sets playback volume and is remembered", async ({
   page,
@@ -33,45 +38,64 @@ test("the volume slider sets playback volume and is remembered", async ({
   await openFixture(page, { name: "tone-silence.mp4", width: 900 });
   const slider = await volumeSlider(page);
   await slider.fill("40");
+  await expect(page.getByRole("dialog").getByText("40%")).toBeVisible();
   await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.4);
   await openFixture(page, { name: "tone-silence.mp4", width: 900 });
   await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.4);
 });
 
-test("the track's speaker and the M key mute playback", async ({ page }) => {
-  await openFixture(page, { name: "tone-silence.mp4" });
-  const mute = page.getByRole("button", { name: "Mute track" });
+test("the popover's mute and the M key mute playback", async ({ page }) => {
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  const popover = await openVolume(page);
+  const mute = popover.getByRole("button", { name: "Mute" });
   await expect(mute).toHaveAttribute("aria-pressed", "false");
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(async () => (await readMedia(page))?.muted).toBe(true);
+  await expect.poll(() => isMuted(page)).toBe(true);
+  const speaker = page.getByRole("button", { name: "Volume" });
+  await expect(speaker.locator(".lucide-volume-x")).toHaveCount(1);
+  await page.keyboard.press("Escape");
   await page.keyboard.press("m");
-  await expect(mute).toHaveAttribute("aria-pressed", "false");
-  await expect.poll(async () => (await readMedia(page))?.muted).toBe(false);
+  await expect.poll(() => isMuted(page)).toBe(false);
+  await expect(speaker.locator(".lucide-volume-x")).toHaveCount(0);
 });
 
 test("mute isn't remembered across a reload", async ({ page }) => {
-  await openFixture(page, { name: "tone-silence.mp4" });
-  await page.getByRole("button", { name: "Mute track" }).click();
-  await openFixture(page, { name: "tone-silence.mp4" });
-  const mute = page.getByRole("button", { name: "Mute track" });
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  await (await openVolume(page)).getByRole("button", { name: "Mute" }).click();
+  await expect.poll(() => isMuted(page)).toBe(true);
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  const popover = await openVolume(page);
+  const mute = popover.getByRole("button", { name: "Mute" });
   await expect(mute).toHaveAttribute("aria-pressed", "false");
 });
 
-test("a phone shows no volume control; mute is on the track", async ({
-  page,
-}) => {
+// A phone has its own volume buttons and no keyboard, so it gets a mute of
+// its own at the end of the second row, before a cut and after one.
+test("a phone mutes from the second row", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4", width: 390 });
-  await expect(page.getByRole("slider", { name: "Volume" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Volume" })).toBeHidden();
-  await expect(page.getByRole("button", { name: "Mute track" })).toBeVisible();
+  const mute = page.getByRole("button", { name: "Mute" });
+  const play = page.getByRole("button", { name: "Play" });
+  const rowOf = async (button: Locator) => {
+    return Math.round((await button.boundingBox())?.y ?? -1);
+  };
+  expect(await rowOf(mute)).toBeGreaterThan(await rowOf(play));
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => isMuted(page)).toBe(true);
+  await page.getByRole("button", { name: "Ripple delete" }).click();
+  await expect(mute).toBeVisible();
+  expect(await rowOf(mute)).toBeGreaterThan(await rowOf(play));
+  await mute.click();
+  await expect.poll(() => isMuted(page)).toBe(false);
 });
 
-test("the speaker shows muted when the volume is at 0", async ({ page }) => {
+test("the mute shows pressed when the volume is at 0", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4", width: 900 });
-  const mute = page.getByRole("button", { name: "Mute track" });
-  await expect(mute.locator(".lucide-volume-x")).toHaveCount(0);
   const slider = await volumeSlider(page);
+  const mute = page.getByRole("dialog").getByRole("button", { name: "Mute" });
+  await expect(mute.locator(".lucide-volume-x")).toHaveCount(0);
   await slider.fill("0");
   await expect(mute.locator(".lucide-volume-x")).toHaveCount(1);
   await expect(mute).toHaveAttribute("aria-pressed", "true");
@@ -90,8 +114,27 @@ test("unmuting from 0 goes back to where the drag started", async ({
   // A new drag starts here (focus marks its start, as a press does).
   await slider.blur();
   await slider.fill("0");
-  const mute = page.getByRole("button", { name: "Mute track" });
+  const mute = page.getByRole("dialog").getByRole("button", { name: "Mute" });
   await mute.click();
   await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.25);
-  await expect.poll(async () => (await readMedia(page))?.muted).toBe(false);
+  await expect.poll(() => isMuted(page)).toBe(false);
+});
+
+// iPhone and iPad Safari read a media element's volume back as 1 whatever
+// is set; faked here, the speaker button becomes a plain mute at any width.
+test("where volume can't be set, the speaker is a mute", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, "volume", {
+      get: () => 1,
+      set: () => undefined,
+      configurable: true,
+    });
+  });
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  await expect(page.getByRole("button", { name: "Volume" })).toHaveCount(0);
+  const mute = page.getByRole("button", { name: "Mute" });
+  await mute.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => isMuted(page)).toBe(true);
 });
