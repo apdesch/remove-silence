@@ -41,7 +41,10 @@ const paintTick = (
   context.globalAlpha = 1;
   if (!tick.isMajor) return;
   const label = formatTimelineFrame(tick.frame, timebase);
-  context.fillText(label, tick.x + 4 * ratio, 13 * ratio);
+  const x = tick.x + 4 * ratio;
+  // A label cut off at the edge reads as a different time, so it's left out.
+  if (x + context.measureText(label).width > painter.width) return;
+  context.fillText(label, x, 13 * ratio);
 };
 
 const ticksInView = (ruler: RulerScene) => {

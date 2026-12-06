@@ -28,6 +28,7 @@ notes.
 - The header is the same height at every size, with a mouse or on a touch screen.
 - The timeline's ruler stays sharp while the window is resized, and keeps the same labels through a small resize or
   zoom.
+- A timecode label that doesn't fit at the ruler's right edge is left out instead of cut off.
 
 ### Removed
 
