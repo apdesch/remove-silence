@@ -18,6 +18,7 @@ const timeline: NleTimeline = {
   ],
   video: { width: 1920, height: 1080 },
   channels: 2,
+  sampleRate: 48_000,
 };
 
 const resolve = { version: "1.9", namesFormats: false };
@@ -36,6 +37,23 @@ describe("writeFcpxml", () => {
     expect(xml).toContain("width=\"1920\" height=\"1080\"/>");
     expect(xml).toContain("start=\"90000/25s\" duration=\"250/25s\"");
     expect(xml).toContain("src=\"interview.mov\"");
+  });
+
+  // Final Cut's own export of a 44.1 kHz file says 44100 and 44.1k (#136).
+  it("states the file's own audio sample rate", () => {
+    const at44k = { ...timeline, sampleRate: 44_100 };
+    const xml = writeFcpxml(at44k, finalCut);
+    expect(xml).toContain("audioRate=\"44100\"");
+    expect(xml).toContain("audioRate=\"44.1k\"");
+    const at48k = writeFcpxml(timeline, finalCut);
+    expect(at48k).toContain("audioRate=\"48000\"");
+    expect(at48k).toContain("audioRate=\"48k\"");
+  });
+
+  it("gives a rate editors don't offer for projects a 48k project", () => {
+    const xml = writeFcpxml({ ...timeline, sampleRate: 22_050 }, resolve);
+    expect(xml).toContain("audioRate=\"22050\"");
+    expect(xml).toContain("audioRate=\"48k\"");
   });
 
   it("places ripple clips back to back from the start timecode", () => {

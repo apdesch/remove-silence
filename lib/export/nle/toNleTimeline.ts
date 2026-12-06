@@ -29,6 +29,8 @@ type NleTimeline = Readonly<{
   clips: readonly NleClip[];
   video: Readonly<{ width: number; height: number }> | null;
   channels: number;
+  // The file's own audio sample rate, stated wherever a format asks.
+  sampleRate: number;
 }>;
 
 const toBaseName = (fileName: string) => {
@@ -83,6 +85,7 @@ const toNleTimeline = (
     ...frames,
     video: video && { width: video.width, height: video.height },
     channels: media.info.audio.channels,
+    sampleRate: audio.sampleRate,
   };
 };
 
