@@ -31,7 +31,9 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
   const { themeId, isDark } = useTheme();
 
   // Before the browser paints, so the waveform and the overlays above it
-  // always show the same scroll position.
+  // always show the same scroll position. The scroller over the canvas has
+  // the same box and re-renders the track when it's resized
+  // (useScrollTracking), so a resize repaints here too, once it settles.
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
@@ -63,9 +65,6 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
     };
 
     paint();
-    const observer = new ResizeObserver(paint);
-    observer.observe(canvas);
-    return () => observer.disconnect();
   }, [props, themeId, isDark]);
 
   return (

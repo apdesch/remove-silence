@@ -22,6 +22,8 @@ notes.
 
 ### Fixed
 
+- Resizing the window with a file open no longer wobbles: the waveforms are redrawn once the resize stops, instead of
+  up to three times a frame while it's dragged.
 - On phones and tablets, dragging the timeline taller no longer pushes the video out of view: the picture keeps at
   least 120 px and the transport stays whole, as on wide screens.
 

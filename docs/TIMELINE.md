@@ -158,8 +158,11 @@ once and the canvas paints in a layout effect), so it never lags the overlays.
 Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame and its label;
 labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
 
-**When it repaints:** on resize (a `ResizeObserver`), when the view, peaks or regions change, and when the theme
-changes (colors come from CSS variables). The canvas is scaled by `devicePixelRatio` so bars stay sharp.
+**When it repaints:** when the view, peaks or regions change, and when the theme changes (colors come from CSS
+variables). A resize reaches it through the scroller over the canvas, which has the same box: a new width (the window
+being resized) renders the track 150 ms after it stops, and until then the browser stretches the last picture and
+places the overlays (positioned in percent) with no script at all, so dragging the window stays smooth. A new height
+alone (the timeline dragged taller) renders at once. The canvas is scaled by `devicePixelRatio` so bars stay sharp.
 
 ## 7. Zoom and scroll
 

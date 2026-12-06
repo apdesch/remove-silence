@@ -71,3 +71,44 @@ test("stepping through silences never changes the stepper's width", async ({
   await expect(stepper.getByText("2/3", { exact: true })).toBeVisible();
   expect((await stepper.boundingBox())?.width).toBe(width);
 });
+
+// Resizing the window stays smooth: while it's dragged the browser stretches
+// the waveform's last picture, and the waveform is redrawn once it stops.
+test("the waveform is redrawn once a resize stops", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const widths = await page.evaluate(async () => {
+    const scroller = document.querySelector("[data-timeline-scroller]");
+    const canvas = scroller?.parentElement?.querySelector("canvas");
+    if (!scroller || !canvas) return [];
+    const nextFrame = () => new Promise(requestAnimationFrame);
+    const before = canvas.width;
+    const resized = new Promise<number>((resolve) => {
+      let calls = 0;
+      // Made after the app's observers, so it runs after them, before paint.
+      const observer = new ResizeObserver(() => {
+        calls += 1;
+        if (calls < 2) return;
+        observer.disconnect();
+        resolve(canvas.width);
+      });
+      observer.observe(scroller);
+    });
+    // Two frames: the observer's first call comes after the first one's.
+    await nextFrame();
+    await nextFrame();
+    document.querySelector("main")?.style.setProperty("width", "1000px");
+    return [before, await resized];
+  });
+  expect(widths).toHaveLength(2);
+  expect(widths[1], "no redraw while resizing").toBe(widths[0]);
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const canvas = timeline.locator("canvas");
+  const isRedrawn = () => {
+    return canvas.evaluate((element) => {
+      if (!(element instanceof HTMLCanvasElement)) return false;
+      const width = element.clientWidth * window.devicePixelRatio;
+      return element.width === Math.round(width);
+    });
+  };
+  await expect.poll(isRedrawn).toBe(true);
+});
