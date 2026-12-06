@@ -45,9 +45,11 @@ flowchart TB
     direction TB
     Toolbar["Zoom toolbar<br/>zoom out · zoom in · fit"]
     subgraph Area["Track area"]
-      Canvas["1 · TimelineCanvas<br/>ruler ticks, labels, waveform bars<br/>(viewport-sized, no input)"]
+      Canvas["1 · TimelineCanvas<br/>ruler ticks, waveform<br/>(viewport-sized, no input)"]
+      Lanes["LaneLabels<br/>L and R as text"]
       subgraph Scroll["2 · Scroll layer (overflow-x)"]
         Content["Content box: zoom × 100% wide"]
+        Labels["RulerLabels<br/>timecodes as text"]
         Regions["3 · RegionOverlay buttons<br/>select, Tab, Esc"]
         Ruler["4 · Ruler hit area<br/>click or drag to scrub"]
         Playhead["5 · TimelinePlayhead<br/>line + head marker"]
@@ -60,6 +62,13 @@ flowchart TB
   screen, draws only the frames in view.
 - **Why DOM for regions and the playhead:** regions are interactive and must be focusable and announced; the playhead
   moves every frame and a single positioned element is cheaper to move than repainting the canvas.
+- **Why text is HTML over the canvas:** the ruler's timecodes and the L and R lane labels are text elements, placed
+  in percent like the regions. While the window is resized the canvas isn't redrawn (§6): the browser stretches its
+  last picture, which a waveform hides well and text doesn't. HTML text stays sharp, reflows with no script, uses the
+  real web font, and can be selected or announced if that's ever needed.
+- **The rule (DECISIONS #123):** canvas for dense pixels that would be too many elements and that nobody touches (the
+  waveform's columns, the ticks); HTML for text, for anything you click, focus or hear announced, and for a few
+  things that move every frame (one positioned element is cheaper to move than a canvas is to repaint).
 - **Why a scroll layer above the canvas:** it gives native scrolling (trackpads, scrollbars, two-finger pan) for free.
   Its content box is as wide as the zoom makes the file; regions, the ruler and the playhead are positioned in it as
   percentages, so zooming changes one width instead of recalculating every element.
@@ -347,6 +356,7 @@ leaves the timeline as usual.
 | Zooming | The track | The canvas |
 | Dragging a slider | Workspace and regions | The canvas (new regions) |
 | Theme change | The canvas | The canvas |
+| Resizing the window | Nothing until it stops, then the track | Nothing while dragging (the browser stretches the canvas and moves the HTML), then the canvas once |
 
 The canvas never exceeds the viewport, so a two-hour file costs the same to draw as a ten-second one.
 

@@ -135,20 +135,23 @@ for (const width of [375, 768, 1280]) {
   });
 }
 
-test.describe("on a Retina screen", () => {
-  test.use({ deviceScaleFactor: 2 });
-
-  test("ruler labels are drawn at full size", async ({ page }) => {
-    await openFixture(page, { width: 1280, silenceCount: 3 });
-    const timeline = page.getByRole("region", { name: "Timeline" });
-    const font = await timeline.locator("canvas").evaluate((canvas) => {
-      if (!(canvas instanceof HTMLCanvasElement)) return "";
-      return canvas.getContext("2d")?.font ?? "";
-    });
-    // 11 CSS pixels × 2, in the theme's mono font: a font the canvas
-    // rejected would fall back to "10px sans-serif".
-    expect(font).toMatch(/^22px .*mono/i);
+// Text over the canvas, not painted into it, so a resize, which stretches
+// the canvas until it repaints, never stretches the labels.
+test("ruler and lane labels are text in the mono font", async ({ page }) => {
+  await openFixture(page, {
+    name: "tone-silence-stereo.wav",
+    width: 1280,
+    silenceCount: 3,
   });
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const first = timeline.getByText(/^0:00:00/).first();
+  await expect(first).toBeVisible();
+  await expect(timeline.getByText("R", { exact: true })).toBeVisible();
+  const font = await first.evaluate((label) => {
+    const style = getComputedStyle(label);
+    return `${style.fontSize} ${style.fontFamily}`;
+  });
+  expect(font).toMatch(/^11px .*mono/i);
 });
 
 const middleShare = 0.85;

@@ -173,14 +173,15 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
 - `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
+- `components/timeline/RulerLabels.tsx` — The ruler's timecodes as text over the canvas, so a resize can't stretch them.
+- `components/timeline/LaneLabels.tsx` — L and R at the top of each stereo lane, as text.
 - `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
 - `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
 - `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colors.
-- `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
-- `components/timeline/painting/toCanvasFont.ts` — A canvas font string in device pixels, never holding var(), which canvas would reject.
+- `components/timeline/painting/paintRuler.ts` — The ruler's baseline and ticks at exact frames; the labels are text.
 - `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
 - `components/timeline/painting/paintSlice.ts` — The waveform shape for one slice of one lane, one column per device pixel; paler inside silences.
-- `components/timeline/painting/rulerHeight.ts` — The ruler band's height (22 px); overlays start below it.
+- `components/timeline/painting/rulerHeight.ts` — The ruler band's height (32 px); overlays start below it.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
 - `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
