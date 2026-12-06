@@ -63,6 +63,7 @@ const writeFilter = async (
     sampleRate: source.sampleRate,
     hasVideo: encoding.video !== null,
     mode: input.request.mode,
+    fades: input.request.fades,
   });
   const files = toFiles(input, encoding.extension);
   await mkdir(input.exportsDirectory, { recursive: true, mode: 0o700 });

@@ -12,6 +12,7 @@ import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { ExportBlock } from "@/lib/timeline/findExportBlock";
 import type { EditorOption, FormatOption } from "./exportOptions";
 
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useScreenSize from "@/components/shell/useScreenSize";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
 import ButtonTooltip from "@/components/ui/ButtonTooltip";
@@ -104,6 +105,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
   const { state, start, cancel, dismiss } = useMediaExport(mediaId);
   const { editorRate, chooseRate } = useEditorFrameRate();
   const { lastId, remember } = useLastExport();
+  const { fadeAudio } = usePlaybackSettings().settings;
   const [isOpen, setIsOpen] = useState(false);
   const screenSize = useScreenSize();
   useShortcuts(({ action }) => {
@@ -132,6 +134,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
       label: option.label,
       mode,
       kept,
+      fades: fadeAudio,
     });
   };
   const runEditor = (option: EditorOption) => {

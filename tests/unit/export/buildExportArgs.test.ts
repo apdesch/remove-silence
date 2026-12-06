@@ -28,15 +28,21 @@ const source = {
 const ripple: SequenceMode = "ripple";
 const gaps: SequenceMode = "gaps";
 
-const exportAs = async (format: MediaFormat, mode: SequenceMode = ripple) => {
+const exportAs = async (
+  format: MediaFormat,
+  mode: SequenceMode = ripple,
+  fades = false,
+) => {
   const encoding = chooseEncoding(format, source);
   const filter = buildCutFilter(kept, {
     rate: ntsc,
     sampleRate: 48_000,
     hasVideo: encoding.video !== null,
     mode,
+    fades,
   });
-  const name = mode === ripple ? `cut-${format}` : `gaps-${format}`;
+  const cut = mode === ripple ? `cut-${format}` : `gaps-${format}`;
+  const name = fades ? `${cut}-faded` : cut;
   const outputPath = pathTo(`${name}.${encoding.extension}`);
   const result = await runTool("ffmpeg", buildExportArgs({
     sourcePath: pathTo("take.mov"),
@@ -71,7 +77,8 @@ const decodedSamples = async (path: string) => {
   const pcmPath = `${path}.pcm`;
   const result = await runTool("ffmpeg", [
     ...["-v", "error", "-i", path, "-map", "0:a", "-ac", "1"],
-    ...["-f", "s16le", pcmPath],
+    // -y: a file read twice would otherwise wait at ffmpeg's prompt.
+    ...["-f", "s16le", "-y", pcmPath],
   ], { timeoutMs: 60_000 });
   if (!result.ok) throw new Error(result.stderr);
   return (await stat(pcmPath)).size / 2;
@@ -167,5 +174,51 @@ describe("buildExportArgs", () => {
     expect(await peakIn(path, 64_064, 160_160)).toBe(0);
     expect(await peakIn(path, 160_160, 261_061)).toBeGreaterThan(1000);
     expect(await peakIn(path, 261_061, 300_000)).toBe(0);
+  }, 60_000);
+
+  it("with fades keeps exactly the same frames and samples", async () => {
+    const path = await exportAs("mov", ripple, true);
+    expect(await countVideoFrames(path)).toBe(String(keptFrames));
+    expect((await trackLengths(path)).slice(0, 2)).toEqual([
+      ["video", 93_093],
+      ["audio", keptSamples],
+    ]);
+    expect(await decodedSamples(path)).toBe(keptSamples);
+  }, 60_000);
+
+  // The join is at sample 48,048 (30 frames of 1,601.6): the blend covers
+  // the frame before it and the frame after, and every other sample stays
+  // exactly where the hard cut puts it.
+  it("with fades changes only the two frames around a join", async () => {
+    const hard = await exportAs("wav");
+    const faded = await exportAs("wav", ripple, true);
+    expect(await decodedSamples(hard)).toBe(keptSamples);
+    expect(await decodedSamples(faded)).toBe(keptSamples);
+    const hardPcm = await readFile(`${hard}.pcm`);
+    const fadedPcm = await readFile(`${faded}.pcm`);
+    const part = (pcm: Buffer, from: number, to?: number) => {
+      return pcm.subarray(from * 2, to === undefined ? undefined : to * 2);
+    };
+    expect(part(fadedPcm, 0, 46_447)).toEqual(part(hardPcm, 0, 46_447));
+    expect(part(fadedPcm, 49_650)).toEqual(part(hardPcm, 49_650));
+    expect(part(fadedPcm, 46_447, 49_650))
+      .not.toEqual(part(hardPcm, 46_447, 49_650));
+    // Constant gain: the blend is never louder than the audio around it.
+    expect(await peakIn(faded, 46_447, 49_650))
+      .toBeLessThanOrEqual(await peakIn(faded, 0, 46_447));
+  }, 60_000);
+
+  it("with gaps and fades fades out of and into each gap", async () => {
+    const original = pathTo("take.mov");
+    const path = await exportAs("mov", gaps, true);
+    expect(await countVideoFrames(path))
+      .toBe(await countVideoFrames(original));
+    expect(await decodedSamples(path)).toBe(await decodedSamples(original));
+    expect(await peakIn(path, 0, 14_415)).toBe(0);
+    expect(await peakIn(path, 14_415, 16_016)).toBeGreaterThan(0);
+    expect(await peakIn(path, 64_064, 65_666)).toBeGreaterThan(0);
+    expect(await peakIn(path, 65_666, 158_559)).toBe(0);
+    expect(await peakIn(path, 158_559, 160_160)).toBeGreaterThan(0);
+    expect(await peakIn(path, 262_663, 300_000)).toBe(0);
   }, 60_000);
 });

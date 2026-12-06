@@ -12,6 +12,7 @@ const video = {
   sampleRate: 48_000,
   hasVideo: true,
   mode: ripple,
+  fades: false,
 };
 
 describe("buildCutFilter", () => {
@@ -56,6 +57,60 @@ describe("buildCutFilter", () => {
       "[a1]asetpts=PTS-STARTPTS[a1k]",
       "[a2]volume=0,asetpts=PTS-STARTPTS[a2k]",
       "[a0k][a1k][a2k]concat=n=3:v=0:a=1[a]",
+    ]);
+  });
+  it("with fades blends each join from its own copies of the audio", () => {
+    const kept = [{ start: 0, end: 50 }, { start: 60, end: 100 }];
+    const filter = buildCutFilter(kept, {
+      ...video,
+      hasVideo: false,
+      fades: true,
+    });
+    expect(filter.split(";")).toEqual([
+      "[0:a:0]asplit=3[body][out][into]",
+      "[body]asegment=samples=94080|117120|192000"
+        + "[bodyp0][bodyp1][bodyp2][bodyp3]",
+      "[bodyp0]asetpts=PTS-STARTPTS[body0]",
+      "[bodyp1]anullsink",
+      "[bodyp2]asetpts=PTS-STARTPTS[body1]",
+      "[bodyp3]anullsink",
+      "[out]asegment=samples=94080|97920[outp0][outp1][outp2]",
+      "[outp0]anullsink",
+      "[outp1]asetpts=PTS-STARTPTS[out0]",
+      "[outp2]anullsink",
+      "[into]asegment=samples=113280|117120[intop0][intop1][intop2]",
+      "[intop0]anullsink",
+      "[intop1]asetpts=PTS-STARTPTS[into0]",
+      "[intop2]anullsink",
+      "[out0]afade=t=out:ns=3840[fo0]",
+      "[into0]afade=t=in:ns=3840[fi0]",
+      "[fo0][fi0]amix=inputs=2:duration=longest:normalize=0,"
+        + "asetpts=N/SR/TB[m0]",
+      "[body0][m0][body1]concat=n=3:v=0:a=1[a]",
+    ]);
+  });
+
+  it("with fades and nothing to blend, writes the hard cut", () => {
+    const kept = [{ start: 10, end: 40 }];
+    expect(buildCutFilter(kept, { ...video, fades: true }))
+      .toBe(buildCutFilter(kept, video));
+  });
+
+  it("with gaps and fades fades the removed audio out and in", () => {
+    const filter = buildCutFilter([{ start: 10, end: 40 }], {
+      ...video,
+      mode: gaps,
+      fades: true,
+    });
+    expect(filter.split(";")).toEqual([
+      "[0:v:0]null[v]",
+      "[0:a:0]asegment=samples=17280|19200|76800|78720[a0][a1][a2][a3][a4]",
+      "[a0]volume=0,asetpts=PTS-STARTPTS[a0k]",
+      "[a1]asetpts=PTS-STARTPTS,afade=t=in:ns=1920[a1k]",
+      "[a2]asetpts=PTS-STARTPTS[a2k]",
+      "[a3]asetpts=PTS-STARTPTS,afade=t=out:ns=1920[a3k]",
+      "[a4]volume=0,asetpts=PTS-STARTPTS[a4k]",
+      "[a0k][a1k][a2k][a3k][a4k]concat=n=5:v=0:a=1[a]",
     ]);
   });
 });

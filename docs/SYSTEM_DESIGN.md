@@ -665,6 +665,15 @@ With **Leave gaps** the export keeps the original's length instead: the picture 
 (`[0:v:0]null[v]`) and the audio is split at the same sample edges, with each removed piece run through `volume=0`
 and every piece joined back in order, so silence starts and ends on the exact sample.
 
+With **Fade audio at cuts** (#4, on by default) each ripple join becomes a 2-frame constant-gain crossfade centered on
+the cut: the frame before the cut's incoming side and the frame after its outgoing side are borrowed from the removed
+audio, both sides cover the same samples, and each edge is still a frame's first sample, so the export keeps exactly
+the same length (`planCrossfades`). The audio is split three ways, into the bodies between blends, the outgoing ends
+and the incoming starts, so each copy is still cut in order by one `asegment`; each blend is `afade` out plus `afade`
+in, summed by `amix=normalize=0` and stamped again by sample count (`asetpts=N/SR/TB`), and one `concat` joins bodies
+and blends. With Leave gaps the removed audio fades out over the gap's first frame and in over its last
+(`planGapFades`); kept audio is untouched. Off, the graph is exactly the one above.
+
 Four traps, each pinned by a test: one `concat` for both streams pads audio to its guess of each video piece's
 length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
 1/1000 s clock (5 samples short) unless the movie timescale is set; and `split` + `trim` per clip would hold decoded
@@ -672,9 +681,10 @@ frames in memory until later clips are reached.
 
 ### Media export jobs
 
-`POST /api/media/:id/exports` with `{ format, kept }` (checked by a schema, ranges tidied) queues an export on the job
-queue and answers its id. The page then reads `…/exports/:exportId/progress`, a stream of `{ state, progress }` lines
-every quarter second, which the page reads by whole lines (a network read can end mid-line); if that connection drops
+`POST /api/media/:id/exports` with `{ format, mode, kept, fades }` (checked by a schema, ranges tidied) queues an
+export on the job queue and answers its id. The page then reads `…/exports/:exportId/progress`, a stream of
+`{ state, progress }` lines every quarter second, which the page reads by whole lines (a network read can end
+mid-line); if that connection drops
 (tab closed, reload, the file closed or switched) while the export is queued or running, the job is
 canceled and ffmpeg killed. Progress is ffmpeg's `out_time_us` over the kept length, so audio-only exports report too.
 The filter graph goes in a file beside the export, since a long edit's graph can pass Linux's 128 KB limit for one

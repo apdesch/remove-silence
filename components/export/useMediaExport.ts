@@ -13,6 +13,7 @@ type ExportRequest = Readonly<{
   label: string;
   mode: SequenceMode;
   kept: readonly FrameRange[];
+  fades: boolean;
 }>;
 type ExportState =
   | Readonly<{ status: "idle" }>
@@ -31,6 +32,7 @@ const startExport = async (url: string, request: ExportRequest) => {
       format: request.format,
       mode: request.mode,
       kept: request.kept,
+      fades: request.fades,
     }),
   });
   const parsed = startedSchema.safeParse(await response.json());

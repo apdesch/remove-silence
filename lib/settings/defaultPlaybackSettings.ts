@@ -11,6 +11,8 @@ type PlaybackSettings = Readonly<{
   volume: number;
   // The level a drag to 0 started from, which unmuting brings back.
   volumeBeforeSilence: number;
+  // Fade audio at cuts in media exports (#4).
+  fadeAudio: boolean;
 }>;
 
 const defaultPlaybackSettings: PlaybackSettings = {
@@ -24,6 +26,7 @@ const defaultPlaybackSettings: PlaybackSettings = {
   speed: 1,
   volume: 1,
   volumeBeforeSilence: 1,
+  fadeAudio: true,
 };
 
 export type { FollowMode, PlaybackSettings };
