@@ -69,7 +69,7 @@ const { videoFormats, audioFormats, editorFormats } = exportOptions;
 
 // Wide enough for the longest label ("Export to Final Cut"), so picking
 // another format never moves the header's other buttons.
-const runClassName = "inline-flex h-8 min-w-44 items-center justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
+const runClassName = "inline-flex h-8 min-w-44 shrink-0 items-center whitespace-nowrap justify-center gap-1.5 rounded-l-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-50";
 const splitTriggerClassName = "inline-flex h-8 w-8 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 disabled:pointer-events-none disabled:opacity-50";
 const itemClassName = "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-2 text-sm text-foreground outline-none data-[highlighted]:bg-muted pointer-coarse:h-11";
 
