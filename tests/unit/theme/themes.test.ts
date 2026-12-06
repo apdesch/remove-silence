@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { ThemeColors } from "@/lib/theme/themes";
+
 import themes from "@/lib/theme/themes";
 
 // WCAG contrast between two hex colors; only these tests need it.
@@ -161,6 +163,142 @@ describe("waveform progress colors", () => {
         const ratio = contrastRatio(unplayed, colors.muted) ?? 0;
         expect(ratio).toBeGreaterThanOrEqual(3);
       });
+    }
+  }
+});
+
+// How each kind of color blindness sees a color, as a matrix in linear RGB
+// (Machado, Oliveira and Fernandes 2009, full severity).
+const visions: Readonly<Record<string, readonly (readonly number[])[]>> = {
+  "normal vision": [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ],
+  protanopia: [
+    [0.152_286, 1.052_583, -0.204_868],
+    [0.114_503, 0.786_281, 0.099_216],
+    [-0.003_882, -0.048_116, 1.051_998],
+  ],
+  deuteranopia: [
+    [0.367_322, 0.860_646, -0.227_968],
+    [0.280_085, 0.672_501, 0.047_413],
+    [-0.011_82, 0.042_94, 0.968_881],
+  ],
+  tritanopia: [
+    [1.255_528, -0.076_749, -0.178_779],
+    [-0.078_411, 0.930_809, 0.147_602],
+    [0.004_733, 0.691_367, 0.303_9],
+  ],
+};
+
+type Channels = readonly number[];
+
+const simulate = (channels: Channels, matrix: readonly Channels[]) => {
+  const linear = channels.map((channel) => toLinear(channel * 255));
+  return matrix.map((row) => {
+    const value = row.reduce((sum, weight, index) => {
+      return sum + weight * (linear[index] ?? 0);
+    }, 0);
+    return Math.min(1, Math.max(0, value));
+  });
+};
+
+const oklabLightness = ([red = 0, green = 0, blue = 0]: Channels) => {
+  const long = Math.cbrt(
+    0.412_221 * red + 0.536_333 * green + 0.051_446 * blue,
+  );
+  const medium = Math.cbrt(
+    0.211_903 * red + 0.680_7 * green + 0.107_397 * blue,
+  );
+  const short = Math.cbrt(
+    0.088_302 * red + 0.281_719 * green + 0.629_979 * blue,
+  );
+  return 0.210_454 * long + 0.793_618 * medium - 0.004_072 * short;
+};
+
+// The smallest lightness gap between two colors across every vision.
+const worstLightnessGap = (first: Channels, second: Channels) => {
+  return Math.min(...Object.values(visions).map((matrix) => {
+    const firstLightness = oklabLightness(simulate(first, matrix));
+    return Math.abs(firstLightness - oklabLightness(simulate(second, matrix)));
+  }));
+};
+
+// globals.css tints a silence with 16% of its color over the card.
+const silenceFill = (colors: ThemeColors) => {
+  const silence = readChannels(colors.silence);
+  return readChannels(colors.card).map((channel, index) => {
+    return (silence[index] ?? 0) * 0.16 + channel * 0.84;
+  });
+};
+
+type LightnessPair = Readonly<{
+  name: string;
+  minimum: number;
+  colors: (colors: ThemeColors) => readonly Channels[];
+}>;
+
+const lightnessPairs: readonly LightnessPair[] = [
+  {
+    name: "speech and silent waveform",
+    minimum: 0.15,
+    colors: (colors) => [colors.wave, colors.waveSilent].map(readChannels),
+  },
+  {
+    name: "silence edge and fill",
+    minimum: 0.12,
+    colors: (colors) => [readChannels(colors.silence), silenceFill(colors)],
+  },
+  {
+    name: "selection ring and lane",
+    minimum: 0.15,
+    colors: (colors) => [colors.ring, colors.card].map(readChannels),
+  },
+  {
+    name: "selection ring and silence fill",
+    minimum: 0.15,
+    colors: (colors) => [readChannels(colors.ring), silenceFill(colors)],
+  },
+  // Only just visible: the edges and the pale waveform carry the meaning.
+  {
+    name: "silence fill and lane",
+    minimum: 0.02,
+    colors: (colors) => [silenceFill(colors), readChannels(colors.card)],
+  },
+];
+
+describe("worstLightnessGap", () => {
+  it("is the full scale between black and white", () => {
+    expect(worstLightnessGap([0, 0, 0], [1, 1, 1])).toBeCloseTo(1, 3);
+  });
+
+});
+
+describe("simulate", () => {
+  const redLightness = (vision: string) => {
+    return oklabLightness(simulate([1, 0, 0], visions[vision] ?? []));
+  };
+
+  it("leaves colors alone with normal vision", () => {
+    expect(redLightness("normal vision")).toBeCloseTo(0.628, 3);
+  });
+
+  it("darkens red for someone who can't see red", () => {
+    expect(redLightness("protanopia")).toBeCloseTo(0.484, 3);
+  });
+});
+
+describe("every theme reads without relying on hue", () => {
+  for (const theme of themes) {
+    for (const mode of modes) {
+      for (const { name, minimum, colors } of lightnessPairs) {
+        it(`${theme.id} ${mode}: ${name}`, () => {
+          const [first = [], second = []] = colors(theme[mode]);
+          const gap = worstLightnessGap(first, second);
+          expect(gap).toBeGreaterThanOrEqual(minimum);
+        });
+      }
     }
   }
 });
