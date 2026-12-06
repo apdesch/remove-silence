@@ -190,17 +190,18 @@ One scale for every toolbar, so controls line up and nothing touches:
   Remembered per browser. J and L start from the chosen speed and step up the shuttle ladder from there.
 - **Volume** (playback only; exports never change): a speaker button after Speed opens a popover with a vertical
   slider, the level under it (`80%`) and the mute toggle at the bottom; remembered per browser. The button crosses out
-  while muted or at 0. Hidden on phones, which have volume buttons and no room in the row, and on iPhone and iPad
-  Safari, which ignore a media element's volume.
+  while muted or at 0. Phones, which have volume buttons and no room in the row, get only the mute (below); so do
+  iPhone and iPad Safari, which ignore a media element's volume.
   Applies to the video element and the tape (scrub and reverse).
-- **Mute** is one place only: a speaker icon toggle at the bottom of the volume popover (`Mute`, also the M key, which
-  is the only way where the volume control is hidden). Muted, it crosses out and fills with the primary color like every
+- **Mute** is one toggle (`Mute`, also the M key): at the bottom of the volume popover; in the speaker button's place
+  where volume can't be set (iPhone and iPad Safari); and on a phone at the right end of the second row, alone there
+  after a cut. Muted, it crosses out and fills with the primary color like every
   pressed toggle; with the volume slider at 0 it does the same, and a press brings back the level the drag to 0 started
   from (25% if it was at 25%), remembered with the volume, instead of muting; the name stays the same and its pressed
   state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts silent without a
   reason on screen.
 - The transport is one row from tablet up and never wraps. Phones always have two rows: Play · Loop · Speed ·
-  timecode, then Skip silences · stepper.
+  timecode, then Skip silences · stepper · Mute (Mute alone after a cut).
 - The timecode shows the file's length after it (`/ 00:01:29:20`, smaller and muted) only when the whole row fits with
   it; a narrower row (a phone, a small tablet, a touch screen beside the Detection sidebar) shows the playing timecode
   alone. It's never split onto a second line.

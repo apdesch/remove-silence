@@ -110,6 +110,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.
+- `components/player/MuteToggle.tsx` — The one mute toggle: in the volume popover, on phones, and where volume is fixed.
 - `components/player/MuteContext.ts` — Hands the open file's mute to the volume popover; not remembered.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.

@@ -6,5 +6,4 @@ type Mute = Readonly<{ isMuted: boolean; toggleMute: () => void }>;
 // It isn't remembered, so a reload never starts silent.
 const MuteContext = createContext<Mute | null>(null);
 
-export type { Mute };
 export default MuteContext;

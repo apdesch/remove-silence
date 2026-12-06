@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import openFixture from "./openFixture";
 
@@ -70,11 +70,25 @@ test("mute isn't remembered across a reload", async ({ page }) => {
   await expect(mute).toHaveAttribute("aria-pressed", "false");
 });
 
-test("a phone shows no volume control; M still mutes", async ({ page }) => {
+// A phone has its own volume buttons and no keyboard, so it gets a mute of
+// its own at the end of the second row, before a cut and after one.
+test("a phone mutes from the second row", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4", width: 390 });
   await expect(page.getByRole("button", { name: "Volume" })).toBeHidden();
-  await page.keyboard.press("m");
+  const mute = page.getByRole("button", { name: "Mute" });
+  const play = page.getByRole("button", { name: "Play" });
+  const rowOf = async (button: Locator) => {
+    return Math.round((await button.boundingBox())?.y ?? -1);
+  };
+  expect(await rowOf(mute)).toBeGreaterThan(await rowOf(play));
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => isMuted(page)).toBe(true);
+  await page.getByRole("button", { name: "Ripple delete" }).click();
+  await expect(mute).toBeVisible();
+  expect(await rowOf(mute)).toBeGreaterThan(await rowOf(play));
+  await mute.click();
+  await expect.poll(() => isMuted(page)).toBe(false);
 });
 
 test("the mute shows pressed when the volume is at 0", async ({ page }) => {
@@ -104,4 +118,23 @@ test("unmuting from 0 goes back to where the drag started", async ({
   await mute.click();
   await expect.poll(async () => (await readMedia(page))?.volume).toBe(0.25);
   await expect.poll(() => isMuted(page)).toBe(false);
+});
+
+// iPhone and iPad Safari read a media element's volume back as 1 whatever
+// is set; faked here, the speaker button becomes a plain mute at any width.
+test("where volume can't be set, the speaker is a mute", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, "volume", {
+      get: () => 1,
+      set: () => undefined,
+      configurable: true,
+    });
+  });
+  await openFixture(page, { name: "tone-silence.mp4", width: 900 });
+  await expect(page.getByRole("button", { name: "Volume" })).toHaveCount(0);
+  const mute = page.getByRole("button", { name: "Mute" });
+  await mute.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => isMuted(page)).toBe(true);
 });

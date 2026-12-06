@@ -8,6 +8,7 @@ import type { Sequence } from "@/lib/timeline/buildSequence";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
 
+import MuteToggle from "./MuteToggle";
 import SilenceStepper from "./SilenceStepper";
 import SpeedMenu from "./SpeedMenu";
 import TimecodeDisplay from "./TimecodeDisplay";
@@ -30,6 +31,8 @@ const rowClassName = "@container flex items-center gap-2 max-sm:flex-wrap";
 const groupClassName = "flex items-center gap-2";
 const editGroupClassName = "flex items-center gap-2 max-sm:order-last max-sm:basis-full";
 const dividerClassName = "h-5 w-px bg-border max-sm:hidden";
+// After a cut the second row holds only this, at its right end.
+const phoneMuteRowClassName = "flex basis-full justify-end sm:hidden max-sm:order-last";
 
 const SkipSilencesToggle: FC = () => {
   const { settings, saveSettings } = usePlaybackSettings();
@@ -58,6 +61,14 @@ const LoopToggle: FC = () => {
     </IconButton>
   );
 };
+
+// A phone has no room on the first row and no keyboard for M, so its mute
+// goes at the end of the second; wider screens have it in VolumeControl.
+const PhoneMute: FC = () => (
+  <span className="ml-auto sm:hidden">
+    <MuteToggle />
+  </span>
+);
 
 const Transport: FC<TransportProps> = ({
   mediaRef,
@@ -88,8 +99,14 @@ const Transport: FC<TransportProps> = ({
             rate={timebase.rate}
             onSeek={onSeek}
           />
+          <PhoneMute />
         </div>
       </>
+    )}
+    {sequence.isCut && (
+      <div className={phoneMuteRowClassName}>
+        <PhoneMute />
+      </div>
     )}
     <span aria-hidden className={dividerClassName} />
     <div className={groupClassName}>
