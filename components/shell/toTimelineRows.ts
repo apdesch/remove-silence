@@ -1,6 +1,7 @@
-// The viewer keeps this much room however tall the timeline is dragged; where
-// Detection sits beside it, useStageLimit raises it to keep the Threshold
-// field in view.
+// The viewer keeps at least this much room however tall the timeline is
+// dragged; useStageLimit raises it to keep the Threshold field in view where
+// Detection sits beside it, and elsewhere so the picture keeps 120 px with
+// the transport whole.
 const viewerMinHeight = "var(--stage-min-height,120px)";
 
 // The grid does the limits: the timeline's row grows toward the chosen size

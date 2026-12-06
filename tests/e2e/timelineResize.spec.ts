@@ -13,6 +13,7 @@ const parts = (page: Page) => ({
   grip: page.getByRole("separator", { name: "Resize timeline" }),
   timeline: page.getByRole("region", { name: "Timeline" }),
   video: page.getByRole("region", { name: "Video" }),
+  picture: page.locator("[data-stage-picture]"),
 });
 
 const dragGrip = async (page: Page, distance: number) => {
@@ -77,14 +78,27 @@ test("the grip resizes with the arrow keys and Home resets it", async ({
   await expect.poll(() => heightOf(timeline)).toBeCloseTo(before, 0);
 });
 
+for (const width of [820, 390]) {
+  test(`the picture keeps 120 px, transport whole, at ${width} px`, async ({
+    page,
+  }) => {
+    await openFixture(page, { width, height: 800, silenceCount: 3 });
+    await dragGrip(page, -2000);
+    const picture = page.locator("[data-stage-picture]");
+    await expect.poll(() => heightOf(picture)).toBeCloseTo(120, 0);
+    const play = page.getByRole("button", { name: "Play", exact: true });
+    await expect(play).toBeInViewport({ ratio: 1 });
+  });
+}
+
 // On a tablet Detection slides over the viewer, so only the viewer's own
 // minimum applies.
 test("the viewer and the lanes keep their minimums", async ({ page }) => {
   await openFixture(page, { width: 820, height: 800, silenceCount: 3 });
-  const { timeline, video } = parts(page);
+  const { timeline, picture } = parts(page);
   const before = await heightOf(timeline);
   await dragGrip(page, -2000);
-  await expect.poll(() => heightOf(video)).toBeCloseTo(120, 0);
+  await expect.poll(() => heightOf(picture)).toBeCloseTo(120, 0);
   await dragGrip(page, 2000);
   await expect.poll(() => heightOf(timeline)).toBeCloseTo(before, 0);
   const pageHeight = await page.evaluate(() => {

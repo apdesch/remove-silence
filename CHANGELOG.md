@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- On phones and tablets, dragging the timeline taller no longer pushes the video out of view: the picture keeps at
+  least 120 px and the transport stays whole, as on wide screens.
+
 ## [1.1.0] - 2026-12-05
 
 See and cut: real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence.
