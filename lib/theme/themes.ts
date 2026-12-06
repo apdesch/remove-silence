@@ -12,6 +12,11 @@ type ThemeColors = Readonly<{
   waveUnplayed?: string;
   waveSilent: string;
   silence: string;
+  // The volume meter's zones and clip warning (#6).
+  meterLow: string;
+  meterMid: string;
+  meterHigh: string;
+  meterClip: string;
 }>;
 type Theme = Readonly<{
   id: string;
@@ -37,6 +42,10 @@ const themes: readonly Theme[] = [
       wave: "#64748b",
       waveSilent: "#cbd5e1",
       silence: "#e11d48",
+      meterLow: "#1b8c64",
+      meterMid: "#c5a437",
+      meterHigh: "#c43837",
+      meterClip: "#dc2626",
     },
     dark: {
       background: "#0a0a0a",
@@ -51,6 +60,10 @@ const themes: readonly Theme[] = [
       wave: "#a3a3a3",
       waveSilent: "#404040",
       silence: "#fb7185",
+      meterLow: "#50ad85",
+      meterMid: "#ddbe5e",
+      meterHigh: "#e35652",
+      meterClip: "#ef4444",
     },
   },
   {
@@ -69,6 +82,10 @@ const themes: readonly Theme[] = [
       wave: "#3586b2",
       waveSilent: "#bdc3af",
       silence: "#d84447",
+      meterLow: "#718023",
+      meterMid: "#ce9f4a",
+      meterHigh: "#c13c3b",
+      meterClip: "#f85552",
     },
     dark: {
       background: "#272e33",
@@ -83,6 +100,10 @@ const themes: readonly Theme[] = [
       wave: "#7fbbb3",
       waveSilent: "#4f585e",
       silence: "#e67e80",
+      meterLow: "#8fa075",
+      meterMid: "#d4be95",
+      meterHigh: "#c67071",
+      meterClip: "#e67e80",
     },
   },
   {
@@ -101,6 +122,10 @@ const themes: readonly Theme[] = [
       wave: "#076678",
       waveSilent: "#d5c4a1",
       silence: "#9d0006",
+      meterLow: "#7d7b3c",
+      meterMid: "#ce9d62",
+      meterHigh: "#ba463b",
+      meterClip: "#9d0006",
     },
     dark: {
       background: "#282828",
@@ -115,6 +140,10 @@ const themes: readonly Theme[] = [
       wave: "#83a598",
       waveSilent: "#504945",
       silence: "#fb4934",
+      meterLow: "#9b9e47",
+      meterMid: "#e4ba68",
+      meterHigh: "#e75441",
+      meterClip: "#fb4934",
     },
   },
   {
@@ -133,6 +162,10 @@ const themes: readonly Theme[] = [
       wave: "#1e66f5",
       waveSilent: "#bcc0cc",
       silence: "#d20f39",
+      meterLow: "#478a3a",
+      meterMid: "#d69a55",
+      meterHigh: "#c63243",
+      meterClip: "#d20f39",
     },
     dark: {
       background: "#1e1e2e",
@@ -147,6 +180,10 @@ const themes: readonly Theme[] = [
       wave: "#89b4fa",
       waveSilent: "#45475a",
       silence: "#f38ba8",
+      meterLow: "#7da579",
+      meterMid: "#cfbf9d",
+      meterHigh: "#c36e86",
+      meterClip: "#f38ba8",
     },
   },
   {
@@ -166,6 +203,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#3b4252",
       waveSilent: "#c7cfdc",
       silence: "#bf616a",
+      meterLow: "#6c7f5c",
+      meterMid: "#bca577",
+      meterHigh: "#a5575e",
+      meterClip: "#bf616a",
     },
     dark: {
       background: "#2e3440",
@@ -181,6 +222,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#aeb3bb",
       waveSilent: "#4c566a",
       silence: "#bf616a",
+      meterLow: "#8d9f7e",
+      meterMid: "#d4be93",
+      meterHigh: "#c27178",
+      meterClip: "#e47983",
     },
   },
   {
@@ -199,6 +244,10 @@ const themes: readonly Theme[] = [
       wave: "#0184bc",
       waveSilent: "#d4d4d6",
       silence: "#e45649",
+      meterLow: "#4e874d",
+      meterMid: "#cd9f59",
+      meterHigh: "#ba463b",
+      meterClip: "#e45649",
     },
     dark: {
       background: "#282c34",
@@ -213,6 +262,10 @@ const themes: readonly Theme[] = [
       wave: "#61afef",
       waveSilent: "#4b5263",
       silence: "#e06c75",
+      meterLow: "#86a371",
+      meterMid: "#d7bd8f",
+      meterHigh: "#cc6b71",
+      meterClip: "#e06c75",
     },
   },
   {
@@ -232,6 +285,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#6e6a86",
       waveSilent: "#dfdad9",
       silence: "#b4637a",
+      meterLow: "#548088",
+      meterMid: "#d49b56",
+      meterHigh: "#9d5a6d",
+      meterClip: "#b4637a",
     },
     dark: {
       background: "#191724",
@@ -246,6 +303,10 @@ const themes: readonly Theme[] = [
       wave: "#9ccfd8",
       waveSilent: "#403d52",
       silence: "#eb6f92",
+      meterLow: "#7e9fa5",
+      meterMid: "#dfba89",
+      meterHigh: "#cd6682",
+      meterClip: "#eb6f92",
     },
   },
   {
@@ -265,6 +326,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#5f5f5f",
       waveSilent: "#d1d1d1",
       silence: "#c42b1c",
+      meterLow: "#478943",
+      meterMid: "#cf9c69",
+      meterHigh: "#be4232",
+      meterClip: "#c42b1c",
     },
     dark: {
       background: "#202020",
@@ -280,6 +345,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#c5c5c5",
       waveSilent: "#4a4a4a",
       silence: "#ff99a4",
+      meterLow: "#6cab63",
+      meterMid: "#d4c354",
+      meterHigh: "#c3717a",
+      meterClip: "#ff99a4",
     },
   },
   {
@@ -299,6 +368,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#6e6e73",
       waveSilent: "#d2d2d7",
       silence: "#ff3b30",
+      meterLow: "#298d40",
+      meterMid: "#c8a332",
+      meterHigh: "#cb2b22",
+      meterClip: "#ff3b30",
     },
     dark: {
       background: "#1c1c1e",
@@ -314,6 +387,10 @@ const themes: readonly Theme[] = [
       waveUnplayed: "#a1a1a6",
       waveSilent: "#48484a",
       silence: "#ff453a",
+      meterLow: "#52b060",
+      meterMid: "#dbc058",
+      meterHigh: "#e95144",
+      meterClip: "#ff453a",
     },
   },
   {
@@ -332,6 +409,10 @@ const themes: readonly Theme[] = [
       wave: "#6f6f6f",
       waveSilent: "#d6d6d6",
       silence: "#c7162b",
+      meterLow: "#438a45",
+      meterMid: "#dc9749",
+      meterHigh: "#c2393d",
+      meterClip: "#c7162b",
     },
     dark: {
       background: "#1d1d1d",
@@ -346,6 +427,10 @@ const themes: readonly Theme[] = [
       wave: "#b3b3b3",
       waveSilent: "#4a4a4a",
       silence: "#f66151",
+      meterLow: "#52ae74",
+      meterMid: "#d8c161",
+      meterHigh: "#db6051",
+      meterClip: "#f66151",
     },
   },
 ];
