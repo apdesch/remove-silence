@@ -49,7 +49,7 @@ ffmpeg for probing, PCM, playback copies, scrub audio and media exports. Routes,
 3. Join silent windows into runs; drop runs shorter than **Minimum to strip**.
 4. Shrink each run by **Pre head** (its end) and **Post tail** (its start).
 5. Snap edges to frames (the video's rate, or 1/100 s for audio).
-6. Output `readonly Region[]` (`{ id, start, end, state: "remove" | "keep" }`) in integer frames.
+6. Output `readonly Region[]` (`{ id, start, end }`, each a silence to remove) in integer frames.
 
 ### Reverse playback and scrub audio
 Browsers only play media forward, so reverse and scrubbing use an `AudioWorklet` reading decoded 48 kHz samples,
@@ -74,8 +74,8 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - One-track timeline: waveform, silences, SMPTE ruler, playhead, zoom and scroll.
 - Large timecode that honors the file's start timecode and drop-frame.
 - Sliders with number inputs: Threshold (dB), Pre head, Post tail, Minimum to strip (frames); results update live.
-- Editing: select a region, trim edges (they clamp; nothing overlaps), Keep (T), delete a kept clip, delete a
-  marker (⌫), Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
+- Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
+  leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Resolve
   FCPXML · Final Cut FCPXML · OpenTimelineIO · Avid EDL.
 

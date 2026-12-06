@@ -361,6 +361,7 @@ touch.
 ## 77. Transport: speed, volume and one mute
 **Chose:** no frame-step buttons (←/→ step), a `1×` speed menu, a volume slider, and a green mute on the track
 header. **Considered:** an `M` button; red or amber mute. **Why:** agreed from a mockup; red already means "remove".
+The volume slider and the mute later moved into one popover (#122).
 
 ## 78. Exports remove the silences even without Cut
 **Chose:** before Cut, an export applies the regions marked remove; after, the cut sequence. **Considered:**
@@ -610,3 +611,16 @@ running sprint's work into Up next and reports what's left from earlier ones. Mi
 **Considered:** Up next as the sprint, with the goal in ROADMAP only, which keeps no sprint history in GitHub.
 **Why:** the tooling is steady enough now that a weekly goal and review help more than they cost, the way a small
 startup team works.
+
+## 122. Toolbars that never wrap, and no Keep
+**Partly supersedes #77** (mute on the track header). **Chose:** the transport and the timeline toolbar are one row
+from tablet up, and the timeline's on phones too, so resizing the window never moves a row. Skip silences is an
+icon toggle, the stepper reads `‹ 2/3 ›` at every width, and volume is a speaker button opening a vertical slider
+with the mute under it. The timeline's left side is a `Timeline` heading and the channel badge (the badge alone on
+phones), with the selection's name after a divider; the track name and its mute are gone. Keep is gone too: a kept
+silence played and exported exactly like a deleted marker. Delete is the first tool, always there and disabled with
+nothing selected, then Split clip, Ripple delete, Leave gaps, Snapping and zoom, from one spot to the whole timeline
+to the view. Phones drop the zoom buttons; pinch zooms. **Considered:** a ⋯ menu for the rarer tools, which hides
+Snapping's and Leave gaps' state; swapping the tools for the selection's actions, which changes the row under the
+finger; the track name on the waveform, which covers it. **Why:** rows that wrapped and labels that changed length
+made the app wobble while resizing (#122), and two buttons with one result confused people (#124).

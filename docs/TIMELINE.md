@@ -187,7 +187,7 @@ last one drawn; otherwise the steps overwrite each other and the zoom jumps back
 ## 8. Regions and the document
 
 ```ts
-type Region = Readonly<{ id: string; start: number; end: number; state: "remove" | "keep" }>;
+type Region = Readonly<{ id: string; start: number; end: number }>;
 ```
 
 - `start` and `end` are frames; `end` is exclusive. Ids come from the start frame, so a silence keeps its id across
@@ -204,7 +204,6 @@ Every edit is an action on the pure reducer, and every committed action is one s
 ```mermaid
 flowchart LR
   Handle["Trim handle drag<br/>(pointer → frame)"] -- "on release" --> Reducer
-  Toggle["Keep / Remove"] --> Reducer
   Delete["Delete marker"] --> Reducer
   DeleteClip["Delete clip<br/>(range becomes a remove region)"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
@@ -218,9 +217,9 @@ flowchart LR
   neither can leave the file or cross its own other edge. Dragging into a neighbor stops at its edge; it never
   trims, merges or swallows it. Regions may touch, never overlap.
 - **Deleting a clip.** The audio between two regions is a clip (for example a pop or burst of noise detection kept).
-  Selecting it and pressing Delete marks its whole range for removal. Neighbors marked remove that it touches join
+  Selecting it and pressing Delete marks its whole range for removal. Silences that it touches join
   it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
-  already does; a neighbor marked keep stays its own region. It's one undo step.
+  already does. It's one undo step.
 - **Splitting a clip (B, the blade).** `splitAtFrame` adds a split at the start of the frame under the playhead, so
   a pop inside speech becomes its own clip to select and delete. Before a cut, splits live in the document's
   `splits` (source frames) and `findClips` cuts clips at them; after a cut, the clip's kept range in `cuts` becomes
@@ -234,12 +233,13 @@ flowchart LR
 - Undo restores the regions, the settings and the settings those regions were detected with. Detection runs only
   when the settings differ from the detected ones (`useDetectionRuns`), so undo never re-detects and discards edits.
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
-- **The bar above the track** shows what's selected and what can be done: for a silence, **Keep** (or **Remove**)
-  and **Delete marker**; for a clip, **Delete clip**. Delete, Backspace and T work while the timeline has focus;
-  Esc clears the selection, and so does a press anywhere outside the timeline's own controls
+- **The toolbar** shows what's selected (its name and range) and the toolbar's Delete removes it: **Delete marker** for
+  a silence, which leaves that pause in, or **Delete clip** for a clip. Delete and Backspace work while the timeline has
+  focus; Esc clears the selection, and so does a press anywhere outside the timeline's own controls
   (`useClearOnOutsidePress`), a gap between clips included. The ruler, the clip and silence boxes (with their trim
-  handles), the bar, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing never drops
-  what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or replacing a file with edits asks first.
+  handles), the toolbar's Delete, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing
+  never drops what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or
+  replacing a file with edits asks first.
 
 ## 10. Channels (decided: lanes up to two)
 
@@ -273,7 +273,7 @@ Ripple is the default.
 - **Editor timeline exports** (Premiere Pro, DaVinci Resolve and others): ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
 - **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
   length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
-- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the regions marked remove as if
+- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the silences as if
   Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
   After a cut, exports use the cut sequence as it is.
 
