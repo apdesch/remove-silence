@@ -18,6 +18,7 @@ const timeline: NleTimeline = {
   ],
   video: { width: 1920, height: 1080 },
   channels: 2,
+  sampleRate: 48_000,
 };
 
 const count = (text: string, pattern: RegExp) => {
