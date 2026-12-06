@@ -5,6 +5,7 @@ import type { FC } from "react";
 import playbackSpeeds from "@/lib/settings/playbackSpeeds";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
+import ButtonTooltip from "@/components/ui/ButtonTooltip";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuRadioItem from "@/components/ui/DropdownMenuRadioItem";
@@ -23,12 +24,14 @@ const SpeedMenu: FC = () => {
   const label = toLabel(settings.speed);
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        aria-label={`Speed, ${label}`}
-        className={triggerClassName}
-      >
-        {label}
-      </DropdownMenu.Trigger>
+      <ButtonTooltip label="Playback speed">
+        <DropdownMenu.Trigger
+          aria-label={`Speed, ${label}`}
+          className={triggerClassName}
+        >
+          {label}
+        </DropdownMenu.Trigger>
+      </ButtonTooltip>
       <DropdownMenuContent align="start">
         <DropdownMenuLabel>Playback speed</DropdownMenuLabel>
         <DropdownMenu.RadioGroup

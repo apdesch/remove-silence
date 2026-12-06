@@ -95,7 +95,9 @@ Rules:
 ## 6. Icons
 
 - **lucide-react**, 16 px in desktop toolbars and 18 px on mobile, `stroke-width: 2`.
-- Icon-only buttons always have `aria-label` and a tooltip on desktop.
+- Icon-only buttons, and text buttons too terse to explain themselves (Speed's `1×`), always have `aria-label` and a
+  tooltip on desktop (`ButtonTooltip`, also for menu triggers). It opens on hover or on Tab, never when a menu or
+  popover hands focus back as it closes.
 - Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), SkipForward
   (skip silences), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence
   stepper), Undo2/Redo2, Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).

@@ -14,6 +14,7 @@ import type { EditorOption, FormatOption } from "./exportOptions";
 
 import useScreenSize from "@/components/shell/useScreenSize";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
+import ButtonTooltip from "@/components/ui/ButtonTooltip";
 import DropdownMenuContent from "@/components/ui/DropdownMenuContent";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator";
@@ -186,13 +187,15 @@ const ExportMenu: FC<ExportMenuProps> = ({
             isDisabled={isDisabled}
             onRun={runLast}
           />
-          <DropdownMenu.Trigger
-            aria-label="More export options"
-            disabled={isDisabled}
-            className={splitTriggerClassName}
-          >
-            <ChevronDown className="size-4" aria-hidden />
-          </DropdownMenu.Trigger>
+          <ButtonTooltip label="More export options">
+            <DropdownMenu.Trigger
+              aria-label="More export options"
+              disabled={isDisabled}
+              className={splitTriggerClassName}
+            >
+              <ChevronDown className="size-4" aria-hidden />
+            </DropdownMenu.Trigger>
+          </ButtonTooltip>
         </span>
       )}
       {!isSplit && (

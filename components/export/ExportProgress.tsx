@@ -3,6 +3,8 @@ import { X } from "lucide-react";
 import type { FC } from "react";
 import type { ExportState } from "./useMediaExport";
 
+import ButtonTooltip from "@/components/ui/ButtonTooltip";
+
 type ExportProgressProps = {
   state: ExportState;
   onCancel: () => void;
@@ -32,14 +34,16 @@ const ExportProgress: FC<ExportProgressProps> = ({
         <button type="button" className={buttonClassName} onClick={onRetry}>
           Try again
         </button>
-        <button
-          type="button"
-          aria-label="Dismiss"
-          className={buttonClassName}
-          onClick={onDismiss}
-        >
-          <X className="size-4" aria-hidden />
-        </button>
+        <ButtonTooltip label="Dismiss">
+          <button
+            type="button"
+            aria-label="Dismiss"
+            className={buttonClassName}
+            onClick={onDismiss}
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </ButtonTooltip>
       </div>
     );
   }

@@ -27,6 +27,8 @@ notes.
 
 - Resizing the window with a file open no longer wobbles: the waveforms are redrawn once the resize stops, instead of
   up to three times a frame while it's dragged.
+- The Settings, Speed, More export options and Dismiss buttons show a tooltip like the other buttons. A tooltip no
+  longer pops up after choosing from a menu or closing the volume popover with the mouse.
 - Phones and iPads can mute again: a Mute button sits at the end of a phone's second row, and on iPhone and iPad,
   where the volume can't be set, the speaker button mutes.
 - The file's length after the timecode (`/ 00:01:29:20`) could wrap onto a line of its own; it now shows only when

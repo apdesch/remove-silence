@@ -247,6 +247,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
+- `components/ui/ButtonTooltip.tsx` — The tooltip on hover or Tab, not when a closing menu hands focus back.
 - `components/ui/StepNumber.tsx` — The light `1/2` or `2/2` before an upload or playback copy title.
 - `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
