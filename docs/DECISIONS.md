@@ -560,7 +560,9 @@ transcription (#104), it turns a focused tool into an audio editor. The name is 
 
 ## 116. A draggable timeline edge, on top of the lane minimum
 **Chose:** drag the gap above the timeline to resize it, remembered, with the 64 px lanes (#64) as its floor and
-120 px kept for the viewer; the grid's row sizing does the limits, so a drag sets one number and nothing is measured.
+120 px kept for the picture, with the transport whole; the grid's row sizing does the limits, so a drag sets one
+number, and only the stage's minimum is measured (at first the 120 px counted the transport too, which squeezed the
+picture out of view on a phone; #121).
 The grip shows on phones too, with a 24 px touch area. **Considered:** a fixed set of sizes (S, M, L); hiding the
 grip on phones. **Why:** real waveforms and the blade tool (1.1.0) are about placing things by eye, and the right
 size depends on the file and the screen; on a phone in landscape a taller timeline helps most.

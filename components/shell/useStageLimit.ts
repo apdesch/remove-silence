@@ -11,6 +11,18 @@ type StageTargets = {
 };
 
 const limitProperty = "--stage-min-height";
+const pictureMinimum = 120;
+
+// How tall the stage must be for its picture (or an audio file's waveform)
+// to keep its minimum: the transport and padding keep their own height, and
+// the picture takes the rest.
+const measurePictureLimit = (stage: HTMLElement) => {
+  const picture = stage.querySelector("[data-stage-picture]");
+  if (!picture) return 0;
+  const pictureHeight = picture.getBoundingClientRect().height;
+  const others = stage.getBoundingClientRect().height - pictureHeight;
+  return Math.ceil(others + pictureMinimum);
+};
 
 // How tall the stage must be for Detection to end just below the marked note:
 // the note's place in the panel's content (scrolled or not), then the panel's
@@ -26,24 +38,27 @@ const measureLimit = (stage: HTMLElement, detection: HTMLElement) => {
 };
 
 // Where Detection sits beside the viewer, the timeline stops where the panel
-// would still show the Threshold field whole; the grid reads the limit from
-// a custom property, so dragging, a saved height and a resized window all
-// keep it without re-rendering.
+// would still show the Threshold field whole; everywhere else, where the
+// picture keeps its minimum with the transport whole. The grid reads the
+// limit from a custom property, so dragging, a saved height and a resized
+// window all keep it without re-rendering.
 const useStageLimit = (targets: StageTargets, hasColumn: boolean) => {
   const isBeside = useScreenSize() === "desktop" && hasColumn;
   const { mainRef, stageRef, detectionRef } = targets;
   useEffect(() => {
     const main = mainRef.current;
     const stage = stageRef.current;
-    const detection = detectionRef.current;
-    if (!main || !stage || !detection || !isBeside) return;
+    const detection = isBeside ? detectionRef.current : null;
+    if (!main || !stage) return;
     const update = () => {
-      const limit = measureLimit(stage, detection);
+      const limit = detection
+        ? measureLimit(stage, detection)
+        : measurePictureLimit(stage);
       if (limit) main.style.setProperty(limitProperty, `${limit}px`);
     };
     const observer = new ResizeObserver(update);
     observer.observe(stage);
-    observer.observe(detection);
+    if (detection) observer.observe(detection);
     return () => {
       observer.disconnect();
       main.style.removeProperty(limitProperty);

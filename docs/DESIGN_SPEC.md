@@ -238,7 +238,8 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
 - **Resize:** drag the gap above the timeline (a short grip shows in it, `row-resize` cursor) to make the timeline
   taller or shorter; the viewer takes the rest. The timeline never goes below its minimum (the lanes' 64 px), and
-  the viewer keeps at least 120 px. Where Detection sits beside the viewer (wide screens), the timeline stops where
+  the picture (or an audio file's waveform) keeps at least 120 px with the transport below it whole, on every
+  screen. Where Detection sits beside the viewer (wide screens), the timeline stops where
   the Detection panel would end just below the Threshold field's note ("Quieter than this counts as silence."), with
   the panel's own padding, so the main detection control always stays in view. Double-click the grip, or press Home on it, to go back to the default height.
   The grip is focusable (`Resize timeline`); ↑ and ↓ resize by 16 px. The height is remembered as a share of the workspace, so it carries between screens. On touch its hit

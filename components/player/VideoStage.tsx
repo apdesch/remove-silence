@@ -85,7 +85,7 @@ const VideoStage: FC<VideoStageProps> = ({
 
   return (
     <div className="flex size-full flex-col gap-2">
-      <div className={`${stageClassName} ${stageColor}`}>
+      <div className={`${stageClassName} ${stageColor}`} data-stage-picture>
         <video
           ref={mediaRef}
           src={playbackSource}
