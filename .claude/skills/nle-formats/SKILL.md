@@ -19,7 +19,7 @@ When a manual import confirms or contradicts a rule, update its tag here in the 
 
 Inputs to every writer:
 - `toNleTimeline`'s description: the file name (never a path; the browser doesn't know it), exact frame rate as a fraction (`24000/1001`), start timecode and its
-  drop-frame flag, total frames, and whether it has video
+  drop-frame flag, total frames, whether it has video, and its audio channels and sample rate
 - the kept clips, in source frames, sorted and non-overlapping, each with its record position
 
 Rules:
@@ -31,6 +31,8 @@ Rules:
   **[verified]**
 - Every writer gets the standard rate: a rate within 0.001 fps of one (an encoder's 2997/100) is written as it
   (30000/1001) by `toEditorRate`; frame counts don't change. **[spec]**
+- Any format that states an audio sample rate writes the source's own, from the probe (`sampleRate` on the
+  timeline), never a fixed 48 kHz (#136). FCP7 XML, OTIO and the EDL state none today. **[spec]**
 - Drop-frame applies only at 29.97 and 59.94 (`isDropFrameRate`). Every format must state drop-frame vs non-drop
   explicitly. **[spec]**
 - Audio-only sources use the editor rate chosen in the Export menu (29.97 by default), each clip rounded outward to
@@ -73,6 +75,9 @@ Rules:
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
 - `start` on an asset-clip is in the asset's timeline, so include the source start timecode. **[spec: verify]**
+- The asset's `audioRate` is the file's own rate (`44100`); the sequence's is the matching project rate (`44.1k`)
+  when Final Cut and Resolve offer it (32k, 44.1k, 48k, 88.2k, 96k, 176.4k, 192k), else `48k`. Final Cut's own
+  export of a 44.1 kHz file says `44100` and `44.1k`. **[spec: confirm the import]**
 
 
 ## Final Cut Pro (current): FCPXML

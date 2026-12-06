@@ -57,6 +57,29 @@ const exportAs = async (
   return outputPath;
 };
 
+// The same cut of the 44.1 kHz take.
+const exportAt44k = async (format: MediaFormat) => {
+  const encoding = chooseEncoding(format, source);
+  const timing = { rate: ntsc, sampleRate: 44_100 };
+  const filter = buildCutFilter(kept, {
+    ...timing,
+    hasVideo: encoding.video !== null,
+    mode: ripple,
+    fades: false,
+  });
+  const outputPath = pathTo(`cut-44k-${format}.${encoding.extension}`);
+  const result = await runTool("ffmpeg", buildExportArgs({
+    ...timing,
+    sourcePath: pathTo("take-44k.mov"),
+    outputPath,
+    encoding,
+    filterArgs: ["-filter_complex", filter],
+    startTimecode: null,
+  }), { timeoutMs: 60_000 });
+  if (!result.ok) throw new Error(result.stderr);
+  return outputPath;
+};
+
 const probe = async (path: string, entries: string) => {
   const result = await runTool("ffprobe", [
     ...["-v", "error", "-count_packets", "-show_entries", entries],
@@ -111,6 +134,13 @@ beforeAll(async () => {
     ...["-frames:v", "200", "-shortest", "-c:v", "prores_ks"],
     ...["-c:a", "pcm_s16le", "-timecode", "01:00:00;00"],
     pathTo("take.mov"),
+  ], { timeoutMs: 60_000 });
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi"],
+    ...["-i", "testsrc=size=320x180:rate=30000/1001"],
+    ...["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100"],
+    ...["-frames:v", "200", "-shortest", "-c:v", "prores_ks"],
+    ...["-c:a", "pcm_s16le", pathTo("take-44k.mov")],
   ], { timeoutMs: 60_000 });
 }, 60_000);
 
@@ -220,5 +250,18 @@ describe("buildExportArgs", () => {
     expect(await peakIn(path, 65_666, 158_559)).toBe(0);
     expect(await peakIn(path, 158_559, 160_160)).toBeGreaterThan(0);
     expect(await peakIn(path, 262_663, 300_000)).toBe(0);
+  }, 60_000);
+
+  // Every format keeps the source's own rate: none resamples to 48 kHz.
+  it("keeps a 44.1 kHz source's sample rate in every format", async () => {
+    const formats: readonly MediaFormat[] = ["mp4", "mov", "wav", "mp3", "ogg"];
+    const rates = await Promise.all(formats.map(async (format) => {
+      const path = await exportAt44k(format);
+      const streams = await probe(path, "stream=codec_type,sample_rate");
+      return streams.find((stream: { codec_type: string }) => {
+        return stream.codec_type === "audio";
+      })?.sample_rate;
+    }));
+    expect(rates).toEqual(formats.map(() => "44100"));
   }, 60_000);
 });

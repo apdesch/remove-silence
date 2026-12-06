@@ -39,6 +39,7 @@ describe("toNleTimeline", () => {
       recordFrames: 125,
       video: { width: 1920, height: 1080 },
       channels: 2,
+      sampleRate: 48_000,
     });
     expect(timeline.clips).toEqual([
       { sourceIn: 0, sourceOut: 50, recordIn: 0 },

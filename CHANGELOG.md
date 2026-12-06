@@ -31,6 +31,8 @@ notes.
 
 ### Fixed
 
+- Final Cut Pro and DaVinci Resolve timelines state the file's own audio sample rate, such as 44.1 kHz, instead of
+  always 48 kHz.
 - Resizing the window with a file open no longer wobbles: the waveforms are redrawn once the resize stops, instead of
   up to three times a frame while it's dragged.
 - The Settings, Speed, More export options and Dismiss buttons show a tooltip like the other buttons. A tooltip no

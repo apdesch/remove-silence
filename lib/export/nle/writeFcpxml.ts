@@ -60,6 +60,22 @@ const toFormats = (timeline: NleTimeline, app: FcpxmlApp): Formats => {
   return { nodes: [file], sequence: "r1" };
 };
 
+// The project audio rates Final Cut and Resolve offer; the asset states
+// the file's own rate either way, so another rate falls back to 48k.
+const projectRates = new Map([
+  [32_000, "32k"],
+  [44_100, "44.1k"],
+  [48_000, "48k"],
+  [88_200, "88.2k"],
+  [96_000, "96k"],
+  [176_400, "176.4k"],
+  [192_000, "192k"],
+]);
+
+const toProjectRate = (sampleRate: number) => {
+  return projectRates.get(sampleRate) ?? "48k";
+};
+
 const toAssetMedia = (timeline: NleTimeline) => {
   const hasVideo = timeline.video !== null;
   return {
@@ -68,7 +84,7 @@ const toAssetMedia = (timeline: NleTimeline) => {
     ...(hasVideo ? { format: "r1" } : {}),
     audioSources: "1",
     audioChannels: timeline.channels,
-    audioRate: "48000",
+    audioRate: timeline.sampleRate,
   };
 };
 
@@ -134,7 +150,7 @@ const toSequence = (timeline: NleTimeline, format: string): XmlNode => {
       tcStart: toTime(timeline, timeline.startFrame),
       tcFormat: timeline.isDropFrame ? "DF" : "NDF",
       audioLayout: timeline.channels >= 2 ? "stereo" : "mono",
-      audioRate: "48k",
+      audioRate: toProjectRate(timeline.sampleRate),
     },
     children: [{ name: "spine", children: spine }],
   };
