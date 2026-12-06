@@ -50,6 +50,10 @@ const EditControls: FC<EditControlsProps> = ({ history }) => (
   </>
 );
 
+// One height at every size (DESIGN_SPEC §7): a touch screen's 44 px buttons
+// fill it with 8 px to spare, and a mouse's 32 px buttons sit centered.
+const headerClassName = "flex h-15 shrink-0 items-center gap-1 border-b border-border px-3 sm:gap-2";
+
 const AppHeader: FC<AppHeaderProps> = ({
   fileName,
   fileActions,
@@ -57,7 +61,7 @@ const AppHeader: FC<AppHeaderProps> = ({
   history,
   exportMenu,
 }) => (
-  <header className="flex items-center gap-1 border-b sm:gap-2 border-border px-3 py-2">
+  <header className={headerClassName}>
     <div className="mr-auto flex min-w-0 items-center gap-2">
       <h1 className="shrink-0 text-sm font-semibold max-sm:sr-only">
         Remove Silence

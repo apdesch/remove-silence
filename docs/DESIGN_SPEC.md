@@ -125,6 +125,8 @@ Rules:
 - Mobile shows the same features. Export opens as a bottom sheet instead of a dropdown: `Export video` and `Export
   audio` with their hints, then `Export to editor ›`, which opens the editors (and an audio file's frame rate) in
   place, since the whole menu is too long for one screen. Choosing a format closes the sheet and starts it.
+- The header is 60 px tall at every size, its 1 px bottom edge included: touch screens keep 8 px around their 44 px
+  buttons, and with a mouse the 32 px buttons sit centered in the same height, so it never changes with the device.
 - On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
   overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
   screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc

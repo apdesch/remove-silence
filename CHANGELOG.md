@@ -15,6 +15,7 @@ notes.
 - The timeline's toolbar shows a `Timeline` heading and the Mono or Stereo badge instead of "Track 1". Delete is the
   first tool, grayed out until something is selected. On phones the zoom buttons give way to pinching.
 - Mute moved from the timeline into the volume popover; M still mutes.
+- The header is the same height at every size, with a mouse or on a touch screen.
 
 ### Removed
 
