@@ -292,21 +292,21 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 ### Volume meter
 A peak meter at the timeline's right edge, so you can see how loud the file is and when it drops under the threshold.
 Only a meter: no fader, no mixer.
-- **Where:** an 84 px column after the ruler and lanes, with a 1 px left edge (`--border`) and square corners. Its bars
-  run the lanes' height, and it stays put when the timeline is resized. The **Volume meter** checkbox in Settings ›
-  Playback (on by default) hides it, and the lanes take its width.
-- **Phones:** hidden by default. An icon toggle in the transport row (lucide `AudioLines`, `Show volume meter`) slides
-  an 84 px drawer in over the right edge of the picture (200 ms, none with reduced motion); it overlays the picture and
-  pushes nothing. With the setting off, the toggle is gone too.
-- **Bars:** one per channel (L and R for stereo, one for mono; a 3+ channel file's mix shows one), 12 px wide and
-  16 px apart. Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6, `--meter-high` above −6. The unlit part
+- **Where:** a column after the ruler and lanes at every width, with a 1 px left edge (`--border`) and square corners:
+  84 px wide, 60 px on phones. Its bars run the lanes' height, and it stays put when the timeline is resized; it never
+  moves or hides with the window's width. The **Volume meter** checkbox in Settings › Playback (on by default) hides
+  it, and the lanes take its width.
+- **Bars:** two, L and R, 12 px wide and 16 px apart; on phones 8 px wide and 10 px apart. A mono file, or a mix of
+  three or more channels, drives both bars, as it plays through both speakers (as in Resolve, Premiere and Final
+  Cut Pro, whose main meters show the output). Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6, `--meter-high` above −6. The unlit part
   of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls 20 dB in 1.7 s.
 - **Scale:** −60 to 0 dBFS on the IEC 60268-18 deflection (more room near the top). Labels in 9 px mono, label color:
   0, −6, −12, −18, −24, −30, −40, −50, −60 when the bars are 230 px or taller; 0, −6, −18, −40, −60 below that.
 - **Threshold:** a 1.5 px `--ring` line across the bars at the detection threshold, its label in `--ring`; it follows
   the slider. `Threshold` is written under the bars when there's room.
 - **Peak hold:** a 2 px line at the highest peak of the last 2 s, in its zone's color.
-- **Peak numbers:** above each bar, the held peak to one decimal (`−7.4`) in 9 px mono, label color, in a fixed width.
+- **Peak numbers:** above each bar, the held peak to one decimal (`−7.4`), or in whole decibels on phones (`−7`), in
+  9 px mono, label color, in a fixed width.
   `—` below −60. When a peak clips (−0.1 dBFS or above), the number and a 4 px clip light above the bar turn
   `--meter-clip`, and stay so for 2 s after the last clip.
 - **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead, so it follows

@@ -170,7 +170,8 @@ once and the canvas paints in a layout effect), so it never lags the overlays.
 that divides it. `RulerCanvas` remembers the step: it moves to a sparser one once its labels crowd under 96 px, but
 to a denser one only once that one's labels would sit 192 px apart, so a small resize or zoom keeps the labels it
 shows. Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame
-and its label; labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
+and its label; labels go through `formatTimecode` with the file's start timecode and drop-frame flag. A label that
+wouldn't fit before the ruler's right edge is left out, never cut off; its tick still shows.
 
 **When it repaints:** when the view, peaks or regions change, and when the theme changes (colors come from CSS
 variables). A resize reaches it through the scroller over the canvas, which has the same box: a new width (the window
