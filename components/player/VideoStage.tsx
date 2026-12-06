@@ -2,7 +2,7 @@
 
 import {  useContext, useState } from "react";
 
-import type { FC, RefObject } from "react";
+import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import type { Sequence } from "@/lib/timeline/buildSequence";
@@ -11,6 +11,10 @@ import type { MediaPlayback } from "./useMediaPlayback";
 import type { Playback } from "./usePlayback";
 
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
+
+import MeterDrawer from "@/components/meter/MeterDrawer";
+import MeterToggle from "@/components/meter/MeterToggle";
+import useScreenSize from "@/components/shell/useScreenSize";
 
 import AudioWaveform from "./AudioWaveform";
 import MediaPlaybackContext from "./MediaPlaybackContext";
@@ -27,6 +31,7 @@ type VideoStageProps = {
   sequence: Sequence;
   silences: readonly FrameRange[];
   reverseCanvasRef: RefObject<HTMLCanvasElement | null>;
+  meter: ReactNode;
 };
 
 const playbackErrorMessage =
@@ -57,7 +62,11 @@ const VideoStage: FC<VideoStageProps> = ({
   sequence,
   silences,
   reverseCanvasRef,
+  meter,
 }) => {
+  const isPhone = useScreenSize() === "phone";
+  const [isMeterOpen, setIsMeterOpen] = useState(false);
+  const phoneMeter = isPhone && meter;
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
   const { isPlaying, togglePlay, seekTo } = playback;
@@ -117,6 +126,7 @@ const VideoStage: FC<VideoStageProps> = ({
         {hasPlaybackError && (
           <p className={overlayClassName}>{playbackErrorMessage}</p>
         )}
+        {phoneMeter && isMeterOpen && <MeterDrawer>{meter}</MeterDrawer>}
       </div>
       <Transport
         mediaRef={mediaRef}
@@ -126,6 +136,12 @@ const VideoStage: FC<VideoStageProps> = ({
         onSeek={seekTo}
         isPlaying={isPlaying}
         onTogglePlay={togglePlay}
+        meterToggle={phoneMeter && (
+          <MeterToggle
+            isOpen={isMeterOpen}
+            onToggle={() => setIsMeterOpen((isOpen) => !isOpen)}
+          />
+        )}
       />
     </div>
   );
