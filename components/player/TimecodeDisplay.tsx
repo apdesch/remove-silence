@@ -15,6 +15,12 @@ type TimecodeDisplayProps = {
   sequence: Sequence;
 };
 
+const timecodeClassName = "flex shrink-0 items-baseline gap-2 font-mono whitespace-nowrap tabular-nums";
+// The total shows only when the whole row fits with it (608 px with a
+// mouse, 680 px with touch's larger buttons), so it never wraps or crowds
+// the controls; the playing timecode always shows.
+const totalClassName = "text-xs text-muted-foreground @max-[38.5rem]:hidden pointer-coarse:@max-[43rem]:hidden";
+
 const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
   mediaRef,
   isPlaying,
@@ -25,14 +31,14 @@ const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
   const sourceFrame = frameAtSeconds(currentTime, timebase.rate);
   const frame = sourceToSequence(sequence, sourceFrame);
   return (
-    <div className="flex items-baseline gap-2 font-mono tabular-nums">
+    <div className={timecodeClassName}>
       <output
         aria-label="Current timecode"
         className="text-xl font-semibold text-foreground max-sm:text-lg"
       >
         {formatTimelineFrame(frame, timebase)}
       </output>
-      <span className="text-xs text-muted-foreground max-sm:hidden">
+      <span className={totalClassName}>
         / {formatTimelineFrame(sequence.totalFrames, timebase)}
       </span>
     </div>

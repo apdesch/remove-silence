@@ -201,6 +201,9 @@ One scale for every toolbar, so controls line up and nothing touches:
   reason on screen.
 - The transport is one row from tablet up and never wraps. Phones always have two rows: Play · Loop · Speed ·
   timecode, then Skip silences · stepper.
+- The timecode shows the file's length after it (`/ 00:01:29:20`, smaller and muted) only when the whole row fits with
+  it; a narrower row (a phone, a small tablet, a touch screen beside the Detection sidebar) shows the playing timecode
+  alone. It's never split onto a second line.
 - Silence stepper: a separate pill after a divider, `‹ 2/3 ›` at every width, sized for its largest count so stepping
   never changes its width, kept apart from playback the way NLEs keep
   marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.

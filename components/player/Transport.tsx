@@ -24,8 +24,9 @@ type TransportProps = {
 };
 
 // One row from tablet up, so resizing never moves the picture above it;
-// phones always take two rows, the editing group on the second.
-const rowClassName = "flex items-center gap-2 max-sm:flex-wrap";
+// phones always take two rows, the editing group on the second. A container,
+// so the timecode can drop its total when the row is short of room.
+const rowClassName = "@container flex items-center gap-2 max-sm:flex-wrap";
 const groupClassName = "flex items-center gap-2";
 const editGroupClassName = "flex items-center gap-2 max-sm:order-last max-sm:basis-full";
 const dividerClassName = "h-5 w-px bg-border max-sm:hidden";

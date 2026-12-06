@@ -41,6 +41,12 @@ test("the transport and timeline toolbar stay one row", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     expect(await centerOf(timecode), `timecode at ${width}`)
       .toBe(await centerOf(play));
+    // The total shows only when it fits beside it, never on a line below.
+    const total = page.getByText(/^\/ \d/);
+    if (await total.isVisible()) {
+      expect(Math.abs(await centerOf(total) - await centerOf(play)))
+        .toBeLessThan(8);
+    }
     expect(await centerOf(fit), `tools at ${width}`)
       .toBe(await centerOf(remove));
     expect(await centerOf(heading), `heading at ${width}`)
