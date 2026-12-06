@@ -23,6 +23,11 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 - Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
   the waveform is saturated or dark where someone speaks and pale inside a silence, and the silence region has a tinted fill plus solid edges.
   A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
+- Color-blind check: a unit test simulates protanopia, deuteranopia and tritanopia (Machado 2009, full severity) on
+  every theme and requires these OKLab lightness gaps under normal vision and all three: speech and silent waveform
+  ≥ 0.15; the silence edge and its fill ≥ 0.12; the selection ring and both the lane and the silence fill ≥ 0.15; the
+  silence fill and the lane ≥ 0.02 (just visible, since the edges and the pale waveform carry the meaning). Every new
+  color that carries meaning joins the test.
 - Contrast: body text ≥ 4.5:1, large text and UI glyphs ≥ 3:1, checked in both themes. White text only on accents that pass
   (for example emerald-700, teal-700, blue-600).
 
