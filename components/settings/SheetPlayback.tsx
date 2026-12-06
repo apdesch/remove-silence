@@ -8,7 +8,7 @@ import SheetRow from "@/components/ui/SheetRow";
 import TapePitchLabel from "./TapePitchLabel";
 import usePlaybackSettings from "./usePlaybackSettings";
 
-type Toggle = "hoverPlayhead" | "scrubAudio" | "tapePitch";
+type Toggle = "hoverPlayhead" | "scrubAudio" | "tapePitch" | "volumeMeter";
 
 // The sheet's playback settings: follow while playing, then the toggles,
 // the same choices as the menu's PlaybackOptions.
@@ -53,6 +53,13 @@ const SheetPlayback: FC = () => {
         onPress={() => flip("tapePitch")}
       >
         <TapePitchLabel />
+      </SheetRow>
+      <SheetRow
+        role="checkbox"
+        isChecked={settings.volumeMeter}
+        onPress={() => flip("volumeMeter")}
+      >
+        Volume meter
       </SheetRow>
     </>
   );

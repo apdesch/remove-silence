@@ -25,6 +25,7 @@ const settingsSchema = z.object({
     .max(1)
     .catch(defaults.volumeBeforeSilence),
   fadeAudio: z.boolean().catch(defaults.fadeAudio),
+  volumeMeter: z.boolean().catch(defaults.volumeMeter),
 });
 
 const readJson = (stored: string) => {
