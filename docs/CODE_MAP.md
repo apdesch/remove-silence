@@ -379,6 +379,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/meter/readPeakDecibels.ts` — The loudest sample in a run of peaks, in dBFS.
 - `lib/meter/findMeterPeaks.ts` — Which peaks the meter reads: what played since the last frame, or the frame on screen.
 - `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls 20 dB in 1.7 s, 2 s peak hold and clip light.
+- `lib/meter/isMeterAtRest.ts` — Whether another frame would paint the same meter, so its loop can stop.
 - `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.

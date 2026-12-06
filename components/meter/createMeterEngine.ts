@@ -4,6 +4,7 @@ import type { TapeClock } from "@/components/player/tape/createTapeClock";
 import type { MeterColors } from "./paintMeter";
 
 import findMeterPeaks from "@/lib/meter/findMeterPeaks";
+import isMeterAtRest from "@/lib/meter/isMeterAtRest";
 import readPeakDecibels from "@/lib/meter/readPeakDecibels";
 import silentChannel from "@/lib/meter/silentChannel";
 import stepMeter from "@/lib/meter/stepMeter";
@@ -29,10 +30,6 @@ type MeterSource = Readonly<{
 }>;
 type MeterEngine = Readonly<{ start: () => void; stop: () => void }>;
 
-// Long enough after the playhead stops for a full bar to fall to the floor
-// (70 dB at 20 dB in 1.7 s) and for the hold and clip light to run out.
-const settleMilliseconds = 6000;
-
 const readColors = (canvas: HTMLCanvasElement): MeterColors => {
   const style = getComputedStyle(canvas);
   const read = (name: string) => style.getPropertyValue(name).trim();
@@ -50,7 +47,6 @@ type EngineState = {
   channels: readonly MeterChannel[];
   previousSeconds: number | null;
   lastFrame: number;
-  lastMove: number;
   colors: MeterColors;
   colorKey: string;
   isStopped: boolean;
@@ -100,7 +96,6 @@ const createState = (
     channels: [],
     previousSeconds: null,
     lastFrame: now,
-    lastMove: now,
     colors: readColors(canvas),
     colorKey: source.read().themeKey,
     isStopped: false,
@@ -118,8 +113,8 @@ const toScene = (state: EngineState, settings: MeterSettings, now: number) => {
 };
 
 // Reads the peaks under the playhead on every animation frame while it
-// moves, or the tape (J) plays, and a little after, then stops until
-// started again. Nothing in React re-renders per frame.
+// plays, or the tape (J) does, and until the bars are still, then stops
+// until started again. Nothing in React re-renders per frame.
 const createMeterEngine = (
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
@@ -131,17 +126,17 @@ const createMeterEngine = (
     const now = performance.now();
     const settings = source.read();
     const seconds = readSeconds(source);
-    if (seconds !== state.previousSeconds) state.lastMove = now;
     if (settings.themeKey !== state.colorKey) {
       state.colors = readColors(canvas);
       state.colorKey = settings.themeKey;
     }
+    const previous = state.channels;
     state.channels = readChannels(state, source, now);
     state.previousSeconds = seconds;
     state.lastFrame = now;
     paintMeter(context, state.colors, toScene(state, settings, now));
     if (settings.isPlaying || isTapeRunning(source)) return true;
-    return now - state.lastMove < settleMilliseconds;
+    return !isMeterAtRest(previous, state.channels, now);
   };
   const loop = createFrameLoop(onFrame);
   const stop = () => Object.assign(state, { isStopped: true });
