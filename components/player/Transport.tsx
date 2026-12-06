@@ -1,4 +1,4 @@
-import { Pause, Play, Repeat } from "lucide-react";
+import { Pause, Play, Repeat, SkipForward } from "lucide-react";
 
 import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
@@ -23,8 +23,9 @@ type TransportProps = {
   onTogglePlay: () => void;
 };
 
-const skipClassName = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 pointer-coarse:h-11";
-const rowClassName = "flex flex-wrap items-center gap-2";
+// One row from tablet up, so resizing never moves the picture above it;
+// phones always take two rows, the editing group on the second.
+const rowClassName = "flex items-center gap-2 max-sm:flex-wrap";
 const groupClassName = "flex items-center gap-2";
 const editGroupClassName = "flex items-center gap-2 max-sm:order-last max-sm:basis-full";
 const dividerClassName = "h-5 w-px bg-border max-sm:hidden";
@@ -32,16 +33,15 @@ const dividerClassName = "h-5 w-px bg-border max-sm:hidden";
 const SkipSilencesToggle: FC = () => {
   const { settings, saveSettings } = usePlaybackSettings();
   return (
-    <button
-      type="button"
+    <IconButton
+      label="Skip silences"
       aria-pressed={settings.skipSilences}
       onClick={() => {
         saveSettings({ ...settings, skipSilences: !settings.skipSilences });
       }}
-      className={skipClassName}
     >
-      Skip silences
-    </button>
+      <SkipForward className="size-4" />
+    </IconButton>
   );
 };
 

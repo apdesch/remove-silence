@@ -24,7 +24,6 @@ describe("removeClip", () => {
       id: detected.regions[0]?.id,
       start: 100,
       end: 450,
-      state: "remove",
     }]);
   });
 
@@ -37,22 +36,6 @@ describe("removeClip", () => {
     expect(next.regions.map(({ start, end }) => [start, end])).toEqual([
       [0, 200],
       [400, 450],
-    ]);
-  });
-
-  it("leaves a neighbor marked keep as its own region", () => {
-    const first = detected.regions[0]?.id ?? "";
-    const kept = timelineReducer(detected, { type: "toggleKeep", id: first });
-    const next = timelineReducer(kept, {
-      type: "removeClip",
-      start: 200,
-      end: 400,
-    });
-    expect(next.regions.map(({ start, end, state }) => {
-      return [start, end, state];
-    })).toEqual([
-      [100, 200, "keep"],
-      [200, 450, "remove"],
     ]);
   });
 

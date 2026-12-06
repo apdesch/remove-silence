@@ -7,6 +7,19 @@ notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The transport and the timeline's toolbar stay on one row from tablet width up, so resizing the window no longer
+  moves the picture or the timeline. Skip silences is an icon button, the silence stepper reads `2/3` at a fixed
+  width, and a speaker button opens a vertical volume slider.
+- The timeline's toolbar shows a `Timeline` heading and the Mono or Stereo badge instead of "Track 1". Delete is the
+  first tool, grayed out until something is selected. On phones the zoom buttons give way to pinching.
+- Mute moved from the timeline into the volume popover; M still mutes.
+
+### Removed
+
+- Keep, and its T shortcut: it did the same as deleting a silence's marker, which leaves that pause in.
+
 ### Fixed
 
 - On phones and tablets, dragging the timeline taller no longer pushes the video out of view: the picture keeps at

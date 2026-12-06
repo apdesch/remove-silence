@@ -33,8 +33,8 @@ describe("resolveKeymap defaults", () => {
 
 describe("resolveKeymap overrides", () => {
   it("applies valid overrides in normalized form", () => {
-    const keymap = resolveKeymap({ toggleKeep: ["e"] }, "other");
-    expect(keymap.toggleKeep).toEqual(["E"]);
+    const keymap = resolveKeymap({ splitAtPlayhead: ["e"] }, "other");
+    expect(keymap.splitAtPlayhead).toEqual(["E"]);
   });
 
   it("allows clearing an action", () => {
@@ -43,18 +43,24 @@ describe("resolveKeymap overrides", () => {
 
   it("ignores invalid overrides and keeps the default", () => {
     const overrides = {
-      toggleKeep: "E",
+      splitAtPlayhead: "E",
       undo: ["A", "B", "C"],
       redo: ["Ctrl+W"],
       zoomIn: ["Ctrl+"],
       notAnAction: ["Q"],
     };
     const keymap = resolveKeymap(overrides, "other");
-    expect(keymap.toggleKeep).toEqual(["T"]);
+    expect(keymap.splitAtPlayhead).toEqual(["B"]);
     expect(keymap.undo).toEqual(["Ctrl+Z"]);
     expect(keymap.redo).toEqual(["Ctrl+Shift+Z", "Ctrl+Y"]);
     expect(keymap.zoomIn).toEqual(["Equal"]);
     expect(keymap).not.toHaveProperty("notAnAction");
+  });
+
+  it("ignores a saved binding for an action that no longer exists", () => {
+    const keymap = resolveKeymap({ toggleKeep: ["E"] }, "other");
+    expect(keymap).toEqual(defaults);
+    expect(Object.values(keymap).flat()).not.toContain("E");
   });
 
   it("ignores storage that is not an object", () => {
@@ -63,15 +69,15 @@ describe("resolveKeymap overrides", () => {
   });
 
   it("unbinds a default that an override takes over", () => {
-    const keymap = resolveKeymap({ playPause: ["T"] }, "other");
-    expect(keymap.playPause).toEqual(["T"]);
-    expect(keymap.toggleKeep).toEqual([]);
+    const keymap = resolveKeymap({ playPause: ["B"] }, "other");
+    expect(keymap.playPause).toEqual(["B"]);
+    expect(keymap.splitAtPlayhead).toEqual([]);
   });
 
   it("drops a later override that conflicts with an earlier one", () => {
-    const overrides = { playPause: ["Q"], toggleKeep: ["Q"] };
+    const overrides = { playPause: ["Q"], splitAtPlayhead: ["Q"] };
     const keymap = resolveKeymap(overrides, "other");
     expect(keymap.playPause).toEqual(["Q"]);
-    expect(keymap.toggleKeep).toEqual(["T"]);
+    expect(keymap.splitAtPlayhead).toEqual(["B"]);
   });
 });

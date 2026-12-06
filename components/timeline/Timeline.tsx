@@ -1,4 +1,4 @@
-import type { FC, ReactNode, RefObject } from "react";
+import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
@@ -20,7 +20,7 @@ type TimelineProps = {
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
-  trackLabel: ReactNode;
+  channels: number;
   onSeek: (seconds: number) => void;
   onEdit: (action: TimelineAction) => void;
 };

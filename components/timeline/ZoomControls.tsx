@@ -12,9 +12,8 @@ type ZoomControlsProps = {
   onZoomToFit: () => void;
 };
 
-// On a phone the toolbar has room for one row; Zoom to fit gives its place
-// to the blade, since Zoom out reaches the same view. The step buttons stay:
-// pinch needs two fingers, and they're the one-finger way to zoom.
+// A touch phone's toolbar has room for one row only if zooming is left to
+// pinch, so all three buttons give their place to the editing tools.
 const phoneHiddenClassName = "max-sm:pointer-coarse:hidden";
 
 const ZoomControls: FC<ZoomControlsProps> = ({
@@ -29,6 +28,7 @@ const ZoomControls: FC<ZoomControlsProps> = ({
       label="Zoom out"
       onClick={onZoomOut}
       disabled={!canZoomOut}
+      className={phoneHiddenClassName}
     >
       <ZoomOut className="size-4" />
     </IconButton>
@@ -36,6 +36,7 @@ const ZoomControls: FC<ZoomControlsProps> = ({
       label="Zoom in"
       onClick={onZoomIn}
       disabled={!canZoomIn}
+      className={phoneHiddenClassName}
     >
       <ZoomIn className="size-4" />
     </IconButton>

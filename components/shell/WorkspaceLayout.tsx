@@ -80,7 +80,7 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
         ref={stageRef}
         className={`${stageClassName} ${hasColumn ? columnClassName : ""}`}
       >
-        <Section label="Video" className="min-h-0 p-2">
+        <Section label="Viewer" className="min-h-0 p-2">
           {video}
         </Section>
         <Section label="Detection" className={detectionClassName}>

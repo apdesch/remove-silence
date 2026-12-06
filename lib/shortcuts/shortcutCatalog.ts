@@ -41,7 +41,6 @@ const shortcutCatalog: readonly ShortcutSection[] = [
   {
     group: "Regions",
     shortcuts: [
-      { action: "toggleKeep", name: "Toggle keep / remove" },
       { action: "deleteMarker", name: "Delete marker" },
       { action: "nudgeStartBack", name: "Nudge start back" },
       { action: "nudgeStartForward", name: "Nudge start forward" },

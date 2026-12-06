@@ -30,8 +30,8 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 ## Features
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
-- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, keep or remove each silence, split a clip,
-  delete a stray clip, ripple delete or leave gaps, a timeline you can drag taller, and undo for everything.
+- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, delete a marker to leave a pause in, split a
+  clip, delete a stray clip, ripple delete or leave gaps, a timeline you can drag taller, and undo for everything.
 - **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead to
   hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
 - **Exact timecode:** lengths come from decoded samples and counted frames, never a container's guess; drop-frame and

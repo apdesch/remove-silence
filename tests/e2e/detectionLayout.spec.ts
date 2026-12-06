@@ -12,7 +12,7 @@ const toggleFor = (page: Page) => {
 test("large screens collapse the Detection column", async ({ page }) => {
   await openFixture(page, { width: 1280, height: 900 });
   const detection = page.getByRole("region", { name: "Detection" });
-  const video = page.getByRole("region", { name: "Video" });
+  const video = page.getByRole("region", { name: "Viewer" });
   await expect(detection).toBeVisible();
   const before = await video.boundingBox();
   await toggleFor(page).click();
@@ -29,7 +29,7 @@ for (const width of [375, 800]) {
     const stage = page.getByRole("slider", { name: "Playhead position" });
     await expect(stage).toBeVisible();
     const detection = page.getByRole("region", { name: "Detection" });
-    const video = page.getByRole("region", { name: "Video" });
+    const video = page.getByRole("region", { name: "Viewer" });
     await expect(detection).toBeHidden();
     const before = await video.boundingBox();
     await toggleFor(page).click();

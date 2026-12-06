@@ -18,6 +18,7 @@ import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import ExportMenu from "@/components/export/ExportMenu";
 import FileActions from "@/components/media/FileActions";
+import MuteContext from "@/components/player/MuteContext";
 import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import usePlayback from "@/components/player/usePlayback";
@@ -25,7 +26,6 @@ import VideoStage from "@/components/player/VideoStage";
 import AppHeader from "@/components/shell/AppHeader";
 import WorkspaceLayout from "@/components/shell/WorkspaceLayout";
 import Timeline from "@/components/timeline/Timeline";
-import TrackLabel from "@/components/timeline/TrackLabel";
 
 import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
@@ -92,7 +92,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     onCloseFile,
   });
   const silences = ranges === null ? null : regions;
-  const keptCount = regions.filter((region) => region.state === "keep").length;
   const {
     isMuted,
     toggleMute,
@@ -126,7 +125,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       onChange={editor.changeValues}
       silences={silences}
       totalFrames={totalFrames}
-      keptCount={keptCount}
       removal={describeRemoval(silences, totalFrames, framesPerSecond)}
       isCut={sequence.isCut}
     />
@@ -140,6 +138,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   return (
     <TapeClockContext value={reversePlayback.clock}>
       <ScrubAudioContext value={scrubAudio}>
+        <MuteContext value={{ isMuted, toggleMute }}>
         <AppHeader
           fileName={media.fileName}
           fileActions={
@@ -198,19 +197,14 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               totalFrames={totalFrames}
               mediaRef={mediaRef}
               isPlaying={playback.isPlaying}
-              trackLabel={
-                <TrackLabel
-                  channels={channels}
-                  isMuted={isMuted}
-                  onToggleMute={toggleMute}
-                />
-              }
+              channels={channels}
               onSeek={steeredPlayback.seekTo}
               onEdit={editor.edit}
             />
           }
         />
         <ConfirmDiscardDialog {...discard.dialog} />
+        </MuteContext>
       </ScrubAudioContext>
     </TapeClockContext>
   );

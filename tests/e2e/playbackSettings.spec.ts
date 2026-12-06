@@ -74,11 +74,21 @@ test("the playhead snaps to a silence edge unless ⇧ is held", async ({
   await expect(current).not.toHaveText(start);
 });
 
-test("snapping, blade and zoom controls show on a phone", async ({ page }) => {
+test("a phone's timeline tools fit one row; pinch zooms", async ({ page }) => {
   await openFixture(page, { width: 375, height: 667, silenceCount: 3 });
-  const labels = ["Snapping", "Split clip", "Zoom in", "Zoom out"];
-  const button = (name: string) => page.getByRole("button", { name });
-  for (const label of labels) await expect(button(label)).toBeVisible();
+  const labels = ["Delete", "Split clip", "Ripple delete", "Snapping"];
+  const button = (name: string) => {
+    return page.getByRole("button", { name, exact: true });
+  };
+  const tops = [];
+  for (const label of labels) {
+    await expect(button(label)).toBeVisible();
+    tops.push((await button(label).boundingBox())?.y);
+  }
+  expect(new Set(tops).size).toBe(1);
+  if (test.info().project.use.isMobile !== true) return;
+  await expect(button("Zoom in")).toBeHidden();
+  await expect(button("Zoom out")).toBeHidden();
 });
 
 test("the snapping toggle looks pressed while snapping is on", async ({
@@ -126,14 +136,14 @@ test("the silence stepper jumps between silences", async ({ page }) => {
   const second = silences(page).nth(1);
   const name = (await second.getAttribute("aria-label")) ?? "";
   const start = name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
-  await expect(page.getByText("Silence 1 of 3")).toBeVisible();
+  await expect(page.getByText("1/3", { exact: true })).toBeVisible();
   const next = page.getByRole("button", { name: "Next silence" });
   await next.click();
   await next.click();
   await expect(page.getByLabel("Current timecode")).toHaveText(start);
-  await expect(page.getByText("Silence 2 of 3")).toBeVisible();
+  await expect(page.getByText("2/3", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Previous silence" }).click();
-  await expect(page.getByText("Silence 1 of 3")).toBeVisible();
+  await expect(page.getByText("1/3", { exact: true })).toBeVisible();
 });
 
 test("loop starts again from the top instead of stopping", async ({

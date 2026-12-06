@@ -10,7 +10,6 @@ type TimelineShortcuts = Readonly<{
   selection: TimelineSelection;
   cutEditing: CutEditingState;
   onEdit: (action: TimelineAction) => void;
-  toggleKeep: () => void;
   deleteSelected: () => void;
   split: () => void;
   zoom: Readonly<{
@@ -52,7 +51,6 @@ const nudgeSelected = (
 const useTimelineShortcuts = (shortcuts: TimelineShortcuts) => {
   const { zoom } = shortcuts;
   const actions = new Map<ActionId, () => void>([
-    ["toggleKeep", shortcuts.toggleKeep],
     ["deleteMarker", shortcuts.deleteSelected],
     ["splitAtPlayhead", shortcuts.split],
     ["zoomIn", zoom.zoomIn],

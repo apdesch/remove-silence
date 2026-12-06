@@ -1,42 +1,28 @@
 import type { FC, ReactNode } from "react";
 
 type TimelineToolbarProps = {
-  trackLabel: ReactNode;
+  heading: ReactNode;
   selection: ReactNode;
-  hasSelection: boolean;
-  controls: ReactNode;
+  tools: ReactNode;
 };
 
-// Below lg the first row holds the track label, or the selection in its
-// place, at one fixed height, and the controls sit on the row below, so
-// selecting never pushes the track down. From lg everything fits on one row,
-// except with touch-sized controls, which keep the two rows.
-const slotClassName = "flex min-h-8 basis-full items-center gap-2 pointer-coarse:min-h-11 lg:pointer-fine:basis-auto";
-const hiddenLabelClassName = "max-lg:hidden pointer-coarse:hidden";
+const toolsClassName = "ml-auto flex shrink-0 items-center gap-2";
 
+// One row at every width, so selecting, clearing or resizing the window
+// never moves the track below: the heading and what's selected on the
+// left, the tools on the right.
 const TimelineToolbar: FC<TimelineToolbarProps> = ({
-  trackLabel,
+  heading,
   selection,
-  hasSelection,
-  controls,
-}) => {
-  const labelClassName = hasSelection ? hiddenLabelClassName : "";
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className={`${slotClassName} ${labelClassName}`}>
-        {trackLabel}
-      </span>
-      {hasSelection && (
-        <span data-keeps-selection className={slotClassName}>
-          {selection}
-        </span>
-      )}
-      <span className="flex-1" />
-      <span data-keeps-selection className="flex flex-wrap items-center justify-end gap-2">
-        {controls}
-      </span>
-    </div>
-  );
-};
+  tools,
+}) => (
+  <div className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11">
+    {heading}
+    {selection}
+    <span data-keeps-selection className={toolsClassName}>
+      {tools}
+    </span>
+  </div>
+);
 
 export default TimelineToolbar;

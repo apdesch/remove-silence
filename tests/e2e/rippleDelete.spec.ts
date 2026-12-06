@@ -48,7 +48,7 @@ test("ripple delete shortens the sequence and undo restores", async ({
 test("clips can be deleted after a cut, but not the last", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await rippleDelete(page);
-  const deleteClip = page.getByRole("button", { name: "Delete clip" });
+  const deleteClip = page.getByRole("button", { name: /^Delete clip/ });
   await clips(page).nth(1).click();
   await deleteClip.click();
   await expect(clips(page)).toHaveCount(2);
@@ -56,7 +56,9 @@ test("clips can be deleted after a cut, but not the last", async ({ page }) => {
   await deleteClip.click();
   await clips(page).first().click();
   await expect(deleteClip).toBeDisabled();
-  await expect(page.getByText("A cut keeps at least one clip.")).toBeVisible();
+  await expect(deleteClip).toHaveAccessibleName(
+    "Delete clip (a cut keeps at least one clip)",
+  );
 });
 
 test("playback jumps over removed silence", async ({ page, browserName }) => {

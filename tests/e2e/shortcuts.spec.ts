@@ -63,8 +63,6 @@ test("region keys act on the selection; Alt nudges by ten", async ({
   await open(page);
   const first = silences(page).first();
   await first.click();
-  await page.keyboard.press("t");
-  await expect(first).toHaveAccessibleName(/will be kept$/);
   const before = await firstStart(page);
   await page.keyboard.press("Alt+BracketRight");
   await expect.poll(() => firstStart(page)).not.toBe(before);

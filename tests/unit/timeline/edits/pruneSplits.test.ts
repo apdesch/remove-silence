@@ -10,7 +10,6 @@ const document: TimelineDocument = {
 id: "a",
 start: 100,
 end: 200,
-state: "remove",
 }],
   cuts: null,
   splits: [50, 100, 150, 200, 300],

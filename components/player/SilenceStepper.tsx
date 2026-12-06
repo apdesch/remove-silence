@@ -41,6 +41,9 @@ const SilenceStepper: FC<SilenceStepperProps> = ({
     if (start !== null) onSeek(frameMiddleSeconds(start, rate));
   };
   const number = step.current + 1;
+  // Wide enough for the largest count, so stepping never changes its width.
+  const digits = String(silences.length).length;
+  const minWidth = `calc(${digits * 2 + 1}ch + 0.75rem)`;
   return (
     <div role="group" aria-label="Silences" className={groupClassName}>
       <IconButton
@@ -51,11 +54,11 @@ const SilenceStepper: FC<SilenceStepperProps> = ({
       >
         <ChevronLeft className="size-4" />
       </IconButton>
-      <span className="px-2 max-lg:hidden">
-        Silence {number} of {silences.length}
-      </span>
-      <span className="px-1.5 lg:hidden">
+      <span aria-hidden className="px-1.5 text-center" style={{ minWidth }}>
         {number}/{silences.length}
+      </span>
+      <span className="sr-only">
+        Silence {number} of {silences.length}
       </span>
       <IconButton
         label="Next silence"

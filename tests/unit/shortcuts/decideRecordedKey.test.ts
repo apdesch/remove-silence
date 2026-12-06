@@ -33,11 +33,12 @@ describe("decideRecordedKey", () => {
 
   it("saves a free combo and asks about a taken one", () => {
     const free = press("e", "KeyE");
-    expect(decideRecordedKey(free, keymap, "toggleKeep")).toEqual({
+    expect(decideRecordedKey(free, keymap, "splitAtPlayhead")).toEqual({
       type: "save",
       combo: "E",
     });
-    const taken = decideRecordedKey(press("s", "KeyS"), keymap, "toggleKeep");
+    const pressS = press("s", "KeyS");
+    const taken = decideRecordedKey(pressS, keymap, "splitAtPlayhead");
     expect(taken).toEqual({
       type: "ask",
       combo: "S",

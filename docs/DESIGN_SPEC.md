@@ -19,7 +19,7 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 - Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure gray, no blue tint) in dark mode.
 - All colors are CSS variables (base tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
   `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
-  `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--kept-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
+  `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
 - Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
   the waveform is saturated or dark where someone speaks and pale inside a silence, and the silence region has a tinted fill plus solid edges.
   A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
@@ -159,8 +159,8 @@ Save and recall the four slider settings, at the top of the Detection panel:
 
 ### Control sizes and spacing
 One scale for every toolbar, so controls line up and nothing touches:
-- **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. Toggles are icon buttons, their name
-  and shortcut in the tooltip.
+- **Height:** every control is 32 px (`h-8`/`size-8`), 44 px on touch screens. Toggles are icon buttons, their name in
+  the tooltip.
 - **Text:** control labels are 14 px (`text-sm`), toggle labels `font-medium`; counts use tabular numbers.
 - **Spacing:** 8 px between every control in a toolbar (transport, timeline toolbar, header), the same as the
   Detection panel's controls; a 1 px divider between groups keeps 8 px on each side. The header's icons close up

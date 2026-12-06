@@ -17,8 +17,8 @@ const rippleDelete = (document: TimelineDocument) => {
   return timelineReducer(document, { type: "rippleDelete" });
 };
 
-const toggleKeep = (document: TimelineDocument, id: string) => {
-  return timelineReducer(document, { type: "toggleKeep", id });
+const deleteMarker = (document: TimelineDocument, id: string) => {
+  return timelineReducer(document, { type: "deleteRegion", id });
 };
 
 const detected = detectRegions([
@@ -41,7 +41,7 @@ const detected = detectRegions([
 ]);
 
 describe("rippleDelete", () => {
-  it("keeps everything between regions marked for removal", () => {
+  it("keeps everything between the regions", () => {
     expect(rippleDelete(detected).cuts).toEqual([
       {
         start: 50,
@@ -58,8 +58,8 @@ describe("rippleDelete", () => {
     ]);
   });
 
-  it("keeps regions the user marked to keep", () => {
-    const kept = toggleKeep(detected, "region-400");
+  it("leaves in a silence whose marker was deleted", () => {
+    const kept = deleteMarker(detected, "region-400");
     expect(rippleDelete(kept).cuts).toEqual([
       {
         start: 50,
@@ -76,12 +76,12 @@ describe("rippleDelete", () => {
     expect(rippleDelete(detected).regions).toBe(detected.regions);
   });
 
-  it("does nothing when nothing is marked for removal", () => {
+  it("does nothing when there's no silence to remove", () => {
     const empty = detectRegions([]);
     expect(rippleDelete(empty)).toBe(empty);
     const single = detectRegions([{ start: 10, end: 20 }]);
-    const allKept = toggleKeep(single, "region-10");
-    expect(rippleDelete(allKept)).toBe(allKept);
+    const noneLeft = deleteMarker(single, "region-10");
+    expect(rippleDelete(noneLeft)).toBe(noneLeft);
   });
 
   it("refuses to remove the whole file", () => {

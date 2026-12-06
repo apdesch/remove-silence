@@ -15,13 +15,12 @@ const byStart = (first: { start: number }, second: { start: number }) => {
 };
 
 const isTouchingRemoval = (region: Region, range: FrameRange) => {
-  const touches = region.end === range.start || region.start === range.end;
-  return touches && region.state === "remove";
+  return region.end === range.start || region.start === range.end;
 };
 
-// Silences marked remove on either side join the removed clip, so three
-// regions in a row become one, as trimming an edge into a neighbor does.
-// The leftmost keeps its id; a neighbor marked keep stays its own region.
+// Silences on either side join the removed clip, so three regions in a
+// row become one, as trimming an edge into a neighbor does. The leftmost
+// keeps its id.
 const mergeRemoval = (
   range: FrameRange,
   touching: readonly Region[],
@@ -32,7 +31,6 @@ const mergeRemoval = (
     id: first?.id ?? createRegion(range).id,
     start: Math.min(...parts.map((part) => part.start)),
     end: Math.max(...parts.map((part) => part.end)),
-    state: "remove",
   };
 };
 

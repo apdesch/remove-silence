@@ -101,15 +101,16 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
 - `components/player/PlaybackCopyMessage.tsx` — "Making a playback copy" with the upload's progress bar and Cancel, or the failure with Try again.
-- `components/player/Transport.tsx` — Play/pause, Loop, Skip silences and the silence stepper, beside the timecode.
-- `components/player/SilenceStepper.tsx` — `‹ Silence 2 of 3 ›`: jumps to the previous or next silence's start.
+- `components/player/Transport.tsx` — Play, Loop, Skip silences, the stepper, speed and volume: one row from tablet up.
+- `components/player/SilenceStepper.tsx` — `‹ 2/3 ›` at a fixed width: jumps to the previous or next silence's start.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
 - `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
-- `components/player/VolumeControl.tsx` — The volume slider by the transport, or a speaker that opens it on touch screens.
+- `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.
+- `components/player/MuteContext.ts` — Hands the open file's mute to the volume popover; not remembered.
 - `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
 - `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
 - `components/player/tape/useReverseVideo.ts` — The reverse picture: WebCodecs when this browser can decode the file, else stepping.
@@ -162,13 +163,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
 - `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
-- `components/timeline/TrackLabel.tsx` — "Track 1", its Mono / Stereo badge and the mute toggle.
-- `components/timeline/TimelineToolbar.tsx` — The row above the track: its name, the selection bar, the controls.
-- `components/timeline/TrackSelectionBar.tsx` — Picks the bar for what's selected: a silence, a clip, or a clip after a cut.
+- `components/timeline/TimelineHeading.tsx` — The `Timeline` heading and the Mono / Stereo badge; phones show the badge.
+- `components/timeline/TimelineToolbar.tsx` — The one row above the track: heading and selection left, tools right.
+- `components/timeline/describeSelection.ts` — Names what's selected and what Delete would remove, or null.
+- `components/timeline/DeleteButton.tsx` — The first tool: always there, disabled with nothing selected.
 - `components/timeline/EditControls.tsx` — Split clip (the blade), Ripple delete and the Leave gaps toggle.
 - `components/timeline/useSplitAtPlayhead.ts` — B and the blade button: a split at the frame on screen.
 - `components/timeline/SnappingToggle.tsx` — The magnet toggle.
-- `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit.
+- `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
 - `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
 - `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
@@ -182,7 +184,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
 - `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
-- `components/timeline/SelectionBar.tsx` — What's selected and its actions (Keep, Delete marker, Delete clip).
+- `components/timeline/SelectionLabel.tsx` — What's selected, its name and range, after the heading.
 - `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
 - `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it, a gap included; scrubbing keeps it.
 - `components/timeline/useFollowPlayhead.ts` — Scrolls the zoomed timeline to keep the playing playhead in view.
@@ -310,7 +312,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/createRegion.ts` — A detected silence as a region marked for removal.
 - `lib/timeline/edits/replaceRegions.ts` — New detection results: fresh regions, and any cut is dropped.
 - `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
-- `lib/timeline/edits/editRegion.ts` — Keep, delete or trim one silence; locked after a cut.
+- `lib/timeline/edits/editRegion.ts` — Delete or trim one silence; locked after a cut.
 - `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal, joined with the silences it touches.
 - `lib/timeline/edits/splitAtFrame.ts` — The blade: splits the clip at a frame, or joins the pieces at a split; before and after a cut.
 - `lib/timeline/edits/pruneSplits.ts` — Drops splits an edit covered or put on a region's edge.

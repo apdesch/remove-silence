@@ -13,18 +13,17 @@ const cuts = [
 ];
 
 describe("findPlayedRanges", () => {
-  const region = (start: number, end: number, isKept = false): Region => ({
+  const region = (start: number, end: number): Region => ({
     id: `region-${start}`,
     start,
     end,
-    state: isKept ? "keep" : "remove",
   });
   const ripple: SequenceMode = "ripple";
   const base = {
     cuts: null,
     sequenceMode: ripple,
     isSkipping: false,
-    regions: [region(200, 350), region(600, 700, true)],
+    regions: [region(200, 350)],
     totalFrames: 1000,
   };
 
@@ -32,7 +31,7 @@ describe("findPlayedRanges", () => {
     expect(findPlayedRanges(base)).toBeNull();
   });
 
-  it("skips only silences marked for removal", () => {
+  it("skips the silences", () => {
     expect(findPlayedRanges({ ...base, isSkipping: true })).toEqual({
       ranges: [
         { start: 0, end: 200 },
