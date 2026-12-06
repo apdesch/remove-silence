@@ -206,12 +206,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/usePinchZoom.ts` — Two-finger touch pinch.
 
 **Volume meter**
-- `components/meter/VolumeMeter.tsx` — The file's own level at the playhead, one bar per lane, on a canvas.
+- `components/meter/VolumeMeter.tsx` — The file's own level at the playhead, L and R bars on a canvas; slimmer on phones.
 - `components/meter/useMeterLoop.ts` — Runs the meter's engine for its canvas and media element; sizes the canvas.
 - `components/meter/createMeterEngine.ts` — Reads the peaks under the playhead each animation frame while it moves.
-- `components/meter/paintMeter.ts` — Draws the scale, zones, peak hold, peak numbers, clip lights and threshold line.
-- `components/meter/MeterDrawer.tsx` — Phones: the meter in a drawer over the picture's right edge.
-- `components/meter/MeterToggle.tsx` — Phones: the transport's button that opens the drawer.
+- `components/meter/paintMeter.ts` — Draws the scale, zones, peak hold, peak numbers, clip lights and threshold line, in two sizes.
 
 **Shortcuts**
 - `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.

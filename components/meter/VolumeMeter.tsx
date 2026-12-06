@@ -6,6 +6,7 @@ import type { FC, RefObject } from "react";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
+import useScreenSize from "@/components/shell/useScreenSize";
 import useTheme from "@/components/theme/useTheme";
 
 import useMeterLoop from "./useMeterLoop";
@@ -19,7 +20,10 @@ type VolumeMeterProps = {
   thresholdDb: number;
 };
 
-// The file's own level at the playhead, one bar per lane, drawn on a
+const regularClassName = "relative h-full w-[84px]";
+const compactClassName = "relative h-full w-[60px]";
+
+// The file's own level at the playhead, L and R bars, drawn on a
 // canvas (DESIGN_SPEC §8, Volume meter).
 const VolumeMeter: FC<VolumeMeterProps> = ({
   lanes,
@@ -31,6 +35,7 @@ const VolumeMeter: FC<VolumeMeterProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { themeId, isDark } = useTheme();
+  const isCompact = useScreenSize() === "phone";
   const frameSeconds = rate.denominator / rate.numerator;
   useMeterLoop({ canvasRef, mediaRef }, {
     lanes,
@@ -38,12 +43,13 @@ const VolumeMeter: FC<VolumeMeterProps> = ({
     frameSeconds,
     durationSeconds: totalFrames * frameSeconds,
     thresholdDb,
+    isCompact,
     themeKey: `${themeId} ${isDark}`,
   });
   // The canvas sits out of the flow, so the pixels it's sized to never feed
   // back into the height of the timeline it fills.
   return (
-    <div className="relative size-full">
+    <div className={isCompact ? compactClassName : regularClassName}>
       <canvas
         ref={canvasRef}
         role="img"

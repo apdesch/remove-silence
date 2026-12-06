@@ -15,6 +15,17 @@ type MeterScene = Readonly<{
   channels: readonly MeterChannel[];
   thresholdDb: number;
   now: number;
+  isCompact: boolean;
+}>;
+type MeterSize = Readonly<{
+  barWidth: number;
+  barGap: number;
+  // The scale's labels end here, 6 px before the first bar.
+  scaleEnd: number;
+  decimals: number;
+  footFont: number;
+  // Whether "Threshold" fits under the bars of a tall meter.
+  hasThresholdName: boolean;
 }>;
 type MeterLayout = Readonly<{
   top: number;
@@ -25,12 +36,26 @@ type Painter = Readonly<{
   context: CanvasRenderingContext2D;
   colors: MeterColors;
   layout: MeterLayout;
+  size: MeterSize;
 }>;
 
-const barWidth = 12;
-const barGap = 16;
-// The scale's labels end here, 6 px before the first bar.
-const scaleEnd = 26;
+const regularSize: MeterSize = {
+  barWidth: 12,
+  barGap: 16,
+  scaleEnd: 26,
+  decimals: 1,
+  footFont: 10,
+  hasThresholdName: true,
+};
+// Phones: slimmer bars and whole decibels, so the lanes keep their room.
+const compactSize: MeterSize = {
+  barWidth: 8,
+  barGap: 10,
+  scaleEnd: 20,
+  decimals: 0,
+  footFont: 9,
+  hasThresholdName: false,
+};
 const headHeight = 22;
 const tallFoot = 30;
 const shortFoot = 16;
@@ -60,7 +85,9 @@ const levelY = ({ top, barsHeight }: MeterLayout, decibels: number) => {
   return top + barsHeight * (1 - meterDeflection(decibels));
 };
 
-const barX = (index: number) => scaleEnd + 6 + index * (barWidth + barGap);
+const barX = ({ size }: Painter, index: number) => {
+  return size.scaleEnd + 6 + index * (size.barWidth + size.barGap);
+};
 
 const zoneColor = (colors: MeterColors, decibels: number) => {
   const index = zones.findLastIndex(({ from }) => decibels >= from);
@@ -74,28 +101,30 @@ const setFont = (painter: Painter, size: number) => {
 };
 
 const paintScale = (painter: Painter, thresholdDb: number) => {
-  const { context, colors, layout } = painter;
+  const { context, colors, layout, size } = painter;
   setFont(painter, 9);
   context.textAlign = "right";
   const scale = layout.isTall ? tallScale : shortScale;
   for (const decibels of scale) {
     const isThreshold = decibels === thresholdDb;
     context.fillStyle = isThreshold ? colors.ring : colors.label;
-    context.fillText(String(decibels), scaleEnd, levelY(layout, decibels));
+    const y = levelY(layout, decibels);
+    context.fillText(String(decibels), size.scaleEnd, y);
   }
 };
 
 type Span = Readonly<{ from: number; to: number }>;
 
 const fillSpan = (painter: Painter, x: number, span: Span) => {
-  const { context, layout } = painter;
+  const { context, layout, size } = painter;
   const top = levelY(layout, span.to);
-  context.fillRect(x, top, barWidth, levelY(layout, span.from) - top);
+  const height = levelY(layout, span.from) - top;
+  context.fillRect(x, top, size.barWidth, height);
 };
 
 const paintBar = (painter: Painter, channel: MeterChannel, index: number) => {
-  const { context, colors } = painter;
-  const x = barX(index);
+  const { context, colors, size } = painter;
+  const x = barX(painter, index);
   zones.forEach((zone, zoneIndex) => {
     context.fillStyle = colors.zones[zoneIndex] ?? colors.label;
     context.globalAlpha = unlitAlpha;
@@ -106,52 +135,59 @@ const paintBar = (painter: Painter, channel: MeterChannel, index: number) => {
   });
   if (channel.hold > silentChannel.level) {
     context.fillStyle = zoneColor(colors, channel.hold);
-    context.fillRect(x, levelY(painter.layout, channel.hold) - 1, barWidth, 2);
+    const y = levelY(painter.layout, channel.hold) - 1;
+    context.fillRect(x, y, size.barWidth, 2);
   }
 };
 
-const peakText = (hold: number) => (hold < -60 ? "—" : hold.toFixed(1));
+const peakText = (hold: number, { decimals }: MeterSize) => {
+  return hold < -60 ? "—" : hold.toFixed(decimals);
+};
 
 const paintHead = (
   painter: Painter,
   channel: MeterChannel,
   scene: MeterScene,
 ) => {
-  const { context, colors } = painter;
+  const { context, colors, size } = painter;
   const index = scene.channels.indexOf(channel);
-  const x = barX(index);
+  const x = barX(painter, index);
   const isClipped = scene.now < channel.clipUntil;
   context.fillStyle = isClipped ? colors.clip : colors.unlit;
-  context.fillRect(x, headHeight - 7, barWidth, 4);
+  context.fillRect(x, headHeight - 7, size.barWidth, 4);
   setFont(painter, 9);
   context.textAlign = "center";
   context.fillStyle = isClipped ? colors.clip : colors.label;
-  context.fillText(peakText(channel.hold), x + barWidth / 2, 7);
+  const text = peakText(channel.hold, size);
+  context.fillText(text, x + size.barWidth / 2, 7);
 };
 
 const paintFoot = (painter: Painter, count: number) => {
-  const { context, colors, layout } = painter;
+  const { context, colors, layout, size } = painter;
   const bottom = layout.top + layout.barsHeight;
-  setFont(painter, 10);
+  const center = (index: number) => barX(painter, index) + size.barWidth / 2;
+  setFont(painter, size.footFont);
   context.textAlign = "center";
   context.fillStyle = colors.label;
   if (count === channelNames.length) {
     channelNames.forEach((name, index) => {
-      context.fillText(name, barX(index) + barWidth / 2, bottom + 9);
+      context.fillText(name, center(index), bottom + 9);
     });
   }
-  if (!layout.isTall) return;
+  if (!layout.isTall || !size.hasThresholdName) return;
   setFont(painter, 9);
   context.fillStyle = colors.ring;
-  context.fillText("Threshold", barX(0) + barWidth + barGap / 2, bottom + 23);
+  const middle = (center(0) + center(1)) / 2;
+  context.fillText("Threshold", middle, bottom + 23);
 };
 
 const paintThreshold = (painter: Painter, scene: MeterScene) => {
-  const { context, colors, layout } = painter;
+  const { context, colors, layout, size } = painter;
   const y = levelY(layout, scene.thresholdDb);
-  const right = barX(scene.channels.length - 1) + barWidth + 3;
+  const last = barX(painter, scene.channels.length - 1);
+  const left = size.scaleEnd + 3;
   context.fillStyle = colors.ring;
-  context.fillRect(scaleEnd + 3, y - 0.75, right - scaleEnd - 3, 1.5);
+  context.fillRect(left, y - 0.75, last + size.barWidth + 3 - left, 1.5);
 };
 
 // The whole meter, in CSS pixels on a canvas scaled to the device.
@@ -165,7 +201,13 @@ const paintMeter = (
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const painter = { context, colors, layout: toLayout(canvas.clientHeight) };
+  const size = scene.isCompact ? compactSize : regularSize;
+  const painter = {
+    context,
+    colors,
+    layout: toLayout(canvas.clientHeight),
+    size,
+  };
   paintScale(painter, scene.thresholdDb);
   scene.channels.forEach((channel, index) => {
     paintBar(painter, channel, index);

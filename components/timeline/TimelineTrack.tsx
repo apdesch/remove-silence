@@ -18,7 +18,6 @@ import getRippleState from "@/lib/timeline/getRippleState";
 import listTrackItems from "@/lib/timeline/listTrackItems";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
-import useScreenSize from "@/components/shell/useScreenSize";
 
 import DeleteButton from "./DeleteButton";
 import describeSelection from "./describeSelection";
@@ -74,7 +73,7 @@ const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y
 const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
 // Beside the ruler and lanes; its bars start where the lanes do, below the
 // ruler, with the peak numbers in the ruler's band.
-const meterClassName = "w-[84px] shrink-0 border-l border-border pt-[10px]";
+const meterClassName = "shrink-0 border-l border-border pt-[10px]";
 
 const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
@@ -93,7 +92,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   onEdit,
   meter,
 }) => {
-  const isPhone = useScreenSize() === "phone";
   const scrollRef = useRef<HTMLDivElement>(null);
   const { settings } = usePlaybackSettings();
   const { rate } = timebase;
@@ -247,7 +245,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           </div>
         </div>
       </div>
-      {meter && !isPhone && <div className={meterClassName}>{meter}</div>}
+      {meter && <div className={meterClassName}>{meter}</div>}
       </div>
     </div>
   );

@@ -18,6 +18,7 @@ type MeterSettings = Readonly<{
   frameSeconds: number;
   durationSeconds: number;
   thresholdDb: number;
+  isCompact: boolean;
   // Changes when the theme does, so the colors are read again.
   themeKey: string;
 }>;
@@ -63,11 +64,18 @@ const isTapeRunning = ({ clock }: MeterSource) => {
   return (clock?.read() ?? null) !== null;
 };
 
+// One lane (a mono file, or a mix of three or more channels) drives both
+// bars, as it plays through both speakers.
+const toBarLanes = (lanes: readonly (readonly PeakLevel[])[]) => {
+  const [only] = lanes;
+  return lanes.length === 1 && only ? [only, only] : lanes;
+};
+
 const readChannels = (state: EngineState, source: MeterSource, now: number) => {
   const { lanes, frameSeconds, durationSeconds } = source.read();
   const seconds = readSeconds(source);
   const time = { now, elapsed: now - state.lastFrame };
-  return lanes.map((lane, index) => {
+  return toBarLanes(lanes).map((lane, index) => {
     const level = lane[0];
     if (!level) return state.channels[index] ?? silentChannel;
     const span = findMeterPeaks({
@@ -99,6 +107,16 @@ const createState = (
   };
 };
 
+const toScene = (state: EngineState, settings: MeterSettings, now: number) => {
+  const { thresholdDb, isCompact } = settings;
+  return {
+    channels: state.channels,
+    thresholdDb,
+    now,
+    isCompact,
+  };
+};
+
 // Reads the peaks under the playhead on every animation frame while it
 // moves, or the tape (J) plays, and a little after, then stops until
 // started again. Nothing in React re-renders per frame.
@@ -121,9 +139,7 @@ const createMeterEngine = (
     state.channels = readChannels(state, source, now);
     state.previousSeconds = seconds;
     state.lastFrame = now;
-    const { channels, colors } = state;
-    const scene = { channels, thresholdDb: settings.thresholdDb, now };
-    paintMeter(context, colors, scene);
+    paintMeter(context, state.colors, toScene(state, settings, now));
     if (settings.isPlaying || isTapeRunning(source)) return true;
     return now - state.lastMove < settleMilliseconds;
   };

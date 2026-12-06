@@ -193,7 +193,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               sequence={sequence}
               silences={silences ?? []}
               reverseCanvasRef={reversePlayback.canvasRef}
-              meter={meter}
             />
           }
           detection={panel}

@@ -14,8 +14,8 @@ notes.
   audio fades out into each gap and back in.
 - A volume meter at the timeline's right edge: left and right levels at the playhead, with green, yellow and red
   zones, a peak hold, peak numbers that turn red when the audio clips, and the silence threshold marked on its scale.
-  It follows playback, reverse play and scrubbing. Turn it off in Settings › Playback; on a phone, a button beside
-  mute opens it over the picture.
+  It follows playback, reverse play and scrubbing, and sits in the same place at every width, slimmer on a phone.
+  Turn it off in Settings › Playback.
 
 ### Changed
 

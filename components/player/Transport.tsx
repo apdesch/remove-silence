@@ -1,6 +1,6 @@
 import { Pause, Play, Repeat, SkipForward } from "lucide-react";
 
-import type { FC, ReactNode, RefObject } from "react";
+import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { Sequence } from "@/lib/timeline/buildSequence";
@@ -22,7 +22,6 @@ type TransportProps = {
   onSeek: (seconds: number) => void;
   isPlaying: boolean;
   onTogglePlay: () => void;
-  meterToggle: ReactNode;
 };
 
 // One row from tablet up, so resizing never moves the picture above it;
@@ -65,10 +64,8 @@ const LoopToggle: FC = () => {
 
 // A phone has no room on the first row and no keyboard for M, so its mute
 // goes at the end of the second; wider screens have it in VolumeControl.
-// The volume meter's toggle sits beside it.
-const PhoneMute: FC<{ meterToggle: ReactNode }> = ({ meterToggle }) => (
-  <span className="ml-auto flex items-center gap-2 sm:hidden">
-    {meterToggle}
+const PhoneMute: FC = () => (
+  <span className="ml-auto sm:hidden">
     <MuteToggle />
   </span>
 );
@@ -81,7 +78,6 @@ const Transport: FC<TransportProps> = ({
   onSeek,
   isPlaying,
   onTogglePlay,
-  meterToggle,
 }) => (
   <div className={rowClassName}>
     <div className={groupClassName}>
@@ -103,13 +99,13 @@ const Transport: FC<TransportProps> = ({
             rate={timebase.rate}
             onSeek={onSeek}
           />
-          <PhoneMute meterToggle={meterToggle} />
+          <PhoneMute />
         </div>
       </>
     )}
     {sequence.isCut && (
       <div className={phoneMuteRowClassName}>
-        <PhoneMute meterToggle={meterToggle} />
+        <PhoneMute />
       </div>
     )}
     <span aria-hidden className={dividerClassName} />
