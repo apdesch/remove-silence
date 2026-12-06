@@ -636,3 +636,11 @@ frame in Firefox, which made the window wobble (#122); the ruler's labels as HTM
 drifted from the stretched ticks during a drag; everything on one canvas, which needs hand-written hit testing,
 focus and screen reader support. **Why:** a canvas is for pixels the browser can't lay out cheaply, and only a small
 one can afford a repaint every frame; the browser lays out, hit-tests and announces HTML for free.
+
+## 124. Fades at cuts as separate blends, not acrossfade
+**Chose:** a ripple export with fades splits the audio three ways (the bodies between blends, the outgoing ends,
+the incoming starts), cuts each copy in order with one `asegment`, mixes each blend from `afade` out and in with
+`amix=normalize=0`, and joins everything with one `concat`. **Considered:** a chain of `acrossfade`, which on
+ffmpeg 6.1 stopped after the first join whenever its pieces came from `asegment` or the graph had video; `atrim`
+per piece, which holds decoded audio until later pieces are reached. **Why:** every copy streams once, front to
+back, so memory stays flat, and each blend's edges are exact samples a test can pin.

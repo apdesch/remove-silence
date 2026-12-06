@@ -40,7 +40,12 @@ const exportAs = (
     record,
     sourcePath,
     exportsDirectory,
-    request: { format, mode: ripple, kept },
+    request: {
+format,
+mode: ripple,
+kept,
+fades: false,
+},
   }, { signal, onProgress: (fraction) => progress.push(fraction) });
   return { done, progress };
 };

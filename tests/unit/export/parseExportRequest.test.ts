@@ -13,7 +13,16 @@ describe("parseExportRequest", () => {
       format: "mp4",
       mode: "gaps",
       kept: [{ start: 0, end: 50 }],
+      fades: false,
     });
+  });
+
+  it("reads fades, and keeps hard cuts when it's missing or junk", () => {
+    const kept = [{ start: 0, end: 9 }];
+    const body = { format: "wav", mode: "ripple", kept };
+    expect(parseExportRequest({ ...body, fades: true })?.fades).toBe(true);
+    expect(parseExportRequest(body)?.fades).toBe(false);
+    expect(parseExportRequest({ ...body, fades: "yes" })?.fades).toBe(false);
   });
 
   it("turns away unknown formats, empty edits and bad ranges", () => {

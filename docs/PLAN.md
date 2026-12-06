@@ -77,7 +77,9 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - **Fade audio at cuts** (a checkbox, on by default): media exports blend each join with a 2-frame constant-gain
   crossfade centered on the cut, like Resolve's, made of the frames on either side of it, so the length and every
   timecode stay exactly the same. With Leave gaps, each clip fades out into its gap over 1 frame and back in over
-  1 frame. Video stays a hard cut; the preview keeps its hard skip (#137) and editor exports their hard cuts (#135).
+  1 frame. Audio-only files count their own timebase, hundredths, as frames, so their fades are 2 hundredths. A clip
+  under 3 frames keeps hard cuts, since its blends would leave none of its own audio. Video stays a hard cut; the
+  preview keeps its hard skip (#137) and editor exports their hard cuts (#135).
 - Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
   leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Resolve

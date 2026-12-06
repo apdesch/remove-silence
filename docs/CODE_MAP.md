@@ -376,7 +376,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Export** (`lib/export`)
 - `lib/export/buildExportArgs.ts` — The cut file's ffmpeg arguments: maps, encoders, start timecode and an exact movie clock.
-- `lib/export/buildCutFilter.ts` — The filter graph for an export: ripple cuts video at frames and audio at samples; gaps keeps the picture and mutes removed audio.
+- `lib/export/buildCutFilter.ts` — The filter graph for an export: ripple cuts video at frames and audio at samples; gaps keeps the picture and mutes removed audio; either can fade the audio at cuts.
+- `lib/export/planCrossfades.ts` — Where each ripple join's 2-frame crossfade borrows and blends its samples, so the length never changes.
+- `lib/export/planGapFades.ts` — Leave gaps with fades: the audio's stretches in order, kept, muted, or fading out of and into each gap.
 - `lib/export/tidyKeptRanges.ts` — Sorts kept ranges and merges touching ones, so cut pieces alternate kept and removed.
 - `lib/export/sampleAtFrameStart.ts` — The first audio sample of a frame, in whole numbers.
 - `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.

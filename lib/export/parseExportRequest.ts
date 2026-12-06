@@ -10,6 +10,8 @@ type ExportRequest = Readonly<{
   format: MediaFormat;
   mode: SequenceMode;
   kept: readonly FrameRange[];
+  // Fade audio at cuts; a request without it keeps hard cuts.
+  fades: boolean;
 }>;
 
 const keptRangeSchema: z.ZodType<FrameRange> = z
@@ -22,6 +24,7 @@ const exportRequestSchema: z.ZodType<ExportRequest> = z.object({
   format: z.enum(["source", "mp4", "mov", "wav", "mp3", "ogg"]),
   mode: z.enum(["ripple", "gaps"]),
   kept: z.array(keptRangeSchema).min(1).max(100_000),
+  fades: z.boolean().catch(false),
 });
 
 // The format and the kept frame ranges (tidied), or null for anything
