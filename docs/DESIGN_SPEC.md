@@ -150,6 +150,13 @@ Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames,
 Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every change
 once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
 
+### Fade audio at cuts
+After Minimum to strip, before the result: one checkbox, `Fade audio at cuts`, on by default, with the hint `Smooths
+each cut in exports so it never clicks.` The whole row is the target (32 px tall, 44 px on touch). The fade is always 2
+frames per cut, like Resolve's crossfade (PLAN §5), so there's no length to choose. It shapes exports only, so it reruns
+nothing, isn't part of Undo or of presets (they hold the four detection sliders), and is remembered per browser like the
+playback settings.
+
 ### Detection presets
 Save and recall the four slider settings, at the top of the Detection panel:
 - **Preset** select: `Default` (the defaults above), then the saved presets by name. It shows `Custom` whenever the
