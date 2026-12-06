@@ -205,6 +205,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useWheelZoom.ts` — Ctrl+wheel and trackpad pinch zoom around the pointer.
 - `components/timeline/usePinchZoom.ts` — Two-finger touch pinch.
 
+**Volume meter**
+- `components/meter/VolumeMeter.tsx` — The file's own level at the playhead, one bar per lane, on a canvas.
+- `components/meter/useMeterLoop.ts` — Runs the meter's engine for its canvas and media element; sizes the canvas.
+- `components/meter/createMeterEngine.ts` — Reads the peaks under the playhead each animation frame while it moves.
+- `components/meter/paintMeter.ts` — Draws the scale, zones, peak hold, peak numbers, clip lights and threshold line.
+- `components/meter/MeterDrawer.tsx` — Phones: the meter in a drawer over the picture's right edge.
+- `components/meter/MeterToggle.tsx` — Phones: the transport's button that opens the drawer.
+
 **Shortcuts**
 - `components/shortcuts/useShortcuts.ts` — One window key listener: key press → combo → action from the shortcut table.
 - `components/shortcuts/ShortcutEditor.tsx` — The shortcut editor dialog: search, Reset all, the list, Done.
@@ -228,7 +236,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Settings and theme**
 - `components/settings/SettingsMenu.tsx` — The gear menu: appearance, theme, playback and shortcuts; a phone gets the sheet.
 - `components/settings/AppearanceSegments.tsx` — System, light or dark, as a segmented control.
-- `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead.
+- `components/settings/PlaybackOptions.tsx` — The menu's Playback group: follow while playing, hover playhead, volume meter.
 - `components/settings/usePlaybackSettings.ts` — Reads and saves the playback settings shared by the menu and timeline.
 - `components/settings/TapePitchLabel.tsx` — The Tape-style pitch label and its one-line explanation, shared by the menu and the sheet.
 - `components/settings/ThemeOptions.tsx` — The Settings menu's Theme row, opening the theme list with color swatches as a submenu.
@@ -369,6 +377,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/decodeScrubPcm.ts` — Splits 16-bit interleaved stereo into two float channels.
 - `lib/tape/readTotalSamples.ts` — The file's length in samples, from a range reply's Content-Range.
 - `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
+- `lib/meter/meterDeflection.ts` — The IEC 60268-18 meter scale: the share of the meter's height a level fills.
+- `lib/meter/readPeakDecibels.ts` — The loudest sample in a run of peaks, in dBFS.
+- `lib/meter/findMeterPeaks.ts` — Which peaks the meter reads: what played since the last frame, or the frame on screen.
+- `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls 20 dB in 1.7 s, 2 s peak hold and clip light.
+- `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.

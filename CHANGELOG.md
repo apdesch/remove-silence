@@ -12,6 +12,10 @@ notes.
 - Fade audio at cuts, in Detection and on by default: exports blend each cut with a 2-frame crossfade, like
   DaVinci Resolve's, so a cut never clicks, and the length and every timecode stay the same. With Leave gaps, the
   audio fades out into each gap and back in.
+- A volume meter at the timeline's right edge: left and right levels at the playhead, with green, yellow and red
+  zones, a peak hold, peak numbers that turn red when the audio clips, and the silence threshold marked on its scale.
+  It follows playback, reverse play and scrubbing. Turn it off in Settings › Playback; on a phone, a button beside
+  mute opens it over the picture.
 
 ### Changed
 
