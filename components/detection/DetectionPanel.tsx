@@ -7,6 +7,7 @@ import detectionFields from "@/lib/detect/detectionFields";
 
 import SliderField from "@/components/ui/SliderField";
 
+import FadeAudioToggle from "./FadeAudioToggle";
 import PresetPicker from "./PresetPicker";
 
 type DetectionPanelProps = {
@@ -41,18 +42,22 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
         />
       </div>
     ))}
-    <p aria-live="polite" className="text-sm text-foreground">
-      {describeDetectionResult(silences, totalFrames)}
-    </p>
-    <p aria-live="polite" className="text-sm text-muted-foreground">
-      {removal}
-    </p>
-    {isCut && (
-      <p className="text-xs text-muted-foreground">
-        Changing these starts over from the detected silences. Undo brings the
-        cut back.
+    <FadeAudioToggle />
+    {/* A rule ends the settings, so the result reads as its own block. */}
+    <div className="grid gap-1 border-t border-border pt-4">
+      <p aria-live="polite" className="text-sm text-foreground">
+        {describeDetectionResult(silences, totalFrames)}
       </p>
-    )}
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {removal}
+      </p>
+      {isCut && (
+        <p className="text-xs text-muted-foreground">
+          Changing these starts over from the detected silences. Undo brings
+          the cut back.
+        </p>
+      )}
+    </div>
   </div>
 );
 

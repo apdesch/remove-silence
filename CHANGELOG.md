@@ -7,6 +7,12 @@ notes.
 
 ## [Unreleased]
 
+### Added
+
+- Fade audio at cuts, in Detection and on by default: exports blend each cut with a 2-frame crossfade, like
+  DaVinci Resolve's, so a cut never clicks, and the length and every timecode stay the same. With Leave gaps, the
+  audio fades out into each gap and back in.
+
 ### Changed
 
 - The transport and the timeline's toolbar stay on one row from tablet width up, so resizing the window no longer

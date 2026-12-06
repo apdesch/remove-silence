@@ -155,7 +155,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
 
 **Detection**
-- `components/detection/DetectionPanel.tsx` — The four sliders and the result line.
+- `components/detection/DetectionPanel.tsx` — The four sliders, Fade audio at cuts and the result line.
+- `components/detection/FadeAudioToggle.tsx` — The Fade audio at cuts checkbox, saved with the playback settings.
 - `components/detection/PresetPicker.tsx` — Save and recall detection settings: the preset select, Save as and Delete.
 - `components/detection/PresetNameField.tsx` — Naming a new preset: Enter saves, Esc cancels.
 - `components/detection/useDetectionPresets.ts` — Saved detection presets in localStorage, shared with other tabs.

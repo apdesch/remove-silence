@@ -155,7 +155,8 @@ After Minimum to strip, before the result: one checkbox, `Fade audio at cuts`, o
 each cut in exports so it never clicks.` The whole row is the target (32 px tall, 44 px on touch). The fade is always 2
 frames per cut, like Resolve's crossfade (PLAN §5), so there's no length to choose. It shapes exports only, so it reruns
 nothing, isn't part of Undo or of presets (they hold the four detection sliders), and is remembered per browser like the
-playback settings.
+playback settings. A 1 px rule (`border-t border-border`) follows it, ending the settings, and the result lines below
+sit 4 px apart as their own block.
 
 ### Detection presets
 Save and recall the four slider settings, at the top of the Detection panel:
