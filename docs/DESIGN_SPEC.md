@@ -407,6 +407,15 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 **Accessibility**: the recording cell announces "Recording shortcut for Zoom to fit. Press keys, Escape to cancel" via
 `aria-live`. Conflicts use `role="alert"`. The whole dialog works by keyboard.
 
+## 14. Motion
+
+Motion exists only to explain something appearing or disappearing:
+
+- **Fades**: anything that fades in or out does so in at most 150 ms. Drawers and sheets keep their 200 ms slide.
+- **Dragged things never animate**: the playhead, trim handles, timeline height and the window never animate while
+  they are being dragged.
+- **Reduced motion**: `prefers-reduced-motion: reduce` turns fades off; nothing fades in or out.
+
 ## 13. Resilience and default states
 
 - **Never show broken values.** All numbers and times go through safe formatters (`formatTimecode`, `formatDuration`,

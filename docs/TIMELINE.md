@@ -155,8 +155,11 @@ once and the canvas paints in a layout effect), so it never lags the overlays.
 
 **Ruler.** `getRulerTicks` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
 (1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and a minor step that divides it.
-Because steps are whole frames or whole timecode seconds, every labeled tick lands exactly on a frame and its label;
-labels go through `formatTimecode` with the file's start timecode and drop-frame flag.
+Two hysteresis thresholds keep the ruler steady while the window is resized: a denser step is chosen only once its
+labels would be at least 192 px apart; a sparser step once they fall under 96 px; between the two the current step
+stays, so a small resize does not swap which labels show. Because steps are whole frames or whole timecode seconds,
+every labeled tick lands exactly on a frame and its label; labels go through `formatTimecode` with the file's start
+timecode and drop-frame flag.
 
 **When it repaints:** on resize (a `ResizeObserver`), when the view, peaks or regions change, and when the theme
 changes (colors come from CSS variables). The canvas is scaled by `devicePixelRatio` so bars stay sharp.

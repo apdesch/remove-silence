@@ -1,0 +1,18 @@
+.ruler-label {
+  position: absolute;
+  top: 4px;
+  font-size: 11px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: nowrap;
+  opacity: 1;
+  /* New labels fade in; labels that leave just go. Reduced motion disables the fade. */
+  transition: opacity 150ms;
+  @starting-style {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ruler-label {
+    transition: none;
+  }
+}

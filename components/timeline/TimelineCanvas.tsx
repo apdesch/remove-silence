@@ -11,6 +11,7 @@ import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
 import useTheme from "@/components/theme/useTheme";
 
+import { chooseMajorStep, getRulerTicks } from "@/lib/timeline/getRulerTicks";
 import createPainter from "./painting/createPainter";
 import paintRuler from "./painting/paintRuler";
 import paintWaveform from "./painting/paintWaveform";
@@ -29,6 +30,9 @@ type TimelineCanvasProps = {
 const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { themeId, isDark } = useTheme();
+  // The major step the ruler is currently showing. Kept between paints so a
+  // resize doesn't flick the step back and forth across a threshold.
+  const currentStepRef = useRef<number | undefined>(undefined);
 
   // Before the browser paints, so the waveform and the overlays above it
   // always show the same scroll position.
@@ -49,9 +53,22 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
       const { firstFrame, lastFrame } = props.view;
       const pixelsPerFrame =
         canvas.clientWidth / Math.max(1, lastFrame - firstFrame);
-      const painter = createPainter(canvas, context, ratio);
       const { timebase, view } = props;
-      paintRuler(painter, { timebase, view, pixelsPerFrame });
+      const majorStep = chooseMajorStep(
+        timebase,
+        pixelsPerFrame,
+        currentStepRef.current,
+      );
+      currentStepRef.current = majorStep;
+      const ticks = getRulerTicks({
+        timebase,
+        pixelsPerFrame,
+        firstFrame,
+        lastFrame,
+        currentStep: majorStep,
+      });
+      const painter = createPainter(canvas, context, ratio);
+      paintRuler(painter, { view, pixelsPerFrame, ticks });
       paintWaveform(painter, {
         lanes: props.lanes,
         silences: props.silences,

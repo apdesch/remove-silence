@@ -23,6 +23,7 @@ import EditControls from "./EditControls";
 import HoverPlayhead from "./HoverPlayhead";
 import rulerHeight from "./painting/rulerHeight";
 import SnappingToggle from "./SnappingToggle";
+import RulerLabels from "./RulerLabels";
 import TimelineCanvas from "./TimelineCanvas";
 import TimelinePlayhead from "./TimelinePlayhead";
 import TimelineToolbar from "./TimelineToolbar";
@@ -210,6 +211,14 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               data-keeps-selection
               className={rulerClassName}
               {...rulerHandlers}
+            />
+            <RulerLabels
+              timebase={timebase}
+              view={zoom.view}
+              pixelsPerFrame={
+                (scrollRef.current?.clientWidth ?? 0) /
+                Math.max(1, zoom.view.lastFrame - zoom.view.firstFrame)
+              }
             />
             <div className={playheadClipClassName}>
               {settings.hoverPlayhead && (
