@@ -11,7 +11,7 @@ type Encoding = Readonly<{
   extra: readonly string[];
 }>;
 
-// 24-bit PCM keeps whatever the source had, 16- or 24-bit.
+// QuickTime and WAV write PCM: 24-bit here, the source's own via toPcm.
 const fixedEncodings: Readonly<Record<string, Encoding>> = {
   mp4: {
     extension: "mp4",
@@ -58,6 +58,27 @@ const fixedEncodings: Readonly<Record<string, Encoding>> = {
   },
 };
 
+// The PCM formats both containers hold. WAV has no big-endian PCM, so a
+// big-endian source keeps its depth as little-endian.
+const keptPcm = new Set([
+  "pcm_s16le",
+  "pcm_s24le",
+  "pcm_s32le",
+  "pcm_f32le",
+  "pcm_f64le",
+]);
+
+// A PCM source keeps its own sample format, so 32-bit float keeps peaks
+// above full scale that 24-bit would clip (#140); anything else is
+// decoded audio, kept at 24-bit.
+const toPcm = (encoding: Encoding, audioCodec: string): Encoding => {
+  const littleEndian = audioCodec.replace(/be$/, "le");
+  const codec = keptPcm.has(littleEndian) ? littleEndian : "pcm_s24le";
+  return { ...encoding, audio: ["-c:a", codec] };
+};
+
+const pcmFormats = new Set(["mov", "wav"]);
+
 // The container and encoders for a format (DESIGN_SPEC §10). Same as source
 // matches the original's container and codecs; a file with no picture
 // never gets one.
@@ -66,7 +87,9 @@ const chooseEncoding = (
   source: SourceCodecs,
 ): Encoding => {
   const fixed = format === "source" ? undefined : fixedEncodings[format];
-  const encoding = fixed ?? sourceEncoding(source);
+  const isPcm = fixed && pcmFormats.has(format);
+  const chosen = isPcm ? toPcm(fixed, source.audioCodec) : fixed;
+  const encoding = chosen ?? sourceEncoding(source);
   if (source.videoCodec) return encoding;
   return { ...encoding, video: null };
 };
