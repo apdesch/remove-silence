@@ -2,7 +2,7 @@
 
 import {   useRef } from "react";
 
-import type { FC, RefObject } from "react";
+import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
@@ -60,6 +60,7 @@ type TimelineTrackProps = {
   channels: number;
   onSeek: (seconds: number) => void;
   onEdit: (action: TimelineAction) => void;
+  meter: ReactNode;
 };
 
 // Tall enough that a waveform reads as a waveform on a phone, two lanes
@@ -70,6 +71,9 @@ const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y
 // Clips the playhead's line and marker at the ends, so at the last frame
 // they can't widen the scroll area and add a scrollbar.
 const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
+// Beside the ruler and lanes; its bars start where the lanes do, below the
+// ruler, with the peak numbers in the ruler's band.
+const meterClassName = "shrink-0 border-l border-border pt-[10px]";
 
 const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
@@ -86,6 +90,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   channels,
   onSeek,
   onEdit,
+  meter,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { settings } = usePlaybackSettings();
@@ -173,8 +178,9 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           </>
         }
       />
+      <div className="flex min-h-0 flex-1 gap-2">
       <div
-        className="relative flex-1"
+        className="relative min-w-0 flex-1"
         style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
       >
         <TimelineCanvas
@@ -238,6 +244,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
             </div>
           </div>
         </div>
+      </div>
+      {meter && <div className={meterClassName}>{meter}</div>}
       </div>
     </div>
   );

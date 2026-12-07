@@ -13,6 +13,8 @@ type PlaybackSettings = Readonly<{
   volumeBeforeSilence: number;
   // Fade audio at cuts in media exports (#4).
   fadeAudio: boolean;
+  // The volume meter at the timeline's edge (#6).
+  volumeMeter: boolean;
 }>;
 
 const defaultPlaybackSettings: PlaybackSettings = {
@@ -27,6 +29,7 @@ const defaultPlaybackSettings: PlaybackSettings = {
   volume: 1,
   volumeBeforeSilence: 1,
   fadeAudio: true,
+  volumeMeter: true,
 };
 
 export type { FollowMode, PlaybackSettings };

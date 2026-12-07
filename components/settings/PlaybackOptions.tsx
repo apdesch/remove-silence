@@ -66,6 +66,15 @@ const PlaybackOptions: FC = () => {
       >
         <TapePitchLabel />
       </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem
+        checked={settings.volumeMeter}
+        onCheckedChange={(checked) => {
+          saveSettings({ ...settings, volumeMeter: checked });
+        }}
+        onSelect={keepMenuOpen}
+      >
+        Volume meter
+      </DropdownMenuCheckboxItem>
     </>
   );
 };

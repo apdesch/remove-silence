@@ -14,6 +14,7 @@ const defaults = {
   volume: 1,
   volumeBeforeSilence: 1,
   fadeAudio: true,
+  volumeMeter: true,
 };
 
 describe("parsePlaybackSettings", () => {
@@ -34,6 +35,7 @@ describe("parsePlaybackSettings", () => {
       volume: 0.4,
       volumeBeforeSilence: 0.25,
       fadeAudio: false,
+      volumeMeter: false,
     };
     const stored = JSON.stringify(settings);
     expect(parsePlaybackSettings(stored)).toEqual(settings);

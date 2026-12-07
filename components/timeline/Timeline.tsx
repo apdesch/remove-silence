@@ -1,4 +1,4 @@
-import type { FC, RefObject } from "react";
+import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
@@ -23,6 +23,7 @@ type TimelineProps = {
   channels: number;
   onSeek: (seconds: number) => void;
   onEdit: (action: TimelineAction) => void;
+  meter: ReactNode;
 };
 
 const failedMessage = "The waveform couldn’t be drawn for this file.";

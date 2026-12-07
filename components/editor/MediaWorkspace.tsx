@@ -18,11 +18,13 @@ import DetectionPanel from "@/components/detection/DetectionPanel";
 import DetectionToggle from "@/components/detection/DetectionToggle";
 import ExportMenu from "@/components/export/ExportMenu";
 import FileActions from "@/components/media/FileActions";
+import VolumeMeter from "@/components/meter/VolumeMeter";
 import MuteContext from "@/components/player/MuteContext";
 import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import usePlayback from "@/components/player/usePlayback";
 import VideoStage from "@/components/player/VideoStage";
+import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import AppHeader from "@/components/shell/AppHeader";
 import WorkspaceLayout from "@/components/shell/WorkspaceLayout";
 import Timeline from "@/components/timeline/Timeline";
@@ -60,6 +62,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const editor = useEditorHistory(totalFrames);
   const mediaRef = useRef<HTMLVideoElement>(null);
   const playback = usePlayback(mediaRef, rate);
+  const { settings } = usePlaybackSettings();
 
   useDetectionRuns({
     isReady: analysis.status === "ready",
@@ -135,6 +138,16 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   const keptRanges = exportSequence.clips.map((clip) => {
     return { start: clip.sourceStart, end: clip.sourceEnd };
   });
+  const meter = analysis.status === "ready" && settings.volumeMeter && (
+    <VolumeMeter
+      lanes={analysis.lanePeaks}
+      mediaRef={mediaRef}
+      isPlaying={playback.isPlaying}
+      rate={rate}
+      totalFrames={totalFrames}
+      thresholdDb={editor.values.thresholdDb}
+    />
+  );
   return (
     <TapeClockContext value={reversePlayback.clock}>
       <ScrubAudioContext value={scrubAudio}>
@@ -200,6 +213,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               channels={channels}
               onSeek={steeredPlayback.seekTo}
               onEdit={editor.edit}
+              meter={meter}
             />
           }
         />

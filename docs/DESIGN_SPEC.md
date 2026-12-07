@@ -43,6 +43,8 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 | `--silence-bg` / `--silence-border` | rose-500 @ 14% / rose-600 @ 60% | rose-500 @ 18% / rose-400 @ 75% |
 | `--playhead` | slate-900 | neutral-50 |
 | `--tc-bg` / `--tc-fg` | slate-900 / slate-50 | neutral-950 / neutral-100 |
+| `--meter-low` / `--meter-mid` / `--meter-high` | `#1b8c64` / `#c5a437` / `#c43837` (OKLab lightness 0.57 / 0.73 / 0.55) | `#50ad85` / `#ddbe5e` / `#e35652` (OKLab lightness 0.68 / 0.81 / 0.64) |
+| `--meter-clip` | red-600 `#dc2626` | red-500 `#ef4444` |
 
 ## 3. Theme
 
@@ -54,7 +56,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
    In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
-3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`).
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`), Volume meter (on).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:
@@ -291,6 +293,34 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length
   and only the audio in the removed parts is muted.
 - Keyboard: see §11.
+
+### Volume meter
+A peak meter at the timeline's right edge, so you can see how loud the file is and when it drops under the threshold.
+Only a meter: no fader, no mixer.
+- **Where:** a column after the ruler and lanes at every width, with a 1 px left edge (`--border`) and square corners:
+  84 px wide, 60 px on phones. Its bars run the lanes' height, and it stays put when the timeline is resized; it never
+  moves or hides with the window's width. The **Volume meter** checkbox in Settings › Playback (on by default) hides
+  it, and the lanes take its width.
+- **Bars:** two, L and R, 12 px wide and 16 px apart; on phones 8 px wide and 10 px apart. A mono file, or a mix of
+  three or more channels, drives both bars, as it plays through both speakers (as in Resolve, Premiere and Final
+  Cut Pro, whose main meters show the output). Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6, `--meter-high` above −6. The unlit part
+  of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls 20 dB in 1.7 s.
+- **Scale:** −60 to 0 dBFS on the IEC 60268-18 deflection (more room near the top). Labels in 9 px mono, label color:
+  0, −6, −12, −18, −24, −30, −40, −50, −60 when the bars are 230 px or taller; 0, −6, −18, −40, −60 below that.
+- **Threshold:** a 1.5 px `--ring` line across the bars at the detection threshold, its label in `--ring`; it follows
+  the slider. `Threshold` is written under the bars when there's room.
+- **Peak hold:** a 2 px line at the highest peak of the last 2 s, in its zone's color.
+- **Peak numbers:** above each bar, the held peak to one decimal (`−7.4`), or in whole decibels on phones (`−7`), in
+  9 px mono, label color, in a fixed width.
+  `—` below −60. When a peak clips (−0.1 dBFS or above), the number and a 4 px clip light above the bar turn
+  `--meter-clip`, and stay so for 2 s after the last clip.
+- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead, so it follows
+  play, J reverse, scrubbing and frame steps exactly; paused, it shows the level at the playhead. It shows the file's
+  own level: the volume slider and mute don't move it. Drawn in one animation loop, with no React render per frame.
+- **States:** before the peaks arrive, the empty scale; with no audio track, no meter (§13).
+- **Colors in every theme:** each theme's own green, yellow and red, muted (chroma × 0.7 on dark, × 0.75 on light,
+  red × 0.85) and set to fixed lightness so the zones differ for color-blind eyes, not by hue alone: 0.68 / 0.81 /
+  0.64 on dark, 0.57 / 0.73 / 0.55 on light. The clip warning is the theme's full red, at least 3:1 on the card.
 
 ### Empty, loading and error states
 - Empty: only the header (the theme and Settings buttons, even on a phone; no Undo, Redo, Export or Detection until
