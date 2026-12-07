@@ -644,3 +644,10 @@ the incoming starts), cuts each copy in order with one `asegment`, mixes each bl
 ffmpeg 6.1 stopped after the first join whenever its pieces came from `asegment` or the graph had video; `atrim`
 per piece, which holds decoded audio until later pieces are reached. **Why:** every copy streams once, front to
 back, so memory stays flat, and each blend's edges are exact samples a test can pin.
+
+## 125. Mock first, try the feel live, then finish
+**Chose:** every visible change starts as a mockup the user approves; when feel matters, a rough prototype in the
+real app (no tests or docs, two options behind a temporary switch) is tried before anything is finished. **Considered:**
+building it properly and adjusting after, as before. **Why:** the volume meter's phone drawer (#6) was finished, with
+tests, docs, QA and screenshots, before anyone used it; tried live, it felt wrong and all of it was rewritten. Mono
+centering was built before the NLEs were checked and replaced too. A rough prototype costs minutes to throw away.

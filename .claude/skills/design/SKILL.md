@@ -50,6 +50,7 @@ The first answer, before anything else: **in scope or out of scope**, in one or 
 For the chosen option:
 - a chart with `/flow` when it changes a flow
 - a mockup with `/mockup` when it changes the screen, at desktop and phone widths
+- for anything whose feel a picture can't show, what the live prototype will try (CLAUDE.md, Workflow)
 
 ## 6. Close
 
