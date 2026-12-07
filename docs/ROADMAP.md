@@ -74,14 +74,28 @@ version. Each release ends with `/release`.
 
 ### Current sprint
 
-**Sprint 7** (Dec 7–13). **Goal:** cuts never click, and the volume meter's design is settled and being built.
-v1.2.0 ships once the meter feels right, likely in Sprint 8: UI features take as many mockup rounds as they need.
+**Sprint 7** (Dec 7–13). **Goal:** fix what's broken: long files stay light, audio stays in sync, messages tell the
+truth, and verify gets faster. 1.2.1 ships when its fixes are done; if only #29 is left at the end of the week, it
+moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.3.0.
 
-1. #115 A standup skill for each morning
-2. #4 Audio fades at cuts
-3. #6 Volume meter with fader (discuss first: a design session early in the week)
+1. #158 Mock UI first and try its feel live before finishing it
+2. #160 Faster verify and CI, and a verify-devices skill
+3. #147 Lint blank lines between top-level declarations
+4. #149 Record the volume meter's decisions in DECISIONS
+5. #151 Patch updates and a clean pnpm audit after 1.2.0
+6. #159 Test detection with sound outside human hearing
+7. #154 Maximum zoom can pass the browser's width limit on long files
+8. #155 A full disk reads as an unreadable file
+9. #157 Say which audio track is used when a file has several (mockup first)
+10. #156 Say when a video's frame rate varies (mockup first)
+11. #153 The first reverse or scrub on a long video shows nothing while it waits (mockup, then a live try)
+12. #150 Two blade-tool tests are flaky on iPhone
+13. #134 WebKit test: K sometimes doesn't pause at 1.25×
+14. #152 Audio offset from video in MP4 edit lists is ignored
+15. #29 Stream PCM in chunks for long files
+16. #161 Measure load time and trim what loads before it's needed
 
-**Change to try:** check the README before every pull request, now part of `/commit`.
+**Change to try:** fix first; when retries turn into guessing, propose a workaround instead (the NES border).
 
 ### Milestones
 
@@ -91,10 +105,10 @@ v1.2.0 ships once the meter feels right, likely in Sprint 8: UI features take as
 | P0 | 1.0.1 · Fixes (done) | ffmpeg errors in the terminal, a cap on ffmpeg processes, a no-audio popup, an upload-only start screen |
 | P1 | 1.1.0 · See and cut (done) | Real waveforms, a blade tool and a resizable timeline, to find and cut a cough mid-sentence |
 | P1 | 1.2.0 · Hear it (done) | Audio fades at cuts and a volume meter |
+| P0 | 1.2.1 · Fix what's broken | Long files stay light, exact audio offsets, honest messages, steady tests |
 | P1 | 1.3.0 · Keyboard and selection | Shortcuts in tooltips, type a timecode, shortcut presets, the whole app by keyboard, multi-select |
 | P1 | 1.4.0 · Make it yours | An accent color and workspaces |
 | P1 | 1.5.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse |
-| P2 | 1.6.0 · Long files | Stream audio in chunks, so long files stay light (needed before VAD) |
 | P2 | 2.0.0 · AI speech detection | Silero VAD, to tell speech from room tone, noise and music |
 | P2 | 3.0.0 · CLI and MCP | Find and remove silences from a terminal, scripts or a chatbot, locally; batch processing comes with it |
 | P3 | Later | Pro Tools AAF, I/O marks, canvas speed-ups (if measured), BRAW and R3D as 4.0.0; order decided after 3.0.0 |
