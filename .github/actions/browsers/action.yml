@@ -1,0 +1,60 @@
+# One Playwright browser with its system packages, for an e2e job.
+name: Install a browser
+description: A Playwright browser and its cached system packages
+
+inputs:
+  browser:
+    description: chromium or webkit
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Read the versions
+      id: versions
+      shell: bash
+      run: |
+        echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+        echo "playwright=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
+
+    # The browsers' system libraries and fonts come from the same slow mirror
+    # as ffmpeg (59 kB/s, six minutes for 21 MB), so their .deb files are
+    # cached per runner image, Playwright version and browser, and saved as
+    # soon as they're downloaded, even if a later step fails.
+    - name: Restore the browser's system packages
+      id: debs
+      uses: actions/cache/restore@v6.1.0
+      with:
+        path: ~/browser-debs
+        key: browser-debs-${{ steps.versions.outputs.image }}-${{ steps.versions.outputs.playwright }}-${{ inputs.browser }}
+
+    - name: Download the browser's system packages
+      if: steps.debs.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: |
+        packages=$(pnpm exec playwright install-deps --dry-run "$BROWSER" \
+          | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
+        mkdir -p ~/browser-debs/partial
+        sudo apt-get update
+        sudo apt-get install -y --download-only \
+          -o Dir::Cache::archives="$HOME/browser-debs" $packages
+        sudo rm -rf ~/browser-debs/partial ~/browser-debs/lock
+
+    - name: Save the browser's system packages
+      if: steps.debs.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6.1.0
+      with:
+        path: ~/browser-debs
+        key: browser-debs-${{ steps.versions.outputs.image }}-${{ steps.versions.outputs.playwright }}-${{ inputs.browser }}
+
+    - name: Install the browser
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: |
+        if ls ~/browser-debs/*.deb > /dev/null 2>&1; then
+          sudo dpkg -i ~/browser-debs/*.deb
+        fi
+        pnpm exec playwright install "$BROWSER"
