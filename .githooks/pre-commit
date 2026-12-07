@@ -1,8 +1,5 @@
 #!/bin/sh
 set -e
 
-echo "pre-commit: typecheck, lint, unused code, unit tests"
-pnpm --silent typecheck
-pnpm --silent lint
-pnpm --silent knip
-pnpm --silent test
+echo "pre-commit: typecheck, lint, unused code, unit tests (at once)"
+pnpm --silent verify:quick
