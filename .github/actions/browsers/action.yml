@@ -33,9 +33,19 @@ runs:
       shell: bash
       env:
         BROWSER: ${{ inputs.browser }}
+      # A composite step's bash has pipefail, which the old workflow's step
+      # didn't; the dry run exits non-zero on the runner, which that step
+      # never saw. So its list is checked instead of its exit code.
       run: |
-        packages=$(pnpm exec playwright install-deps --dry-run "$BROWSER" \
+        dry_run=$(pnpm exec playwright install-deps --dry-run "$BROWSER" \
+          2>&1) || true
+        packages=$(printf '%s\n' "$dry_run" \
           | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
+        if [ -z "$packages" ]; then
+          printf '%s\n' "$dry_run"
+          echo "Playwright's dry run listed no packages."
+          exit 1
+        fi
         mkdir -p ~/browser-debs/partial
         sudo apt-get update
         sudo apt-get install -y --download-only \
