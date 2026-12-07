@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
+Hear it: audio that fades at every cut, so nothing clicks, and a volume meter at the timeline's edge.
+
 ### Added
 
 - Fade audio at cuts, in Detection and on by default: exports blend each cut with a 2-frame crossfade, like
@@ -28,7 +32,6 @@ notes.
 - The header is the same height at every size, with a mouse or on a touch screen.
 - The timeline's ruler stays sharp while the window is resized, and keeps the same labels through a small resize or
   zoom.
-- A timecode label that doesn't fit at the ruler's right edge is left out instead of cut off.
 
 ### Removed
 
@@ -52,6 +55,22 @@ notes.
   least 120 px and the transport stays whole, as on wide screens.
 - WAV and QuickTime exports keep the source's own audio format, so a 32-bit float recording stays 32-bit float and
   its peaks above full scale are no longer clipped at 24-bit.
+- A timecode label that doesn't fit at the ruler's right edge is left out instead of cut off.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **Very long files** (2–3 hours) use a lot of memory during analysis, about 1.4 GB for three hours ([#29](https://github.com/apdesch/remove-silence/issues/29)).
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width,
+  and the Avid EDL can't carry those rates (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses the average frame rate for timecode and editor exports.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
+- **The first reverse or scrub** on a long video waits a few seconds while its audio is prepared, with no status
+  shown.
+- **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
 ## [1.1.0] - 2026-12-05
 
@@ -176,7 +195,8 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/apdesch/remove-silence/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/apdesch/remove-silence/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/apdesch/remove-silence/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/apdesch/remove-silence/releases/tag/v1.0.0
