@@ -644,3 +644,10 @@ the incoming starts), cuts each copy in order with one `asegment`, mixes each bl
 ffmpeg 6.1 stopped after the first join whenever its pieces came from `asegment` or the graph had video; `atrim`
 per piece, which holds decoded audio until later pieces are reached. **Why:** every copy streams once, front to
 back, so memory stays flat, and each blend's edges are exact samples a test can pin.
+
+## 126. Device tests on phones, every test on desktop
+**Chose:** `pnpm verify` and CI run every end-to-end test on desktop Chromium, and on the phones only those that
+depend on the device: layout and touch on the Pixel and iPhone, WebKit's playback on the iPhone (the lists are in
+`playwright.config.ts`). `pnpm verify:devices` runs everything everywhere, from `/qa` and `/release`. **Considered:**
+every test on all three devices, as before (714 runs, where exports, detection and the server don't depend on the
+screen). **Why:** 238 fewer runs per verify, and the full device run still happens before anything ships.

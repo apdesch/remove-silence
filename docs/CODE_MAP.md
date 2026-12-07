@@ -581,6 +581,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/fixtureDirectory.ts` — Where generated fixtures are written.
 - `scripts/fixturePath.ts` — The path to one fixture.
 - `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
+- `scripts/runVerify.ts` — `pnpm verify` and `verify:quick`: the quick checks at once, then e2e; fails on any warning and records a tree that passed, for the pre-push hook to skip.
 - `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
 - `scripts/moveCard.ts` — `pnpm card`: moves an issue's card to a board column through `gh`, adding it first if needed.
 - `scripts/planBoard.ts` — The board's rules, pure: the column each card's work earns, the running sprint's work in Up next, Up next's priorities from its order, Ready sorted, the queue, and the sprint's progress.

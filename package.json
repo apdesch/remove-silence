@@ -10,7 +10,7 @@
     "build": "pnpm worklet && next build",
     "start": "node scripts/requireFfmpeg.ts && next start -H 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/",
     "knip": "knip",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -23,7 +23,9 @@
     "card": "node scripts/moveCard.ts",
     "sprint": "node scripts/setSprint.ts",
     "setup:system": "node scripts/setupSystem.ts",
-    "verify": "pnpm typecheck && pnpm lint && pnpm knip && pnpm test && pnpm test:e2e",
+    "verify": "node scripts/runVerify.ts",
+    "verify:quick": "node scripts/runVerify.ts --quick",
+    "verify:devices": "ALL_DEVICES=1 playwright test",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

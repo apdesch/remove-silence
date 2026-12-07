@@ -1,17 +1,26 @@
 #!/bin/sh
 set -e
 
-# Git lists each ref being pushed on stdin; a deletion's local object is all
-# zeros. Deleting merged branches pushes no code, so it skips the verify.
-only_deletions=true
-while read -r _local_ref local_object _remote_ref _remote_object; do
+# Git lists each ref being pushed on stdin. Three kinds of push need no
+# verify: deleting a branch (its local object is all zeros), a tag (it
+# names a commit that was verified before it merged), and a tree that
+# already passed a full verify here, recorded by pnpm verify (#160).
+verified_tree=$(cat "$(git rev-parse --git-path verified-tree)" 2>/dev/null || true)
+needs_verify=false
+while read -r local_ref local_object _remote_ref _remote_object; do
   case "$local_object" in
-    *[!0]*) only_deletions=false ;;
+    *[!0]*) ;;
+    *) continue ;;
   esac
+  case "$local_ref" in
+    refs/tags/*) continue ;;
+  esac
+  tree=$(git rev-parse --verify --quiet "$local_object^{tree}" || true)
+  [ "$tree" = "$verified_tree" ] || needs_verify=true
 done
 
-if [ "$only_deletions" = true ]; then
-  echo "pre-push: only deleting branches, nothing to verify"
+if [ "$needs_verify" = false ]; then
+  echo "pre-push: nothing new to verify (deletions, tags, or a tree that already passed)"
   exit 0
 fi
 
@@ -22,12 +31,6 @@ echo "pre-push: full verify (typecheck, lint, knip, unit, build, e2e)"
 if ! pnpm --silent verify > "$log_file" 2>&1; then
   cat "$log_file"
   echo "pre-push: verify failed"
-  exit 1
-fi
-
-if grep -qi "warning" "$log_file"; then
-  grep -i -B2 -A6 "warning" "$log_file"
-  echo "pre-push: the build printed warnings"
   exit 1
 fi
 

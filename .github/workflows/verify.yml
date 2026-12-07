@@ -1,6 +1,7 @@
 # Runs the same checks as the pre-push hook on every push to main and every
-# pull request: typecheck, lint, knip, unit tests, build and e2e, failing
-# on any build warning.
+# pull request, as parallel jobs: the quick checks (typecheck, lint, knip,
+# unit tests) and one e2e job per device, each failing on any build warning.
+# The last job is the one branch protection requires, named verify.
 name: verify
 
 on:
@@ -16,103 +17,44 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --silent verify:quick
 
-      # The version comes from package.json's packageManager field.
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.1.0
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: desktop-chromium
+            browser: chromium
+          - project: mobile-pixel
+            browser: chromium
+          - project: mobile-iphone
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
         with:
-          node-version: 24
-          cache: pnpm
-
-      # Ubuntu's ffmpeg includes flite, which the e2e fixtures use, and is the
-      # same 6.1.1 as on the development machine. Its packages are cached per
-      # runner image, so a slow or stalled package mirror only affects the
-      # first run after the image changes.
-      - name: Read the runner image version
-        id: image
-        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the ffmpeg packages
-        id: ffmpeg-debs
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/ffmpeg-debs
-          key: ffmpeg-debs-${{ steps.image.outputs.version }}
-
-      - name: Install ffmpeg
-        timeout-minutes: 5
-        env:
-          CACHE_HIT: ${{ steps.ffmpeg-debs.outputs.cache-hit }}
-        run: |
-          if [ "$CACHE_HIT" = "true" ]; then
-            sudo dpkg -i ~/ffmpeg-debs/*.deb
-          else
-            mkdir -p ~/ffmpeg-debs/partial
-            sudo apt-get update
-            sudo apt-get install -y --download-only \
-              -o Dir::Cache::archives="$HOME/ffmpeg-debs" ffmpeg
-            sudo dpkg -i ~/ffmpeg-debs/*.deb
-            sudo rm -rf ~/ffmpeg-debs/partial ~/ffmpeg-debs/lock
-          fi
-          ffmpeg -version | head -1
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Read the Playwright version
-        id: playwright
-        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
-
-      # The browsers' system libraries and fonts come from the same slow mirror
-      # as ffmpeg (59 kB/s, six minutes for 21 MB), so their .deb files are
-      # cached per runner image and Playwright version, and saved as soon as
-      # they're downloaded, even if a later step fails.
-      - name: Restore the browsers' system packages
-        id: browser-debs
-        uses: actions/cache/restore@v6.1.0
-        with:
-          path: ~/browser-debs
-          key: browser-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
-
-      - name: Download the browsers' system packages
-        if: steps.browser-debs.outputs.cache-hit != 'true'
-        timeout-minutes: 10
-        run: |
-          packages=$(pnpm exec playwright install-deps --dry-run chromium webkit \
-            | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
-          mkdir -p ~/browser-debs/partial
-          sudo apt-get update
-          sudo apt-get install -y --download-only \
-            -o Dir::Cache::archives="$HOME/browser-debs" $packages
-          sudo rm -rf ~/browser-debs/partial ~/browser-debs/lock
-
-      - name: Save the browsers' system packages
-        if: steps.browser-debs.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6.1.0
-        with:
-          path: ~/browser-debs
-          key: browser-debs-${{ steps.image.outputs.version }}-${{ steps.playwright.outputs.version }}
-
-      - name: Install Playwright's Chromium and WebKit
-        run: |
-          if ls ~/browser-debs/*.deb > /dev/null 2>&1; then
-            sudo dpkg -i ~/browser-debs/*.deb
-          fi
-          pnpm exec playwright install chromium webkit
+          browser: ${{ matrix.browser }}
 
       # "shell: bash" runs with -e and pipefail (the default shell has no
-      # pipefail), so a failing verify stops the step before the warning
-      # check instead of passing through tee.
-      - name: Verify, failing on any warning
+      # pipefail), so a failing run stops the step before the warning check
+      # instead of passing through tee.
+      - name: End-to-end tests, failing on any warning
+        env:
+          PROJECT: ${{ matrix.project }}
         run: |
-          pnpm --silent verify 2>&1 | tee verify.log
-          if grep -qi "warning" verify.log; then
-            grep -i -B2 -A6 "warning" verify.log
+          pnpm exec playwright test --project "$PROJECT" 2>&1 | tee e2e.log
+          if grep -qi "warning" e2e.log; then
+            grep -i -B2 -A6 "warning" e2e.log
             echo "The build printed warnings."
             exit 1
           fi
@@ -122,6 +64,20 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report
           retention-days: 7
+
+  verify:
+    needs: [checks, e2e]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = "success" ] || exit 1
+          done

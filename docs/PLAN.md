@@ -172,7 +172,8 @@ processing (#12).
   with touch, and an iPhone 15 on WebKit; every test asserts the page never shows `NaN`, `undefined` or `Infinity`.
   WebKit's Linux build plays media through GStreamer, so tests of volume and of ProRes playability skip it; those
   are checked in Safari by hand.
-- `pnpm verify` runs typecheck, lint, knip, unit and e2e, in the pre-push hook and in CI.
+- `pnpm verify` runs typecheck, lint, knip and unit at once, then e2e, in the pre-push hook and in CI; the phones
+  run only the device tests there, and `pnpm verify:devices` runs every test on every device (DECISIONS #126).
 
 The schedule is in [ROADMAP.md](ROADMAP.md); the workflow in [CLAUDE.md](../CLAUDE.md); tools in
 [TOOLING.md](TOOLING.md).
