@@ -60,22 +60,31 @@ seconds in the direction it's moving:
   it says it does. Mono is doubled and surround folded down, so the browser never needs a channel count. Two hours
   take about 1.4 GB on disk, removed with the upload.
 
-## 5. Scrubbing: snippets, as in DaVinci Resolve
+## 5. Scrubbing: the tape chases the pointer
 
-Dragging the playhead plays the audio under it in snippets, matching Resolve (measured from a screen recording of
-Resolve scrubbing speech):
+Dragging the playhead moves a tape of its own toward the pointer, and the tape lands on the playhead whenever the hand
+stops (DECISIONS #129):
 
-- **Normal speed and pitch, whatever the drag speed.** Even when the playhead jumps tens of seconds per moment,
-  every snippet is ordinary-pitch audio; only J and L change speed.
-- **Snippets of about 200 ms, back to back.** While the pointer moves, a snippet plays from the playhead; when it
-  ends, the next one starts from wherever the playhead is now. Short enough to follow the hand, long enough to
-  hear words (one 40 ms frame is too short to recognize).
-- **In the drag's direction.** Dragging backward plays each snippet reversed, like a short burst of J.
-- **Silence when the hand pauses.** The current snippet finishes, then nothing plays until the pointer moves again.
-- **Clean joins.** Between snippets the tape fades out over 5 ms, jumps, and fades back in, so cuts don't click.
-- **The playhead and picture follow the pointer itself**; the snippets are audio only, on a tape of their own.
+- **It chases the pointer.** Each move sets a target: the exact place, between frames, so a slow drag plays smoothly
+  rather than a frame at a time. Every block, the worklet sets the rate from the distance left, closing the gap in about
+  15 ms, within ±16×. Slow drags play slowly, fast ones fast, backward ones reversed.
+- **It glides at the hand's speed.** A slow hand moves the pointer a pixel at a time, several times a second. Rather
+  than dash to each pixel and stop, the target glides from one to the next over the time between the last two moves (at
+  most 300 ms), and the tape follows it at that speed, so the sound doesn't break up. It never runs past the pointer.
+- **Normal pitch at any speed.** Grains (§13) run at every rate, below 1× included. Each grain reads the source at 1×,
+  centered on the tape's position, so what's heard is never more than half a grain (21 ms) from it. Each grain keeps the
+  direction it started in, so turning around never clicks. Very slow, each grain repeats most of the last one, which
+  gives a slightly buzzy sound, as in other editors.
+- **Silent when the hand stops.** Below a hundredth of normal speed the level eases to nothing over about 10 ms, so a
+  still hand is silent rather than buzzing on one grain, and never pops.
+- **Flings jump.** A target more than 1 s away fades out over 5 ms, jumps to just short of it, and fades back in.
+- **The playhead follows the pointer.** The playhead, timecode, picture and meter follow the pointer itself, like the
+  hover playhead; the sound runs about 15 ms plus the device's output delay behind it while the hand moves.
+- **A click plays nothing.** The drag starts 3 px from the press, and then ignores moves under a pixel, a resting hand's
+  jitter.
+- **With Scrub audio off,** the playhead follows the pointer the same way, in silence.
 
-The snippet length is one constant (`snippetMilliseconds`) so it can be tuned by ear.
+The chase time, top speed, glide limit, silence speed and jump distance are constants, so they can be tuned by ear.
 
 ## 6. Handover between the element and the tape
 
@@ -84,7 +93,7 @@ The snippet length is one constant (`snippetMilliseconds`) so it can be tuned by
 | Space, L once | `<video>` | 1× |
 | L again (each press) | `<video>` (`playbackRate`, pitch kept by the browser; with Tape-style pitch, `preservesPitch = false`) | 1.25×, 1.5×, 1.75×, 2×, 3×, 4× |
 | J once, then again | tape | −1×, then −1.25×, −1.5×, −1.75×, −2×, −3×, −4×; faster than 1× at normal pitch through grains (§13), or raised like tape with Tape-style pitch |
-| Dragging the playhead or ruler (Scrub audio on) | a second tape | ±1× snippets (§5) |
+| Dragging the playhead or ruler (Scrub audio on) | a second tape | chases the pointer, ±16× (§5) |
 | K, or releasing the drag | stops; the position is kept | 0 |
 
 Every switch happens at one position, in whole samples: the element pauses, the tape starts at the frame-middle

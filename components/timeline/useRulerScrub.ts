@@ -27,13 +27,23 @@ const toSeekSeconds = (ruler: RulerScrub, event: RulerEvent) => {
   return frameMiddleSeconds(source, rate);
 };
 
+// Where the pointer is in the file, between frames and unsnapped: the
+// scrub tape chases this, so a slow drag plays smoothly instead of a
+// frame at a time.
+const toExactSeconds = (ruler: RulerScrub, event: RulerEvent) => {
+  const { sequence, rate } = ruler;
+  const frame = getPointerFraction(event) * sequence.totalFrames;
+  const source = sequenceToSource(sequence, frame);
+  return (source * rate.denominator) / rate.numerator;
+};
+
 // Dragging the ruler moves the playhead, and with Scrub audio on plays
 // the audio under it at the drag's speed.
 const useRulerScrub = (ruler: RulerScrub) => {
-  return useScrubDrag((event) => {
-    const seconds = toSeekSeconds(ruler, event);
-    ruler.onSeek(seconds);
-    return seconds;
+  return useScrubDrag({
+    toSeconds: (event) => toSeekSeconds(ruler, event),
+    toExactSeconds: (event) => toExactSeconds(ruler, event),
+    onSeek: ruler.onSeek,
   });
 };
 

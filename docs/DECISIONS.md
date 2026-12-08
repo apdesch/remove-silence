@@ -246,9 +246,9 @@ speed alone drifted from the pointer.
 **Considered:** trusting the codec support check. **Why:** Chromium claims H.264 4:4:4, then never outputs.
 
 ## 51. Scrubbing matches DaVinci Resolve
-**Chose:** dragging plays ~200 ms normal-pitch snippets, reversed when dragging back, with 5 ms fades.
-**Considered:** the pointer-chasing tape of #49. **Why:** the user found tape scrubbing unintelligible; a recording
-of Resolve showed 150–250 ms snippets. Its J/L ladder is superseded by #70.
+**Superseded by #129.** **Chose:** dragging plays ~200 ms normal-pitch snippets, reversed when dragging back, with 5 ms
+fades. **Considered:** the pointer-chasing tape of #49. **Why:** the user found tape scrubbing unintelligible; a
+recording of Resolve showed 150–250 ms snippets. Its J/L ladder is superseded by #70.
 
 ## 52. The shortcut editor confirms inline, without toasts
 **Chose:** Reset all confirms inline; a corrupt store falls back to defaults; no recording on touch-only devices.
@@ -678,3 +678,14 @@ what's below hearing, which left a 10 Hz rumble at −41 to −45 dB, so a −45
 filtering in ffmpeg's analysis decode, which would also hide the file's bass from the waveform and the meter. **Why:**
 80 Hz is the usual voice low cut, below the lowest speaking voices. Infrasound, mains hum and room rumble aren't speech,
 so they shouldn't hold a silence open.
+
+## 129. Scrubbing drives the tape, and the playhead stays on the pointer
+**Supersedes #51.** **Chose:** dragging moves a tape that chases the pointer, as in #49, but at normal pitch: the J/L
+grains (REVERSE_PLAYBACK §13) at any speed up to 16×, reversed when dragging back, gliding at the hand's speed between
+pointer moves, silent once the hand stops. The playhead, timecode, picture and meter follow the pointer itself; the tape
+lands on it within about 15 ms, so whenever the hand stops, what's on screen is what's heard. **Considered:** snippets
+(#51); in a screen recording the heard audio matched the playhead at 0.83 during playback but only −0.06 to 0.65 while
+scrubbing, because each snippet plays audio away from where the playhead is drawn. Also snippets of what the playhead
+crossed, which have the same fault, and the playhead on the tape's position, less the output delay: exact, but it
+trailed the pointer and the hover playhead. **Why:** a word has to sound exactly where it's drawn. #49 was
+unintelligible because its pitch followed the speed; grains keep it normal.

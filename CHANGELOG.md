@@ -7,6 +7,12 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Scrubbing plays exactly the audio under the playhead: the sound moves with your hand at normal pitch, backward too,
+  and lands where the playhead stops. Slow drags play smoothly, with no pops or stutter, and the playhead stays on
+  the pointer.
+
 ## [1.2.0] - 2026-12-06
 
 Hear it: audio that fades at every cut, so nothing clicks, and a volume meter at the timeline's edge.

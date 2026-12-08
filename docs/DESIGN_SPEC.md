@@ -252,8 +252,8 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   shape.
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
-  on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
-  when dragging backward, as in DaVinci Resolve; audio plays only while you drag, never on hover.
+  on (the default), dragging plays the audio under the playhead at the drag's speed and direction, at normal pitch,
+  landing on the playhead whenever the hand stops (DECISIONS #129); audio plays only while you drag, never on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
   or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout.
 - **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel

@@ -126,11 +126,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/useIsTapeRunning.ts` — Whether the tape (J) is playing.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
-- `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then plays snippets on a tape of its own.
-- `components/player/tape/useScrubDrag.ts` — A held pointer seeks on every move and, with Scrub audio on, scrubs.
+- `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then a tape of its own chases the pointer.
+- `components/player/tape/useScrubDrag.ts` — A press seeks; a drag past 3 px is handed to the scrub.
 - `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
-- `components/player/tape/createScrubber.ts` — Scrubs as in Resolve: ~200 ms snippets from the playhead while the pointer moves.
-- `components/player/tape/createSnippetPlayer.ts` — Plays a scrub snippet at ±1× and fades it out once it's over.
+- `components/player/tape/createScrubber.ts` — Moves the playhead with the pointer and sends the pointer to the chasing tape.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
 - `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use, resumes it each play, and sets its volume.
 - `components/player/tape/openTapeNode.ts` — Creates the tape's AudioWorkletNode and its volume gain on the shared context once its worklet has loaded.
@@ -146,7 +145,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
 - `components/player/useCurrentTime.ts` — The time to show: the tape clock while J plays, else the media clock each frame.
 - `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
-- `components/player/tape/createTapeClock.ts` — Where the tape is, as an external store that changes once per frame.
+- `components/player/tape/createTapeClock.ts` — Where the tape is heard, as an external store that changes once per frame.
 - `components/player/tape/createListeners.ts` — The subscribe half of an external store.
 - `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
