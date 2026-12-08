@@ -151,6 +151,9 @@ Rules:
 Hand-written wrappers on Radix primitives (dropdown menu, dialog, popover, tooltip) in `components/ui/`, plus our own
 `BottomSheet`, `SliderField`, `ProgressBar` and `InlineAlert`. Only what's used is added.
 
+The interface's text isn't selectable, so a stray drag never paints it in the browser's selection color. Text fields,
+the file name and error messages stay selectable, to copy.
+
 ### Slider + numeric input
 Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
 Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240 frames.

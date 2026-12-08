@@ -69,7 +69,7 @@ const AppHeader: FC<AppHeaderProps> = ({
         Remove Silence
       </h1>
       {fileName && (
-        <span className="truncate text-sm text-muted-foreground">
+        <span className="truncate text-sm text-muted-foreground select-text">
           {fileName}
         </span>
       )}
