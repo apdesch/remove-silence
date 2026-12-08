@@ -200,7 +200,8 @@ last one drawn; otherwise the steps overwrite each other and the zoom jumps back
   zoom around the pointer through a non-passive listener, so the page itself doesn't zoom; two-finger touch pinch is
   tracked with pointer events and zooms around the point between the fingers, with the native pan blocked while two
   fingers are down so it can't fight the zoom; one-finger pan and the scrollbar scroll natively.
-- **Limits:** zoom stops at 24 px per frame (`getMaxZoom`); below zoom 1 there's nothing more to see.
+- **Limits:** zoom stops at 24 px per frame, or sooner on a long file, so the timeline stays under 16 million px,
+  below Firefox's limit (`getMaxZoom`); below zoom 1 there's nothing more to see.
 
 ## 8. Regions and the document
 

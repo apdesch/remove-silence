@@ -336,7 +336,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
-- `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
+- `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom: 24 px per frame, or less on a long file so its width stays under 16 million px.
 - `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.
 - `lib/timeline/snapFrame.ts` — The nearest target within the tolerance, else the frame itself.
 - `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
