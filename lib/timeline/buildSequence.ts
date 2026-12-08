@@ -1,11 +1,13 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
 type SequenceMode = "ripple" | "gaps";
+
 type SequenceClip = Readonly<{
   sourceStart: number;
   sourceEnd: number;
   sequenceStart: number;
 }>;
+
 type Sequence = Readonly<{
   mode: SequenceMode;
   clips: readonly SequenceClip[];

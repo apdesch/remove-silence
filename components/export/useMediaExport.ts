@@ -15,10 +15,12 @@ type ExportRequest = Readonly<{
   kept: readonly FrameRange[];
   fades: boolean;
 }>;
+
 type ExportState =
   | Readonly<{ status: "idle" }>
   | Readonly<{ status: "running"; label: string; progress: number }>
   | Readonly<{ status: "failed"; request: ExportRequest }>;
+
 type Started = Readonly<{ exportId: string }>;
 
 const startedSchema: z.ZodType<Started> = z.object({ exportId: z.string() });
@@ -44,6 +46,7 @@ type Follow = Readonly<{
   signal: AbortSignal;
   onProgress: (progress: number) => void;
 }>;
+
 type StreamReader = ReadableStreamDefaultReader<Uint8Array>;
 
 // Each read returns the newest whole status line, carrying a cut-off line

@@ -8,6 +8,7 @@ const ranges = [
   { start: 10, end: 20 },
   { start: 30, end: 40 },
 ];
+
 const jumping: PlayedRanges = { ranges, mode: "jump" };
 const muting: PlayedRanges = { ranges, mode: "mute" };
 

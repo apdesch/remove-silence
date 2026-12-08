@@ -16,8 +16,10 @@ type DropZoneProps = {
   onFile: (file: File) => void;
   onCancel: () => void;
 };
+
 type DropPromptProps = { state: UploadState; onFile: (file: File) => void };
 type ChooseFileProps = { onFile: (file: File) => void };
+
 type UploadingNoticeProps = {
   fileName: string;
   progress: number;

@@ -16,13 +16,16 @@ type ProcessorPort = {
   onmessage: ((event: MessageEvent<TapeRequest>) => void) | null;
   postMessage: (reply: TapeReply) => void;
 };
+
 type ProcessorBase = { readonly port: ProcessorPort };
 type ProcessorType = new () => ProcessorBase;
+
 type WorkletScope = Readonly<{
   AudioWorkletProcessor: ProcessorType;
   registerProcessor: (name: string, processor: ProcessorType) => void;
   sampleRate: number;
 }>;
+
 type Output = readonly Float32Array[];
 
 // The project's TypeScript lib types globalThis as a window, not a worklet.

@@ -2,6 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 type Step = Readonly<{ name: string; command: string; args: string[] }>;
+
 type StepResult = Readonly<{
   name: string;
   ok: boolean;
@@ -16,12 +17,14 @@ const routeTypes: Step = {
   command: "next",
   args: ["typegen"],
 };
+
 const quickSteps: readonly Step[] = [
   { name: "typecheck", command: "tsc", args: ["--noEmit"] },
   { name: "lint", command: "pnpm", args: ["--silent", "lint"] },
   { name: "knip", command: "pnpm", args: ["--silent", "knip"] },
   { name: "unit", command: "pnpm", args: ["--silent", "test"] },
 ];
+
 const endToEnd: Step = {
   name: "e2e",
   command: "playwright",

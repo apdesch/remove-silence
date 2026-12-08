@@ -7,6 +7,7 @@ type PlaybackSource = {
   video: { frameRate: FrameRate } | null;
   startTimecode: { text: string; dropFrame: boolean } | null;
 };
+
 type PlaybackTimebase = {
   rate: FrameRate;
   isDropFrame: boolean;

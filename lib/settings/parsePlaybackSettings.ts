@@ -6,6 +6,7 @@ import defaultPlaybackSettings from "./defaultPlaybackSettings";
 import playbackSpeeds from "./playbackSpeeds";
 
 const defaults = defaultPlaybackSettings;
+
 const settingsSchema = z.object({
   follow: z.enum(["scroll", "fixed", "off"]).catch(defaults.follow),
   hoverPlayhead: z.boolean().catch(defaults.hoverPlayhead),

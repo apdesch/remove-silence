@@ -14,6 +14,7 @@ type FormatOption = Readonly<{
   hint: string;
   buttonLabel: string;
 }>;
+
 type EditorOption = Readonly<{
   id: string;
   label: string;
@@ -47,6 +48,7 @@ const videoFormats: readonly FormatOption[] = [
     buttonLabel: "Export QuickTime",
   },
 ];
+
 const audioFormats: readonly FormatOption[] = [
   {
     id: "wav",

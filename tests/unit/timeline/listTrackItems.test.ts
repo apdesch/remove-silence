@@ -11,6 +11,7 @@ const region = (start: number, end: number): Region => ({
   start,
   end,
 });
+
 const regions = [region(200, 350), region(600, 700)];
 
 describe("listTrackItems", () => {

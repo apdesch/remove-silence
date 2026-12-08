@@ -14,11 +14,13 @@ import createPainter from "./painting/createPainter";
 import paintRuler from "./painting/paintRuler";
 
 type ScrollRef = RefObject<HTMLDivElement | null>;
+
 type RulerCanvasProps = {
   scrollRef: ScrollRef;
   totalFrames: number;
   timebase: PlaybackTimebase;
 };
+
 type RulerTargets = Readonly<{
   canvas: HTMLCanvasElement;
   scroller: HTMLDivElement;

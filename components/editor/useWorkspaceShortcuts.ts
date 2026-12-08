@@ -33,6 +33,7 @@ type WorkspaceShortcuts = Readonly<{
   isTapePitch?: boolean;
   speed?: number;
 }>;
+
 type Actions = ReadonlyMap<ActionId, () => void>;
 
 const createSeeks = (shortcuts: WorkspaceShortcuts) => {

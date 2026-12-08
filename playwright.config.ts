@@ -12,6 +12,7 @@ const isAllDevices = Boolean(process.env.ALL_DEVICES);
 // switch (headless already is, a headed debug run isn't), WebKit through
 // the silent sound card globalSetup adds.
 const mutedChromium = { args: ["--mute-audio"] };
+
 const mutedWebKit = {
   env: { ...process.env, PULSE_SINK: "remove-silence-tests" },
 };
@@ -38,6 +39,7 @@ const layoutSpecs: readonly string[] = [
   "volumeMeter",
   "windowResize",
 ];
+
 const webKitPlaybackSpecs: readonly string[] = [
   "audioUnlock",
   "bladeTool",

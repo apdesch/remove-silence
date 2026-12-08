@@ -33,6 +33,7 @@ type EditorSnapshot = {
   values: DetectionValues;
   detectedValues: DetectionValues | null;
 };
+
 type EditorHistory = History<EditorSnapshot>;
 
 // Settings changes closer together than this are one gesture: one step.

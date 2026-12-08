@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import planGapFades from "@/lib/export/planGapFades";
 
 const pal = { rate: { numerator: 25, denominator: 1 }, sampleRate: 48_000 };
+
 const ntsc = {
   rate: { numerator: 30_000, denominator: 1001 },
   sampleRate: 48_000,

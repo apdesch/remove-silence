@@ -1,4 +1,5 @@
 type FollowMode = "scroll" | "fixed" | "off";
+
 type PlaybackSettings = Readonly<{
   follow: FollowMode;
   hoverPlayhead: boolean;

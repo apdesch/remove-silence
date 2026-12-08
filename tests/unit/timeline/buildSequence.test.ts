@@ -8,6 +8,7 @@ const cuts = [
   { start: 350, end: 600 },
   { start: 700, end: 1000 },
 ];
+
 const ripple = buildSequence(cuts, 1000, "ripple");
 const gaps = buildSequence(cuts, 1000, "gaps");
 

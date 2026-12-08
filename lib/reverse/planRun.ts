@@ -2,6 +2,7 @@ import type { PacketTable } from "@/lib/media/videoIndex/parsePacketLines";
 import type { PresentationOrder } from "./sortByPresentation";
 
 type RunIndex = Readonly<{ packets: PacketTable; order: PresentationOrder }>;
+
 type Run = Readonly<{
   firstPacket: number;
   lastPacket: number;

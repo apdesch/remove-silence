@@ -16,6 +16,7 @@ type WaveformScene = Readonly<{
   view: TimelineView;
   pixelsPerFrame: number;
 }>;
+
 type Lane = Readonly<{
   peaks: readonly PeakLevel[];
   top: number;
@@ -24,6 +25,7 @@ type Lane = Readonly<{
 
 type SlicePart = Readonly<{ lane: Lane; clip: SequenceClip }>;
 type ColumnPaths = Readonly<{ wave: Path2D; silent: Path2D }>;
+
 type SliceColumns = Readonly<{
   first: number;
   minimums: Float32Array;

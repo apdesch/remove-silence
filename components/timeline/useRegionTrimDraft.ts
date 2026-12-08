@@ -14,6 +14,7 @@ type RegionTrimState = {
   preview: (request: TrimRequest, isSnapOff: boolean) => void;
   commit: () => void;
 };
+
 type RegionTrimDraft = {
   regions: readonly Region[];
   totalFrames: number;

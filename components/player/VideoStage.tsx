@@ -31,6 +31,7 @@ type VideoStageProps = {
 
 const playbackErrorMessage =
   "This browser can’t play this file. Detection and export still work.";
+
 const stageClassName = "relative min-h-0 flex-1 overflow-hidden rounded-md max-lg:aspect-video";
 const overlayClassName = "absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-muted-foreground";
 

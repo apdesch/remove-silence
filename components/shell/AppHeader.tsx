@@ -14,7 +14,9 @@ type EditHistory = {
   onUndo: () => void;
   onRedo: () => void;
 };
+
 type EditControlsProps = { history: EditHistory };
+
 type AppHeaderProps = {
   fileName: string | null;
   fileActions: ReactNode;

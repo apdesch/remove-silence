@@ -18,6 +18,7 @@ type ThemeColors = Readonly<{
   meterHigh: string;
   meterClip: string;
 }>;
+
 type Theme = Readonly<{
   id: string;
   label: string;

@@ -1,6 +1,7 @@
 import chooseRulerStep from "./chooseRulerStep";
 
 type RulerTick = { frame: number; isMajor: boolean };
+
 type RulerView = {
   timebase: number;
   pixelsPerFrame: number;

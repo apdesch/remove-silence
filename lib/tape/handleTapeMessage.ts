@@ -1,10 +1,13 @@
 import type { TapeGrains } from "./advanceGrains";
+
 type TapeChunk = Readonly<{
   start: number;
   left: Float32Array;
   right: Float32Array;
 }>;
+
 type TapeJump = Readonly<{ position: number; rate: number }>;
+
 type TapeState = Readonly<{
   isPlaying: boolean;
   isStopping: boolean;
@@ -19,6 +22,7 @@ type TapeState = Readonly<{
   isTapePitch: boolean;
   grains: TapeGrains;
 }>;
+
 type TapePlay = Readonly<{
   type: "play";
   position: number;
@@ -26,6 +30,7 @@ type TapePlay = Readonly<{
   totalSamples: number;
   isTapePitch: boolean;
 }>;
+
 type TapeRequest =
   | Readonly<{ type: "load"; chunk: TapeChunk }>
   | Readonly<{ type: "drop"; starts: readonly number[] }>
@@ -33,10 +38,12 @@ type TapeRequest =
   | Readonly<{ type: "rate"; rate: number }>
   | Readonly<{ type: "mute"; isMuted: boolean }>
   | Readonly<{ type: "stop" }>;
+
 type TapeReply =
   | Readonly<{ type: "held"; starts: readonly number[] }>
   | Readonly<{ type: "position"; position: number; rate: number }>
   | Readonly<{ type: "stopped"; position: number }>;
+
 type TapeResult = Readonly<{ state: TapeState; reply: TapeReply | null }>;
 
 const held = (state: TapeState): TapeResult => {

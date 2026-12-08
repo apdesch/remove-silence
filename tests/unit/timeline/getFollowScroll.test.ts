@@ -5,6 +5,7 @@ import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 import getFollowScroll from "@/lib/timeline/getFollowScroll";
 
 const scrollMode: FollowMode = "scroll";
+
 const base = {
   mode: scrollMode,
   direction: 1,

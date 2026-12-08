@@ -7,6 +7,7 @@ import buildCutFilter from "@/lib/export/buildCutFilter";
 const pal = { numerator: 25, denominator: 1 };
 const ripple: SequenceMode = "ripple";
 const gaps: SequenceMode = "gaps";
+
 const video = {
   rate: pal,
   sampleRate: 48_000,

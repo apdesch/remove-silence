@@ -8,13 +8,16 @@ import sprintTiming from "./sprintTiming.ts";
 
 type Option = Readonly<{ id: string; name: string }>;
 type BoardItem = Readonly<{ itemId: string; title: string; card: Card }>;
+
 type Sprint = Readonly<{
   id: string;
   title: string;
   startDate: string;
   duration: number;
 }>;
+
 type SprintField = Readonly<{ id: string; sprints: readonly Sprint[] }>;
+
 type Board = Readonly<{
   projectId: string;
   statusFieldId: string;
@@ -22,6 +25,7 @@ type Board = Readonly<{
   sprintField: SprintField | null;
   items: readonly BoardItem[];
 }>;
+
 type RawIssue = Readonly<{
   number: number;
   title: string;
@@ -30,15 +34,18 @@ type RawIssue = Readonly<{
   linkedBranches: Readonly<{ totalCount: number }>;
   closedByPullRequestsReferences: Readonly<{ totalCount: number }>;
 }>;
+
 type OtherContent = Readonly<Record<string, never>>;
 type ItemContent = RawIssue | OtherContent | null;
 type RawSprintValue = Readonly<Partial<SprintDates>> | null;
+
 type RawItem = Readonly<{
   id: string;
   status: Readonly<{ name?: string }> | null;
   sprint: RawSprintValue;
   content: ItemContent;
 }>;
+
 type RawSprintField = Readonly<{
   id?: string;
   configuration?: Readonly<{
@@ -46,6 +53,7 @@ type RawSprintField = Readonly<{
     completedIterations: readonly Sprint[];
   }>;
 }>;
+
 type RawProject = Readonly<{
   id: string;
   field: Readonly<{ id: string; options: readonly Option[] }>;
@@ -96,6 +104,7 @@ const optionSchema: z.ZodType<Option> = z.object({
   id: z.string(),
   name: z.string(),
 });
+
 const issueSchema: z.ZodType<RawIssue> = z.object({
   number: z.number(),
   title: z.string(),
@@ -104,12 +113,14 @@ const issueSchema: z.ZodType<RawIssue> = z.object({
   linkedBranches: z.object({ totalCount: z.number() }),
   closedByPullRequestsReferences: z.object({ totalCount: z.number() }),
 });
+
 const sprintSchema: z.ZodType<Sprint> = z.object({
   id: z.string(),
   title: z.string(),
   startDate: z.string(),
   duration: z.number(),
 });
+
 const itemSchema: z.ZodType<RawItem> = z.object({
   id: z.string(),
   status: z.object({ name: z.string().optional() }).nullable(),
@@ -119,6 +130,7 @@ const itemSchema: z.ZodType<RawItem> = z.object({
   }).nullable(),
   content: z.union([issueSchema, z.object({}).strict()]).nullable(),
 });
+
 const sprintFieldSchema: z.ZodType<RawSprintField> = z.object({
   id: z.string().optional(),
   configuration: z.object({
@@ -126,6 +138,7 @@ const sprintFieldSchema: z.ZodType<RawSprintField> = z.object({
     completedIterations: z.array(sprintSchema),
   }).optional(),
 });
+
 const projectSchema: z.ZodType<RawProject> = z.object({
   id: z.string(),
   field: z.object({ id: z.string(), options: z.array(optionSchema) }),
@@ -135,6 +148,7 @@ const projectSchema: z.ZodType<RawProject> = z.object({
     nodes: z.array(itemSchema),
   }),
 });
+
 const responseSchema = z.object({
   data: z.object({ viewer: z.object({ projectV2: projectSchema }) }),
 });

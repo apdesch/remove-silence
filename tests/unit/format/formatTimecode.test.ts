@@ -8,6 +8,7 @@ const timecodePlaceholder = "--:--:--:--";
 const fps24: FrameRate = { numerator: 24, denominator: 1 };
 const fps2997: FrameRate = { numerator: 30000, denominator: 1001 };
 const dropFrame = { dropFrame: true };
+
 const brokenNumbers = [
   Number.NaN,
   Number.POSITIVE_INFINITY,

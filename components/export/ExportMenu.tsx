@@ -56,6 +56,7 @@ type ExportMenuProps = {
   // on the chosen editor rate.
   readTimeline: (editorRate: EditorFrameRate) => NleTimeline;
 };
+
 type LastChoiceProps = {
   label: string;
   isDisabled: boolean;

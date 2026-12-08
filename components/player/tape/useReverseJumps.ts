@@ -19,6 +19,7 @@ type ReverseJumps = Readonly<{
   jumps: PlayedRanges;
   rate: FrameRate;
 }>;
+
 type ReverseRules = Readonly<{
   clock: TapeClock;
   tape: RefObject<Tape | null>;

@@ -1,4 +1,5 @@
 type LanAccess = Readonly<{ address: string; token: string }>;
+
 type LanRequest = Readonly<{
   host: string | null;
   origin: string | null;

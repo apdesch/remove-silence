@@ -18,6 +18,7 @@ const ntsc = { numerator: 30000, denominator: 1001 };
 const kept = [{ start: 10, end: 40 }, { start: 100, end: 163 }];
 const keptFrames = 93;
 const keptSamples = 148_949;
+
 const source = {
   fileName: "take.mov",
   videoCodec: "prores",

@@ -25,6 +25,7 @@ import useReverseVideo from "./useReverseVideo";
 import useTape from "./useTape";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
+
 type ReverseSetup = Readonly<{
   mediaRef: MediaRef;
   mediaId: string;
@@ -33,6 +34,7 @@ type ReverseSetup = Readonly<{
   jumps: PlayedRanges;
   isMuted: boolean;
 }>;
+
 type ReversePlayback = Readonly<{
   reverse: () => void;
   slowReverse: () => void;
@@ -40,6 +42,7 @@ type ReversePlayback = Readonly<{
   clock: TapeClock;
   canvasRef: RefObject<HTMLCanvasElement | null>;
 }>;
+
 // Pressing Play while the tape runs stops it first, so the two never play
 // at once. A play event that arrives after the element was paused again
 // (L then J in quick succession on a busy device) is stale: it mustn't stop

@@ -8,10 +8,12 @@ type CachedRun = Readonly<{
   run: Run;
   pictures: Promise<RunPictures | null>;
 }>;
+
 type RunCache = Readonly<{
   runFor: (frame: number) => CachedRun | null;
   clear: () => void;
 }>;
+
 type DecodeRun = (run: Run) => Promise<RunPictures | null>;
 
 const covers = (cached: CachedRun, frame: number) => {

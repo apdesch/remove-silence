@@ -1,4 +1,5 @@
 type Release = () => void;
+
 type ProcessLimit = Readonly<{
   acquire: () => Promise<Release>;
 }>;

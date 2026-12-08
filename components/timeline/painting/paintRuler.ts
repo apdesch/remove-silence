@@ -16,6 +16,7 @@ type RulerScene = Readonly<{
   pixelsPerFrame: number;
   majorStep: number;
 }>;
+
 type PlacedTick = RulerTick & Readonly<{ x: number }>;
 
 const tickAlpha = 0.6;

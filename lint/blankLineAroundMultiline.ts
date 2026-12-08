@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
 
 type Position = Readonly<{ line: number }>;
+
 type Located = Readonly<{
   type: string;
   loc?: Readonly<{ start: Position; end: Position }> | null;

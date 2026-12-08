@@ -8,6 +8,7 @@ type PlayedRanges = Readonly<{
   ranges: readonly FrameRange[];
   mode: "jump" | "mute";
 }> | null;
+
 type PlaybackState = Readonly<{
   cuts: readonly FrameRange[] | null;
   sequenceMode: SequenceMode;

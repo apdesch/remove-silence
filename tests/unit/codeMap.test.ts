@@ -10,7 +10,9 @@ const sourceFolders = [
   "scripts",
   "lint",
 ];
+
 const codeMap = readFileSync("docs/CODE_MAP.md", "utf8");
+
 const listedPaths = [...codeMap.matchAll(/^- `([^`]+)`/gm)].map((match) => {
   return match[1] ?? "";
 });

@@ -16,6 +16,7 @@ type CutSource = Readonly<{
   // Fade audio at cuts (#4); off writes exactly the graph from before it.
   fades: boolean;
 }>;
+
 type StreamKind = Readonly<{
   input: string;
   splitter: string;
@@ -33,6 +34,7 @@ const video: StreamKind = {
   label: "v",
   concat: "v=1:a=0",
 };
+
 const audio: StreamKind = {
   input: "[0:a:0]",
   splitter: "asegment=samples",

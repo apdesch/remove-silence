@@ -12,6 +12,7 @@ const directory = join(tmpdir(), `remove-silence-make-export-${process.pid}`);
 const exportsDirectory = join(directory, "exports");
 const sourcePath = join(directory, "source");
 const exportId = "3f2a7c1e-9b4d-4e8a-a1c2-5d6e7f8a9b0c";
+
 // What upload stores for a 10 s, 25 fps H.264 file with 48 kHz AAC.
 const record = {
   fileName: "take 1.mp4",

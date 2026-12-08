@@ -2,6 +2,7 @@ import type { ActionId } from "./defaultKeymap";
 
 type ShortcutGroup = "File" | "Playback" | "Regions" | "Edit" | "View" | "Help";
 type ShortcutInfo = Readonly<{ action: ActionId; name: string }>;
+
 type ShortcutSection = Readonly<{
   group: ShortcutGroup;
   shortcuts: readonly ShortcutInfo[];
