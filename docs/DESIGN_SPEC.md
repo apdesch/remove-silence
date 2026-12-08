@@ -299,7 +299,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 
 ### Volume meter
 A peak meter at the timeline's right edge, so you can see how loud the file is and when it drops under the threshold.
-Only a meter: no fader, no mixer.
+Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
 - **Where:** a column after the ruler and lanes at every width, with a 1 px left edge (`--border`) and square corners:
   84 px wide, 60 px on phones. Its bars run the lanes' height, and it stays put when the timeline is resized; it never
   moves or hides with the window's width. The **Volume meter** checkbox in Settings › Playback (on by default) hides
@@ -317,9 +317,11 @@ Only a meter: no fader, no mixer.
   9 px mono, label color, in a fixed width.
   `—` below −60. When a peak clips (−0.1 dBFS or above), the number and a 4 px clip light above the bar turn
   `--meter-clip`, and stay so for 2 s after the last clip.
-- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead, so it follows
-  play, J reverse, scrubbing and frame steps exactly; paused, it shows the level at the playhead. It shows the file's
-  own level: the volume slider and mute don't move it. Drawn in one animation loop, with no React render per frame.
+- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead while the
+  media plays: playback, J reverse, scrubbing and a frame step's audio. When playback stops, the bars fall at their
+  usual rate and the peak hold clears; a jump that plays nothing leaves the meter at rest (DECISIONS #127). It shows
+  the file's own level, so the volume slider doesn't move it; while muted it's drawn dimmed, its look set by a mockup
+  in #167. Drawn in one animation loop, with no React render per frame.
 - **States:** before the peaks arrive, the empty scale; with no audio track, no meter (§13).
 - **Colors in every theme:** each theme's own green, yellow and red, muted (chroma × 0.7 on dark, × 0.75 on light,
   red × 0.85) and set to fixed lightness so the zones differ for color-blind eyes, not by hue alone: 0.68 / 0.81 /

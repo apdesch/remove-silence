@@ -652,6 +652,22 @@ depend on the device: layout and touch on the Pixel and iPhone, WebKit's playbac
 every test on all three devices, as before (714 runs, where exports, detection and the server don't depend on the
 screen). **Why:** 238 fewer runs per verify, and the full device run still happens before anything ships.
 
+## 127. The volume meter acts like a real meter
+**Chose:** it moves only while the media plays: playback, J reverse, scrubbing, and the frame of audio a frame step
+plays. When playback stops, the bars fall to the floor and the peak hold clears, as on an NLE or a DAW; a jump that
+plays nothing leaves it at rest. It shows the file's own level, so the volume slider doesn't change it; while muted it
+still moves, drawn dimmed, so it reads as measuring with the sound off. It has a peak hold and a clip light, on the IEC
+60268-18 scale, and sits at the timeline's right edge, beside the lanes it measures, in the same column at every width
+(narrower on phones). It always has two bars: a mono file lights both, as it plays through both speakers. A scale label
+that doesn't fit is left out, never cut off, and once the bars are at rest the meter stops drawing. **Considered:**
+showing the level at the playhead while paused, as 1.2.0 did; stopping the meter when muted, like a track mute in
+Resolve; a loudness (LUFS) meter; one centered bar for mono; a drawer over the viewer on phones, dropped after a live
+try (it read as on while hidden, vanished when a desktop window narrowed, and a tall timeline squashed it). **Why:** a
+meter that moves when nothing plays reads as broken. Here the meter also shows the level against the detection
+threshold, which still matters with the sound off, and the app's mute is a listening control, not a track mute. Resolve,
+Premiere and Final Cut Pro show their output on both bars. A cut-off label reads as a different time, and drawing
+nothing at rest keeps an idle page free.
+
 ## 128. Detection listens above 80 Hz
 **Chose:** detection measures each window's level after an 80 Hz high-pass filter (2nd-order Butterworth) on the
 analysis mix. The waveform and the meter still show the unfiltered audio. **Considered:** a 20 Hz filter, only cutting
