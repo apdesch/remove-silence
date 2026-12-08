@@ -117,7 +117,6 @@ test("skip silences plays past silences marked for removal", async ({
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
   const skip = page.getByRole("button", { name: "Skip silences" });
-  await skip.click();
   await expect(skip).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Play" }).click();
   const samples = await sampleMediaTimes(page);
@@ -150,7 +149,6 @@ test("loop starts again from the top instead of stopping", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  await page.getByRole("button", { name: "Skip silences" }).click();
   const loop = page.getByRole("button", { name: "Loop" });
   await loop.click();
   await expect(loop).toHaveAttribute("aria-pressed", "true");
@@ -172,7 +170,6 @@ test("skipping keeps working in a hidden tab", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
-  await page.getByRole("button", { name: "Skip silences" }).click();
   await page.getByRole("button", { name: "Play" }).click();
   const samples = await sampleMediaTimes(page);
   // Time updates come about every 250 ms, so allow that much overshoot.

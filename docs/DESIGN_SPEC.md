@@ -198,7 +198,7 @@ One scale for every toolbar, so controls line up and nothing touches:
 
 ### Transport and silence stepper
 - Transport, in groups split by dividers: Play/Pause · **Loop** (a toggle, off by default and remembered: at the end,
-  playback starts again from the top instead of stopping) | a **Skip silences** icon toggle (SkipForward; off by
+  playback starts again from the top instead of stopping) | a **Skip silences** icon toggle (SkipForward; on by
   default, remembered; when on, playback jumps over the silences) · the silence stepper |
   **Speed** · **Volume**, then the timecode on the right. No frame-step buttons: on a phone ‹ › read as "next
   silence", and ←/→ step frames. Go to start and end are Home and End on the keyboard, not buttons.
