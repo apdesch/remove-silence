@@ -484,6 +484,8 @@ $$
 L = \max\left(20\log_{10}\mathrm{RMS},\ -120\right)
 $$
 
+The mix first passes an 80 Hz high-pass filter (DECISIONS #128), so rumble and hum below speech don't count.
+
 Samples $x$ are floats from −1 to 1. Each window is $N = \mathrm{round}(16000 \times 0.01) = 160$ samples, so one level
 per 10 ms. Digital silence (RMS 0) would be $-\infty$, so it's floored at −120 dB.
 

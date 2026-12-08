@@ -651,3 +651,11 @@ depend on the device: layout and touch on the Pixel and iPhone, WebKit's playbac
 `playwright.config.ts`). `pnpm verify:devices` runs everything everywhere, from `/qa` and `/release`. **Considered:**
 every test on all three devices, as before (714 runs, where exports, detection and the server don't depend on the
 screen). **Why:** 238 fewer runs per verify, and the full device run still happens before anything ships.
+
+## 128. Detection listens above 80 Hz
+**Chose:** detection measures each window's level after an 80 Hz high-pass filter (2nd-order Butterworth) on the
+analysis mix. The waveform and the meter still show the unfiltered audio. **Considered:** a 20 Hz filter, only cutting
+what's below hearing, which left a 10 Hz rumble at −41 to −45 dB, so a −45 dB threshold still counted it as speech;
+filtering in ffmpeg's analysis decode, which would also hide the file's bass from the waveform and the meter. **Why:**
+80 Hz is the usual voice low cut, below the lowest speaking voices. Infrasound, mains hum and room rumble aren't speech,
+so they shouldn't hold a silence open.
