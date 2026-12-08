@@ -1,4 +1,8 @@
 import type { TapeGrains } from "./advanceGrains";
+import type { ScrubGlide } from "./nextGlide";
+
+import freshGrains from "./freshGrains";
+import nextGlide from "./nextGlide";
 
 type TapeChunk = Readonly<{
   start: number;
@@ -21,6 +25,9 @@ type TapeState = Readonly<{
   isMuted: boolean;
   isTapePitch: boolean;
   grains: TapeGrains;
+  // The target gliding toward the pointer while scrubbing, else null.
+  chase: ScrubGlide | null;
+  scrubLevel: number;
 }>;
 
 type TapePlay = Readonly<{
@@ -36,6 +43,7 @@ type TapeRequest =
   | Readonly<{ type: "drop"; starts: readonly number[] }>
   | TapePlay
   | Readonly<{ type: "rate"; rate: number }>
+  | Readonly<{ type: "chase"; target: number }>
   | Readonly<{ type: "mute"; isMuted: boolean }>
   | Readonly<{ type: "stop" }>;
 
@@ -74,6 +82,7 @@ const queueJump = (state: TapeState, request: TapePlay) => {
     isStopping: true,
     totalSamples,
     jump,
+    chase: null,
   });
 };
 
@@ -98,12 +107,19 @@ const startPlaying = (state: TapeState, request: TapePlay) => {
     targetRate: rate,
     totalSamples,
     isTapePitch,
-    grains: { current: position, previous: position, age: 0 },
+    grains: freshGrains(position, rate),
+    chase: null,
+    scrubLevel: 0,
   });
 };
 
 const setRate = (state: TapeState, rate: number) => {
   return quiet({ ...state, targetRate: rate });
+};
+
+const setChase = (state: TapeState, target: number) => {
+  const chase = nextGlide(state.chase, state.position, target);
+  return quiet({ ...state, chase });
 };
 
 const setMuted = (state: TapeState, isMuted: boolean) => {
@@ -120,6 +136,7 @@ const handleTapeMessage = (
 ): TapeResult => {
   if (request.type === "play") return startPlaying(state, request);
   if (request.type === "rate") return setRate(state, request.rate);
+  if (request.type === "chase") return setChase(state, request.target);
   if (request.type === "stop") return startStopping(state);
   if (request.type === "mute") return setMuted(state, request.isMuted);
   return changeChunks(state, request);

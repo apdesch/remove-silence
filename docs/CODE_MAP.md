@@ -369,7 +369,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
 - `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, grains, and whether it's done.
-- `lib/tape/advanceGrains.ts` — Moves the normal-pitch grains one block on, starting a new one each hop where the tape has reached.
+- `lib/tape/advanceGrains.ts` — Moves the normal-pitch grains one block on, starting a new one each hop in its own direction.
+- `lib/tape/grainStart.ts` — Where a grain starts reading, so its middle is heard at the tape's position.
+- `lib/tape/chasePointer.ts` — While scrubbing, sets the tape's rate from the gliding target, or jumps a fling.
+- `lib/tape/nextGlide.ts` — The scrub target's next glide toward the pointer, over the time the last move took.
+- `lib/tape/glidePosition.ts` — Where the gliding scrub target is now.
+- `lib/tape/audibleGain.ts` — The tape's level after its fades and, while scrubbing, its speed's level.
+- `lib/tape/easeScrubLevel.ts` — Eases a scrub's level toward silence below a hundredth of normal speed, over about 10 ms.
+- `lib/tape/freshGrains.ts` — Grains for a tape starting at a place, facing the way it will move.
 - `lib/tape/grainHop.ts` — Output samples between grain starts (1,024, half a grain).
 - `lib/tape/nextShuttleRate.ts` — J and L speeds: the chosen playback speed from still or the other way, then up the ladder to 4×.
 - `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
