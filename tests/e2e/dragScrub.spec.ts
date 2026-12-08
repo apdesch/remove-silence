@@ -60,6 +60,25 @@ test("dragging backward plays the snippets reversed", async ({ page }) => {
   }).toContain(-1);
 });
 
+test("a click on the ruler moves the playhead and plays nothing", async ({
+  page,
+}) => {
+  const readTapeMessages = await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  const canvas = await timeline.locator("canvas").first().boundingBox();
+  if (!canvas) throw new Error("timeline is not visible");
+  const current = page.getByLabel("Current timecode");
+  const before = await current.textContent();
+  for (const share of [0.3, 0.4, 0.5]) {
+    await page.mouse.click(canvas.x + canvas.width * share, canvas.y + 10);
+    await page.waitForTimeout(300);
+  }
+  await expect(current).not.toHaveText(before ?? "");
+  const types = (await readTapeMessages()).map((message) => message.type);
+  expect(types).not.toContain("play");
+});
+
 test("with Scrub audio off, a drag plays nothing", async ({ page }) => {
   const readTapeMessages = await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });

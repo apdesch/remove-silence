@@ -35,7 +35,8 @@ const loopSnippets = (
 
 // Scrubbing as in DaVinci Resolve: snippets of normal-speed audio from the
 // playhead, back to back while the pointer moves, and silence once it
-// pauses. The first snippet plays forward from where the drag starts.
+// pauses. The first snippet plays forward from where the drag starts,
+// which is already 3 px from the press (useScrubDrag).
 const createScrubber = (readTape: () => Tape | null) => {
   const snippets = createSnippetPlayer(readTape);
   let pointer: number | null = null;
