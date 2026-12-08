@@ -24,19 +24,19 @@ const listRemoved = (kept: readonly FrameRange[]): Removed[] => {
   const between = kept.map((range, index) => {
     const start = kept[index - 1]?.end ?? 0;
     return {
-start,
-end: range.start,
-fadesOut: index > 0,
-fadesIn: true,
-};
+      start,
+      end: range.start,
+      fadesOut: index > 0,
+      fadesIn: true,
+    };
   });
   const last = kept.at(-1)?.end ?? 0;
   const tail = {
-start: last,
-end: null,
-fadesOut: true,
-fadesIn: false,
-};
+    start: last,
+    end: null,
+    fadesOut: true,
+    fadesIn: false,
+  };
   return [...between, tail].filter((removed) => removed.end !== removed.start);
 };
 

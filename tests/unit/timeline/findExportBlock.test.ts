@@ -7,11 +7,11 @@ import findExportBlock from "@/lib/timeline/findExportBlock";
 const withRegion = (end = 100): TimelineDocument => {
   const region = { id: "a", start: 0, end };
   return {
-totalFrames: 100,
-regions: [region],
-cuts: null,
-splits: [],
-};
+    totalFrames: 100,
+    regions: [region],
+    cuts: null,
+    splits: [],
+  };
 };
 
 describe("findExportBlock", () => {

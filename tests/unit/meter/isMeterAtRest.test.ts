@@ -6,10 +6,10 @@ import silentChannel from "@/lib/meter/silentChannel";
 const now = 10_000;
 
 const loud = {
-level: -12,
-hold: -12,
-holdUntil: now + 2000,
-clipUntil: 0,
+  level: -12,
+  hold: -12,
+  holdUntil: now + 2000,
+  clipUntil: 0,
 };
 
 describe("isMeterAtRest", () => {
@@ -44,11 +44,11 @@ describe("isMeterAtRest", () => {
 
   it("rests when paused on a clip, the light kept on by it", () => {
     const before = {
-...loud,
-level: 0,
-hold: 0,
-clipUntil: now + 1984,
-};
+      ...loud,
+      level: 0,
+      hold: 0,
+      clipUntil: now + 1984,
+    };
     const after = { ...before, clipUntil: now + 2000 };
     expect(isMeterAtRest([before], [after], now)).toBe(true);
   });

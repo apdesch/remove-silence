@@ -27,12 +27,12 @@ const IconButton: FC<IconButtonProps> = ({
 }) => (
   <ButtonTooltip label={label}>
     <button
-        type="button"
-        aria-label={label}
-        className={`${buttonClassName} ${sizeClassNames[size]} ${className}`}
-        {...props}
-      >
-        {children}
+      type="button"
+      aria-label={label}
+      className={`${buttonClassName} ${sizeClassNames[size]} ${className}`}
+      {...props}
+    >
+      {children}
     </button>
   </ButtonTooltip>
 );

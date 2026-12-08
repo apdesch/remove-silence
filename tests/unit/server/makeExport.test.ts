@@ -42,11 +42,11 @@ const exportAs = (
     sourcePath,
     exportsDirectory,
     request: {
-format,
-mode: ripple,
-kept,
-fades: false,
-},
+      format,
+      mode: ripple,
+      kept,
+      fades: false,
+    },
   }, { signal, onProgress: (fraction) => progress.push(fraction) });
   return { done, progress };
 };

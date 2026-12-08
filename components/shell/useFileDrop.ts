@@ -38,11 +38,11 @@ const useFileDrop = (
   };
 
   return {
-isDragging,
-onDragOver,
-onDragLeave,
-onDrop,
-};
+    isDragging,
+    onDragOver,
+    onDragLeave,
+    onDrop,
+  };
 };
 
 export default useFileDrop;

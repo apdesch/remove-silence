@@ -4,11 +4,11 @@ import findSprint from "../../scripts/findSprint";
 
 const sprint = (title: string, startDate: string) => {
   return {
-id: title,
-title,
-startDate,
-duration: 7,
-};
+    id: title,
+    title,
+    startDate,
+    duration: 7,
+  };
 };
 
 const sprints = [

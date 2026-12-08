@@ -4,10 +4,10 @@ import silentChannel from "@/lib/meter/silentChannel";
 import stepMeter from "@/lib/meter/stepMeter";
 
 const speaking = {
-level: -12,
-hold: -12,
-holdUntil: 3000,
-clipUntil: 0,
+  level: -12,
+  hold: -12,
+  holdUntil: 3000,
+  clipUntil: 0,
 };
 
 describe("stepMeter", () => {

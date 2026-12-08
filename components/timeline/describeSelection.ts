@@ -25,20 +25,20 @@ const lastClipLabel = "Delete clip (a cut keeps at least one clip)";
 
 const regionSummary = (name: string, range: string): SelectionSummary => {
   return {
-name,
-range,
-deleteLabel: "Delete marker",
-canDelete: true,
-};
+    name,
+    range,
+    deleteLabel: "Delete marker",
+    canDelete: true,
+  };
 };
 
 const clipSummary = (name: string, range: string): SelectionSummary => {
   return {
-name,
-range,
-deleteLabel: "Delete clip",
-canDelete: true,
-};
+    name,
+    range,
+    deleteLabel: "Delete clip",
+    canDelete: true,
+  };
 };
 
 // After a cut, the last clip can't be deleted: a sequence needs a length.

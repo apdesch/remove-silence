@@ -67,11 +67,11 @@ const readSliceColumns = (
   const range = { first: span.first, count, framesPerColumn };
   const silent = findSilentColumns(silences, range);
   return {
-first: span.first,
-minimums,
-maximums,
-silent,
-};
+    first: span.first,
+    minimums,
+    maximums,
+    silent,
+  };
 };
 
 // Columns are gathered into one path per color and filled twice, instead of

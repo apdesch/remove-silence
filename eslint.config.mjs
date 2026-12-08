@@ -145,6 +145,9 @@ const eslintConfig = defineConfig([
       "no-nested-ternary": "error",
       "local/blank-line-around-multiline": "error",
       "@stylistic/no-trailing-spaces": "error",
+      // Inside a union, the rule would put a member's closing brace level
+      // with its "|"; members keep their deeper indent instead.
+      "@stylistic/indent": ["error", 2, { ignoredNodes: ["TSUnionType *"] }],
       "id-length": [
         "error",
         {
