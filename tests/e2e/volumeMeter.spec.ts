@@ -12,20 +12,28 @@ const meter = (page: Page) => page.getByTestId("volume-meter");
 const leftBar = 38;
 const rightBar = 66;
 
-const litAmount = (page: Page, barX: number) => {
-  return meter(page).evaluate((element, centerX) => {
-    if (!(element instanceof HTMLCanvasElement)) return 0;
+// Both bars from one paint, so a playing meter can't change between them.
+const litAmounts = (page: Page) => {
+  return meter(page).evaluate((element, centers) => {
+    if (!(element instanceof HTMLCanvasElement)) return [0, 0];
     const context = element.getContext("2d");
     const ratio = element.width / element.clientWidth;
-    const x = Math.round(centerX * ratio);
     const top = Math.round(24 * ratio);
     const height = element.height - top - Math.round(18 * ratio);
-    const image = context?.getImageData(x, top, 1, height);
-    const pixels = Array.from(image?.data ?? []);
-    return pixels.reduce((sum, value, index) => {
-      return index % 4 === 3 ? sum + value : sum;
-    }, 0);
-  }, barX);
+    return centers.map((centerX) => {
+      const x = Math.round(centerX * ratio);
+      const image = context?.getImageData(x, top, 1, height);
+      const pixels = Array.from(image?.data ?? []);
+      return pixels.reduce((sum, value, index) => {
+        return index % 4 === 3 ? sum + value : sum;
+      }, 0);
+    });
+  }, [leftBar, rightBar]);
+};
+
+const litAmount = async (page: Page) => {
+  const [left = 0] = await litAmounts(page);
+  return left;
 };
 
 const openSettings = async (page: Page) => {
@@ -47,16 +55,65 @@ test.describe("on a desktop", () => {
     expect(box?.width).toBeCloseTo(84, 0);
   });
 
-  test("a mono tone lights both bars, louder than the silence", async ({
+  test("a mono tone lights both bars, and they fall to rest on pause", async ({
     page,
   }) => {
     await openFixture(page, { width: 1280, silenceCount: 3 });
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(0);
+    const rest = await litAmount(page);
     await page.keyboard.press("Home");
-    await expect.poll(() => litAmount(page, leftBar)).toBeGreaterThan(0);
-    const tone = await litAmount(page, leftBar);
-    expect(await litAmount(page, rightBar)).toBe(tone);
-    await page.keyboard.press("ArrowDown");
-    await expect.poll(() => litAmount(page, leftBar)).toBeLessThan(tone / 2);
+    expect(await litAmount(page)).toBe(rest);
+    await page.keyboard.press("Space");
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(rest * 1.5);
+    const [left, right] = await litAmounts(page);
+    expect(right).toBe(left);
+    await page.keyboard.press("Space");
+    // A stop settles to the floor within 1.5 s.
+    await expect.poll(() => litAmount(page), { timeout: 3000 }).toBe(rest);
+  });
+
+  test("scrubbing through the tone lights the bars", async ({ page }) => {
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(0);
+    const rest = await litAmount(page);
+    const timeline = page.getByRole("region", { name: "Timeline" });
+    const ruler = await timeline.locator("canvas").first().boundingBox();
+    if (!ruler) throw new Error("the timeline is not visible");
+    const y = ruler.y + 10;
+    await page.mouse.move(ruler.x + 4, y);
+    await page.mouse.down();
+    const amounts: number[] = [];
+    for (let step = 1; step <= 20; step += 1) {
+      await page.mouse.move(ruler.x + 4 + step * 4, y);
+      amounts.push(await litAmount(page));
+    }
+    expect(Math.max(...amounts)).toBeGreaterThan(rest * 1.5);
+    // A hand resting on the pointer nudges it back and forth over one spot;
+    // that plays nothing new, so the bars still fall to rest.
+    const end = ruler.x + 84;
+    await expect.poll(async () => {
+      await page.mouse.move(end + 0.4, y);
+      await page.mouse.move(end, y);
+      return litAmount(page);
+    }, { timeout: 4000 }).toBe(rest);
+    await page.mouse.up();
+  });
+
+  test("muted, it dims and still measures the file", async ({ page }) => {
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(0);
+    const rest = await litAmount(page);
+    const opacity = () => meter(page).evaluate((element) => {
+      return getComputedStyle(element).opacity;
+    });
+    await page.keyboard.press("m");
+    expect(await opacity()).toBe("0.4");
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Space");
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(rest * 1.5);
+    await page.keyboard.press("Space");
+    await page.keyboard.press("m");
+    expect(await opacity()).toBe("1");
   });
 
   test("the setting hides it, and a reload keeps it hidden", async ({

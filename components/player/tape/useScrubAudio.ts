@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { RefObject } from "react";
 
@@ -20,12 +20,30 @@ type ScrubAudio = Readonly<{
   start: (seconds: number) => void;
   move: (seconds: number) => void;
   end: () => void;
+  // Whether a drag is held, with or without its sound, for the meter.
+  isScrubbing: () => boolean;
 }>;
 
 const toSample = (seconds: number) => Math.round(seconds * tapeSampleRate);
 const ignore = () => undefined;
 // Nothing shows the scrub tape's time: the playhead follows the pointer.
 const noMotion = { run: ignore };
+
+// Scrubbing with no sound: it only tracks whether the pointer is holding
+// the playhead.
+const useHeldScrub = (): ScrubAudio => {
+  const held = useRef(false);
+  return {
+    start: () => {
+      held.current = true;
+    },
+    move: ignore,
+    end: () => {
+      held.current = false;
+    },
+    isScrubbing: () => held.current,
+  };
+};
 
 // Dragging the playhead plays the audio under it at the drag's speed and
 // direction, backward included, like moving a record by hand (Scrub
@@ -40,15 +58,21 @@ const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
     level: setup.isMuted ? 0 : settings.volume,
   });
   const [scrubber] = useState(() => createScrubber(() => tape.current));
-  if (!settings.scrubAudio) return { start: ignore, move: ignore, end: ignore };
+  const held = useHeldScrub();
+  if (!settings.scrubAudio) return held;
   return {
     start: (seconds) => {
+      held.start(seconds);
       setup.mediaRef.current?.pause();
       void setup.stopReverse();
       scrubber.start(toSample(seconds));
     },
     move: (seconds) => scrubber.move(toSample(seconds)),
-    end: scrubber.end,
+    end: () => {
+      held.end();
+      scrubber.end();
+    },
+    isScrubbing: held.isScrubbing,
   };
 };
 

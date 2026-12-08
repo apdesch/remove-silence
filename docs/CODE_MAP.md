@@ -378,8 +378,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
 - `lib/meter/meterDeflection.ts` — The IEC 60268-18 meter scale: the share of the meter's height a level fills.
 - `lib/meter/readPeakDecibels.ts` — The loudest sample in a run of peaks, in dBFS.
+- `lib/meter/settleMeter.ts` — When playback stops, lets a meter bar fall at its usual speed and clears its peak hold at once.
 - `lib/meter/findMeterPeaks.ts` — Which peaks the meter reads: what played since the last frame, or the frame on screen.
-- `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls 20 dB in 1.7 s, 2 s peak hold and clip light.
+- `lib/meter/followScrub.ts` — Whether a held drag has reached new audio, half a frame or more from where it last heard.
+- `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls from full scale to the floor in 1.5 s, 2 s peak hold and clip light.
 - `lib/meter/isMeterAtRest.ts` — Whether another frame would paint the same meter, so its loop can stop.
 - `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
 - `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.

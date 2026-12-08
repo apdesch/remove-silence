@@ -307,7 +307,9 @@ Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
 - **Bars:** two, L and R, 12 px wide and 16 px apart; on phones 8 px wide and 10 px apart. A mono file, or a mix of
   three or more channels, drives both bars, as it plays through both speakers (as in Resolve, Premiere and Final
   Cut Pro, whose main meters show the output). Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6, `--meter-high` above −6. The unlit part
-  of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls 20 dB in 1.7 s.
+  of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls from full scale
+  to the floor in 1.5 s (about 20 dB in 0.43 s), quick enough to drop between words; when playback stops, the peak
+  hold clears at once.
 - **Scale:** −60 to 0 dBFS on the IEC 60268-18 deflection (more room near the top). Labels in 9 px mono, label color:
   0, −6, −12, −18, −24, −30, −40, −50, −60 when the bars are 230 px or taller; 0, −6, −18, −40, −60 below that.
 - **Threshold:** a 1.5 px `--ring` line across the bars at the detection threshold, its label in `--ring`; it follows
@@ -317,11 +319,12 @@ Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
   9 px mono, label color, in a fixed width.
   `—` below −60. When a peak clips (−0.1 dBFS or above), the number and a 4 px clip light above the bar turn
   `--meter-clip`, and stay so for 2 s after the last clip.
-- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead while the
-  media plays: playback, J reverse, scrubbing and a frame step's audio. When playback stops, the bars fall at their
-  usual rate and the peak hold clears; a jump that plays nothing leaves the meter at rest (DECISIONS #127). It shows
-  the file's own level, so the volume slider doesn't move it; while muted it's drawn dimmed, its look set by a mockup
-  in #167. Drawn in one animation loop, with no React render per frame.
+- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead while the media
+  plays: playback, J reverse, scrubbing and a frame step's audio. When playback stops, the bars fall to the floor and
+  the peak hold clears (see Bars); a jump that plays nothing leaves the meter at rest (DECISIONS #127). It shows the
+  file's own level, so the volume slider doesn't move it; while muted the whole meter is drawn at 40% opacity and moves
+  just as it does unmuted, as it does while dragging with Scrub audio off. Drawn in one animation loop, with no React
+  render per frame.
 - **States:** before the peaks arrive, the empty scale; with no audio track, no meter (§13).
 - **Colors in every theme:** each theme's own green, yellow and red, muted (chroma × 0.7 on dark, × 0.75 on light,
   red × 0.85) and set to fixed lightness so the zones differ for color-blind eyes, not by hue alone: 0.68 / 0.81 /

@@ -656,14 +656,17 @@ screen). **Why:** 238 fewer runs per verify, and the full device run still happe
 **Chose:** it moves only while the media plays: playback, J reverse, scrubbing, and the frame of audio a frame step
 plays. When playback stops, the bars fall to the floor and the peak hold clears, as on an NLE or a DAW; a jump that
 plays nothing leaves it at rest. It shows the file's own level, so the volume slider doesn't change it; while muted it
-still moves, drawn dimmed, so it reads as measuring with the sound off. It has a peak hold and a clip light, on the IEC
-60268-18 scale, and sits at the timeline's right edge, beside the lanes it measures, in the same column at every width
-(narrower on phones). It always has two bars: a mono file lights both, as it plays through both speakers. A scale label
-that doesn't fit is left out, never cut off, and once the bars are at rest the meter stops drawing. **Considered:**
-showing the level at the playhead while paused, as 1.2.0 did; stopping the meter when muted, like a track mute in
-Resolve; a loudness (LUFS) meter; one centered bar for mono; a drawer over the viewer on phones, dropped after a live
-try (it read as on while hidden, vanished when a desktop window narrowed, and a tall timeline squashed it). **Why:** a
-meter that moves when nothing plays reads as broken. Here the meter also shows the level against the detection
+still moves, the whole meter drawn at 40% opacity, so it reads as measuring with the sound off; dragging with Scrub
+audio off moves it too. It has a peak hold and a clip light, on the IEC 60268-18 scale but with a quicker fall than its
+20 dB in 1.7 s: full scale to the floor in 1.5 s, picked by feel in the dev app. It sits at the timeline's right edge,
+beside the lanes it measures, in the same column at every width (narrower on phones). It always has two bars: a mono
+file lights both, as it plays through both speakers. A scale label that doesn't fit is left out, never cut off, and once
+the bars are at rest the meter stops drawing. **Considered:** showing the level at the playhead while paused, as 1.2.0
+did; stopping the meter when muted, like a track mute in Resolve; a loudness (LUFS) meter; one centered bar for mono; a
+drawer over the viewer on phones, dropped after a live try (it read as on while hidden, vanished when a desktop window
+narrowed, and a tall timeline squashed it); the IEC fall, which took about 5 s to settle after a pause; a separate 0.4 s
+drop on stop, which felt abrupt; graying the muted meter out, which hid its zone colors; dimming only its bars. **Why:**
+a meter that moves when nothing plays reads as broken. Here the meter also shows the level against the detection
 threshold, which still matters with the sound off, and the app's mute is a listening control, not a track mute. Resolve,
 Premiere and Final Cut Pro show their output on both bars. A cut-off label reads as a different time, and drawing
 nothing at rest keeps an idle page free.
