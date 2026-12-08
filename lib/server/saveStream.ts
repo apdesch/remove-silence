@@ -4,7 +4,14 @@ import { pipeline } from "node:stream/promises";
 
 import type { ReadableStream } from "node:stream/web";
 
-type SaveResult = "saved" | "too-large" | "empty" | "write-failed";
+import isDiskFull from "./isDiskFull";
+
+type SaveResult =
+  | "saved"
+  | "too-large"
+  | "empty"
+  | "write-failed"
+  | "disk-full";
 
 const tooLarge = "too-large";
 
@@ -30,6 +37,7 @@ const toSaveFailure = (error: unknown): SaveResult => {
   const message = error instanceof Error ? error.message : "";
   if (message === tooLarge) return "too-large";
   if (message === "empty") return "empty";
+  if (isDiskFull(error)) return "disk-full";
   return "write-failed";
 };
 

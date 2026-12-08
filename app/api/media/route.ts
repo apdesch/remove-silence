@@ -8,6 +8,7 @@ const statusByError: Readonly<Record<UploadError, number>> = {
   "too-large": 413,
   "empty": 400,
   "write-failed": 500,
+  "disk-full": 507,
   "unreadable": 415,
   "no-audio": 422,
   "invalid-duration": 422,
