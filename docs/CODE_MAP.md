@@ -585,8 +585,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
 - `scripts/moveCard.ts` — `pnpm card`: moves an issue's card to a board column through `gh`, adding it first if needed.
 - `scripts/planBoard.ts` — The board's rules, pure: the column each card's work earns, the running sprint's work in Up next, Up next's priorities from its order, Ready sorted, the queue, and the sprint's progress.
-- `scripts/readBoard.ts` — Reads the board's cards in order through `gh`, with each issue's branch, pull request, priority and sprint, and the Sprint field's sprints, checked by zod.
+- `scripts/readBoard.ts` — Reads all the board's cards in order through `gh`, page by page, with each issue's branch, pull request, priority and sprint, and the Sprint field's sprints, checked by zod.
 - `scripts/runGh.ts` — Runs `gh` with an args array and returns its output.
+- `scripts/readAllPages.ts` — Reads every page of a GitHub API list, following each page's cursor until the last.
 - `scripts/syncBoard.ts` — `pnpm board`: applies `planBoard` to the board and prints the corrections, the sprint's progress and the queue.
 - `scripts/setSprint.ts` — `pnpm sprint`: puts issues in the running sprint, or the next with `--next`.
 - `scripts/sprintTiming.ts` — Whether a sprint is past, running or upcoming on a given day, in whole days.
