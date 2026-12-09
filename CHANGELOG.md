@@ -7,16 +7,48 @@ notes.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-09
+
+Fixes found in real use: scrubbing plays exactly what's under the playhead, the waveform is exact at every zoom, and
+a set of smaller fixes.
+
+### Changed
+
+- Skip silences is on by default, so playback already sounds like the export.
+- Detection listens above 80 Hz, so low rumble under the speech (traffic, air conditioning, a desk knock) counts as
+  silence. The waveform and the meter still show the audio as it is.
+
 ### Fixed
 
 - Scrubbing plays exactly the audio under the playhead: the sound moves with your hand at normal pitch, backward too,
   and lands where the playhead stops. Slow drags play smoothly, with no pops or stutter, and the playhead stays on
   the pointer.
+- A click on the ruler moves the playhead and plays nothing; only a drag scrubs.
 - The waveform is exact at every zoom: zoomed in, it's drawn from every sample and stays a filled shape, instead of a
   smoothed outline.
 - Tape-style pitch now applies to scrubbing too, with a smooth, gliding pitch that stops when your hand does.
+- The volume meters fall to rest when the sound stops, and dim while muted.
 - Undo takes back a slider change straight away, without clicking somewhere else first.
 - Clicking the viewer's waveform while zoomed in brings the playhead into view in the timeline.
+- A stray drag across the app no longer selects its text and controls.
+- A full disk says so, instead of calling the file unreadable.
+- Maximum zoom on a very long file stays within the browser's limit, so the timeline always draws.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **Very long files** (2–3 hours) use a lot of memory during analysis, about 1.4 GB for three hours ([#29](https://github.com/apdesch/remove-silence/issues/29)).
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width,
+  and the Avid EDL can't carry those rates (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses the average frame rate for timecode and editor exports.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
+- **The first reverse or scrub** on a long video waits a few seconds while its audio is prepared, with no status
+  shown.
+- **MP4 and MOV edit lists** that start the audio later or earlier than the video are read as if both start
+  together ([#152](https://github.com/apdesch/remove-silence/issues/152)).
 
 ## [1.2.0] - 2026-12-06
 
@@ -206,7 +238,8 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/apdesch/remove-silence/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/apdesch/remove-silence/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/apdesch/remove-silence/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/apdesch/remove-silence/compare/v1.0.0...v1.0.1
