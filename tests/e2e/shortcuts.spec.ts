@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import type { Page } from "@playwright/test";
 
+import commandKey from "./commandKey";
 import makeWav from "./makeWav";
 import openFixture from "./openFixture";
 
@@ -14,12 +15,6 @@ const silences = (page: Page) => {
 const firstStart = async (page: Page) => {
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   return name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
-};
-
-// The app uses ⌘ on Apple devices, as their own apps do.
-const commandKey = () => {
-  const userAgent = test.info().project.use.userAgent ?? "";
-  return /Mac|iPhone|iPad/.test(userAgent) ? "Meta" : "Control";
 };
 
 const open = (page: Page) => {
