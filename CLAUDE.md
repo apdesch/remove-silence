@@ -53,7 +53,16 @@ The goal: code that reads as if the user wrote it.
 ## Workflow
 - **Never commit without showing the user the diff and getting approval** (`/commit`). Never `--no-verify`.
 - Work follows `docs/ROADMAP.md` and its milestones, one branch per piece of work: `v1.1.0/waveforms` or
-  `internal/<topic>`. UI changes go through `/qa` before they're shown.
+  `internal/<topic>`. Finished UI changes go through `/qa` before they're shown for review.
+- **UI is mocked first.** Every visible change, a new feature or a bug fix, starts as a mockup: images in the app's
+  own theme at 1440, 820 and 390 (a before and after for a fix), compared with real NLEs where they have the same
+  control. Code starts only once the user approves it. Changes with nothing to see (a test, a timing fix, server
+  code) skip this and the next step.
+- **Feel is tried live before anything is finished.** When a picture can't show it (dragging, resizing, playback, a
+  layout that changes with the window's width), build a rough prototype in the real app on the issue's branch: no
+  tests, docs or polish, and two options behind a temporary switch when there's a real choice. The user tries it in
+  `pnpm dev` (`pnpm dev:lan` on a phone). Tests, docs, `/qa` and the commit come only after they approve, with the
+  losing option deleted. Slower for some tasks, but nothing finished is thrown away.
 - `/day` pushes a finished branch and opens its pull request; the user merges once CI is green. Never merge a pull
   request unless the user runs `/merge`. Delete branches once merged. Releases use `/release`.
 - **Every piece of work starts with an issue**, internal or found mid-task, so the board and GitHub both hold its
