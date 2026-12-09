@@ -9,6 +9,7 @@ type TrimAction = Readonly<{
   edge: RegionEdge;
   frame: number;
 }>;
+
 type RegionAction = Readonly<{ type: "deleteRegion"; id: string }> | TrimAction;
 
 const mapRegions = (

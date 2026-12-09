@@ -19,6 +19,7 @@ const detected = timelineReducer(createTimelineDocument(1000), {
     },
   ],
 });
+
 const cutDocument: TimelineDocument = {
   ...detected,
   cuts: [{ start: 0, end: 100 }],

@@ -4,10 +4,10 @@ import silentChannel from "@/lib/meter/silentChannel";
 import stepMeter from "@/lib/meter/stepMeter";
 
 const speaking = {
-level: -12,
-hold: -12,
-holdUntil: 3000,
-clipUntil: 0,
+  level: -12,
+  hold: -12,
+  holdUntil: 3000,
+  clipUntil: 0,
 };
 
 describe("stepMeter", () => {
@@ -16,15 +16,21 @@ describe("stepMeter", () => {
     expect(step).toEqual(speaking);
   });
 
-  it("falls 20 dB in 1.7 s", () => {
-    const step = stepMeter(speaking, -70, { now: 2700, elapsed: 1700 });
-    expect(step.level).toBeCloseTo(-32, 10);
+  it("falls 14 dB in 0.3 s, and holds its peak", () => {
+    const step = stepMeter(speaking, -70, { now: 1300, elapsed: 300 });
+    expect(step.level).toBeCloseTo(-26, 10);
     expect(step.hold).toBe(-12);
   });
 
+  it("falls from full scale to the floor in 1.5 s", () => {
+    const loud = { ...speaking, level: 0 };
+    const step = stepMeter(loud, -70, { now: 2500, elapsed: 1500 });
+    expect(step.level).toBeCloseTo(silentChannel.level, 10);
+  });
+
   it("lets the hold ride the bar once its 2 s run out", () => {
-    const fallen = stepMeter(speaking, -70, { now: 3085, elapsed: 85 });
-    expect(fallen.level).toBeCloseTo(-13, 10);
+    const fallen = stepMeter(speaking, -70, { now: 3030, elapsed: 30 });
+    expect(fallen.level).toBeCloseTo(-13.4, 10);
     expect(fallen.hold).toBe(fallen.level);
   });
 

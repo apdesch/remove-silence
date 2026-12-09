@@ -1,0 +1,50 @@
+# Node, pnpm, ffmpeg and the project's packages: what every CI job needs.
+name: Set up
+description: Node 24, pnpm, Ubuntu's ffmpeg and the installed packages
+
+runs:
+  using: composite
+  steps:
+    # The version comes from package.json's packageManager field.
+    - uses: pnpm/action-setup@v6.1.1
+
+    - uses: actions/setup-node@v7.1.0
+      with:
+        node-version: 24
+        cache: pnpm
+
+    # Ubuntu's ffmpeg includes flite, which the e2e fixtures use, and is the
+    # same 6.1.1 as on the development machine. Its packages are cached per
+    # runner image, so a slow or stalled package mirror only affects the
+    # first run after the image changes.
+    - name: Read the runner image version
+      id: image
+      shell: bash
+      run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the ffmpeg packages
+      id: ffmpeg-debs
+      uses: actions/cache@v6.1.0
+      with:
+        path: ~/ffmpeg-debs
+        key: ffmpeg-debs-${{ steps.image.outputs.version }}
+
+    - name: Install ffmpeg
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.ffmpeg-debs.outputs.cache-hit }}
+      run: |
+        if [ "$CACHE_HIT" = "true" ]; then
+          sudo dpkg -i ~/ffmpeg-debs/*.deb
+        else
+          mkdir -p ~/ffmpeg-debs/partial
+          sudo apt-get update
+          sudo apt-get install -y --download-only \
+            -o Dir::Cache::archives="$HOME/ffmpeg-debs" ffmpeg
+          sudo dpkg -i ~/ffmpeg-debs/*.deb
+          sudo rm -rf ~/ffmpeg-debs/partial ~/ffmpeg-debs/lock
+        fi
+        ffmpeg -version | head -1
+
+    - shell: bash
+      run: pnpm install --frozen-lockfile

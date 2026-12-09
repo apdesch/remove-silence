@@ -4,6 +4,7 @@ type CheckWording = Readonly<{
   message: string;
   confirmLabel: string | null;
 }>;
+
 type WordingKey = "free" | "taken" | "warn" | "builtIn" | "browser";
 
 const toWordingKey = (check: RecordedCheck): WordingKey => {

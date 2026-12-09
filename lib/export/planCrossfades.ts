@@ -8,6 +8,7 @@ type AudioTiming = Readonly<{ rate: FrameRate; sampleRate: number }>;
 type SampleRange = Readonly<{ start: number; end: number }>;
 // The outgoing audio fading out, mixed with the incoming fading in.
 type Blend = Readonly<{ out: SampleRange; into: SampleRange }>;
+
 // The export's audio, in order: bodies, with a blend at each join that
 // has one; a join without a blend is a plain cut between two bodies.
 type Crossfades = Readonly<{

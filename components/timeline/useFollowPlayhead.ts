@@ -77,6 +77,7 @@ const usePauseOnManualScroll = (scrollRef: ScrollRef, isPlaying: boolean) => {
 
 type FollowPlayhead = Readonly<{
   scrollRef: ScrollRef;
+  frame: number;
   playheadX: number;
   isPlaying: boolean;
   mode: FollowMode;
@@ -113,12 +114,43 @@ const useApplyModeChange = (
   useLayoutEffect(() => apply(), [mode]);
 };
 
+// Where to scroll to center a playhead that's out of view, or null.
+const findRevealScroll = (element: HTMLDivElement, playheadX: number) => {
+  const { scrollLeft, clientWidth, scrollWidth } = element;
+  const isBefore = playheadX < scrollLeft;
+  const isAfter = playheadX > scrollLeft + clientWidth;
+  if (!isBefore && !isAfter) return null;
+  const maxScroll = Math.max(scrollWidth - clientWidth, 0);
+  const centered = playheadX - clientWidth / 2;
+  return Math.round(Math.min(Math.max(centered, 0), maxScroll));
+};
+
+// Stopped, a jump elsewhere (a click on the viewer's waveform, the next
+// silence, Home or End) that lands outside the view centers the playhead.
+// It watches the frame, not the pixel, so zooming never scrolls.
+const useRevealJumps = (
+  follow: FollowPlayhead,
+  isHeld: RefObject<boolean>,
+) => {
+  const { scrollRef, frame, playheadX, isPlaying } = follow;
+  const previousFrame = useRef(frame);
+  useLayoutEffect(() => {
+    const isJump = frame !== previousFrame.current;
+    previousFrame.current = frame;
+    const element = scrollRef.current;
+    if (!element || !isJump || isPlaying || isHeld.current) return;
+    const next = findRevealScroll(element, playheadX);
+    if (next !== null) element.scrollLeft = next;
+  }, [scrollRef, frame, playheadX, isPlaying, isHeld]);
+};
+
 const useFollowPlayhead = (follow: FollowPlayhead) => {
   const { scrollRef, playheadX, isPlaying, mode } = follow;
   const isPaused = usePauseOnManualScroll(scrollRef, isPlaying);
   const isHeld = useHeldPointer(scrollRef);
   const previousX = useRef(playheadX);
   useApplyModeChange(scrollRef, mode, playheadX);
+  useRevealJumps(follow, isHeld);
   useLayoutEffect(() => {
     const direction = playheadX < previousX.current ? -1 : 1;
     previousX.current = playheadX;

@@ -14,24 +14,29 @@ type Tape = Readonly<{
   isStarting: () => boolean;
   rate: () => number;
   setRate: (rate: number) => void;
+  chase: (target: number) => void;
   setMuted: (isMuted: boolean) => void;
   setLevel: (level: number) => void;
   close: () => void;
 }>;
+
 type Requests = Readonly<{
   next: () => number;
   isCurrent: (request: number) => boolean;
 }>;
+
 // Where the tape reports its motion: the shared tape clock while reversing,
 // or the scrub's own clock.
 type TapeMotion = Readonly<{
   run: (position: number, rate: number) => void;
 }>;
+
 type Starting = Readonly<{
   set: (rate: number) => void;
   peek: () => number | null;
   take: () => number | null;
 }>;
+
 type TapeParts = Readonly<{
   readTapePitch: () => boolean;
   loader: ChunkLoader;
@@ -41,6 +46,7 @@ type TapeParts = Readonly<{
   clock: TapeMotion;
   starting: Starting;
 }>;
+
 type TapeSetup = Readonly<{
   mediaId: string;
   onStopped: (position: number) => void;
@@ -136,6 +142,15 @@ const changeRate = (parts: TapeParts, rate: number) => {
   parts.playing.moving(rate);
 };
 
+// Scrubbing: the worklet eases the tape onto the pointer's sample, and
+// the chunks around it load, so a fling lands on sound.
+const chasePointer = (parts: TapeParts, target: number) => {
+  const port = parts.connection.port();
+  if (!port || !isMoving(parts)) return;
+  port.postMessage({ type: "chase", target });
+  void parts.loader.loadAround(port, { position: target, direction: 0 });
+};
+
 const stopTape = (parts: TapeParts) => {
   parts.requests.next();
   parts.starting.take();
@@ -184,6 +199,7 @@ const createTape = (setup: TapeSetup): Tape => {
     isStarting: () => parts.starting.peek() !== null,
     rate: () => playing.rate() ?? parts.starting.peek() ?? 0,
     setRate: (rate) => changeRate(parts, rate),
+    chase: (target) => chasePointer(parts, target),
     setMuted: (isMuted) => {
       connection.port()?.postMessage({ type: "mute", isMuted });
     },

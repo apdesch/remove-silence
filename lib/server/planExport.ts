@@ -20,12 +20,14 @@ type ExportInput = Readonly<{
   exportsDirectory: string;
   request: ExportRequest;
 }>;
+
 type ExportFiles = Readonly<{
   output: string;
   partial: string;
   filter: string;
   details: string;
 }>;
+
 type ExportPlan = Readonly<{
   args: readonly string[];
   files: ExportFiles;

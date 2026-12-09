@@ -1,6 +1,8 @@
 import type { TapeJump, TapeState } from "./handleTapeMessage";
 
 import advanceGrains from "./advanceGrains";
+import easeScrubLevel from "./easeScrubLevel";
+import freshGrains from "./freshGrains";
 import smoothRate from "./smoothRate";
 import tapeStep from "./tapeStep";
 
@@ -33,19 +35,22 @@ const jumpTo = (state: TapeState, jump: TapeJump): TapeState => ({
   gain: 0,
   isStopping: false,
   jump: null,
-  grains: { current: jump.position, previous: jump.position, age: 0 },
+  grains: freshGrains(jump.position, jump.rate),
+  scrubLevel: 0,
 });
 
 const moveOn = (state: TapeState, frames: number, contextRate: number) => {
   const { position, isOffFile } = nextPosition(state, frames, contextRate);
   const seconds = frames / contextRate;
   const step = tapeStep(state.rate, contextRate);
-  const motion = { start: state.position, step };
+  const oneX = tapeStep(1, contextRate);
+  const motion = { start: state.position, step, oneX };
   const moved = {
     position,
     grains: advanceGrains(state.grains, frames, motion),
     gain: nextGain(state, frames, contextRate),
     rate: smoothRate(state.rate, state.targetRate, seconds),
+    scrubLevel: easeScrubLevel(state, seconds),
   };
   return { moved, isOffFile };
 };

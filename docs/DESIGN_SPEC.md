@@ -56,7 +56,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
    In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
-3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`), Volume meter (on).
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Shuttling and scrubbing change pitch with speed, like tape.`), Volume meter (on).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:
@@ -151,6 +151,9 @@ Rules:
 Hand-written wrappers on Radix primitives (dropdown menu, dialog, popover, tooltip) in `components/ui/`, plus our own
 `BottomSheet`, `SliderField`, `ProgressBar` and `InlineAlert`. Only what's used is added.
 
+The interface's text isn't selectable, so a stray drag never paints it in the browser's selection color. Text fields,
+the file name and error messages stay selectable, to copy.
+
 ### Slider + numeric input
 Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
 Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240 frames.
@@ -198,7 +201,7 @@ One scale for every toolbar, so controls line up and nothing touches:
 
 ### Transport and silence stepper
 - Transport, in groups split by dividers: Play/Pause · **Loop** (a toggle, off by default and remembered: at the end,
-  playback starts again from the top instead of stopping) | a **Skip silences** icon toggle (SkipForward; off by
+  playback starts again from the top instead of stopping) | a **Skip silences** icon toggle (SkipForward; on by
   default, remembered; when on, playback jumps over the silences) · the silence stepper |
   **Speed** · **Volume**, then the timecode on the right. No frame-step buttons: on a phone ‹ › read as "next
   silence", and ←/→ step frames. Go to start and end are Home and End on the keyboard, not buttons.
@@ -243,14 +246,14 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   small resize or zoom keeps the same labels. The ruler has its own canvas, repainted on every frame of a resize, so
   its labels never stretch.
 - One track: waveform drawn on `<canvas>` with region overlays on top as DOM elements (accessible, focusable). The
-  waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest
-  and highest sample under it, mirrored around the center line, so a word's start and end can be seen. Zoomed in
-  past the peaks' detail, the shape blends between them instead of stepping. The audio-only stage draws the same
-  shape.
+  waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest and
+  highest point of the audio under it, mirrored around the center line, so a word's start and end can be seen. The shape
+  always reaches the center line: zoomed in to single waves it stays filled rather than becoming a thin line, and it
+  thins gradually as you zoom, never switching style. The audio-only stage draws the same shape.
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
-  on (the default), dragging plays short snippets of the audio under the playhead at normal speed and pitch, reversed
-  when dragging backward, as in DaVinci Resolve; audio plays only while you drag, never on hover.
+  on (the default), dragging plays the audio under the playhead at the drag's speed and direction, at normal pitch,
+  landing on the playhead whenever the hand stops (DECISIONS #129); audio plays only while you drag, never on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
   or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout.
 - **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel
@@ -296,7 +299,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 
 ### Volume meter
 A peak meter at the timeline's right edge, so you can see how loud the file is and when it drops under the threshold.
-Only a meter: no fader, no mixer.
+Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
 - **Where:** a column after the ruler and lanes at every width, with a 1 px left edge (`--border`) and square corners:
   84 px wide, 60 px on phones. Its bars run the lanes' height, and it stays put when the timeline is resized; it never
   moves or hides with the window's width. The **Volume meter** checkbox in Settings › Playback (on by default) hides
@@ -304,7 +307,9 @@ Only a meter: no fader, no mixer.
 - **Bars:** two, L and R, 12 px wide and 16 px apart; on phones 8 px wide and 10 px apart. A mono file, or a mix of
   three or more channels, drives both bars, as it plays through both speakers (as in Resolve, Premiere and Final
   Cut Pro, whose main meters show the output). Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6, `--meter-high` above −6. The unlit part
-  of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls 20 dB in 1.7 s.
+  of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls from full scale
+  to the floor in 1.5 s (about 20 dB in 0.43 s), quick enough to drop between words; when playback stops, the peak
+  hold clears at once.
 - **Scale:** −60 to 0 dBFS on the IEC 60268-18 deflection (more room near the top). Labels in 9 px mono, label color:
   0, −6, −12, −18, −24, −30, −40, −50, −60 when the bars are 230 px or taller; 0, −6, −18, −40, −60 below that.
 - **Threshold:** a 1.5 px `--ring` line across the bars at the detection threshold, its label in `--ring`; it follows
@@ -314,9 +319,12 @@ Only a meter: no fader, no mixer.
   9 px mono, label color, in a fixed width.
   `—` below −60. When a peak clips (−0.1 dBFS or above), the number and a 4 px clip light above the bar turn
   `--meter-clip`, and stay so for 2 s after the last clip.
-- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead, so it follows
-  play, J reverse, scrubbing and frame steps exactly; paused, it shows the level at the playhead. It shows the file's
-  own level: the volume slider and mute don't move it. Drawn in one animation loop, with no React render per frame.
+- **Data:** the analysis peaks for each channel (5 ms buckets of the 16 kHz audio), read at the playhead while the media
+  plays: playback, J reverse, scrubbing and a frame step's audio. When playback stops, the bars fall to the floor and
+  the peak hold clears (see Bars); a jump that plays nothing leaves the meter at rest (DECISIONS #127). It shows the
+  file's own level, so the volume slider doesn't move it; while muted the whole meter is drawn at 40% opacity and moves
+  just as it does unmuted, as it does while dragging with Scrub audio off. Drawn in one animation loop, with no React
+  render per frame.
 - **States:** before the peaks arrive, the empty scale; with no audio track, no meter (§13).
 - **Colors in every theme:** each theme's own green, yellow and red, muted (chroma × 0.7 on dark, × 0.75 on light,
   red × 0.85) and set to fixed lightness so the zones differ for color-blind eyes, not by hue alone: 0.68 / 0.81 /

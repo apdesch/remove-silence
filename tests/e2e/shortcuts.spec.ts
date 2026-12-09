@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import type { Page } from "@playwright/test";
 
+import commandKey from "./commandKey";
 import makeWav from "./makeWav";
 import openFixture from "./openFixture";
 
@@ -14,12 +15,6 @@ const silences = (page: Page) => {
 const firstStart = async (page: Page) => {
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   return name.match(/\d+:\d\d:\d\d[:;.]\d\d/)?.[0] ?? "missing";
-};
-
-// The app uses ⌘ on Apple devices, as their own apps do.
-const commandKey = () => {
-  const userAgent = test.info().project.use.userAgent ?? "";
-  return /Mac|iPhone|iPad/.test(userAgent) ? "Meta" : "Control";
 };
 
 const open = (page: Page) => {
@@ -46,7 +41,7 @@ test("edit and view keys: skip, zoom, ripple, undo", async ({ page }) => {
   await open(page);
   const skip = page.getByRole("button", { name: "Skip silences" });
   await page.keyboard.press("s");
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Equal");
   await expect(page.getByRole("button", { name: "Zoom out" })).toBeEnabled();
   await page.keyboard.press("Shift+Z");
@@ -76,7 +71,7 @@ test("keys typed into a field stay in the field", async ({ page }) => {
   await threshold.click();
   await page.keyboard.press("s");
   const skip = page.getByRole("button", { name: "Skip silences" });
-  await expect(skip).toHaveAttribute("aria-pressed", "false");
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowDown");
   await expect(page.getByLabel("Current timecode")).toHaveText("0:00:00.00");
 });
@@ -94,17 +89,17 @@ test("Space plays and pauses even when a button has focus", async ({
   await open(page);
   const skip = page.getByRole("button", { name: "Skip silences" });
   await skip.click();
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Export", exact: true }).focus();
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await skip.focus();
   await page.keyboard.press("Enter");
-  await expect(skip).toHaveAttribute("aria-pressed", "false");
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
 });
 
 const bindKeys = (page: Page, overrides: Record<string, string[]>) => {
@@ -121,7 +116,7 @@ test("with Play/pause moved off Space, Space presses buttons", async ({
   const skip = page.getByRole("button", { name: "Skip silences" });
   await skip.focus();
   await page.keyboard.press("Space");
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await page.keyboard.press("p");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
@@ -137,7 +132,7 @@ test("any action bound to Space beats the focused button", async ({
   await page.keyboard.press("Space");
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
 });
 
 test("Space bound to an action that can't run still skips the button", async ({
@@ -153,10 +148,10 @@ test("Space bound to an action that can't run still skips the button", async ({
   await expect(nothingLeft).toBeVisible();
   const skip = page.getByRole("button", { name: "Skip silences" });
   await skip.click();
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Space");
   await expect(page.getByRole("menu")).toHaveCount(0);
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
 });
 
 test("Tab bound to an action runs it instead of moving focus", async ({
@@ -185,5 +180,5 @@ test("Enter bound to an action beats the focused button", async ({
   await skip.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(skip).toHaveAttribute("aria-pressed", "false");
+  await expect(skip).toHaveAttribute("aria-pressed", "true");
 });

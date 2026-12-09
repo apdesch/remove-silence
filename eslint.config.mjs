@@ -5,6 +5,8 @@ import nextTs from "eslint-config-next/typescript";
 import functional from "eslint-plugin-functional";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 
+import blankLineAroundMultiline from "./lint/blankLineAroundMultiline.ts";
+
 const restrictedSyntax = [
   {
     selector: "FunctionDeclaration",
@@ -94,6 +96,9 @@ const eslintConfig = defineConfig([
       functional,
       "simple-import-sort": simpleImportSort,
       "@stylistic": stylistic,
+      local: {
+        rules: { "blank-line-around-multiline": blankLineAroundMultiline },
+      },
     },
     languageOptions: {
       parserOptions: {
@@ -138,7 +143,11 @@ const eslintConfig = defineConfig([
       "@stylistic/comma-dangle": ["error", "always-multiline"],
       "@stylistic/comma-spacing": ["error", { before: false, after: true }],
       "no-nested-ternary": "error",
+      "local/blank-line-around-multiline": "error",
       "@stylistic/no-trailing-spaces": "error",
+      // Inside a union, the rule would put a member's closing brace level
+      // with its "|"; members keep their deeper indent instead.
+      "@stylistic/indent": ["error", 2, { ignoredNodes: ["TSUnionType *"] }],
       "id-length": [
         "error",
         {

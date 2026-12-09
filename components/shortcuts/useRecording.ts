@@ -11,12 +11,14 @@ import changeBinding from "@/lib/shortcuts/changeBinding";
 import decideRecordedKey from "@/lib/shortcuts/decideRecordedKey";
 
 type Slot = Readonly<{ action: ActionId; slot: number }>;
+
 type Pending = Readonly<{
   action: ActionId;
   slot: number;
   combo: string;
   check: RecordedCheck;
 }>;
+
 type Recording = Readonly<{
   recording: Slot | null;
   pending: Pending | null;
@@ -24,6 +26,7 @@ type Recording = Readonly<{
   cancel: () => void;
   confirm: () => void;
 }>;
+
 type OnKey = (key: RecordedKey, slot: Slot) => void;
 
 // While a slot records, every key goes to the recorder (captured before

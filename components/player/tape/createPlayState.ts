@@ -1,4 +1,5 @@
 type Stopped = (position: number) => void;
+
 type PlayState = Readonly<{
   finish: Stopped;
   waitForStop: () => Promise<number>;

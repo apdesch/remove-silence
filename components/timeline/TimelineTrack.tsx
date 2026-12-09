@@ -46,6 +46,7 @@ import useTrackTabbing from "./useTrackTabbing";
 import ZoomControls from "./ZoomControls";
 
 type TimelineTrackProps = {
+  mediaId: string;
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
@@ -76,6 +77,7 @@ const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hid
 const meterClassName = "shrink-0 border-l border-border pt-[10px]";
 
 const TimelineTrack: FC<TimelineTrackProps> = ({
+  mediaId,
   lanes,
   silences,
   regions,
@@ -179,73 +181,74 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         }
       />
       <div className="flex min-h-0 flex-1 gap-2">
-      <div
-        className="relative min-w-0 flex-1"
-        style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
-      >
-        <TimelineCanvas
-          lanes={lanes}
-          silences={silences}
-          timebase={timebase}
-          sequence={sequence}
-          sourceFrames={totalFrames}
-          view={zoom.view}
-        />
-        <RulerCanvas
-          scrollRef={scrollRef}
-          totalFrames={sequence.totalFrames}
-          timebase={timebase}
-        />
-        <LaneLabels laneCount={lanes.length} />
         <div
-          ref={scrollRef}
-          data-timeline-scroller
-          className={scrollClassName}
-          {...zoom.pinchHandlers}
+          className="relative min-w-0 flex-1"
+          style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
         >
+          <TimelineCanvas
+            mediaId={mediaId}
+            lanes={lanes}
+            silences={silences}
+            timebase={timebase}
+            sequence={sequence}
+            sourceFrames={totalFrames}
+            view={zoom.view}
+          />
+          <RulerCanvas
+            scrollRef={scrollRef}
+            totalFrames={sequence.totalFrames}
+            timebase={timebase}
+          />
+          <LaneLabels laneCount={lanes.length} />
           <div
-            className="relative h-full"
-            style={{ width: `${zoom.zoom * 100}%` }}
+            ref={scrollRef}
+            data-timeline-scroller
+            className={scrollClassName}
+            {...zoom.pinchHandlers}
           >
-            <TrackOverlays
-              totalFrames={totalFrames}
-              clips={clips}
-              timebase={timebase}
-              selection={selection}
-              regionTrim={regionTrim}
-              cutEditing={cutEditing}
-              onEdit={onEdit}
-              overlayWindow={getOverlayWindow(zoom.view)}
-              tabStopKey={selection.key ?? firstInView?.key ?? null}
-            />
             <div
-              aria-hidden
-              data-keeps-selection
-              className={rulerClassName}
-              {...rulerHandlers}
-            />
-            <div className={playheadClipClassName}>
-              {settings.hoverPlayhead && (
-                <HoverPlayhead
-                  scrollRef={scrollRef}
-                  totalFrames={sequence.totalFrames}
-                  timebase={timebase}
-                />
-              )}
-              <TimelinePlayhead
-                mediaRef={mediaRef}
-                isPlaying={isPlaying}
-                sequence={sequence}
-                rate={rate}
-                scrollRef={scrollRef}
-                contentWidth={zoom.contentWidth}
-                followMode={settings.follow}
+              className="relative h-full"
+              style={{ width: `${zoom.zoom * 100}%` }}
+            >
+              <TrackOverlays
+                totalFrames={totalFrames}
+                clips={clips}
+                timebase={timebase}
+                selection={selection}
+                regionTrim={regionTrim}
+                cutEditing={cutEditing}
+                onEdit={onEdit}
+                overlayWindow={getOverlayWindow(zoom.view)}
+                tabStopKey={selection.key ?? firstInView?.key ?? null}
               />
+              <div
+                aria-hidden
+                data-keeps-selection
+                className={rulerClassName}
+                {...rulerHandlers}
+              />
+              <div className={playheadClipClassName}>
+                {settings.hoverPlayhead && (
+                  <HoverPlayhead
+                    scrollRef={scrollRef}
+                    totalFrames={sequence.totalFrames}
+                    timebase={timebase}
+                  />
+                )}
+                <TimelinePlayhead
+                  mediaRef={mediaRef}
+                  isPlaying={isPlaying}
+                  sequence={sequence}
+                  rate={rate}
+                  scrollRef={scrollRef}
+                  contentWidth={zoom.contentWidth}
+                  followMode={settings.follow}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      {meter && <div className={meterClassName}>{meter}</div>}
+        {meter && <div className={meterClassName}>{meter}</div>}
       </div>
     </div>
   );

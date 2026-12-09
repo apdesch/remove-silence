@@ -4,6 +4,7 @@ type PainterColors = Readonly<{
   label: string;
   line: string;
 }>;
+
 type Painter = Readonly<{
   context: CanvasRenderingContext2D;
   ratio: number;

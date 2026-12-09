@@ -5,6 +5,7 @@ import type { AnalysisState } from "./initialAnalysisState";
 
 import computeWindowLevels from "@/lib/detect/computeWindowLevels";
 import detectSilence from "@/lib/detect/detectSilence";
+import filterBelowSpeech from "@/lib/detect/filterBelowSpeech";
 import buildPeakPyramid from "@/lib/waveform/buildPeakPyramid";
 
 import splitStereo from "./splitStereo";
@@ -15,11 +16,13 @@ type LoadRequest = Readonly<{
   sampleRate: number;
   channels: number;
 }>;
+
 type DetectRequest = Readonly<{
   type: "detect";
   requestId: number;
   settings: DetectionSettings;
 }>;
+
 type AnalysisRequest = LoadRequest | DetectRequest;
 
 type AnalysisReply =
@@ -70,8 +73,9 @@ const loadAudio = (request: LoadRequest): AnalysisResult => {
     peaks,
     lanePeaks,
   };
+  const heard = filterBelowSpeech(mix, sampleRate);
   return {
-    state: { levels: computeWindowLevels(mix, sampleRate) },
+    state: { levels: computeWindowLevels(heard, sampleRate) },
     reply,
     transfer: peakBuffers([peaks, ...lanePeaks]),
   };

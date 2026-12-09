@@ -12,6 +12,7 @@ type ZoomBy = (factor: number, anchorX: number) => void;
 // zoom React last drew, or the steps overwrite each other and the zoom
 // jumps back.
 type Latest = Readonly<{ zoom: number; scrollLeft: number | null }>;
+
 type ZoomStep = Readonly<{
   factor: number;
   anchorX: number;

@@ -24,14 +24,17 @@ type UploadError =
   | "too-large"
   | "empty"
   | "write-failed"
+  | "disk-full"
   | "unreadable"
   | "no-audio"
   | "invalid-duration"
   | "storage-unsafe";
+
 type SavedSource = Readonly<{ id: string; source: string }>;
 type UploadFailure = { ok: false; error: UploadError };
 type Saved = { ok: true; id: string; source: string };
 type Prepared = { ok: true; info: MediaInfo };
+
 type StoredMedia = {
   id: string;
   fileName: string;
@@ -75,7 +78,7 @@ const saveSource = async (
 
 const decodeAudio = async (saved: SavedSource): Promise<DecodeResult> => {
   const paths = getMediaPaths(saved.id);
-  if (!paths) return { ok: false };
+  if (!paths) return { ok: false, reason: "unreadable" };
   return decodePlaybackAudio(saved.source, paths.playbackAudio);
 };
 
@@ -87,7 +90,7 @@ const preparePlayback = async (
 ): Promise<Prepared | UploadFailure> => {
   if (info.video !== null) return { ok: true, info };
   const decoded = await decodeAudio(saved);
-  if (!decoded.ok) return fail("unreadable");
+  if (!decoded.ok) return fail(decoded.reason);
   const durationSeconds = decoded.durationSeconds;
   return { ok: true, info: { ...info, durationSeconds } };
 };

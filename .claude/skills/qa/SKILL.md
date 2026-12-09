@@ -64,5 +64,8 @@ Against DESIGN_SPEC §4 (type), §5 (spacing and shape), §7 (responsive) and §
 
 - Fix every failure, then screenshot again.
 - Show the user the final screenshots at all three widths (and each state checked), with one line per width saying
-  what was checked, and for each interaction its before, during and after shots, cursor, and frame times. Mention anything left that needs their call.
+  what was checked, and for each interaction its before, during and after shots, cursor, and frame times. Mention
+  anything left that needs their call.
 - Stop the server.
+- Run `/verify-devices` for a change to layout, touch or playback, since `pnpm verify` runs only the device tests
+  on the phones.

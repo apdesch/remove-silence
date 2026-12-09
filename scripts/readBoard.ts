@@ -3,18 +3,22 @@ import { z } from "zod";
 import type { Card } from "./planBoard.ts";
 import type { SprintDates } from "./sprintTiming.ts";
 
+import readAllPages from "./readAllPages.ts";
 import runGh from "./runGh.ts";
 import sprintTiming from "./sprintTiming.ts";
 
 type Option = Readonly<{ id: string; name: string }>;
 type BoardItem = Readonly<{ itemId: string; title: string; card: Card }>;
+
 type Sprint = Readonly<{
   id: string;
   title: string;
   startDate: string;
   duration: number;
 }>;
+
 type SprintField = Readonly<{ id: string; sprints: readonly Sprint[] }>;
+
 type Board = Readonly<{
   projectId: string;
   statusFieldId: string;
@@ -22,6 +26,7 @@ type Board = Readonly<{
   sprintField: SprintField | null;
   items: readonly BoardItem[];
 }>;
+
 type RawIssue = Readonly<{
   number: number;
   title: string;
@@ -30,15 +35,18 @@ type RawIssue = Readonly<{
   linkedBranches: Readonly<{ totalCount: number }>;
   closedByPullRequestsReferences: Readonly<{ totalCount: number }>;
 }>;
+
 type OtherContent = Readonly<Record<string, never>>;
 type ItemContent = RawIssue | OtherContent | null;
 type RawSprintValue = Readonly<Partial<SprintDates>> | null;
+
 type RawItem = Readonly<{
   id: string;
   status: Readonly<{ name?: string }> | null;
   sprint: RawSprintValue;
   content: ItemContent;
 }>;
+
 type RawSprintField = Readonly<{
   id?: string;
   configuration?: Readonly<{
@@ -46,18 +54,19 @@ type RawSprintField = Readonly<{
     completedIterations: readonly Sprint[];
   }>;
 }>;
+
 type RawProject = Readonly<{
   id: string;
   field: Readonly<{ id: string; options: readonly Option[] }>;
   sprintField: RawSprintField | null;
   items: Readonly<{
-    pageInfo: Readonly<{ hasNextPage: boolean }>;
+    pageInfo: Readonly<{ hasNextPage: boolean; endCursor: string | null }>;
     nodes: readonly RawItem[];
   }>;
 }>;
 
 // Items come back in the board's order, so each column keeps its own.
-const boardQuery = `query {
+const boardQuery = `query($after: String) {
   viewer { projectV2(number: 1) {
     id
     field(name: "Status") {
@@ -69,8 +78,8 @@ const boardQuery = `query {
         completedIterations { id title startDate duration }
       } }
     }
-    items(first: 100) {
-      pageInfo { hasNextPage }
+    items(first: 100, after: $after) {
+      pageInfo { hasNextPage endCursor }
       nodes {
         id
         status: fieldValueByName(name: "Status") {
@@ -90,12 +99,11 @@ const boardQuery = `query {
   } }
 }`;
 
-const tooManyCards = "The board has over 100 cards; page through them.";
-
 const optionSchema: z.ZodType<Option> = z.object({
   id: z.string(),
   name: z.string(),
 });
+
 const issueSchema: z.ZodType<RawIssue> = z.object({
   number: z.number(),
   title: z.string(),
@@ -104,12 +112,14 @@ const issueSchema: z.ZodType<RawIssue> = z.object({
   linkedBranches: z.object({ totalCount: z.number() }),
   closedByPullRequestsReferences: z.object({ totalCount: z.number() }),
 });
+
 const sprintSchema: z.ZodType<Sprint> = z.object({
   id: z.string(),
   title: z.string(),
   startDate: z.string(),
   duration: z.number(),
 });
+
 const itemSchema: z.ZodType<RawItem> = z.object({
   id: z.string(),
   status: z.object({ name: z.string().optional() }).nullable(),
@@ -119,6 +129,7 @@ const itemSchema: z.ZodType<RawItem> = z.object({
   }).nullable(),
   content: z.union([issueSchema, z.object({}).strict()]).nullable(),
 });
+
 const sprintFieldSchema: z.ZodType<RawSprintField> = z.object({
   id: z.string().optional(),
   configuration: z.object({
@@ -126,15 +137,20 @@ const sprintFieldSchema: z.ZodType<RawSprintField> = z.object({
     completedIterations: z.array(sprintSchema),
   }).optional(),
 });
+
 const projectSchema: z.ZodType<RawProject> = z.object({
   id: z.string(),
   field: z.object({ id: z.string(), options: z.array(optionSchema) }),
   sprintField: sprintFieldSchema.nullable(),
   items: z.object({
-    pageInfo: z.object({ hasNextPage: z.boolean() }),
+    pageInfo: z.object({
+      hasNextPage: z.boolean(),
+      endCursor: z.string().nullable(),
+    }),
     nodes: z.array(itemSchema),
   }),
 });
+
 const responseSchema = z.object({
   data: z.object({ viewer: z.object({ projectV2: projectSchema }) }),
 });
@@ -177,17 +193,30 @@ const toBoardItem = (item: RawItem): BoardItem[] => {
   return [{ itemId: item.id, title: issue.title, card }];
 };
 
+const readPage = (cursor: string | null) => {
+  const after = cursor === null ? [] : ["-f", `after=${cursor}`];
+  const query = `query=${boardQuery}`;
+  const raw = runGh(["api", "graphql", "-f", query, ...after]);
+  return responseSchema.parse(JSON.parse(raw)).data.viewer.projectV2;
+};
+
+const nextCursor = (project: RawProject) => {
+  const { hasNextPage, endCursor } = project.items.pageInfo;
+  return hasNextPage ? endCursor : null;
+};
+
+// Every page repeats the project's fields; the first page's are used.
 const readBoard = (): Board => {
-  const raw = runGh(["api", "graphql", "-f", `query=${boardQuery}`]);
-  const project = responseSchema.parse(JSON.parse(raw)).data.viewer.projectV2;
-  if (project.items.pageInfo.hasNextPage) throw new Error(tooManyCards);
+  const pages = readAllPages(readPage, nextCursor);
+  const [project] = pages;
+  if (!project) throw new Error("The board couldn't be read.");
 
   return {
     projectId: project.id,
     statusFieldId: project.field.id,
     options: project.field.options,
     sprintField: readSprintField(project.sprintField),
-    items: project.items.nodes.flatMap(toBoardItem),
+    items: pages.flatMap((page) => page.items.nodes).flatMap(toBoardItem),
   };
 };
 

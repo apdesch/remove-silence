@@ -4,12 +4,14 @@ import toFrameRegions from "@/lib/detect/toFrameRegions";
 
 const fps25 = { numerator: 25, denominator: 1 };
 const fps23976 = { numerator: 24000, denominator: 1001 };
+
 const settings = {
   preHeadFrames: 3,
   postTailFrames: 5,
   rate: fps25,
   totalFrames: 250,
 };
+
 const noPadding = { ...settings, preHeadFrames: 0, postTailFrames: 0 };
 
 const regionsFor = (start: number, end: number, overrides = {}) => {

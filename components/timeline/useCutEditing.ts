@@ -32,6 +32,7 @@ const edgeFrame = (clip: SequenceClip, edge: RegionEdge) => {
 
 type Edit = (action: TimelineAction) => void;
 type TrimCut = (index: number, edge: RegionEdge, frame: number) => void;
+
 type CutEditingState = {
   sequence: Sequence;
   draft: CutDraft;
@@ -39,6 +40,7 @@ type CutEditingState = {
   commit: () => void;
   step: TrimCut;
 };
+
 type SetDraft = (draft: CutDraft) => void;
 
 const createPreview = (committed: Sequence, setDraft: SetDraft) => {

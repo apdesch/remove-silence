@@ -11,11 +11,13 @@ type DecoderSetup = Readonly<{
   codedHeight: number;
   description: Uint8Array;
 }>;
+
 type ReverseIndex = Readonly<{
   setup: DecoderSetup;
   packets: PacketTable;
   order: PresentationOrder;
 }>;
+
 type IndexHeader = Readonly<{
   codec: string | null;
   codedWidth: number;

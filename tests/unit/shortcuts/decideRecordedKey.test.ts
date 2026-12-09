@@ -4,6 +4,7 @@ import decideRecordedKey from "@/lib/shortcuts/decideRecordedKey";
 import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 
 const keymap = resolveKeymap({}, "other");
+
 const press = (key: string, code: string, shiftKey = false) => ({
   key,
   code,

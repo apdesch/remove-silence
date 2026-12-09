@@ -1,4 +1,5 @@
 type FollowMode = "scroll" | "fixed" | "off";
+
 type PlaybackSettings = Readonly<{
   follow: FollowMode;
   hoverPlayhead: boolean;
@@ -21,7 +22,7 @@ const defaultPlaybackSettings: PlaybackSettings = {
   follow: "scroll",
   hoverPlayhead: false,
   snapping: true,
-  skipSilences: false,
+  skipSilences: true,
   loop: false,
   scrubAudio: true,
   tapePitch: false,

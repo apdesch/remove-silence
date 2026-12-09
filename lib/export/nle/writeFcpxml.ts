@@ -6,11 +6,13 @@ import toXml from "./toXml";
 
 type SpineItem = Readonly<{ clip: NleClip | null; from: number; to: number }>;
 type FrameSize = Readonly<{ width: number; height: number }>;
+
 type FormatSpec = Readonly<{
   id: string;
   size: FrameSize;
   name: string | null;
 }>;
+
 type Formats = Readonly<{ nodes: XmlNode[]; sequence: string }>;
 // The version an app reads, and whether its project needs a named format.
 type FcpxmlApp = Readonly<{ version: string; namesFormats: boolean }>;

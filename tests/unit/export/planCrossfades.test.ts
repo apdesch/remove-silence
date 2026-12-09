@@ -5,10 +5,12 @@ import type { Crossfades } from "@/lib/export/planCrossfades";
 import planCrossfades from "@/lib/export/planCrossfades";
 
 const pal = { rate: { numerator: 25, denominator: 1 }, sampleRate: 48_000 };
+
 const ntsc = {
   rate: { numerator: 30_000, denominator: 1001 },
   sampleRate: 48_000,
 };
+
 const hundredths = {
   rate: { numerator: 100, denominator: 1 },
   sampleRate: 44_100,

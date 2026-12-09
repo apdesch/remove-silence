@@ -6,6 +6,7 @@ type MeterRead = Readonly<{
   durationSeconds: number;
   peakCount: number;
 }>;
+
 type Span = Readonly<{ start: number; end: number }>;
 
 // A longer move is a seek, not playback: it reads the new spot alone.

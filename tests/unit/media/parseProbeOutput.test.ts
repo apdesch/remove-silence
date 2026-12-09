@@ -8,6 +8,7 @@ const audioStream = {
   sample_rate: "48000",
   channels: 2,
 };
+
 const videoStream = {
   codec_type: "video",
   codec_name: "h264",
@@ -16,6 +17,7 @@ const videoStream = {
   r_frame_rate: "24000/1001",
   avg_frame_rate: "24000/1001",
 };
+
 const format = {
   duration: "768.000000",
   format_name: "mov,mp4,m4a,3gp,3g2,mj2",

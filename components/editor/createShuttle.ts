@@ -7,6 +7,7 @@ import type { Playback } from "@/components/player/usePlayback";
 import nextShuttleRate from "@/lib/tape/nextShuttleRate";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
+
 type ShuttleSetup = Readonly<{
   mediaRef: MediaRef;
   playback: Playback;

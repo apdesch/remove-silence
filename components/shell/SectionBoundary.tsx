@@ -6,6 +6,7 @@ import type { ErrorInfo } from "next/error";
 import type { ReactNode } from "react";
 
 type SectionFallbackProps = { name: string };
+
 type SectionFallbackRenderer = (
   props: SectionFallbackProps,
   errorInfo: ErrorInfo,

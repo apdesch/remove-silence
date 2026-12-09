@@ -8,6 +8,7 @@ const values = {
   postTailFrames: 5,
   minimumFrames: 12,
 };
+
 const presets = [
   { name: "Default", values },
   { name: "Tight", values: { ...values, postTailFrames: 2 } },

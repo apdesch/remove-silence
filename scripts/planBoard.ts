@@ -9,9 +9,11 @@ type Card = Readonly<{
   hasOpenPullRequest: boolean;
   sprint: SprintTiming | null;
 }>;
+
 type Move = Readonly<{ number: number; from: string; to: string }>;
 type Relabel = Readonly<{ number: number; from: string | null; to: string }>;
 type SprintProgress = Readonly<{ done: number; planned: number }>;
+
 type BoardPlan = Readonly<{
   moves: readonly Move[];
   relabels: readonly Relabel[];

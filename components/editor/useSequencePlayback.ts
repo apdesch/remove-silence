@@ -21,6 +21,7 @@ type SequencePlayback = {
   totalFrames: number;
   rate: FrameRate;
 };
+
 type SequenceState = {
   sequence: Sequence;
   sequenceMode: SequenceMode;

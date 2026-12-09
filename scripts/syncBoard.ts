@@ -80,6 +80,7 @@ const describeQueue = (board: Board, plan: BoardPlan) => {
 };
 
 const dayInMilliseconds = 24 * 60 * 60 * 1000;
+
 const shortDate = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",

@@ -4,8 +4,10 @@ import type { TapeClock } from "@/components/player/tape/createTapeClock";
 import type { MeterColors } from "./paintMeter";
 
 import findMeterPeaks from "@/lib/meter/findMeterPeaks";
+import followScrub from "@/lib/meter/followScrub";
 import isMeterAtRest from "@/lib/meter/isMeterAtRest";
 import readPeakDecibels from "@/lib/meter/readPeakDecibels";
+import settleMeter from "@/lib/meter/settleMeter";
 import silentChannel from "@/lib/meter/silentChannel";
 import stepMeter from "@/lib/meter/stepMeter";
 
@@ -20,14 +22,17 @@ type MeterSettings = Readonly<{
   durationSeconds: number;
   thresholdDb: number;
   isCompact: boolean;
+  isScrubbing: () => boolean;
   // Changes when the theme does, so the colors are read again.
   themeKey: string;
 }>;
+
 type MeterSource = Readonly<{
   media: HTMLMediaElement;
   clock: TapeClock | null;
   read: () => MeterSettings;
 }>;
+
 type MeterEngine = Readonly<{ start: () => void; stop: () => void }>;
 
 const readColors = (canvas: HTMLCanvasElement): MeterColors => {
@@ -46,6 +51,8 @@ const readColors = (canvas: HTMLCanvasElement): MeterColors => {
 type EngineState = {
   channels: readonly MeterChannel[];
   previousSeconds: number | null;
+  // Where a held drag last heard audio; null when nothing is held.
+  heardSeconds: number | null;
   lastFrame: number;
   colors: MeterColors;
   colorKey: string;
@@ -67,23 +74,77 @@ const toBarLanes = (lanes: readonly (readonly PeakLevel[])[]) => {
   return lanes.length === 1 && only ? [only, only] : lanes;
 };
 
-const readChannels = (state: EngineState, source: MeterSource, now: number) => {
+const isMediaPlaying = (source: MeterSource) => {
+  return source.read().isPlaying || isTapeRunning(source);
+};
+
+type Hearing = Readonly<{
+  isSettling: boolean;
+  isHeard: boolean;
+  // Where this frame's audio starts, for findMeterPeaks.
+  fromSeconds: number | null;
+  heardSeconds: number | null;
+}>;
+
+// Stopped, the meter hears nothing, so the bars fall to the floor and the
+// peak hold clears.
+const settling: Hearing = {
+  isSettling: true,
+  isHeard: false,
+  fromSeconds: null,
+  heardSeconds: null,
+};
+
+// Playing, it hears everything since the last frame.
+const playingFrom = (fromSeconds: number | null): Hearing => {
+  return {
+    isSettling: false,
+    isHeard: true,
+    fromSeconds,
+    heardSeconds: null,
+  };
+};
+
+// What the meter hears this frame; with a drag held, only the audio it
+// moves on to (DECISIONS #127).
+const readHearing = (
+  state: EngineState,
+  source: MeterSource,
+  seconds: number,
+): Hearing => {
+  const { isScrubbing, frameSeconds } = source.read();
+  if (isMediaPlaying(source)) return playingFrom(state.previousSeconds);
+  if (!isScrubbing()) return settling;
+  const scrub = followScrub(state.heardSeconds, seconds, frameSeconds);
+  return { isSettling: false, ...scrub, fromSeconds: state.heardSeconds };
+};
+
+type Moment = Readonly<{ now: number; hearing: Hearing }>;
+
+const readChannels = (
+  state: EngineState,
+  source: MeterSource,
+  { now, hearing }: Moment,
+) => {
   const { lanes, frameSeconds, durationSeconds } = source.read();
   const seconds = readSeconds(source);
   const time = { now, elapsed: now - state.lastFrame };
   return toBarLanes(lanes).map((lane, index) => {
+    const last = state.channels[index] ?? silentChannel;
+    if (hearing.isSettling) return settleMeter(last, time);
     const level = lane[0];
-    if (!level) return state.channels[index] ?? silentChannel;
+    if (!level) return last;
+    if (!hearing.isHeard) return stepMeter(last, silentChannel.level, time);
     const span = findMeterPeaks({
-      previousSeconds: state.previousSeconds,
+      previousSeconds: hearing.fromSeconds,
       seconds,
       frameSeconds,
       durationSeconds,
       peakCount: level.maximums.length,
     });
     const peak = readPeakDecibels(level, span.from, span.to);
-    const last = span.isSeek ? silentChannel : state.channels[index];
-    return stepMeter(last ?? silentChannel, peak, time);
+    const start = span.isSeek ? silentChannel : last;
+    return stepMeter(start, peak, time);
   });
 };
 
@@ -95,6 +156,7 @@ const createState = (
   return {
     channels: [],
     previousSeconds: null,
+    heardSeconds: null,
     lastFrame: now,
     colors: readColors(canvas),
     colorKey: source.read().themeKey,
@@ -131,11 +193,13 @@ const createMeterEngine = (
       state.colorKey = settings.themeKey;
     }
     const previous = state.channels;
-    state.channels = readChannels(state, source, now);
+    const hearing = readHearing(state, source, seconds);
+    state.channels = readChannels(state, source, { now, hearing });
+    state.heardSeconds = hearing.heardSeconds;
     state.previousSeconds = seconds;
     state.lastFrame = now;
     paintMeter(context, state.colors, toScene(state, settings, now));
-    if (settings.isPlaying || isTapeRunning(source)) return true;
+    if (isMediaPlaying(source)) return true;
     return !isMeterAtRest(previous, state.channels, now);
   };
   const loop = createFrameLoop(onFrame);

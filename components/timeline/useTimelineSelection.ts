@@ -8,6 +8,7 @@ import type { TrackSelection } from "@/lib/timeline/listTrackItems";
 import useClearOnOutsidePress from "./useClearOnOutsidePress";
 
 type Selection = TrackSelection | null;
+
 type TimelineSelection = {
   select: (selection: Selection) => void;
   region: Region | undefined;

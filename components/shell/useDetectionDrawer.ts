@@ -5,6 +5,7 @@ import useScreenSize from "./useScreenSize";
 // Until the user picks, CSS decides: open as a column on large screens,
 // closed below them. That keeps the first paint right without waiting for JS.
 type DrawerChoice = "default" | "open" | "closed";
+
 type DetectionDrawer = {
   choice: DrawerChoice;
   isOpen: boolean;

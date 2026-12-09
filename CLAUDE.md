@@ -17,8 +17,10 @@
 The goal: code that reads as if the user wrote it.
 - **ESLint enforces:** arrow functions, no classes, `FC` components, one default export declared first and exported
   last, plain types (no `as`, `as const`, `satisfies`, `!`, `keyof`, `T["a"]`, `typeof` in types), 80 columns, at
-  most three parameters, no nested ternaries, no mutated arguments, trailing commas, function size and complexity,
-  and imports in five groups (packages, `import type` lines, `@/lib`, `@/components`, `./`), sorted by path.
+  most three parameters, no nested ternaries, no mutated arguments, trailing commas, 2-space indents, a blank line
+  around each multi-line top-level declaration (one-line constants and types may stay grouped; function bodies are
+  left alone), function size and complexity, and imports in five groups (packages, `import type` lines, `@/lib`,
+  `@/components`, `./`), sorted by path.
 - A file has exactly its default export's name (`findSilentRuns.ts`); folders are lowercase. Tests mirror their file,
   one per source file; only repo-wide checks (`codeMap.test.ts`) are named for what they check.
 - A constant lives in the module that uses it; its own module only when two or more modules need real data or

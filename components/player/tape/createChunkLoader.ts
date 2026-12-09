@@ -5,6 +5,7 @@ import planChunks from "@/lib/tape/planChunks";
 import createChunkFetcher from "./createChunkFetcher";
 
 type TapePlace = Readonly<{ position: number; direction: number }>;
+
 type ChunkLoader = Readonly<{
   loadAround: (port: MessagePort, place: TapePlace) => Promise<void>;
   setHeld: (starts: readonly number[]) => void;

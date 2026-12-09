@@ -126,11 +126,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/useIsTapeRunning.ts` — Whether the tape (J) is playing.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
-- `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then plays snippets on a tape of its own.
-- `components/player/tape/useScrubDrag.ts` — A held pointer seeks on every move and, with Scrub audio on, scrubs.
+- `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then a tape of its own chases the pointer.
+- `components/player/tape/useScrubDrag.ts` — A press seeks; a drag past 3 px is handed to the scrub.
 - `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
-- `components/player/tape/createScrubber.ts` — Scrubs as in Resolve: ~200 ms snippets from the playhead while the pointer moves.
-- `components/player/tape/createSnippetPlayer.ts` — Plays a scrub snippet at ±1× and fades it out once it's over.
+- `components/player/tape/createScrubber.ts` — Moves the playhead with the pointer and sends the pointer to the chasing tape.
 - `components/player/tape/createTape.ts` — One file's tape: play, stop and close, wired from the parts below.
 - `components/player/tape/createTapeConnection.ts` — Opens the audio graph on first use, resumes it each play, and sets its volume.
 - `components/player/tape/openTapeNode.ts` — Creates the tape's AudioWorkletNode and its volume gain on the shared context once its worklet has loaded.
@@ -140,13 +139,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
 - `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
+- `components/player/useSampleWindow.ts` — The scrub audio's samples behind a zoomed-in view, fetched in 2 s chunks.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
 - `components/player/useCurrentTime.ts` — The time to show: the tape clock while J plays, else the media clock each frame.
 - `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
-- `components/player/tape/createTapeClock.ts` — Where the tape is, as an external store that changes once per frame.
+- `components/player/tape/createTapeClock.ts` — Where the tape is heard, as an external store that changes once per frame.
 - `components/player/tape/createListeners.ts` — The subscribe half of an external store.
 - `components/player/tape/createFrameLoop.ts` — Calls a function every animation frame for as long as it returns true.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
@@ -279,6 +279,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Detection** (`lib/detect`)
 - `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: runs `findSilentRuns` then `toFrameRegions`.
 - `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS.
+- `lib/detect/filterBelowSpeech.ts` — An 80 Hz high-pass filter on the analysis mix before its levels are measured, so rumble and hum below speech don't count as sound.
 - `lib/detect/findSilentRuns.ts` — Runs of quiet windows at least the minimum length.
 - `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
 - `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
@@ -336,7 +337,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
-- `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom (24 px per frame).
+- `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom: 24 px per frame, or less on a long file so its width stays under 16 million px.
 - `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.
 - `lib/timeline/snapFrame.ts` — The nearest target within the tolerance, else the frame itself.
 - `lib/timeline/getRulerTicks.ts` — Ruler ticks on exact frames, spaced so labels never overlap.
@@ -368,7 +369,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.
 - `lib/tape/advanceTape.ts` — Moves the tape one block on: position, eased rate, fade, grains, and whether it's done.
-- `lib/tape/advanceGrains.ts` — Moves the normal-pitch grains one block on, starting a new one each hop where the tape has reached.
+- `lib/tape/advanceGrains.ts` — Moves the normal-pitch grains one block on, starting a new one each hop in its own direction.
+- `lib/tape/grainStart.ts` — Where a grain starts reading, so its middle is heard at the tape's position.
+- `lib/tape/chasePointer.ts` — While scrubbing, sets the tape's rate from the gliding target, or jumps a fling.
+- `lib/tape/nextGlide.ts` — The scrub target's next glide toward the pointer, over the time the last move took.
+- `lib/tape/glidePosition.ts` — Where the gliding scrub target is now.
+- `lib/tape/audibleGain.ts` — The tape's level after its fades and, while scrubbing, its speed's level.
+- `lib/tape/easeScrubLevel.ts` — Eases a scrub's level toward silence below a hundredth of normal speed, over about 10 ms.
+- `lib/tape/freshGrains.ts` — Grains for a tape starting at a place, facing the way it will move.
 - `lib/tape/grainHop.ts` — Output samples between grain starts (1,024, half a grain).
 - `lib/tape/nextShuttleRate.ts` — J and L speeds: the chosen playback speed from still or the other way, then up the ladder to 4×.
 - `lib/tape/extrapolatePosition.ts` — Where the tape is now, from its last reported place and its rate.
@@ -377,13 +385,17 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/tapeStep.ts` — Tape samples per output sample, scaled for the audio device's sample rate.
 - `lib/meter/meterDeflection.ts` — The IEC 60268-18 meter scale: the share of the meter's height a level fills.
 - `lib/meter/readPeakDecibels.ts` — The loudest sample in a run of peaks, in dBFS.
+- `lib/meter/settleMeter.ts` — When playback stops, lets a meter bar fall at its usual speed and clears its peak hold at once.
 - `lib/meter/findMeterPeaks.ts` — Which peaks the meter reads: what played since the last frame, or the frame on screen.
-- `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls 20 dB in 1.7 s, 2 s peak hold and clip light.
+- `lib/meter/followScrub.ts` — Whether a held drag has reached new audio, half a frame or more from where it last heard.
+- `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls from full scale to the floor in 1.5 s, 2 s peak hold and clip light.
 - `lib/meter/isMeterAtRest.ts` — Whether another frame would paint the same meter, so its loop can stop.
 - `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
-- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
+- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 80 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
+- `lib/waveform/visibleSampleRange.ts` — Which 48 kHz samples the view shows, or none past 30 s.
+- `lib/waveform/readSampleColumns.ts` — Each column's min and max from the samples, the line between samples included.
 - `lib/waveform/findSilentColumns.ts` — Which columns start inside a silence, in one walk over the sorted silences.
 - `lib/waveform/getColumnSpan.ts` — Which whole waveform columns of a clip are in view, numbered from the file's start.
 
@@ -467,6 +479,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Server** (`lib/server`, side effects)
 - `lib/server/storeUpload.ts` — The upload coordinator: check, save, inspect (probe and decode), record.
 - `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
+- `lib/server/isDiskFull.ts` — Whether a failure means the disk is full: Node's ENOSPC, or ffmpeg's message for it, so the upload says so instead of calling the file unreadable.
 - `lib/server/probeMedia.ts` — Runs ffprobe (with packet counting) and parses the result.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
@@ -581,13 +594,19 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/fixtureDirectory.ts` — Where generated fixtures are written.
 - `scripts/fixturePath.ts` — The path to one fixture.
 - `scripts/makeSamples.ts` — Generates spoken sample files for trying the app by hand.
+- `scripts/runVerify.ts` — `pnpm verify` and `verify:quick`: the quick checks at once, then e2e; fails on any warning and records a tree that passed, for the pre-push hook to skip.
 - `scripts/cleanTemp.ts` — Deletes test leftovers from the temp folder.
 - `scripts/moveCard.ts` — `pnpm card`: moves an issue's card to a board column through `gh`, adding it first if needed.
 - `scripts/planBoard.ts` — The board's rules, pure: the column each card's work earns, the running sprint's work in Up next, Up next's priorities from its order, Ready sorted, the queue, and the sprint's progress.
-- `scripts/readBoard.ts` — Reads the board's cards in order through `gh`, with each issue's branch, pull request, priority and sprint, and the Sprint field's sprints, checked by zod.
+- `scripts/readBoard.ts` — Reads all the board's cards in order through `gh`, page by page, with each issue's branch, pull request, priority and sprint, and the Sprint field's sprints, checked by zod.
 - `scripts/runGh.ts` — Runs `gh` with an args array and returns its output.
+- `scripts/readAllPages.ts` — Reads every page of a GitHub API list, following each page's cursor until the last.
 - `scripts/syncBoard.ts` — `pnpm board`: applies `planBoard` to the board and prints the corrections, the sprint's progress and the queue.
 - `scripts/setSprint.ts` — `pnpm sprint`: puts issues in the running sprint, or the next with `--next`.
 - `scripts/sprintTiming.ts` — Whether a sprint is past, running or upcoming on a given day, in whole days.
 - `scripts/findSprint.ts` — The earliest sprint with a timing: the running one, or the next to start.
 - `scripts/buildWorklet.ts` — Bundles the tape worklet into `public/worklets/tape.js`; runs before dev and build.
+
+## `lint/` — local ESLint rules
+
+- `lint/blankLineAroundMultiline.ts` — A blank line around each multi-line top-level statement, with a fixer; function bodies and imports keep their own spacing.

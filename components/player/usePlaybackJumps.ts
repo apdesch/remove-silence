@@ -15,6 +15,7 @@ type MediaRef = RefObject<HTMLMediaElement | null>;
 type JumpMode = "jump" | "mute";
 type Jumps = Readonly<{ ranges: readonly FrameRange[]; mode: JumpMode }>;
 type PlaybackJumps = Jumps | null;
+
 type JumpPlayback = Readonly<{
   mediaRef: MediaRef;
   isPlaying: boolean;

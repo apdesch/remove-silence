@@ -18,6 +18,7 @@ type TimelineShortcuts = Readonly<{
     zoomToFit: () => void;
   }>;
 }>;
+
 type Nudge = Readonly<{ edge: RegionEdge; direction: number }>;
 
 const nudges = new Map<ActionId, Nudge>([

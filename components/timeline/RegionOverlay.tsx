@@ -8,6 +8,7 @@ import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import TrimHandle from "./TrimHandle";
 
 type TrimRequest = { id: string; edge: RegionEdge; frame: number };
+
 type RegionOverlayProps = {
   region: Region;
   index: number;

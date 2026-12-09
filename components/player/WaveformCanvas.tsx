@@ -40,9 +40,10 @@ const WaveformCanvas: FC<WaveformCanvasProps> = ({ peaks, className }) => {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.fillStyle = getComputedStyle(canvas).color;
       columns.maximums.forEach((maximum, column) => {
-        const minimum = columns.minimums[column] ?? 0;
-        const top = middle - maximum * middle;
-        const height = Math.max(ratio(), (maximum - minimum) * middle);
+        const high = Math.max(maximum, 0);
+        const low = Math.min(columns.minimums[column] ?? 0, 0);
+        const top = middle - high * middle;
+        const height = Math.max(ratio(), (high - low) * middle);
         context.fillRect(column, top, 1, height);
       });
     };

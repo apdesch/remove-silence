@@ -40,10 +40,9 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
   const percent = getProgressPercent(currentTime, durationSeconds);
-  const drag = useScrubDrag((event) => {
-    const seconds = getPointerFraction(event) * durationSeconds;
-    onSeek(seconds);
-    return seconds;
+  const drag = useScrubDrag({
+    toSeconds: (event) => getPointerFraction(event) * durationSeconds,
+    onSeek,
   });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

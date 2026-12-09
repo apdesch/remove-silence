@@ -6,6 +6,7 @@ type SourceCodecs = Readonly<{
   videoProfile: string | null;
   audioCodec: string;
 }>;
+
 type Container = Readonly<{ extension: string; muxer: string }>;
 
 const containers: Readonly<Record<string, string>> = {
@@ -27,6 +28,7 @@ const containers: Readonly<Record<string, string>> = {
   flac: "flac",
   aac: "adts",
 };
+
 // Matroska holds any codec, so an unusual container still exports.
 const fallbackContainer: Container = { extension: "mkv", muxer: "matroska" };
 

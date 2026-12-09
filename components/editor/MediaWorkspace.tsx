@@ -152,72 +152,76 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     <TapeClockContext value={reversePlayback.clock}>
       <ScrubAudioContext value={scrubAudio}>
         <MuteContext value={{ isMuted, toggleMute }}>
-        <AppHeader
-          fileName={media.fileName}
-          fileActions={
-            <FileActions
-              onOpenFile={discard.requestOpen}
-              onCloseFile={discard.requestClose}
-            />
-          }
-          actions={
-            <DetectionToggle isOpen={drawer.isOpen} onToggle={drawer.toggle} />
-          }
-          history={{
-            canUndo: editor.canUndo,
-            canRedo: editor.canRedo,
-            onUndo: editor.undo,
-            onRedo: editor.redo,
-          }}
-          exportMenu={
-            <ExportMenu
-              mediaId={media.id}
-              hasVideo={media.info.video !== null}
-              mode={exportSequence.mode}
-              kept={keptRanges}
-              block={findExportBlock(editor.document)}
-              readTimeline={(editorRate) => {
-                const options = { sourceFrames: totalFrames, editorRate };
-                return toNleTimeline(media, exportSequence, options);
-              }}
-            />
-          }
-        />
-        <WorkspaceLayout
-          video={
-            <VideoStage
-              media={media}
-              analysis={analysis}
-              mediaRef={mediaRef}
-              playback={steeredPlayback}
-              sequence={sequence}
-              silences={silences ?? []}
-              reverseCanvasRef={reversePlayback.canvasRef}
-            />
-          }
-          detection={panel}
-          detectionChoice={drawer.choice}
-          timeline={
-            <Timeline
-              analysis={analysis}
-              silences={silences}
-              regions={regions}
-              cuts={cuts}
-              splits={splits}
-              sequenceMode={sequenceMode}
-              onSequenceModeChange={setSequenceMode}
-              timebase={timebase}
-              totalFrames={totalFrames}
-              mediaRef={mediaRef}
-              isPlaying={playback.isPlaying}
-              channels={channels}
-              onSeek={steeredPlayback.seekTo}
-              onEdit={editor.edit}
-              meter={meter}
-            />
-          }
-        />
-        <ConfirmDiscardDialog {...discard.dialog} />
+          <AppHeader
+            fileName={media.fileName}
+            fileActions={
+              <FileActions
+                onOpenFile={discard.requestOpen}
+                onCloseFile={discard.requestClose}
+              />
+            }
+            actions={
+              <DetectionToggle
+                isOpen={drawer.isOpen}
+                onToggle={drawer.toggle}
+              />
+            }
+            history={{
+              canUndo: editor.canUndo,
+              canRedo: editor.canRedo,
+              onUndo: editor.undo,
+              onRedo: editor.redo,
+            }}
+            exportMenu={
+              <ExportMenu
+                mediaId={media.id}
+                hasVideo={media.info.video !== null}
+                mode={exportSequence.mode}
+                kept={keptRanges}
+                block={findExportBlock(editor.document)}
+                readTimeline={(editorRate) => {
+                  const options = { sourceFrames: totalFrames, editorRate };
+                  return toNleTimeline(media, exportSequence, options);
+                }}
+              />
+            }
+          />
+          <WorkspaceLayout
+            video={
+              <VideoStage
+                media={media}
+                analysis={analysis}
+                mediaRef={mediaRef}
+                playback={steeredPlayback}
+                sequence={sequence}
+                silences={silences ?? []}
+                reverseCanvasRef={reversePlayback.canvasRef}
+              />
+            }
+            detection={panel}
+            detectionChoice={drawer.choice}
+            timeline={
+              <Timeline
+                mediaId={media.id}
+                analysis={analysis}
+                silences={silences}
+                regions={regions}
+                cuts={cuts}
+                splits={splits}
+                sequenceMode={sequenceMode}
+                onSequenceModeChange={setSequenceMode}
+                timebase={timebase}
+                totalFrames={totalFrames}
+                mediaRef={mediaRef}
+                isPlaying={playback.isPlaying}
+                channels={channels}
+                onSeek={steeredPlayback.seekTo}
+                onEdit={editor.edit}
+                meter={meter}
+              />
+            }
+          />
+          <ConfirmDiscardDialog {...discard.dialog} />
         </MuteContext>
       </ScrubAudioContext>
     </TapeClockContext>

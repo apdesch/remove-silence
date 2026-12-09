@@ -9,11 +9,13 @@ type ResizeTargets = {
   mainRef: RefObject<HTMLElement | null>;
   timelineRef: RefObject<HTMLElement | null>;
 };
+
 type Resizer = {
   shownHeight: () => number;
   preview: (height: number) => void;
   commit: () => void;
 };
+
 type DragStart = { pointerY: number; height: number };
 
 // The grid's own height, inside its padding: what a row's % refers to.

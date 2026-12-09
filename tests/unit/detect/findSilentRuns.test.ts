@@ -4,6 +4,7 @@ import findSilentRuns from "@/lib/detect/findSilentRuns";
 
 const loud = -10;
 const quiet = -60;
+
 const settings = {
   thresholdDb: -40,
   minimumSeconds: 0.02,

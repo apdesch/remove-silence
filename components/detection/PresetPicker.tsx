@@ -19,6 +19,7 @@ type PresetPickerProps = {
   values: DetectionValues;
   onApply: (values: DetectionValues) => void;
 };
+
 type Prompt =
   | { kind: "none" }
   | { kind: "naming" }
@@ -27,10 +28,12 @@ type Prompt =
   | { kind: "delete"; name: string };
 
 const none: Prompt = { kind: "none" };
+
 const defaultPreset: DetectionPreset = {
   name: "Default",
   values: defaultDetectionValues,
 };
+
 const customValue = "custom";
 
 const selectClassName = "h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11";

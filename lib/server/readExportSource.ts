@@ -10,6 +10,7 @@ type ExportSource = Readonly<{
   startTimecode: string | null;
   durationSeconds: number;
 }>;
+
 type StoredDetails = Readonly<{
   fileName: string;
   info: Readonly<{

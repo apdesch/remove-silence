@@ -8,11 +8,11 @@ const spyOnErrors = () => {
 
 const run = (args: string[], signal = new AbortController().signal) => {
   return runFfmpegJob({
-job: "Export",
-args,
-signal,
-onProgress: () => {},
-});
+    job: "Export",
+    args,
+    signal,
+    onProgress: () => {},
+  });
 };
 
 afterEach(() => {

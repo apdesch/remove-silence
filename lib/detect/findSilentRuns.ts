@@ -1,11 +1,13 @@
 import defaultWindowSeconds from "./defaultWindowSeconds";
 
 type SilentRun = Readonly<{ start: number; end: number }>;
+
 type SilentRunSettings = Readonly<{
   thresholdDb: number;
   minimumSeconds: number;
   windowSeconds?: number;
 }>;
+
 type WindowRun = Readonly<{ startWindow: number; endWindow: number }>;
 
 const floatTolerance = 1e-6;

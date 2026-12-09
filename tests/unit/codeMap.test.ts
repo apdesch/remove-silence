@@ -2,8 +2,17 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const sourceFolders = ["app", "components", "lib", "workers", "scripts"];
+const sourceFolders = [
+  "app",
+  "components",
+  "lib",
+  "workers",
+  "scripts",
+  "lint",
+];
+
 const codeMap = readFileSync("docs/CODE_MAP.md", "utf8");
+
 const listedPaths = [...codeMap.matchAll(/^- `([^`]+)`/gm)].map((match) => {
   return match[1] ?? "";
 });

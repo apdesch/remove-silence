@@ -11,12 +11,14 @@ type MeterColors = Readonly<{
   unlit: string;
   font: string;
 }>;
+
 type MeterScene = Readonly<{
   channels: readonly MeterChannel[];
   thresholdDb: number;
   now: number;
   isCompact: boolean;
 }>;
+
 type MeterSize = Readonly<{
   barWidth: number;
   barGap: number;
@@ -27,11 +29,13 @@ type MeterSize = Readonly<{
   // Whether "Threshold" fits under the bars of a tall meter.
   hasThresholdName: boolean;
 }>;
+
 type MeterLayout = Readonly<{
   top: number;
   barsHeight: number;
   isTall: boolean;
 }>;
+
 type Painter = Readonly<{
   context: CanvasRenderingContext2D;
   colors: MeterColors;
@@ -47,6 +51,7 @@ const regularSize: MeterSize = {
   footFont: 10,
   hasThresholdName: true,
 };
+
 // Phones: slimmer bars and whole decibels, so the lanes keep their room.
 const compactSize: MeterSize = {
   barWidth: 8,
@@ -56,6 +61,7 @@ const compactSize: MeterSize = {
   footFont: 9,
   hasThresholdName: false,
 };
+
 const headHeight = 22;
 const tallFoot = 30;
 const shortFoot = 16;
@@ -63,11 +69,13 @@ const shortFoot = 16;
 const tallBars = 230;
 const tallScale: readonly number[] = [0, -6, -12, -18, -24, -30, -40, -50, -60];
 const shortScale: readonly number[] = [0, -6, -18, -40, -60];
+
 const zones: readonly Readonly<{ from: number; to: number }>[] = [
   { from: -70, to: -18 },
   { from: -18, to: -6 },
   { from: -6, to: 0 },
 ];
+
 const unlitAlpha = 0.13;
 const channelNames: readonly string[] = ["L", "R"];
 

@@ -16,6 +16,7 @@ type Analysis =
       lanePeaks: readonly (readonly PeakLevel[])[];
     }
   | { status: "failed" };
+
 type Ranges = readonly FrameRange[] | null;
 
 const fetchSamples = async (mediaId: string, channels: number) => {

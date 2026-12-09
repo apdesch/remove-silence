@@ -1,12 +1,14 @@
 import { useState } from "react";
 
 type PendingDiscard = { kind: "close" } | { kind: "open"; file: File } | null;
+
 type DiscardGuard = {
   fileName: string;
   hasEdits: boolean;
   onOpenFile: (file: File) => void;
   onCloseFile: () => void;
 };
+
 type DiscardDialog = {
   title: string | null;
   confirmLabel: string;

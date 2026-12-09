@@ -2,13 +2,24 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
+import type { SampleWindow } from "@/components/player/useSampleWindow";
 import type { Painter } from "./createPainter";
 
+import tapeSampleRate from "@/lib/tape/tapeSampleRate";
 import findSilentColumns from "@/lib/waveform/findSilentColumns";
 import getColumnSpan from "@/lib/waveform/getColumnSpan";
 import getWaveformColumns from "@/lib/waveform/getWaveformColumns";
+import readSampleColumns from "@/lib/waveform/readSampleColumns";
+
+// The scrub audio behind the view, used once a column covers less than
+// the finest peak level (DECISIONS #130).
+type ExactSamples = Readonly<{
+  samples: SampleWindow;
+  samplesPerFrame: number;
+}>;
 
 type WaveformScene = Readonly<{
+  exact: ExactSamples | null;
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
   sequence: Sequence;
@@ -16,7 +27,9 @@ type WaveformScene = Readonly<{
   view: TimelineView;
   pixelsPerFrame: number;
 }>;
+
 type Lane = Readonly<{
+  index: number;
   peaks: readonly PeakLevel[];
   top: number;
   height: number;
@@ -24,6 +37,7 @@ type Lane = Readonly<{
 
 type SlicePart = Readonly<{ lane: Lane; clip: SequenceClip }>;
 type ColumnPaths = Readonly<{ wave: Path2D; silent: Path2D }>;
+
 type SliceColumns = Readonly<{
   first: number;
   minimums: Float32Array;
@@ -45,6 +59,40 @@ const clipLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
   };
 };
 
+type ColumnRange = Readonly<{
+  first: number;
+  count: number;
+  framesPerColumn: number;
+}>;
+
+// The finest peak pair covers 5 ms, a 200th of a second.
+const finestPeakSeconds = 0.005;
+
+const readExactColumns = (
+  exact: ExactSamples,
+  lane: Lane,
+  range: ColumnRange,
+) => {
+  const samples = exact.samples.lanes[lane.index];
+  const samplesPerColumn = range.framesPerColumn * exact.samplesPerFrame;
+  const isFine = samplesPerColumn < finestPeakSeconds * tapeSampleRate;
+  if (!samples || !isFine) return null;
+  const columnStart = range.first * samplesPerColumn;
+  const grid = { start: columnStart - exact.samples.start, samplesPerColumn };
+  return readSampleColumns(samples, grid, range.count);
+};
+
+// The audio itself when zoomed in past the peak levels and its samples are
+// in, else the peak levels.
+const readColumns = (scene: WaveformScene, lane: Lane, range: ColumnRange) => {
+  const exact = scene.exact && readExactColumns(scene.exact, lane, range);
+  if (exact) return exact;
+  return getWaveformColumns(lane.peaks, range.count, {
+    firstColumn: range.first,
+    columnShare: range.framesPerColumn / scene.sourceFrames,
+  });
+};
+
 // One column per device pixel, drawn edge to edge, so each column's minimum
 // and maximum join into one continuous shape, the way editors and DAWs draw
 // audio.
@@ -57,19 +105,20 @@ const readSliceColumns = (
   const span = getColumnSpan(part.clip, scene.view, framesPerColumn);
   if (!span) return null;
   const count = span.end - span.first;
-  const { minimums, maximums } = getWaveformColumns(part.lane.peaks, count, {
-    firstColumn: span.first,
-    columnShare: framesPerColumn / scene.sourceFrames,
+  const { minimums, maximums } = readColumns(scene, part.lane, {
+    first: span.first,
+    count,
+    framesPerColumn,
   });
   const silences = scene.silences ?? [];
   const range = { first: span.first, count, framesPerColumn };
   const silent = findSilentColumns(silences, range);
   return {
-first: span.first,
-minimums,
-maximums,
-silent,
-};
+    first: span.first,
+    minimums,
+    maximums,
+    silent,
+  };
 };
 
 // Columns are gathered into one path per color and filled twice, instead of
@@ -83,11 +132,15 @@ const traceColumns = (
   const columns = readSliceColumns(scene, part, ratio);
   if (!columns) return paths;
   const { origin, middle, half } = clipLayout(scene, part, ratio);
+  // Filled to the center line, so zoomed in to single waves the shape
+  // stays filled instead of thinning to a line (DECISIONS #130).
   columns.maximums.forEach((maximum, column) => {
     const x = origin + columns.first + column;
-    const spread = (maximum - (columns.minimums[column] ?? 0)) * half;
+    const top = Math.max(maximum, 0);
+    const bottom = Math.min(columns.minimums[column] ?? 0, 0);
+    const spread = (top - bottom) * half;
     const path = columns.silent[column] ? paths.silent : paths.wave;
-    path.rect(x, middle - maximum * half, 1, Math.max(ratio, spread));
+    path.rect(x, middle - top * half, 1, Math.max(ratio, spread));
   });
   return paths;
 };

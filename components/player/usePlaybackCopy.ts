@@ -8,7 +8,9 @@ type CopyState =
   | "done"
   | "failed"
   | "canceled";
+
 type CopyStatus = Readonly<{ state: CopyState; progress: number }>;
+
 type PlaybackCopy = Readonly<{
   status: CopyStatus | null;
   cancel: () => void;
@@ -19,6 +21,7 @@ const copyStatusSchema: z.ZodType<CopyStatus> = z.object({
   state: z.enum(["none", "queued", "running", "done", "failed", "canceled"]),
   progress: z.number().min(0).max(1),
 });
+
 const pollMilliseconds = 500;
 const failed: CopyStatus = { state: "failed", progress: 0 };
 
