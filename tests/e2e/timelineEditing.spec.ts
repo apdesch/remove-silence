@@ -2,6 +2,7 @@ import { expect,  test } from "@playwright/test";
 
 import type { Locator, Page } from "@playwright/test";
 
+import commandKey from "./commandKey";
 import openFixture from "./openFixture";
 
 
@@ -115,11 +116,11 @@ test("undo takes back a slider drag straight away", async ({ page }) => {
   await page.mouse.up();
   await expect(slider).toBeFocused();
   await expect(number).not.toHaveValue(before);
-  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press(`${commandKey()}+z`);
   await expect(number).toHaveValue(before);
   await slider.press("ArrowRight");
   await expect(number).not.toHaveValue(before);
-  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press(`${commandKey()}+z`);
   await expect(number).toHaveValue(before);
 });
 
