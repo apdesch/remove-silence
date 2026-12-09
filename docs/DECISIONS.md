@@ -711,3 +711,11 @@ ms), closes the gap to the pointer over 200 ms, and fades out and moves to the p
 the pitch); one longer easing stage (still 4% wobble at 120 ms, and slower); winding down to the pointer after the hand
 stops (0.3–0.5 s of sound after a fast drag, and the sound 130 ms behind the hand). **Why:** measured against a Reaper
 recording of the same clip, it keeps the voice's harmonics and stops with the hand (REVERSE_PLAYBACK §14).
+
+## 132. A second player makes skips seamless
+**Chose:** two video elements for one file: while one plays, the other waits muted just before the next clip, starts
+early and swaps places with it at the cut. The plain seek stays for when the second isn't ready. **Considered:** seeking
+earlier (the jump was already on time; the seek itself is the stall); playing the sound apart from the picture (the
+picture still stalls, and the two have to be kept in step). **Why:** a seek in a playing video costs 50–200 ms, so the
+shortest skips took longer than the silence they removed. With two players, 33 skips measured in Chromium and Firefox
+had no gap in the sound.

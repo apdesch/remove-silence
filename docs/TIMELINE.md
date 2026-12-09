@@ -326,6 +326,13 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
   browser's loop would jump to the start, so a drag held past the end flipped between the two.
   With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays
   exact with no timer. "Skip silences" before a cut uses the same module.
+- **Skips in a video are seamless** (DECISIONS #132): a seek stalls playback for 50–200 ms, so a second video element
+  (`useTwoPlayers`, `useStandby`) does the skip instead. It waits, muted, 0.4 s before the next clip, starts just early
+  enough to reach that clip's first frame as the one on screen ends, and swaps places with it. Its speed is nudged
+  while it's muted so the two meet (`steerSpeed`), and it never takes over before the next clip's first frame
+  (`judgeHandover`); the player going out may run up to 0.25 s past its end. When the standby player isn't ready, the
+  seek above happens instead: clips too short to get ready in (about half a second), shuttle speeds (L), hidden tabs
+  and audio-only files.
 - **The main timecode** shows sequence time too (`TimecodeDisplay` maps through `sourceToSequence`).
 - **Detection after a cut:** moving a slider starts over from freshly detected silences (the cut is dropped), and the
   panel says so; Undo brings the cut back.

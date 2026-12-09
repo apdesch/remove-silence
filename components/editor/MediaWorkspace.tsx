@@ -1,7 +1,5 @@
 "use client";
 
-import { useRef } from "react";
-
 import type { FC } from "react";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import type { DetectionDrawer } from "@/components/shell/useDetectionDrawer";
@@ -20,6 +18,7 @@ import ExportMenu from "@/components/export/ExportMenu";
 import FileActions from "@/components/media/FileActions";
 import VolumeMeter from "@/components/meter/VolumeMeter";
 import MuteContext from "@/components/player/MuteContext";
+import useTwoPlayers from "@/components/player/standby/useTwoPlayers";
 import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import TapeClockContext from "@/components/player/tape/TapeClockContext";
 import usePlayback from "@/components/player/usePlayback";
@@ -60,7 +59,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     (media.info.durationSeconds * rate.numerator) / rate.denominator,
   );
   const editor = useEditorHistory(totalFrames);
-  const mediaRef = useRef<HTMLVideoElement>(null);
+  const players = useTwoPlayers();
+  const { mediaRef } = players;
   const playback = usePlayback(mediaRef, rate);
   const { settings } = usePlaybackSettings();
 
@@ -81,7 +81,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     setSequenceMode,
     jumps,
   } = useSequencePlayback({
-    mediaRef,
+    players,
     isPlaying: playback.isPlaying,
     regions,
     cuts,
@@ -191,7 +191,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               <VideoStage
                 media={media}
                 analysis={analysis}
-                mediaRef={mediaRef}
+                players={players}
                 playback={steeredPlayback}
                 sequence={sequence}
                 silences={silences ?? []}

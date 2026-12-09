@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import type { RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence, SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { PlayedRanges } from "@/lib/timeline/findPlayedRanges";
+import type { Players } from "@/components/player/standby/useTwoPlayers";
 
 import buildSequence from "@/lib/timeline/buildSequence";
 import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
@@ -14,7 +14,7 @@ import usePlaybackJumps from "@/components/player/usePlaybackJumps";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
 type SequencePlayback = {
-  mediaRef: RefObject<HTMLMediaElement | null>;
+  players: Players;
   isPlaying: boolean;
   regions: readonly Region[];
   cuts: readonly FrameRange[] | null;

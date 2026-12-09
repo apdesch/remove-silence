@@ -213,6 +213,8 @@ flowchart LR
   Format --> Display["TimecodeDisplay<br/>sequence time"]
   Element -- "every frame while playing,<br/>after a cut or with Skip silences" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
   Jumps --> Element
+  Jumps -- "before a skip in a video" --> Standby["useStandby<br/>a second video element starts early,<br/>muted, then becomes the one on screen"]
+  Standby --> Element
   Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
   Seek --> Element

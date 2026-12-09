@@ -3,12 +3,14 @@ import { useEffect } from "react";
 import type { RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
+import type { Players } from "./standby/useTwoPlayers";
 
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import findPlaybackJump from "@/lib/timeline/findPlaybackJump";
 import findPlayStart from "@/lib/timeline/findPlayStart";
 
+import useStandby from "./standby/useStandby";
 import useAnimationLoop from "./useAnimationLoop";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
@@ -17,7 +19,7 @@ type Jumps = Readonly<{ ranges: readonly FrameRange[]; mode: JumpMode }>;
 type PlaybackJumps = Jumps | null;
 
 type JumpPlayback = Readonly<{
-  mediaRef: MediaRef;
+  players: Players;
   isPlaying: boolean;
   jumps: PlaybackJumps;
   rate: FrameRate;
@@ -46,12 +48,16 @@ const useNativeLoop = (mediaRef: MediaRef, isLooping: boolean) => {
   }, [mediaRef, isLooping]);
 };
 
-const createCheck = (playback: JumpPlayback) => {
-  const { mediaRef, jumps, rate, isLooping } = playback;
+type SkipCheck = (media: HTMLMediaElement, frame: number) => boolean;
+
+const createCheck = (playback: JumpPlayback, isInHand: SkipCheck) => {
+  const { jumps, rate, isLooping } = playback;
+  const { mediaRef } = playback.players;
   return (isFirst: boolean) => {
     const media = mediaRef.current;
     if (!media || !jumps) return;
     const frame = frameAtSeconds(media.currentTime, rate);
+    if (isInHand(media, frame)) return;
     const target = findTarget(jumps, frame, isFirst || isLooping);
     const seconds = (to: number) => frameMiddleSeconds(to, rate);
     if (jumps.mode === "mute") media.muted = target !== null;
@@ -79,9 +85,10 @@ const useHiddenTabCheck = (
 };
 
 const usePlaybackJumps = (playback: JumpPlayback) => {
-  const { mediaRef, isPlaying, jumps, isLooping } = playback;
+  const { isPlaying, jumps, isLooping } = playback;
+  const { mediaRef } = playback.players;
   useNativeLoop(mediaRef, isLooping);
-  const check = createCheck(playback);
+  const check = createCheck(playback, useStandby(playback));
   const isActive = isPlaying && jumps !== null;
   useAnimationLoop(isActive, check);
   useHiddenTabCheck(mediaRef, isActive, () => check(false));

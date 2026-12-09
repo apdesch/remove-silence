@@ -6,7 +6,7 @@ import fixturePath from "../../scripts/fixturePath";
 import openFixture from "./openFixture";
 
 const readVideoWidth = (page: Page) => {
-  return page.locator("video").evaluate((element) => {
+  return page.locator("video").first().evaluate((element) => {
     return element instanceof HTMLVideoElement ? element.videoWidth : 0;
   });
 };
@@ -15,7 +15,7 @@ test("a ProRes upload plays from a playback copy", async ({ page }) => {
   await openFixture(page, { name: "prores-hq.mov" });
   await expect.poll(() => readVideoWidth(page), { timeout: 30_000 })
     .toBeGreaterThan(0);
-  const source = await page.locator("video").evaluate((element) => {
+  const source = await page.locator("video").first().evaluate((element) => {
     return element instanceof HTMLVideoElement ? element.currentSrc : "";
   });
   expect(source).toContain("/playback-copy");
@@ -99,7 +99,7 @@ test("an H.264 upload plays with no message", async ({ page }) => {
   await openFixture(page, { name: "reverse-420.mp4" });
   await expect.poll(() => readVideoWidth(page)).toBeGreaterThan(0);
   await expect(page.getByText("This browser can’t play")).toHaveCount(0);
-  const source = await page.locator("video").getAttribute("src");
+  const source = await page.locator("video").first().getAttribute("src");
   expect(source).not.toContain("playback-copy");
 });
 
