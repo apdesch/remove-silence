@@ -101,6 +101,28 @@ test("undo restores old settings without re-detecting", async ({ page }) => {
   await expect(silences(page)).toHaveCount(3);
 });
 
+test("undo takes back a slider drag straight away", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const number = page.getByLabel("Threshold").first();
+  const slider = page.getByRole("slider", { name: "Threshold" });
+  const before = await number.inputValue();
+  const box = await slider.boundingBox();
+  if (!box) throw new Error("The Threshold slider has no box");
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.5, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(slider).toBeFocused();
+  await expect(number).not.toHaveValue(before);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(number).toHaveValue(before);
+  await slider.press("ArrowRight");
+  await expect(number).not.toHaveValue(before);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(number).toHaveValue(before);
+});
+
 test("closing a file with edits asks first", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await silences(page).first().click();

@@ -15,6 +15,7 @@ notes.
 - The waveform is exact at every zoom: zoomed in, it's drawn from every sample and stays a filled shape, instead of a
   smoothed outline.
 - Tape-style pitch now applies to scrubbing too, with a smooth, gliding pitch that stops when your hand does.
+- Undo takes back a slider change straight away, without clicking somewhere else first.
 
 ## [1.2.0] - 2026-12-06
 
