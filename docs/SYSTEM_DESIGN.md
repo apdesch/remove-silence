@@ -181,7 +181,7 @@ flowchart LR
   Levels --> Runs["findSilentRuns<br/>level below threshold,<br/>length ≥ minimum to strip"]
   Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
   Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
-  Pcm --> Peaks["buildPeakPyramid<br/>min/max per 160 samples, halved per level"]
+  Pcm --> Peaks["buildPeakPyramid<br/>min/max per 80 samples, halved per level"]
   Peaks --> Columns["getWaveformColumns<br/>one min/max per pixel column"]
   Columns --> Wave["WaveformCanvas<br/>theme colors, redraws on resize or theme change"]
 ```
@@ -752,6 +752,6 @@ $S$ is the file size. A start past the end, an empty range or several ranges ans
 | Audio-only timecode | 100 per second | Same step audio edges snap to |
 | Playback WAV size | ≈ 10.6 MB per minute | Stereo 16-bit 44.1 kHz: 176,400 bytes per second |
 | Probe timeout | 2 minutes | Counting packets reads the whole file |
-| Waveform peak base | 160 samples | 10 ms at 16 kHz; each coarser level halves it |
+| Waveform peak base | 80 samples | 5 ms at 16 kHz; each coarser level halves it |
 | Maximum timeline zoom | 24 px per frame | Zooming further shows no more detail |
 | Ruler label spacing | ≥ 96 px | Room for one `HH:MM:SS:FF` label |

@@ -46,6 +46,7 @@ import useTrackTabbing from "./useTrackTabbing";
 import ZoomControls from "./ZoomControls";
 
 type TimelineTrackProps = {
+  mediaId: string;
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
@@ -76,6 +77,7 @@ const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hid
 const meterClassName = "shrink-0 border-l border-border pt-[10px]";
 
 const TimelineTrack: FC<TimelineTrackProps> = ({
+  mediaId,
   lanes,
   silences,
   regions,
@@ -184,6 +186,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
         >
           <TimelineCanvas
+            mediaId={mediaId}
             lanes={lanes}
             silences={silences}
             timebase={timebase}

@@ -12,6 +12,8 @@ notes.
 - Scrubbing plays exactly the audio under the playhead: the sound moves with your hand at normal pitch, backward too,
   and lands where the playhead stops. Slow drags play smoothly, with no pops or stutter, and the playhead stays on
   the pointer.
+- The waveform is exact at every zoom: zoomed in, it's drawn from every sample and stays a filled shape, instead of a
+  smoothed outline.
 
 ## [1.2.0] - 2026-12-06
 

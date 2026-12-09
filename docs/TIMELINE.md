@@ -153,9 +153,13 @@ $$
 samples (5 ms) per pair, then 160, 320… The waveform is drawn as one column per device pixel, edge to edge, so the
 columns' minimums and maximums join into one continuous shape. `getWaveformColumns` asks for one pair per column for
 just the visible window. It picks the coarsest level that still has at least one pair per column (`selectPeakLevel`),
-so zoomed out it reads a handful of coarse pairs, zoomed in the fine ones. Zoomed in past one pair per column, each
-column blends the two pairs around its center, so the shape rises and falls smoothly instead of in steps. Each
-column's frame is checked against the regions; columns inside a silence use `--wave-silent`.
+so zoomed out it reads a handful of coarse pairs, zoomed in the fine ones. Each column's frame is checked against the
+regions; columns inside a silence use `--wave-silent`.
+
+**Exact at every zoom.** Each column shows the true lowest and highest point of the audio under it, never a blend.
+Zoomed out, that comes from the peak levels. Once a column covers less than 5 ms (the finest level), it comes from the
+48 kHz audio the tape plays, fetched for the view only, with the line between samples counted at the column's edges.
+Each column is filled to the center line. Until the samples arrive, the finest peaks are drawn stepped.
 
 Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames
 *n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a clip draws only the whole

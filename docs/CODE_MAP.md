@@ -139,6 +139,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
 - `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
+- `components/player/useSampleWindow.ts` — The scrub audio's samples behind a zoomed-in view, fetched in 2 s chunks.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
@@ -390,9 +391,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls from full scale to the floor in 1.5 s, 2 s peak hold and clip light.
 - `lib/meter/isMeterAtRest.ts` — Whether another frame would paint the same meter, so its loop can stop.
 - `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
-- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 160 samples, then halved level by level, built once per file.
+- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 80 samples, then halved level by level, built once per file.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
+- `lib/waveform/visibleSampleRange.ts` — Which 48 kHz samples the view shows, or none past 30 s.
+- `lib/waveform/readSampleColumns.ts` — Each column's min and max from the samples, the line between samples included.
 - `lib/waveform/findSilentColumns.ts` — Which columns start inside a silence, in one walk over the sorted silences.
 - `lib/waveform/getColumnSpan.ts` — Which whole waveform columns of a clip are in view, numbered from the file's start.
 

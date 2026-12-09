@@ -689,3 +689,10 @@ scrubbing, because each snippet plays audio away from where the playhead is draw
 crossed, which have the same fault, and the playhead on the tape's position, less the output delay: exact, but it
 trailed the pointer and the hover playhead. **Why:** a word has to sound exactly where it's drawn. #49 was
 unintelligible because its pitch followed the speed; grains keep it normal.
+
+## 130. The waveform is exact at every zoom, filled to the center
+**Chose:** true min and max per column at every zoom, from the peak levels or, past 5 ms per column, from the 48 kHz
+scrub audio for the view, filled to the center line. **Considered:** a thin line (Pro Tools, Reaper, Fairlight, where
+you redraw samples, which this app doesn't); blending the 5 ms pairs (smooth but invented); a finer pyramid for the
+whole file (memory for every file). **Why:** the shape has to be the audio that's heard, and it should keep one look
+from the widest zoom to the closest.

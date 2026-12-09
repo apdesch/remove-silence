@@ -246,10 +246,10 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   small resize or zoom keeps the same labels. The ruler has its own canvas, repainted on every frame of a resize, so
   its labels never stretch.
 - One track: waveform drawn on `<canvas>` with region overlays on top as DOM elements (accessible, focusable). The
-  waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest
-  and highest sample under it, mirrored around the center line, so a word's start and end can be seen. Zoomed in
-  past the peaks' detail, the shape blends between them instead of stepping. The audio-only stage draws the same
-  shape.
+  waveform is one continuous filled shape, the way editors and DAWs draw audio: each device pixel shows the lowest and
+  highest point of the audio under it, mirrored around the center line, so a word's start and end can be seen. The shape
+  always reaches the center line: zoomed in to single waves it stays filled rather than becoming a thin line, and it
+  thins gradually as you zoom, never switching style. The audio-only stage draws the same shape.
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
   on (the default), dragging plays the audio under the playhead at the drag's speed and direction, at normal pitch,

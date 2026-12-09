@@ -15,7 +15,13 @@ const paintWaveform = (painter: Painter, scene: WaveformScene) => {
   const laneHeight = (height - top) / Math.max(1, scene.lanes.length);
   scene.lanes.forEach((peaks, index) => {
     const laneTop = top + index * laneHeight;
-    paintLane(painter, scene, { peaks, top: laneTop, height: laneHeight });
+    const lane = {
+      index,
+      peaks,
+      top: laneTop,
+      height: laneHeight,
+    };
+    paintLane(painter, scene, lane);
     context.fillStyle = colors.line;
     if (index > 0) context.fillRect(0, laneTop, width, ratio);
   });

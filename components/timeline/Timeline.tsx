@@ -9,6 +9,7 @@ import type { Analysis } from "@/components/analysis/useAnalysis";
 import TimelineTrack from "./TimelineTrack";
 
 type TimelineProps = {
+  mediaId: string;
   analysis: Analysis;
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
