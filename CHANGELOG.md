@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.
+
 ## [1.2.1] - 2026-12-09
 
 Fixes found in real use: scrubbing plays exactly what's under the playhead, the waveform is exact at every zoom, and

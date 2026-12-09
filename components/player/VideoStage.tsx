@@ -7,6 +7,7 @@ import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { Analysis } from "@/components/analysis/useAnalysis";
+import type { Players } from "./standby/useTwoPlayers";
 import type { MediaPlayback } from "./useMediaPlayback";
 import type { Playback } from "./usePlayback";
 
@@ -22,7 +23,7 @@ import useCopySource from "./useCopySource";
 type VideoStageProps = {
   media: UploadedMedia;
   analysis: Analysis;
-  mediaRef: RefObject<HTMLVideoElement | null>;
+  players: Players;
   playback: Playback;
   sequence: Sequence;
   silences: readonly FrameRange[];
@@ -33,6 +34,7 @@ const playbackErrorMessage =
   "This browser can’t play this file. Detection and export still work.";
 
 const stageClassName = "relative min-h-0 flex-1 overflow-hidden rounded-md max-lg:aspect-video";
+const standbyClassName = "absolute inset-0 size-full object-contain opacity-0";
 const overlayClassName = "absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-muted-foreground";
 
 const noPlayback: MediaPlayback = {
@@ -53,7 +55,7 @@ const pickStageColor = (isAudioOnly: boolean, isAwaitingCopy: boolean) => {
 const VideoStage: FC<VideoStageProps> = ({
   media,
   analysis,
-  mediaRef,
+  players,
   playback,
   sequence,
   silences,
@@ -61,6 +63,8 @@ const VideoStage: FC<VideoStageProps> = ({
 }) => {
   const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const timebase = getPlaybackTimebase(media.info);
+  const { mediaRef, firstRef, secondRef } = players;
+  const isSecond = mediaRef === secondRef;
   const { isPlaying, togglePlay, seekTo } = playback;
   const video = media.info.video;
   const isAudioOnly = video === null;
@@ -68,7 +72,8 @@ const VideoStage: FC<VideoStageProps> = ({
     MediaPlaybackContext,
   ) ?? noPlayback;
   const copyUrl = `/api/media/${media.id}/playback-copy`;
-  useCopySource(mediaRef, isCopyReady ? copyUrl : null);
+  useCopySource(firstRef, isCopyReady ? copyUrl : null);
+  useCopySource(secondRef, isCopyReady ? copyUrl : null);
   const handleError = () => {
     if (isAudioOnly) setHasPlaybackError(true);
     else markUnplayable();
@@ -88,14 +93,26 @@ const VideoStage: FC<VideoStageProps> = ({
     <div className="flex size-full flex-col gap-2">
       <div className={`${stageClassName} ${stageColor}`} data-stage-picture>
         <video
-          ref={mediaRef}
+          ref={firstRef}
           src={playbackSource}
           preload="metadata"
           playsInline
           onError={handleError}
           onLoadedMetadata={(event) => handleMetadata(event.currentTarget)}
+          aria-hidden={isSecond}
           className="size-full object-contain"
         />
+        {!isAudioOnly && (
+          <video
+            ref={secondRef}
+            src={playbackSource}
+            preload="auto"
+            playsInline
+            onError={isSecond ? handleError : undefined}
+            aria-hidden={!isSecond}
+            className={standbyClassName}
+          />
+        )}
         {!isAudioOnly && <ReverseCanvas canvasRef={reverseCanvasRef} />}
         {isAudioOnly && !hasPlaybackError && (
           <AudioWaveform

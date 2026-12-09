@@ -143,6 +143,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
+- `components/player/standby/useTwoPlayers.ts` — The video on screen and the one standing by for the next skip, and the swap.
+- `components/player/standby/useStandby.ts` — Checks each frame of playback for a skip the standby player can take over.
+- `components/player/standby/createStandby.ts` — The standby player's steps: wait before the next clip, roll muted, take over.
+- `components/player/standby/takeOver.ts` — Hands sound and picture from one player to the other in the same frame.
 - `components/player/useAnimationLoop.ts` — Calls a function on every animation frame while active, flagging the first.
 - `components/player/useCurrentTime.ts` — The time to show: the tape clock while J plays, else the media clock each frame.
 - `components/player/tape/TapeClockContext.ts` — Hands the open file's tape clock to every time display.
@@ -313,6 +317,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: clips and silences, or cut clips.
 - `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
+- `lib/skip/findNextCut.ts` — The skip ahead: when this clip ends and the next starts, from exact frames.
+- `lib/skip/judgeHandover.ts` — Whether the standby player takes over now, waits, or has drifted too far.
+- `lib/skip/steerSpeed.ts` — The muted standby player's speed, so it meets the cut on time.
+- `lib/skip/estimateStartup.ts` — How long a player takes to start, averaged over skips.
 - `lib/timeline/findReverseAction.ts` — What reverse playback does at a frame: stay, jump back, stop, or mute.
 - `lib/timeline/findReverseJump.ts` — The same rule played backward: stay, jump to the previous range's end, or the start.
 - `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
