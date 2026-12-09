@@ -696,3 +696,11 @@ scrub audio for the view, filled to the center line. **Considered:** a thin line
 you redraw samples, which this app doesn't); blending the 5 ms pairs (smooth but invented); a finer pyramid for the
 whole file (memory for every file). **Why:** the shape has to be the audio that's heard, and it should keep one look
 from the widest zoom to the closest.
+
+## 131. Tape-style scrubbing follows a smoothed speed and stops with the hand
+**Chose:** with Tape-style pitch, the scrub's speed follows the hand's motion smoothed in two stages (100 ms, then 30
+ms), closes the gap to the pointer over 200 ms, and fades out and moves to the pointer once the hand has been still for
+40 ms. **Considered:** the normal-pitch chase (the speed surges with every pixel, and with Tape-style pitch the speed is
+the pitch); one longer easing stage (still 4% wobble at 120 ms, and slower); winding down to the pointer after the hand
+stops (0.3–0.5 s of sound after a fast drag, and the sound 130 ms behind the hand). **Why:** measured against a Reaper
+recording of the same clip, it keeps the voice's harmonics and stops with the hand (REVERSE_PLAYBACK §14).

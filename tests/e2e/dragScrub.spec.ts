@@ -53,7 +53,14 @@ test("dragging plays one tape that chases the pointer", async ({ page }) => {
   const chaseCount = async () => (await chaseTargets(readTapeMessages)).length;
   await expect.poll(chaseCount).toBeGreaterThan(10);
   const plays = await ofType(readTapeMessages, "play");
-  expect(plays).toEqual([{ type: "play", rate: 0, target: undefined }]);
+  expect(plays).toEqual([
+    {
+      type: "play",
+      rate: 0,
+      target: undefined,
+      isTapePitch: false,
+    },
+  ]);
   expect(isSorted(await chaseTargets(readTapeMessages), 1)).toBe(true);
   const loads = await ofType(readTapeMessages, "load");
   // Each chunk is fetched once; the drag stays within a few of them.
@@ -102,4 +109,17 @@ test("with Scrub audio off, a drag plays nothing", async ({ page }) => {
   await dragRuler(page, 0.3, 0.6);
   const types = (await readTapeMessages()).map((message) => message.type);
   expect(types).not.toContain("play");
+});
+
+test("with Tape-style pitch on, the scrub tape plays like tape", async ({
+  page,
+}) => {
+  const readTapeMessages = await recordTapeMessages(page);
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Tape-style pitch/ }).click();
+  await page.keyboard.press("Escape");
+  await dragRuler(page, 0.3, 0.6);
+  const plays = await ofType(readTapeMessages, "play");
+  expect(plays.map((message) => message.isTapePitch)).toEqual([true]);
 });

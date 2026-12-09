@@ -14,6 +14,7 @@ notes.
   the pointer.
 - The waveform is exact at every zoom: zoomed in, it's drawn from every sample and stays a filled shape, instead of a
   smoothed outline.
+- Tape-style pitch now applies to scrubbing too, with a smooth, gliding pitch that stops when your hand does.
 
 ## [1.2.0] - 2026-12-06
 

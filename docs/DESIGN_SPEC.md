@@ -56,7 +56,7 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
    Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
    Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
    In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
-3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Faster shuttle speeds raise the pitch, like tape.`), Volume meter (on).
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Shuttling and scrubbing change pitch with speed, like tape.`), Volume meter (on).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:

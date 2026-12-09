@@ -1,19 +1,31 @@
 import type { Page } from "@playwright/test";
 
-type TapeMessage = { type: string; rate?: number; target?: number };
+type TapeMessage = {
+  type: string;
+  rate?: number;
+  target?: number;
+  isTapePitch?: boolean;
+};
 
 // Records what the page tells the tape worklets (the only sign of tape
 // audio a test can see) and returns a reader for them. Call before the
 // page loads.
 const recordTapeMessages = async (page: Page) => {
   await page.addInitScript(() => {
-    const sent: { type: unknown; rate: unknown; target: unknown }[] = [];
+    const sent: Record<string, unknown>[] = [];
     Object.assign(window, { tapeMessages: sent });
     const record = (message: unknown) => {
       if (typeof message !== "object" || message === null) return;
       const type = Reflect.get(message, "type");
       const rate: unknown = Reflect.get(message, "rate");
-      sent.push({ type, rate, target: Reflect.get(message, "target") });
+      const target: unknown = Reflect.get(message, "target");
+      const isTapePitch: unknown = Reflect.get(message, "isTapePitch");
+      sent.push({
+        type,
+        rate,
+        target,
+        isTapePitch,
+      });
     };
     window.AudioWorkletNode = new Proxy(window.AudioWorkletNode, {
       construct: (target, args) => {

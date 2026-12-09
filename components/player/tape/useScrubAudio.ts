@@ -60,6 +60,7 @@ const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
     clock: noMotion,
     onStopped: ignore,
     level: setup.isMuted ? 0 : settings.volume,
+    isTapePitch: settings.tapePitch,
   });
   const [scrubber] = useState(() => createScrubber(() => tape.current));
   const held = useHeldScrub();

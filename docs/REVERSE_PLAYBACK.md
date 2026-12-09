@@ -75,6 +75,10 @@ stops (DECISIONS #129):
   centered on the tape's position, so what's heard is never more than half a grain (21 ms) from it. Each grain keeps the
   direction it started in, so turning around never clicks. Very slow, each grain repeats most of the last one, which
   gives a slightly buzzy sound, as in other editors.
+- **Or like tape.** With Tape-style pitch on, the scrub reads the audio directly at the drag's speed, so slow drags
+  sound lower and fast ones higher, like tape (§14). The pointer moves in whole pixels at uneven times, so the speed is
+  smoothed in two stages (about 100 ms, then 30 ms) and the pitch glides instead of jumping with each move. The sound
+  stops with the hand, as in Reaper: after 40 ms without a move it fades out and the tape moves to the pointer.
 - **Silent when the hand stops.** Below a hundredth of normal speed the level eases to nothing over about 10 ms, so a
   still hand is silent rather than buzzing on one grain, and never pops.
 - **Flings jump.** A target more than 1 s away fades out over 5 ms, jumps to just short of it, and fades back in.
@@ -222,3 +226,69 @@ shaped by a Hann window, $w(x) = \tfrac{1}{2} - \tfrac{1}{2}\cos 2\pi x$; at hal
 up to exactly 1, so the level stays even. The tape's position (and so the clock, the playhead and the handover) still
 moves at the full rate. At exactly 1× the tape reads directly, so handovers stay sample-exact. Tape-style pitch
 (Settings, off by default) reads the source faster instead, as before.
+
+## 14. How tape-style scrubbing was tuned
+
+Tape-style pitch reached drag scrubbing in 1.2.1, and it took three rounds to sound right. The measurements are kept
+here because the second round passed every test and still sounded wrong.
+
+**Round 1: the setting never reached the scrub.** Tape-style pitch went to the J/K/L tape only. The scrub's own tape
+(`useScrubAudio`) was created without it, so the toggle changed nothing while dragging. It's passed on now, and the e2e
+test checks the scrub tape's `play` message.
+
+**Round 2: a screech.** With the setting on, the scrub read the audio directly at its rate, and that rate came from the
+chase that keeps the normal-pitch scrub on the pointer (§5): every 2.7 ms block it was set to the glide's speed plus
+what closes the gap in 15 ms. Between mouse events it swung ±15–30% and sometimes touched zero. Grains hide that, since
+each plays at 1×; read directly, every swing is a swing in pitch. Easing the rate over 30 ms removed the pops, but the
+voice was still hard to follow.
+
+**Round 3: compared with Reaper.** The owner recorded the same clip scrubbed in Reaper and in the app, with the
+waveforms the same size on screen. From that recording:
+
+- **The hands moved alike.** Tracking each playhead frame by frame gave a median of about 1.1× normal speed in both.
+- **The sound didn't.** Reaper keeps the voice's harmonics, gliding; ours had none, only sweeps every 100–200 ms.
+- **Timing.** Our sound trailed the hand by about 200 ms. Reaper's ended about 100 ms after its playhead stopped.
+
+![Spectrograms of the recording: Reaper keeps the harmonics, ours smeared them](images/scrub-recorded.png)
+
+Driving the real app in Firefox with Playwright, pixel by pixel, showed why: at a medium speed the rate swung between
+0.35× and 0.55× every 32 ms. The tape was steered to the pointer's position, and a pointer moves in whole pixels at
+uneven times, so every pixel was a surge and a settle. Chasing the position is right for grains and wrong for a tape
+whose speed is its pitch.
+
+**The fix** (`chasePointer`, Tape-style pitch only):
+
+- **Two stages of smoothing.** The aim (the glide's speed plus what closes the gap) eases over 100 ms, and the rate
+  follows it over 30 ms (`smoothRate`). Two stages roll the pixel steps off much faster than one longer stage, which was
+  tried first: one 120 ms stage still wobbled 4%.
+- **A gentle pull.** The gap closes over 200 ms instead of 15 ms.
+- **The sound stops with the hand,** as Reaper's does. Still for 40 ms past its glide, the tape fades out over 5 ms and
+  moves to the pointer. Without this the eased tape wound on for 0.3–0.5 s after a fast drag, and an allowance for that
+  coasting had kept the sound about 130 ms behind the hand; with the stop, the allowance went and the trail is about 20
+  ms.
+- **It lands.** Within 1 ms of the pointer and under 1/100 speed, it stops outright: easing never quite reaches zero,
+  and a tape creeping at a few thousandths of normal speed hums.
+
+![Simulated spectrograms: the ideal, the first version, and the fix](images/scrub-simulated.png)
+
+| | Round 2 | Fixed |
+|---|---|---|
+| Speed wobble, simulated uneven whole-pixel drag | 13.7% | 2.6% |
+| Speed wobble, the real app in Firefox | not measured | 3.0% |
+| Sound after a fast drag stops | 0.3–0.5 s | about 50 ms |
+| Sound trailing the hand | about 200 ms (recorded) | about 20 ms |
+
+**Normal pitch stays as it was, on purpose.** The same smoothing was tried there. Against an ideal (grains driven at the
+hand's exact speed) the spectrogram distance grew from 0.857 to 1.015, and the roughness already matched the ideal's
+(0.44). Grains hide rate swings; what's left is their own buzz on slow drags, which WSOLA would address.
+
+**For next time:**
+
+- **Measure pitch steadiness, not only clicks.** Round 2's checks counted clicks and passed.
+- **Drive the pointer like a hand:** whole pixels, uneven events 4–34 ms apart, and nothing sent for a move under a
+  pixel (`usePointerTravel`). Exact positions at even times hid the problem.
+- **Check the browser the owner uses** (Firefox-based here), not only Chromium.
+- **When it sounds wrong, record a reference app** on the same clip and compare spectrograms. A pitch tracker misread
+  the slowed speech and suggested a 6× speed that wasn't there.
+- **It's pinned:** in `chasePointer.test.ts` a seeded, uneven drag at 1.6× must hold its speed within 3%. The first
+  version measured 56%.
