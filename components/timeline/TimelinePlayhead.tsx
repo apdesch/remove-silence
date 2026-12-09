@@ -49,6 +49,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   const isMeasured = contentWidth > 0;
   useFollowPlayhead({
     scrollRef,
+    frame: isPlaceable ? frame : 0,
     playheadX,
     isPlaying: (isPlaying || isTapeRunning) && isMeasured,
     mode: followMode,

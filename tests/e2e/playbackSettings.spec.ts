@@ -275,3 +275,35 @@ test("switching to Fixed playhead centers it at once, while paused", async ({
     .toBeGreaterThan(before);
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
 });
+
+test("a click on the viewer's waveform off view centers the playhead", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  for (let press = 0; press < 6; press += 1) await zoomIn.click();
+  const stage = page.getByRole("slider", { name: "Playhead position" });
+  const box = await stage.boundingBox();
+  if (!box) throw new Error("the viewer's waveform is not visible");
+  const playhead = page.getByTestId("timeline-playhead");
+  const scroller = playhead.locator(
+    "xpath=ancestor::*[@data-timeline-scroller]",
+  );
+  const offsetInView = () => {
+    return playhead.evaluate((element) => {
+      const view = element.closest("[data-timeline-scroller]");
+      const line = element.getBoundingClientRect();
+      const viewBox = view?.getBoundingClientRect();
+      return viewBox ? (line.x - viewBox.x) / viewBox.width : -1;
+    });
+  };
+  const y = box.y + box.height / 2;
+  await page.mouse.click(box.x + box.width * 0.6, y);
+  await expect.poll(offsetInView).toBeCloseTo(0.5, 1);
+  // A point still in view leaves the timeline where it is.
+  const scrolled = await scroller.evaluate((element) => element.scrollLeft);
+  await page.mouse.click(box.x + box.width * 0.602, y);
+  await expect.poll(offsetInView).toBeGreaterThan(0.5);
+  expect(await scroller.evaluate((element) => element.scrollLeft))
+    .toBe(scrolled);
+});
