@@ -4,6 +4,7 @@ type PacketTable = Readonly<{
   size: Uint32Array;
   isKey: Uint8Array;
 }>;
+
 type Packet = Readonly<{
   pts: number;
   pos: number;

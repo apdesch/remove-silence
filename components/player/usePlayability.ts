@@ -5,6 +5,7 @@ import type { UploadedVideo } from "@/lib/media/uploadMedia";
 import canBrowserPlay from "./canBrowserPlay";
 
 type Playability = "checking" | "playable" | "unplayable";
+
 type PlayabilityCheck = Readonly<{
   playability: Playability;
   markUnplayable: () => void;

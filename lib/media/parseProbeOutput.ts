@@ -6,6 +6,7 @@ import readAudio from "./probe/readAudio";
 import readDuration from "./probe/readDuration";
 
 type ProbeError = "unreadable" | "no-audio" | "invalid-duration";
+
 type ProbeResult =
   | Readonly<{ ok: true; info: MediaInfo }>
   | Readonly<{ ok: false; error: ProbeError }>;

@@ -5,27 +5,33 @@ type JobState =
   | "done"
   | "failed"
   | "canceled";
+
 type JobStatus = Readonly<{ state: JobState; progress: number }>;
+
 type JobControls = Readonly<{
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 }>;
+
 // True when the job made its file; false when it failed or was canceled.
 type QueuedJob = Readonly<{
   id: string;
   run: (controls: JobControls) => Promise<boolean>;
 }>;
+
 type JobQueue = Readonly<{
   start: (job: QueuedJob) => JobStatus;
   status: (id: string) => JobStatus | null;
   cancel: (id: string) => void;
   removeAll: (prefix: string) => void;
 }>;
+
 type Entry = Readonly<{
   state: JobState;
   progress: number;
   controller: AbortController;
 }>;
+
 type Entries = Readonly<{
   get: (id: string) => Entry | undefined;
   put: (id: string, entry: Entry) => void;
@@ -33,6 +39,7 @@ type Entries = Readonly<{
   remove: (id: string) => void;
   ids: () => readonly string[];
 }>;
+
 type Chain = Readonly<{ add: (task: () => Promise<void>) => void }>;
 type QueueParts = Readonly<{ entries: Entries }>;
 

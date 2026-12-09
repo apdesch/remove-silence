@@ -6,11 +6,13 @@ import buildSequence from "@/lib/timeline/buildSequence";
 
 // Hundredths of a second: 0–1.5 s and 3–5 s of a 10 s file.
 const kept = [{ start: 0, end: 150 }, { start: 300, end: 500 }];
+
 const target = {
   editorRate: editorFrameRates.fallback,
   timeReference: null,
   sampleRate: 48_000,
 };
+
 const ripple = buildSequence(kept, 1000, "ripple");
 
 describe("toAudioFrames", () => {

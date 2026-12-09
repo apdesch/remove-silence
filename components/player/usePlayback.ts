@@ -7,6 +7,7 @@ import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
+
 type Playback = {
   isPlaying: boolean;
   togglePlay: () => void;

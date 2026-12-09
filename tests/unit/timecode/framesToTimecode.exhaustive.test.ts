@@ -12,6 +12,7 @@ type Clock = {
   seconds: number;
   frames: number;
 };
+
 type Walk = Readonly<{
   rate: FrameRate;
   timebase: number;

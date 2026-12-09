@@ -15,6 +15,7 @@ type WorkspaceLayoutProps = {
   detectionChoice: DrawerChoice;
   timeline: ReactNode;
 };
+
 type SectionProps = {
   label: string;
   className: string;
@@ -36,6 +37,7 @@ const drawerClassName = "absolute inset-y-0 right-0 z-20 min-h-0 w-80 shadow-lg 
 // The panel scrolls inside its padding, never at its border, so text is
 // never seen cut off by a visible edge.
 const scrollAreaClassName = "flex min-h-0 w-full items-center-safe justify-center self-stretch overflow-y-auto max-lg:items-start";
+
 const visibilityClassNames = {
   default: "max-lg:invisible max-lg:translate-x-full",
   open: "translate-x-0",

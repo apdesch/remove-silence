@@ -9,6 +9,7 @@ const audioOnly = {
   isAudioClock: false,
   startFrame: 0,
 };
+
 const dropFrame = {
   rate: { numerator: 30000, denominator: 1001 },
   isDropFrame: true,

@@ -5,6 +5,7 @@ type MimeRule = Readonly<{
 }>;
 
 const fallbackType = "application/octet-stream";
+
 const mimeRules: readonly MimeRule[] = [
   {
     formats: ["mp4", "mov"],

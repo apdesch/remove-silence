@@ -23,11 +23,13 @@ type MeterSettings = Readonly<{
   // Changes when the theme does, so the colors are read again.
   themeKey: string;
 }>;
+
 type MeterSource = Readonly<{
   media: HTMLMediaElement;
   clock: TapeClock | null;
   read: () => MeterSettings;
 }>;
+
 type MeterEngine = Readonly<{ start: () => void; stop: () => void }>;
 
 const readColors = (canvas: HTMLCanvasElement): MeterColors => {

@@ -15,6 +15,7 @@ type ScrubSetup = Readonly<{
   stopReverse: () => Promise<boolean>;
   isMuted: boolean;
 }>;
+
 type ScrubAudio = Readonly<{
   start: (seconds: number) => void;
   move: (seconds: number) => void;

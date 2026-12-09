@@ -1,12 +1,15 @@
 import type { PackageManager } from "./pickPackageManager";
 
 type SystemPackage = "ffmpeg" | "mkcert";
+
 type InstallCommand = Readonly<{
   command: string;
   args: readonly string[];
   note: string | null;
 }>;
+
 type BaseCommand = Readonly<{ command: string; args: readonly string[] }>;
+
 type BaseCommands = Readonly<{
   brew: BaseCommand;
   apt: BaseCommand;
@@ -14,6 +17,7 @@ type BaseCommands = Readonly<{
   pacman: BaseCommand;
   winget: BaseCommand;
 }>;
+
 type WingetIds = Readonly<{ ffmpeg: string; mkcert: string }>;
 
 const baseCommands: BaseCommands = {

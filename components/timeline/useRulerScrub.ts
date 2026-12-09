@@ -16,6 +16,7 @@ type RulerScrub = {
   rate: FrameRate;
   onSeek: (seconds: number) => void;
 };
+
 type RulerEvent = PointerEvent<HTMLDivElement>;
 
 const toSeekSeconds = (ruler: RulerScrub, event: RulerEvent) => {

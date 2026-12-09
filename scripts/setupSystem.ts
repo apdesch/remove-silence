@@ -21,6 +21,7 @@ type Requirement = Readonly<{
   isRequired: boolean;
   downloadPage: string;
 }>;
+
 type Ask = (question: string, isDefaultYes: boolean) => Promise<boolean>;
 
 const requirements: readonly Requirement[] = [

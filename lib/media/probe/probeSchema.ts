@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 type ProbeTags = Readonly<Record<string, string>> | undefined;
+
 type ProbeStream = Readonly<{
   index?: number;
   codec_type?: string;
@@ -26,6 +27,7 @@ type ProbeStream = Readonly<{
   disposition?: Readonly<{ attached_pic?: number }>;
   tags?: ProbeTags;
 }>;
+
 type ProbeData = Readonly<{
   streams: readonly ProbeStream[];
   format?: Readonly<{
@@ -36,6 +38,7 @@ type ProbeData = Readonly<{
 }>;
 
 const tagsSchema = z.record(z.string(), z.string()).optional();
+
 const streamSchema = z.object({
   index: z.number().optional(),
   codec_type: z.string().optional(),

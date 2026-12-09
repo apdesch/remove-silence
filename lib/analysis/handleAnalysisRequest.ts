@@ -15,11 +15,13 @@ type LoadRequest = Readonly<{
   sampleRate: number;
   channels: number;
 }>;
+
 type DetectRequest = Readonly<{
   type: "detect";
   requestId: number;
   settings: DetectionSettings;
 }>;
+
 type AnalysisRequest = LoadRequest | DetectRequest;
 
 type AnalysisReply =

@@ -14,10 +14,12 @@ const repo = path.join(scratch, "repo");
 // A stand-in pnpm that records the verify ran and fails it, so a test can see
 // whether the hook called it without running the real checks.
 execFileSync("mkdir", ["-p", fakeBin, repo]);
+
 writeFileSync(
   path.join(fakeBin, "pnpm"),
   "#!/bin/sh\necho VERIFY_RAN\nexit 1\n",
 );
+
 chmodSync(path.join(fakeBin, "pnpm"), 0o755);
 
 // A throwaway repository with one commit, so the hook's records never touch
@@ -28,6 +30,7 @@ const git = (...args: string[]) => {
   });
   return output.trim();
 };
+
 git("init", "-q");
 writeFileSync(path.join(repo, "file.txt"), "one\n");
 git("add", "file.txt");

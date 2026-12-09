@@ -2,6 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 type Step = Readonly<{ name: string; command: string; args: string[] }>;
+
 type StepResult = Readonly<{
   name: string;
   ok: boolean;
@@ -16,12 +17,14 @@ const routeTypes: Step = {
   command: "next",
   args: ["typegen"],
 };
+
 const quickSteps: readonly Step[] = [
   { name: "typecheck", command: "tsc", args: ["--noEmit"] },
   { name: "lint", command: "pnpm", args: ["--silent", "lint"] },
   { name: "knip", command: "pnpm", args: ["--silent", "knip"] },
   { name: "unit", command: "pnpm", args: ["--silent", "test"] },
 ];
+
 const endToEnd: Step = {
   name: "e2e",
   command: "playwright",
@@ -65,11 +68,13 @@ const recordVerifiedTree = () => {
   writeFileSync(path, `${git(["rev-parse", "HEAD^{tree}"])}\n`);
 };
 
+// Each step's output, then the failures last, so they're the lines left on
+// screen rather than buried above a later step's output.
 const report = (results: readonly StepResult[]) => {
-  for (const result of results) {
-    if (!result.wasShown) process.stdout.write(result.output);
-    if (!result.ok) console.error(`verify: ${result.name} failed`);
-  }
+  const unshown = results.filter(({ wasShown }) => !wasShown);
+  for (const { output } of unshown) process.stdout.write(output);
+  const failed = results.filter(({ ok }) => !ok);
+  for (const { name } of failed) console.error(`verify: ${name} failed`);
 };
 
 const hasWarning = (results: readonly StepResult[]) => {
@@ -96,6 +101,7 @@ const runVerify = async (isQuick: boolean) => {
     return 1;
   }
   if (!isQuick && wasClean && isTreeClean()) recordVerifiedTree();
+  console.log("verify: every check passed");
   return 0;
 };
 

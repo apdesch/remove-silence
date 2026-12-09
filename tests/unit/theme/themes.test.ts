@@ -42,6 +42,7 @@ type ColorName =
   | "primaryForeground"
   | "wave"
   | "silence";
+
 type Pair = Readonly<{
   text: ColorName;
   surface: ColorName;
@@ -50,6 +51,7 @@ type Pair = Readonly<{
 
 const textContrastMinimum = 4.5;
 const graphics = 3;
+
 const requiredPairs: readonly Pair[] = [
   {
     text: "foreground",

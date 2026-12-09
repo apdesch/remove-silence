@@ -14,9 +14,11 @@ type ToolError =
   | "output-too-large"
   | "exit-code"
   | "failed";
+
 type ToolResult =
   | Readonly<{ ok: true; stdout: string }>
   | Readonly<{ ok: false; error: ToolError; stderr: string }>;
+
 // job names a failure in the terminal; without it a failure is the
 // caller's to judge (a missing ffmpeg at startup is reported elsewhere).
 type ToolOptions = Readonly<{

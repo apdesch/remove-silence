@@ -18,20 +18,24 @@ type Tape = Readonly<{
   setLevel: (level: number) => void;
   close: () => void;
 }>;
+
 type Requests = Readonly<{
   next: () => number;
   isCurrent: (request: number) => boolean;
 }>;
+
 // Where the tape reports its motion: the shared tape clock while reversing,
 // or the scrub's own clock.
 type TapeMotion = Readonly<{
   run: (position: number, rate: number) => void;
 }>;
+
 type Starting = Readonly<{
   set: (rate: number) => void;
   peek: () => number | null;
   take: () => number | null;
 }>;
+
 type TapeParts = Readonly<{
   readTapePitch: () => boolean;
   loader: ChunkLoader;
@@ -41,6 +45,7 @@ type TapeParts = Readonly<{
   clock: TapeMotion;
   starting: Starting;
 }>;
+
 type TapeSetup = Readonly<{
   mediaId: string;
   onStopped: (position: number) => void;

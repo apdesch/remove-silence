@@ -4,12 +4,14 @@ import type { Run } from "@/lib/reverse/planRun";
 import fitPicture from "@/lib/reverse/fitPicture";
 
 type Size = Readonly<{ width: number; height: number }>;
+
 type RunJob = Readonly<{
   mediaId: string;
   index: ReverseIndex;
   run: Run;
   stage: Size;
 }>;
+
 type RunPictures = ReadonlyMap<number, ImageBitmap>;
 type Picture = readonly [number, ImageBitmap];
 

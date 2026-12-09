@@ -3,6 +3,7 @@ type DetectionField =
   | "preHeadFrames"
   | "postTailFrames"
   | "minimumFrames";
+
 type DetectionValues = {
   thresholdDb: number;
   preHeadFrames: number;

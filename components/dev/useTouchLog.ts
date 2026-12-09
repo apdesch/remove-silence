@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 type Finger = Readonly<{ id: number; x: number; y: number }>;
+
 type TouchLog = Readonly<{
   fingers: readonly Finger[];
   lines: readonly string[];
@@ -12,6 +13,7 @@ const pointerTypes = [
   "pointerup",
   "pointercancel",
 ];
+
 const touchTypes = ["touchstart", "touchend", "touchcancel"];
 const lineCount = 8;
 

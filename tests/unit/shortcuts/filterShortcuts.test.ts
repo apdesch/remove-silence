@@ -5,6 +5,7 @@ import resolveKeymap from "@/lib/shortcuts/resolveKeymap";
 import shortcutCatalog from "@/lib/shortcuts/shortcutCatalog";
 
 const keymap = resolveKeymap({}, "other");
+
 const actions = (query: string) => {
   return filterShortcuts(shortcutCatalog, keymap, query).flatMap((section) => {
     return section.shortcuts.map((shortcut) => shortcut.action);

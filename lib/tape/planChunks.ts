@@ -4,6 +4,7 @@ type TapeAt = Readonly<{
   totalSamples: number;
   held: readonly number[];
 }>;
+
 type Chunk = Readonly<{ index: number; start: number; end: number }>;
 type ChunkPlan = Readonly<{ fetch: readonly Chunk[]; drop: readonly number[] }>;
 

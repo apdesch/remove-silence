@@ -5,6 +5,7 @@ import isWholeNonNegative from "@/lib/isWholeNonNegative";
 import isValidFrameRate from "@/lib/timecode/isValidFrameRate";
 
 type FrameRange = Readonly<{ start: number; end: number }>;
+
 type FrameRegionSettings = Readonly<{
   preHeadFrames: number;
   postTailFrames: number;

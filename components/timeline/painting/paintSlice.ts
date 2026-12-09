@@ -16,6 +16,7 @@ type WaveformScene = Readonly<{
   view: TimelineView;
   pixelsPerFrame: number;
 }>;
+
 type Lane = Readonly<{
   peaks: readonly PeakLevel[];
   top: number;
@@ -24,6 +25,7 @@ type Lane = Readonly<{
 
 type SlicePart = Readonly<{ lane: Lane; clip: SequenceClip }>;
 type ColumnPaths = Readonly<{ wave: Path2D; silent: Path2D }>;
+
 type SliceColumns = Readonly<{
   first: number;
   minimums: Float32Array;
@@ -65,11 +67,11 @@ const readSliceColumns = (
   const range = { first: span.first, count, framesPerColumn };
   const silent = findSilentColumns(silences, range);
   return {
-first: span.first,
-minimums,
-maximums,
-silent,
-};
+    first: span.first,
+    minimums,
+    maximums,
+    silent,
+  };
 };
 
 // Columns are gathered into one path per color and filled twice, instead of

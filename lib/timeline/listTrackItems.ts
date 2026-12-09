@@ -8,6 +8,7 @@ type TrackSelection =
   | { kind: "silence"; id: string }
   | { kind: "clip"; start: number; end: number }
   | { kind: "cut"; index: number };
+
 type TrackItem = Readonly<{
   key: string;
   start: number;

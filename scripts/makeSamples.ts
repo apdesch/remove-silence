@@ -6,6 +6,7 @@ type Line = Readonly<{ text: string; pauseAfter: number }>;
 
 const sampleDirectory = "samples";
 const leadingSilence = 1.2;
+
 const lines: readonly Line[] = [
   {
     text: "Thanks for joining me today.",

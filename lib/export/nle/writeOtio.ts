@@ -5,6 +5,7 @@ type OtioTime = Readonly<{
   rate: number;
   value: number;
 }>;
+
 type OtioRange = Readonly<{
   OTIO_SCHEMA: string;
   start_time: OtioTime;

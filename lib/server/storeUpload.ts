@@ -28,10 +28,12 @@ type UploadError =
   | "no-audio"
   | "invalid-duration"
   | "storage-unsafe";
+
 type SavedSource = Readonly<{ id: string; source: string }>;
 type UploadFailure = { ok: false; error: UploadError };
 type Saved = { ok: true; id: string; source: string };
 type Prepared = { ok: true; info: MediaInfo };
+
 type StoredMedia = {
   id: string;
   fileName: string;

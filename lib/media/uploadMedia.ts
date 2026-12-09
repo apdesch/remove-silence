@@ -14,6 +14,7 @@ type UploadedVideo = Readonly<{
   width: number;
   height: number;
 }>;
+
 type UploadedMedia = Readonly<{
   id: string;
   fileName: string;
@@ -26,16 +27,19 @@ type UploadedMedia = Readonly<{
     timeReference: number | null;
   }>;
 }>;
+
 type UploadResult =
   | Readonly<{ status: "stored"; media: UploadedMedia }>
   | Readonly<{ status: "failed"; message: string; isNoAudio: boolean }>
   | Readonly<{ status: "canceled" }>;
+
 type Settle = (result: UploadResult) => void;
 
 const frameRateSchema = z.object({
   numerator: z.number(),
   denominator: z.number(),
 });
+
 const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
   id: z.string(),
   fileName: z.string(),
@@ -63,6 +67,7 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
       .nullable(),
   }),
 });
+
 const errorBodySchema = z.object({ error: z.string() });
 const canceled: UploadResult = { status: "canceled" };
 

@@ -15,6 +15,7 @@ import drawPicture from "./drawPicture";
 import measureStage from "./measureStage";
 
 type CanvasRef = RefObject<HTMLCanvasElement | null>;
+
 type DecodedVideo = Readonly<{
   canvasRef: CanvasRef;
   clock: TapeClock;
@@ -24,11 +25,13 @@ type DecodedVideo = Readonly<{
   onFailure: () => void;
   onShown: () => void;
 }>;
+
 type Shown = Readonly<{
   canvasRef: CanvasRef;
   frame: number;
   isCurrent: () => boolean;
 }>;
+
 type Follow = Readonly<{
   canvasRef: CanvasRef;
   clock: TapeClock;

@@ -26,6 +26,7 @@ const media: UploadedMedia = {
     timeReference: null,
   },
 };
+
 const kept = [{ start: 0, end: 50 }, { start: 100, end: 175 }];
 const options = { sourceFrames: 250, editorRate: editorFrameRates.fallback };
 

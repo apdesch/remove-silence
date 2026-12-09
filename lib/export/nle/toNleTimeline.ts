@@ -13,11 +13,13 @@ type NleClip = Readonly<{
   sourceOut: number;
   recordIn: number;
 }>;
+
 type NleOptions = Readonly<{
   sourceFrames: number;
   // The timeline rate for an audio file, which has none of its own.
   editorRate: EditorFrameRate;
 }>;
+
 type NleTimeline = Readonly<{
   name: string;
   fileName: string;

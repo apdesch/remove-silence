@@ -6,6 +6,7 @@ import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
 import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
 
 const sampleRate = 16_000;
+
 const settings = {
   thresholdDb: -40,
   minimumSeconds: 0.2,

@@ -14,10 +14,12 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
 });
+
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
+
 const fontClasses = `${inter.variable} ${jetBrainsMono.variable}`;
 const themeCss = { __html: buildThemeCss(themes) };
 const themeScript = { __html: buildThemeScript() };

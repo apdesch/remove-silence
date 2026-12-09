@@ -14,11 +14,13 @@ import createPainter from "./painting/createPainter";
 import paintRuler from "./painting/paintRuler";
 
 type ScrollRef = RefObject<HTMLDivElement | null>;
+
 type RulerCanvasProps = {
   scrollRef: ScrollRef;
   totalFrames: number;
   timebase: PlaybackTimebase;
 };
+
 type RulerTargets = Readonly<{
   canvas: HTMLCanvasElement;
   scroller: HTMLDivElement;
@@ -59,11 +61,11 @@ const paintInto = (
   stepRef.current = majorStep;
   const painter = createPainter(canvas, context, ratio);
   paintRuler(painter, {
-timebase,
-view,
-pixelsPerFrame,
-majorStep,
-});
+    timebase,
+    view,
+    pixelsPerFrame,
+    majorStep,
+  });
 };
 
 // The ruler on a canvas of its own, 32 px tall, repainted on every frame of a

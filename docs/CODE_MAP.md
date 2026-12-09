@@ -592,3 +592,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `scripts/sprintTiming.ts` — Whether a sprint is past, running or upcoming on a given day, in whole days.
 - `scripts/findSprint.ts` — The earliest sprint with a timing: the running one, or the next to start.
 - `scripts/buildWorklet.ts` — Bundles the tape worklet into `public/worklets/tape.js`; runs before dev and build.
+
+## `lint/` — local ESLint rules
+
+- `lint/blankLineAroundMultiline.ts` — A blank line around each multi-line top-level statement, with a fixer; function bodies and imports keep their own spacing.

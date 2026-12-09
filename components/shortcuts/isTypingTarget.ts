@@ -15,6 +15,7 @@ const sliderKeys = new Set([
 // choosing a file, shortcuts must work straight away.
 const textFields =
   "textarea, select, input:not([type=file], [type=checkbox], [type=radio])";
+
 const pressables =
   "button, [role='menuitem'], input[type=checkbox], input[type=radio]";
 

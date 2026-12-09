@@ -7,10 +7,10 @@ import pruneSplits from "@/lib/timeline/edits/pruneSplits";
 const document: TimelineDocument = {
   totalFrames: 1000,
   regions: [{
-id: "a",
-start: 100,
-end: 200,
-}],
+    id: "a",
+    start: 100,
+    end: 200,
+  }],
   cuts: null,
   splits: [50, 100, 150, 200, 300],
 };
