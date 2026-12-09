@@ -246,9 +246,9 @@ speed alone drifted from the pointer.
 **Considered:** trusting the codec support check. **Why:** Chromium claims H.264 4:4:4, then never outputs.
 
 ## 51. Scrubbing matches DaVinci Resolve
-**Chose:** dragging plays ~200 ms normal-pitch snippets, reversed when dragging back, with 5 ms fades.
-**Considered:** the pointer-chasing tape of #49. **Why:** the user found tape scrubbing unintelligible; a recording
-of Resolve showed 150–250 ms snippets. Its J/L ladder is superseded by #70.
+**Superseded by #129.** **Chose:** dragging plays ~200 ms normal-pitch snippets, reversed when dragging back, with 5 ms
+fades. **Considered:** the pointer-chasing tape of #49. **Why:** the user found tape scrubbing unintelligible; a
+recording of Resolve showed 150–250 ms snippets. Its J/L ladder is superseded by #70.
 
 ## 52. The shortcut editor confirms inline, without toasts
 **Chose:** Reset all confirms inline; a corrupt store falls back to defaults; no recording on touch-only devices.
@@ -651,3 +651,56 @@ depend on the device: layout and touch on the Pixel and iPhone, WebKit's playbac
 `playwright.config.ts`). `pnpm verify:devices` runs everything everywhere, from `/qa` and `/release`. **Considered:**
 every test on all three devices, as before (714 runs, where exports, detection and the server don't depend on the
 screen). **Why:** 238 fewer runs per verify, and the full device run still happens before anything ships.
+
+## 127. The volume meter acts like a real meter
+**Chose:** it moves only while the media plays: playback, J reverse, scrubbing, and the frame of audio a frame step
+plays. When playback stops, the bars fall to the floor and the peak hold clears, as on an NLE or a DAW; a jump that
+plays nothing leaves it at rest. It shows the file's own level, so the volume slider doesn't change it; while muted it
+still moves, the whole meter drawn at 40% opacity, so it reads as measuring with the sound off; dragging with Scrub
+audio off moves it too. It has a peak hold and a clip light, on the IEC 60268-18 scale but with a quicker fall than its
+20 dB in 1.7 s: full scale to the floor in 1.5 s, picked by feel in the dev app. It sits at the timeline's right edge,
+beside the lanes it measures, in the same column at every width (narrower on phones). It always has two bars: a mono
+file lights both, as it plays through both speakers. A scale label that doesn't fit is left out, never cut off, and once
+the bars are at rest the meter stops drawing. **Considered:** showing the level at the playhead while paused, as 1.2.0
+did; stopping the meter when muted, like a track mute in Resolve; a loudness (LUFS) meter; one centered bar for mono; a
+drawer over the viewer on phones, dropped after a live try (it read as on while hidden, vanished when a desktop window
+narrowed, and a tall timeline squashed it); the IEC fall, which took about 5 s to settle after a pause; a separate 0.4 s
+drop on stop, which felt abrupt; graying the muted meter out, which hid its zone colors; dimming only its bars. **Why:**
+a meter that moves when nothing plays reads as broken. Here the meter also shows the level against the detection
+threshold, which still matters with the sound off, and the app's mute is a listening control, not a track mute. Resolve,
+Premiere and Final Cut Pro show their output on both bars. A cut-off label reads as a different time, and drawing
+nothing at rest keeps an idle page free.
+
+## 128. Detection listens above 80 Hz
+**Chose:** detection measures each window's level after an 80 Hz high-pass filter (2nd-order Butterworth) on the
+analysis mix. The waveform and the meter still show the unfiltered audio. **Considered:** a 20 Hz filter, only cutting
+what's below hearing, which left a 10 Hz rumble at −41 to −45 dB, so a −45 dB threshold still counted it as speech;
+filtering in ffmpeg's analysis decode, which would also hide the file's bass from the waveform and the meter. **Why:**
+80 Hz is the usual voice low cut, below the lowest speaking voices. Infrasound, mains hum and room rumble aren't speech,
+so they shouldn't hold a silence open.
+
+## 129. Scrubbing drives the tape, and the playhead stays on the pointer
+**Supersedes #51.** **Chose:** dragging moves a tape that chases the pointer, as in #49, but at normal pitch: the J/L
+grains (REVERSE_PLAYBACK §13) at any speed up to 16×, reversed when dragging back, gliding at the hand's speed between
+pointer moves, silent once the hand stops. The playhead, timecode, picture and meter follow the pointer itself; the tape
+lands on it within about 15 ms, so whenever the hand stops, what's on screen is what's heard. **Considered:** snippets
+(#51); in a screen recording the heard audio matched the playhead at 0.83 during playback but only −0.06 to 0.65 while
+scrubbing, because each snippet plays audio away from where the playhead is drawn. Also snippets of what the playhead
+crossed, which have the same fault, and the playhead on the tape's position, less the output delay: exact, but it
+trailed the pointer and the hover playhead. **Why:** a word has to sound exactly where it's drawn. #49 was
+unintelligible because its pitch followed the speed; grains keep it normal.
+
+## 130. The waveform is exact at every zoom, filled to the center
+**Chose:** true min and max per column at every zoom, from the peak levels or, past 5 ms per column, from the 48 kHz
+scrub audio for the view, filled to the center line. **Considered:** a thin line (Pro Tools, Reaper, Fairlight, where
+you redraw samples, which this app doesn't); blending the 5 ms pairs (smooth but invented); a finer pyramid for the
+whole file (memory for every file). **Why:** the shape has to be the audio that's heard, and it should keep one look
+from the widest zoom to the closest.
+
+## 131. Tape-style scrubbing follows a smoothed speed and stops with the hand
+**Chose:** with Tape-style pitch, the scrub's speed follows the hand's motion smoothed in two stages (100 ms, then 30
+ms), closes the gap to the pointer over 200 ms, and fades out and moves to the pointer once the hand has been still for
+40 ms. **Considered:** the normal-pitch chase (the speed surges with every pixel, and with Tape-style pitch the speed is
+the pitch); one longer easing stage (still 4% wobble at 120 ms, and slower); winding down to the pointer after the hand
+stops (0.3–0.5 s of sound after a fast drag, and the sound 130 ms behind the hand). **Why:** measured against a Reaper
+recording of the same clip, it keeps the voice's harmonics and stops with the hand (REVERSE_PLAYBACK §14).

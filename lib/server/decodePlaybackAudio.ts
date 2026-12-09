@@ -3,11 +3,14 @@ import { open, rename, rm } from "node:fs/promises";
 
 import readWavDuration from "@/lib/media/readWavDuration";
 
+import isDiskFull from "./isDiskFull";
 import runTool from "./runTool";
+
+type DecodeFailure = "unreadable" | "disk-full";
 
 type DecodeResult =
   | { ok: true; durationSeconds: number }
-  | { ok: false };
+  | { ok: false; reason: DecodeFailure };
 
 const headerBytes = 64 * 1024;
 const decodeTimeoutMilliseconds = 10 * 60 * 1000;
@@ -42,16 +45,18 @@ const readHeader = async (path: string) => {
 
 const runDecode = async (sourcePath: string, workingPath: string) => {
   const args = decodeArgs(sourcePath, workingPath);
-  const result = await runTool("ffmpeg", args, {
+  return runTool("ffmpeg", args, {
     timeoutMs: decodeTimeoutMilliseconds,
     job: "Playback audio",
   });
-  return result.ok;
 };
 
-const discard = async (workingPath: string): Promise<DecodeResult> => {
+const discard = async (
+  workingPath: string,
+  reason: DecodeFailure = "unreadable",
+): Promise<DecodeResult> => {
   await rm(workingPath, { force: true });
-  return { ok: false };
+  return { ok: false, reason };
 };
 
 // ffmpeg decodes the audio once into a WAV next to the source. Its length is
@@ -63,8 +68,11 @@ const decodePlaybackAudio = async (
 ): Promise<DecodeResult> => {
   const workingPath = `${outputPath}.${randomUUID()}.partial`;
 
-  const isDecoded = await runDecode(sourcePath, workingPath);
-  if (!isDecoded) return discard(workingPath);
+  const decoded = await runDecode(sourcePath, workingPath);
+  if (!decoded.ok) {
+    const isFull = isDiskFull(decoded.stderr);
+    return discard(workingPath, isFull ? "disk-full" : "unreadable");
+  }
 
   const durationSeconds = readWavDuration(await readHeader(workingPath));
   if (durationSeconds === null) return discard(workingPath);

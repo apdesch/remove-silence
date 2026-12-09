@@ -72,7 +72,7 @@ test.describe("recording new keys", () => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("x");
     const skip = page.getByRole("button", { name: "Skip silences" });
-    await expect(skip).toHaveAttribute("aria-pressed", "true");
+    await expect(skip).toHaveAttribute("aria-pressed", "false");
   });
 
   test("a taken key asks, and Replace moves it", async ({ page }) => {

@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useContext, useRef } from "react";
 
 import type { FC, RefObject } from "react";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
+import MuteContext from "@/components/player/MuteContext";
+import ScrubAudioContext from "@/components/player/tape/ScrubAudioContext";
 import useScreenSize from "@/components/shell/useScreenSize";
 import useTheme from "@/components/theme/useTheme";
 
@@ -22,6 +24,10 @@ type VolumeMeterProps = {
 
 const regularClassName = "relative h-full w-[84px]";
 const compactClassName = "relative h-full w-[60px]";
+const notScrubbing = () => false;
+const canvasClassName = "absolute inset-0 size-full";
+// Muted, it keeps measuring the file but reads as off (DECISIONS #127).
+const mutedCanvasClassName = `${canvasClassName} opacity-40`;
 
 // The file's own level at the playhead, L and R bars, drawn on a
 // canvas (DESIGN_SPEC §8, Volume meter).
@@ -36,6 +42,8 @@ const VolumeMeter: FC<VolumeMeterProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { themeId, isDark } = useTheme();
   const isCompact = useScreenSize() === "phone";
+  const scrub = useContext(ScrubAudioContext);
+  const isMuted = useContext(MuteContext)?.isMuted ?? false;
   const frameSeconds = rate.denominator / rate.numerator;
   useMeterLoop({ canvasRef, mediaRef }, {
     lanes,
@@ -44,6 +52,7 @@ const VolumeMeter: FC<VolumeMeterProps> = ({
     durationSeconds: totalFrames * frameSeconds,
     thresholdDb,
     isCompact,
+    isScrubbing: scrub?.isScrubbing ?? notScrubbing,
     themeKey: `${themeId} ${isDark}`,
   });
   // The canvas sits out of the flow, so the pixels it's sized to never feed
@@ -55,7 +64,7 @@ const VolumeMeter: FC<VolumeMeterProps> = ({
         role="img"
         aria-label="Volume meter"
         data-testid="volume-meter"
-        className="absolute inset-0 size-full"
+        className={isMuted ? mutedCanvasClassName : canvasClassName}
       />
     </div>
   );

@@ -38,4 +38,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  /* A stray drag shouldn't paint the whole interface in the selection
+     color (#170); what people copy is selectable again below. */
+  user-select: none;
+}
+
+input,
+textarea,
+[role="alert"] {
+  user-select: text;
 }

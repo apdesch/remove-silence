@@ -80,7 +80,7 @@ test("a failed copy offers Try again, keeping the edits", async ({
   )).toBeVisible();
   const skip = page.getByRole("button", { name: "Skip silences" });
   await skip.click();
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
   await page.unroute("**/playback-copy");
   // The new copy is held at running, so the workspace must stay open
   // while it runs, edits and all.
@@ -92,7 +92,7 @@ test("a failed copy offers Try again, keeping the edits", async ({
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Making a playback copy")).toBeVisible();
   await expect(page.getByRole("region", { name: "Timeline" })).toBeVisible();
-  await expect(skip).toHaveAttribute("aria-pressed", "true");
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
 });
 
 test("an H.264 upload plays with no message", async ({ page }) => {

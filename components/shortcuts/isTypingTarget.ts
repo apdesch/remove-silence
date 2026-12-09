@@ -11,10 +11,14 @@ const sliderKeys = new Set([
   "PageDown",
 ]);
 
-// Where keys type text. A file picker, checkbox or radio isn't one: after
-// choosing a file, shortcuts must work straight away.
-const textFields =
-  "textarea, select, input:not([type=file], [type=checkbox], [type=radio])";
+// Where keys type text. A file picker, checkbox, radio or range slider
+// isn't one: after choosing a file or dragging a slider, shortcuts (undo
+// above all) must work straight away.
+const textFields = [
+  "textarea",
+  "select",
+  "input:not([type=file], [type=checkbox], [type=radio], [type=range])",
+].join(", ");
 
 const pressables =
   "button, [role='menuitem'], input[type=checkbox], input[type=radio]";
@@ -33,7 +37,8 @@ const isTypingTarget = (event: KeyboardEvent) => {
   if (!(target instanceof HTMLElement)) return false;
   const isField = target.closest(textFields) !== null;
   if (isField || target.isContentEditable) return true;
-  const isSlider = target.getAttribute("role") === "slider";
+  const isRange = target.matches("input[type=range]");
+  const isSlider = isRange || target.getAttribute("role") === "slider";
   if (isSlider && sliderKeys.has(event.key)) return true;
   return isButtonPress(event, target);
 };

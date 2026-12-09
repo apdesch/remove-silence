@@ -3,6 +3,7 @@ type ErrorCode =
   | "too-large"
   | "empty"
   | "write-failed"
+  | "disk-full"
   | "unreadable"
   | "no-audio"
   | "invalid-duration"
@@ -17,6 +18,9 @@ const errorMessages: Record<ErrorCode, string> = {
   "too-large": "That file is larger than the upload limit.",
   "empty": "That file is empty.",
   "write-failed": "The file couldn't be saved. Check that the disk has space.",
+  "disk-full":
+    "There isn't enough disk space to open this file. " +
+    "Free some space and try again.",
   "unreadable": "That file isn't an audio or video file this app can read.",
   "no-audio": "That file has no audio track.",
   "invalid-duration": "That file's length couldn't be read.",

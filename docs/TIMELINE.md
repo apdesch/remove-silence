@@ -153,9 +153,13 @@ $$
 samples (5 ms) per pair, then 160, 320… The waveform is drawn as one column per device pixel, edge to edge, so the
 columns' minimums and maximums join into one continuous shape. `getWaveformColumns` asks for one pair per column for
 just the visible window. It picks the coarsest level that still has at least one pair per column (`selectPeakLevel`),
-so zoomed out it reads a handful of coarse pairs, zoomed in the fine ones. Zoomed in past one pair per column, each
-column blends the two pairs around its center, so the shape rises and falls smoothly instead of in steps. Each
-column's frame is checked against the regions; columns inside a silence use `--wave-silent`.
+so zoomed out it reads a handful of coarse pairs, zoomed in the fine ones. Each column's frame is checked against the
+regions; columns inside a silence use `--wave-silent`.
+
+**Exact at every zoom.** Each column shows the true lowest and highest point of the audio under it, never a blend.
+Zoomed out, that comes from the peak levels. Once a column covers less than 5 ms (the finest level), it comes from the
+48 kHz audio the tape plays, fetched for the view only, with the line between samples counted at the column's edges.
+Each column is filled to the center line. Until the samples arrive, the finest peaks are drawn stepped.
 
 Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames
 *n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a clip draws only the whole
@@ -200,7 +204,8 @@ last one drawn; otherwise the steps overwrite each other and the zoom jumps back
   zoom around the pointer through a non-passive listener, so the page itself doesn't zoom; two-finger touch pinch is
   tracked with pointer events and zooms around the point between the fingers, with the native pan blocked while two
   fingers are down so it can't fight the zoom; one-finger pan and the scrollbar scroll natively.
-- **Limits:** zoom stops at 24 px per frame (`getMaxZoom`); below zoom 1 there's nothing more to see.
+- **Limits:** zoom stops at 24 px per frame, or sooner on a long file, so the timeline stays under 16 million px,
+  below Firefox's limit (`getMaxZoom`); below zoom 1 there's nothing more to see.
 
 ## 8. Regions and the document
 
@@ -446,9 +451,9 @@ during a drag ignores snapping.
 snapping), through `frameMiddleSeconds`, the same helper frame stepping uses. Seeking to a frame's very start can come
 back a hair early (2.05 s stored as 2.0499…) and show the frame before.
 
-**Scrub audio.** Dragging the ruler or the stage waveform (`useScrubDrag`) also plays ~200 ms snippets of the audio
-under the playhead at normal pitch, reversed when dragging backward, on a second tape (`REVERSE_PLAYBACK.md` §5);
-with the setting off, a drag seeks silently.
+**Scrub audio.** Dragging the ruler or the stage waveform (`useScrubDrag`) also plays the audio on a second tape that
+chases the pointer at normal pitch, backward too, landing on the playhead whenever the hand stops
+(`REVERSE_PLAYBACK.md` §5); with the setting off, a drag seeks silently.
 
 **Tests.** Unit tests pin `getFollowScroll` (each mode, both clamps, the out-of-view case), `snapFrame` (inside, at
 and past the tolerance; nearest of two) and `parsePlaybackSettings` (junk falls back). E2E: zoomed-in playback keeps

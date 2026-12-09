@@ -4,7 +4,7 @@ const TapePitchLabel: FC = () => (
   <span className="flex flex-col">
     Tape-style pitch
     <span className="text-xs text-muted-foreground">
-      Faster shuttle speeds raise the pitch, like tape.
+      Shuttling and scrubbing change pitch with speed, like tape.
     </span>
   </span>
 );

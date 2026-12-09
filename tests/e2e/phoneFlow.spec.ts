@@ -21,7 +21,9 @@ test.describe("on a phone", () => {
     expect(await hasPageScroll(page)).toBe(false);
     await page.getByRole("button", { name: "Next silence" }).tap();
     const current = page.getByLabel("Current timecode");
-    await expect(current).toHaveText("0:00:02.05");
+    // The fixture's tone stops dead at 2 s; the 80 Hz filter's click after
+    // it holds the first 10 ms window (DECISIONS #128), then the post-tail.
+    await expect(current).toHaveText("0:00:02.06");
     await page.getByRole("button", { name: "Show detection settings" }).tap();
     const threshold = page.getByRole("slider", { name: "Threshold" });
     await expect(threshold).toBeVisible();

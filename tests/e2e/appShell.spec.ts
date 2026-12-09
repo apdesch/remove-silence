@@ -84,3 +84,22 @@ test("the header toggle flips between light and dark", async ({ page }) => {
   await page.getByRole("button", { name: "Switch to light" }).click();
   await expect(page.locator("html")).toHaveClass(/\blight\b/);
 });
+
+test("a drag across the interface selects nothing", async ({ page }) => {
+  await openFixture(page, { width: desktop.width });
+  // From the timeline up across the viewer and panels: none of it is text
+  // anyone copies, unlike the file name.
+  const box = await region(page, "Timeline").boundingBox();
+  if (!box) throw new Error("the timeline is not visible");
+  await page.mouse.move(box.x + 20, box.y + box.height - 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 20, 80, { steps: 10 });
+  await page.mouse.up();
+  const selected = await page.evaluate(() => String(window.getSelection()));
+  expect(selected).toBe("");
+  const fileName = page.locator("header").getByText(/\.(mp4|wav)$/);
+  const fileNameSelect = await fileName.evaluate((element) => {
+    return getComputedStyle(element).userSelect;
+  });
+  expect(fileNameSelect).toBe("text");
+});

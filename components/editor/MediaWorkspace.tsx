@@ -202,6 +202,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
             detectionChoice={drawer.choice}
             timeline={
               <Timeline
+                mediaId={media.id}
                 analysis={analysis}
                 silences={silences}
                 regions={regions}

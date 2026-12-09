@@ -44,27 +44,12 @@ type ColumnRead = Readonly<{
   firstColumn: number;
 }>;
 
-// Zoomed in past one pair per column, a column blends the two pairs around
-// its center, so the shape rises and falls smoothly instead of in steps a
-// pair wide.
-const blendExtremes = (level: PeakLevel, position: number) => {
-  const last = level.minimums.length - 1;
-  const before = Math.min(Math.max(Math.floor(position), 0), last);
-  const after = Math.min(before + 1, last);
-  const share = Math.min(Math.max(position - before, 0), 1);
-  const blend = (values: Float32Array) => {
-    const start = values[before] ?? 0;
-    return start + ((values[after] ?? 0) - start) * share;
-  };
-  return { minimum: blend(level.minimums), maximum: blend(level.maximums) };
-};
-
+// Narrower than a pair, a column shows the pair it sits in, stepped
+// rather than blended, so it never draws a shape the audio doesn't have
+// (DECISIONS #130).
 const readColumn = (read: ColumnRead, index: number) => {
-  const { level, peaksPerColumn } = read;
-  const center = (index + 0.5) * peaksPerColumn - 0.5;
-  if (peaksPerColumn < 1) return blendExtremes(level, center);
-  const { from, to } = getPeakRange(peaksPerColumn, index);
-  return readExtremes(level, from, to);
+  const { from, to } = getPeakRange(read.peaksPerColumn, index);
+  return readExtremes(read.level, from, to);
 };
 
 const fillColumns = (read: ColumnRead, count: number): WaveformColumns => {

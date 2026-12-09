@@ -54,18 +54,16 @@ describe("getWaveformColumns", () => {
     ]);
   });
 
-  it("blends the two pairs around a column when zoomed in past them", () => {
+  it("steps through the pairs when zoomed in past them, never blending", () => {
     const steps = Float32Array.from({ length: 160 }, (_, index) => {
       return index < 80 ? 0.2 : 0.6;
     });
     const peaks = buildPeakPyramid(steps);
-    // Eight columns over two pairs: each column's center sits a quarter pair
-    // further on, so between the pairs' centers the shape rises from the
-    // first pair's 0.2 to the second's 0.6, and holds past them.
+    // Eight columns over two pairs: four columns sit in each pair.
     const columns = getWaveformColumns(peaks, 8);
     const maximums = Array.from(columns.maximums, (value) => {
       return Math.round(value * 1000) / 1000;
     });
-    expect(maximums).toEqual([0.2, 0.2, 0.25, 0.35, 0.45, 0.55, 0.6, 0.6]);
+    expect(maximums).toEqual([0.2, 0.2, 0.2, 0.2, 0.6, 0.6, 0.6, 0.6]);
   });
 });

@@ -66,13 +66,25 @@ const applyDetection = (
   return replacePresent(current, next);
 };
 
-const useGestureClock = () => {
+type GestureClock = Readonly<{
+  isSameGesture: () => boolean;
+  endGesture: () => void;
+}>;
+
+const useGestureClock = (): GestureClock => {
   const lastChange = useRef(Number.NEGATIVE_INFINITY);
-  return () => {
-    const now = performance.now();
-    const isSameGesture = now - lastChange.current < gestureMilliseconds;
-    lastChange.current = now;
-    return isSameGesture;
+  return {
+    isSameGesture: () => {
+      const now = performance.now();
+      const isSame = now - lastChange.current < gestureMilliseconds;
+      lastChange.current = now;
+      return isSame;
+    },
+    // After an undo or redo the next change is a new step, or it would
+    // overwrite the step just restored.
+    endGesture: () => {
+      lastChange.current = Number.NEGATIVE_INFINITY;
+    },
   };
 };
 
@@ -84,15 +96,12 @@ const startHistory = (totalFrames: number): EditorHistory => {
   return createHistory({ document, values, detectedValues: null });
 };
 
-const createActions = (
-  setHistory: SetHistory,
-  isSameGesture: () => boolean,
-) => ({
+const createActions = (setHistory: SetHistory, clock: GestureClock) => ({
   edit: (action: TimelineAction) => {
     setHistory((current) => applyAction(current, action));
   },
   changeValues: (values: DetectionValues) => {
-    const sameGesture = isSameGesture();
+    const sameGesture = clock.isSameGesture();
     setHistory((current) => applyValues(current, values, sameGesture));
   },
   recordDetection: (
@@ -101,8 +110,14 @@ const createActions = (
   ) => {
     setHistory((current) => applyDetection(current, ranges, values));
   },
-  undo: () => setHistory(undo),
-  redo: () => setHistory(redo),
+  undo: () => {
+    clock.endGesture();
+    setHistory(undo);
+  },
+  redo: () => {
+    clock.endGesture();
+    setHistory(redo);
+  },
 });
 
 // Each undo step holds the regions, the settings, and the settings those
@@ -111,7 +126,7 @@ const createActions = (
 // and replaces edited regions.
 const useEditorHistory = (totalFrames: number) => {
   const [history, setHistory] = useState(() => startHistory(totalFrames));
-  const isSameGesture = useGestureClock();
+  const clock = useGestureClock();
   useHistoryLog(history);
   const { present } = history;
   return {
@@ -120,7 +135,7 @@ const useEditorHistory = (totalFrames: number) => {
     needsDetection: present.values !== present.detectedValues,
     canUndo: canUndo(history),
     canRedo: canRedo(history),
-    ...createActions(setHistory, isSameGesture),
+    ...createActions(setHistory, clock),
   };
 };
 

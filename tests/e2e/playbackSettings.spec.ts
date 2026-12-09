@@ -117,7 +117,6 @@ test("skip silences plays past silences marked for removal", async ({
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
   const skip = page.getByRole("button", { name: "Skip silences" });
-  await skip.click();
   await expect(skip).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Play" }).click();
   const samples = await sampleMediaTimes(page);
@@ -150,7 +149,6 @@ test("loop starts again from the top instead of stopping", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  await page.getByRole("button", { name: "Skip silences" }).click();
   const loop = page.getByRole("button", { name: "Loop" });
   await loop.click();
   await expect(loop).toHaveAttribute("aria-pressed", "true");
@@ -172,7 +170,6 @@ test("skipping keeps working in a hidden tab", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const name = (await silences(page).first().getAttribute("aria-label")) ?? "";
   const [start = "", end = ""] = name.match(/\d+:\d\d:\d\d[:;.]\d\d/g) ?? [];
-  await page.getByRole("button", { name: "Skip silences" }).click();
   await page.getByRole("button", { name: "Play" }).click();
   const samples = await sampleMediaTimes(page);
   // Time updates come about every 250 ms, so allow that much overshoot.
@@ -277,4 +274,36 @@ test("switching to Fixed playhead centers it at once, while paused", async ({
   expect(await scroller.evaluate((element) => element.scrollLeft))
     .toBeGreaterThan(before);
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("a click on the viewer's waveform off view centers the playhead", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  for (let press = 0; press < 6; press += 1) await zoomIn.click();
+  const stage = page.getByRole("slider", { name: "Playhead position" });
+  const box = await stage.boundingBox();
+  if (!box) throw new Error("the viewer's waveform is not visible");
+  const playhead = page.getByTestId("timeline-playhead");
+  const scroller = playhead.locator(
+    "xpath=ancestor::*[@data-timeline-scroller]",
+  );
+  const offsetInView = () => {
+    return playhead.evaluate((element) => {
+      const view = element.closest("[data-timeline-scroller]");
+      const line = element.getBoundingClientRect();
+      const viewBox = view?.getBoundingClientRect();
+      return viewBox ? (line.x - viewBox.x) / viewBox.width : -1;
+    });
+  };
+  const y = box.y + box.height / 2;
+  await page.mouse.click(box.x + box.width * 0.6, y);
+  await expect.poll(offsetInView).toBeCloseTo(0.5, 1);
+  // A point still in view leaves the timeline where it is.
+  const scrolled = await scroller.evaluate((element) => element.scrollLeft);
+  await page.mouse.click(box.x + box.width * 0.602, y);
+  await expect.poll(offsetInView).toBeGreaterThan(0.5);
+  expect(await scroller.evaluate((element) => element.scrollLeft))
+    .toBe(scrolled);
 });

@@ -1,5 +1,7 @@
 import type { TapeState } from "./handleTapeMessage";
 
+import freshGrains from "./freshGrains";
+
 const initialTapeState: TapeState = {
   isPlaying: false,
   isStopping: false,
@@ -12,7 +14,9 @@ const initialTapeState: TapeState = {
   jump: null,
   isMuted: false,
   isTapePitch: false,
-  grains: { current: 0, previous: 0, age: 0 },
+  grains: freshGrains(0, 0),
+  chase: null,
+  scrubLevel: 0,
 };
 
 export default initialTapeState;

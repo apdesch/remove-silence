@@ -1,60 +1,66 @@
-import type { SnippetPlayer } from "./createSnippetPlayer";
 import type { Tape } from "./createTape";
 
-import createFrameLoop from "./createFrameLoop";
-import createSnippetPlayer from "./createSnippetPlayer";
+import tapeSampleRate from "@/lib/tape/tapeSampleRate";
+
+type Seek = (seconds: number) => void;
+
+// Where the pointer is: the frame to seek to, and the exact place the
+// tape chases.
+type ScrubPoint = Readonly<{ seconds: number; exact: number }>;
 
 type Scrubber = Readonly<{
-  start: (sample: number) => void;
-  move: (sample: number) => void;
+  start: (point: ScrubPoint, seek: Seek) => void;
+  move: (point: ScrubPoint) => void;
   end: () => void;
 }>;
 
-// When a snippet ends: the next one plays from where the pointer is now,
-// in the direction it moved (reversed when dragging back); if it hasn't
-// moved, the sound stops until it does.
-const followPointer = (snippets: SnippetPlayer, pointer: number) => {
-  const direction = Math.sign(pointer - snippets.from());
-  if (direction === 0) return snippets.hush();
-  snippets.play(pointer, direction);
-};
+// No drag; starting while the tape fetches its first chunk; or the tape
+// chasing the pointer.
+type Mode = "idle" | "starting" | "tape";
 
-// Each animation frame while the drag lasts (readPointer gives null once
-// it ends), checks whether the snippet is over.
-const loopSnippets = (
-  snippets: SnippetPlayer,
-  readPointer: () => number | null,
+const toSample = (seconds: number) => Math.round(seconds * tapeSampleRate);
+const ignore = () => undefined;
+
+const playFrom = (
+  tape: Tape | null,
+  sample: number,
+  onReady: (isPlaying: boolean) => void,
 ) => {
-  return createFrameLoop(() => {
-    const pointer = readPointer();
-    if (pointer === null) return false;
-    if (snippets.isOver()) followPointer(snippets, pointer);
-    return true;
-  });
+  if (!tape) return onReady(false);
+  void tape.play(sample, 0).then(onReady);
 };
 
-// Scrubbing as in DaVinci Resolve: snippets of normal-speed audio from the
-// playhead, back to back while the pointer moves, and silence once it
-// pauses. The first snippet plays forward from where the drag starts.
-const createScrubber = (readTape: () => Tape | null) => {
-  const snippets = createSnippetPlayer(readTape);
-  let pointer: number | null = null;
-  const loop = loopSnippets(snippets, () => pointer);
-  const scrubber: Scrubber = {
-    start: (sample) => {
-      pointer = sample;
-      snippets.play(sample, 1);
-      loop.start();
+// Scrubbing on a tape that chases the pointer at normal pitch, backward
+// too, and falls silent when the hand stops (DECISIONS #129). The
+// playhead follows the pointer itself; the tape lands on it within about
+// 15 ms, so whenever the hand stops, what's shown is what's heard. The
+// drag starts 3 px from the press (useScrubDrag).
+const createScrubber = (readTape: () => Tape | null): Scrubber => {
+  let pointer: ScrubPoint = { seconds: 0, exact: 0 };
+  let [seek, mode]: [Seek, Mode] = [ignore, "idle"];
+  const chase = () => readTape()?.chase(toSample(pointer.exact));
+  const begin = (isPlaying: boolean) => {
+    if (mode === "idle") return void readTape()?.stop();
+    if (isPlaying) mode = "tape";
+    return isPlaying && chase();
+  };
+  return {
+    start: (point, nextSeek) => {
+      [pointer, seek, mode] = [point, nextSeek, "starting"];
+      seek(point.seconds);
+      playFrom(readTape(), toSample(point.exact), begin);
     },
-    move: (sample) => {
-      pointer = sample;
+    move: (point) => {
+      pointer = point;
+      seek(point.seconds);
+      if (mode === "tape") chase();
     },
     end: () => {
-      pointer = null;
-      snippets.hush();
+      mode = "idle";
+      void readTape()?.stop();
     },
   };
-  return scrubber;
 };
 
+export type { ScrubPoint, Seek };
 export default createScrubber;

@@ -7,6 +7,17 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Scrubbing plays exactly the audio under the playhead: the sound moves with your hand at normal pitch, backward too,
+  and lands where the playhead stops. Slow drags play smoothly, with no pops or stutter, and the playhead stays on
+  the pointer.
+- The waveform is exact at every zoom: zoomed in, it's drawn from every sample and stays a filled shape, instead of a
+  smoothed outline.
+- Tape-style pitch now applies to scrubbing too, with a smooth, gliding pitch that stops when your hand does.
+- Undo takes back a slider change straight away, without clicking somewhere else first.
+- Clicking the viewer's waveform while zoomed in brings the playhead into view in the timeline.
+
 ## [1.2.0] - 2026-12-06
 
 Hear it: audio that fades at every cut, so nothing clicks, and a volume meter at the timeline's edge.

@@ -4,8 +4,10 @@ import silentChannel from "./silentChannel";
 
 type MeterTime = Readonly<{ now: number; elapsed: number }>;
 
-// IEC peak-meter fall: 20 dB in 1.7 s.
-const fallPerMillisecond = 20 / 1700;
+// Full scale to the floor in 1.5 s: quick enough to drop in the gaps
+// between words, steady enough to read (#167).
+const fallMilliseconds = 1500;
+const fallPerMillisecond = -silentChannel.level / fallMilliseconds;
 const holdMilliseconds = 2000;
 // The analysis audio is resampled, which can shave a clipped peak a little.
 const clipDecibels = -0.1;
@@ -42,4 +44,5 @@ const stepMeter = (
   };
 };
 
+export type { MeterTime };
 export default stepMeter;

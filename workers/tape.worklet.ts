@@ -5,7 +5,10 @@ import type {
   TapeState,
 } from "@/lib/tape/handleTapeMessage";
 
+import advanceGrains from "@/lib/tape/advanceGrains";
 import advanceTape from "@/lib/tape/advanceTape";
+import audibleGain from "@/lib/tape/audibleGain";
+import chasePointer from "@/lib/tape/chasePointer";
 import grainHop from "@/lib/tape/grainHop";
 import handleTapeMessage from "@/lib/tape/handleTapeMessage";
 import initialTapeState from "@/lib/tape/initialTapeState";
@@ -31,7 +34,10 @@ type Output = readonly Float32Array[];
 // The project's TypeScript lib types globalThis as a window, not a worklet.
 // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 const scope = globalThis as unknown as WorkletScope;
+// About 30 reports a second, or 94 while scrubbing, when the rate keeps
+// changing and the playhead follows the tape.
 const blocksPerReport = 12;
+const blocksPerScrubReport = 4;
 
 const findChunk = (chunks: Iterable<TapeChunk>, position: number) => {
   for (const chunk of chunks) {
@@ -61,23 +67,26 @@ const grainWeight = (offset: number) => {
   return 0.5 - 0.5 * Math.cos((2 * Math.PI * offset) / grainSize);
 };
 
-// Faster than 1× at normal pitch: each sample mixes the two overlapping
-// grains, each reading the source at 1× in the playing direction from
-// where it started (advanceGrains), so speed changes but pitch doesn't.
+// At any speed but 1×, at normal pitch: each sample mixes the two
+// overlapping grains, each reading the source at 1× in the playing
+// direction from where it started (grainStart), so speed changes but
+// pitch doesn't.
 const grainReader = (state: TapeState, chunks: readonly TapeChunk[]) => {
+  const oneX = tapeStep(1, scope.sampleRate);
   const step = tapeStep(state.rate, scope.sampleRate);
-  const unit = tapeStep(Math.sign(state.rate), scope.sampleRate);
-  const { current, previous, age } = state.grains;
-  const crossing = grainHop - age;
+  const { grains } = state;
+  const crossing = grainHop - grains.age;
+  const motion = { start: state.position, step, oneX };
+  const next = advanceGrains(grains, crossing, motion);
   const read: ReadSample = (index, channel) => {
     const isNew = index >= crossing;
-    const start = isNew ? state.position + step * crossing : current;
-    const before = isNew ? current : previous;
-    const offset = isNew ? index - crossing : age + index;
+    const pair = isNew ? next : grains;
+    const offset = isNew ? index - crossing : grains.age + index;
     const late = offset + grainHop;
-    const fresh = readAt(chunks, start + unit * offset, channel);
-    const fading = readAt(chunks, before + unit * late, channel);
-    return fresh * grainWeight(offset) + fading * grainWeight(late);
+    const fresh = pair.current + pair.direction * oneX * offset;
+    const fading = pair.previous + pair.previousDirection * oneX * late;
+    const freshSample = readAt(chunks, fresh, channel) * grainWeight(offset);
+    return freshSample + readAt(chunks, fading, channel) * grainWeight(late);
   };
   return read;
 };
@@ -91,9 +100,11 @@ const directReader = (state: TapeState, chunks: readonly TapeChunk[]) => {
 };
 
 // At 1× (handovers stay sample-exact) or with Tape-style pitch, the tape
-// reads the source directly at its rate.
+// reads the source directly at its rate; a scrub always uses grains, so
+// passing through 1× doesn't switch readers mid-drag.
 const usesGrains = (state: TapeState) => {
-  return !state.isTapePitch && Math.abs(state.rate) !== 1;
+  const isScrubbing = state.chase !== null;
+  return !state.isTapePitch && (isScrubbing || Math.abs(state.rate) !== 1);
 };
 
 // Writing into the output arrays is how a worklet hands over its sound;
@@ -106,15 +117,18 @@ const renderBlock = (from: TapeState, to: TapeState, output: Output) => {
   const chunks = [...from.chunks.values()];
   const makeReader = usesGrains(from) ? grainReader : directReader;
   const read = makeReader(from, chunks);
+  const fromGain = audibleGain(from);
+  const change = audibleGain(to) - fromGain;
   for (let index = 0; index < left.length; index += 1) {
-    const gain = from.gain + ((to.gain - from.gain) * index) / left.length;
+    const gain = fromGain + (change * index) / left.length;
     left[index] = read(index, "left") * gain;
     right[index] = read(index, "right") * gain;
   }
 };
 
 const report = (port: ProcessorPort, state: TapeState, blocks: number) => {
-  if (blocks % blocksPerReport !== 0) return;
+  const every = state.chase === null ? blocksPerReport : blocksPerScrubReport;
+  if (blocks % every !== 0) return;
   port.postMessage({
     type: "position",
     position: state.position,
@@ -136,6 +150,7 @@ const createTapeRunner = (port: ProcessorPort) => {
   const render = (output: Output) => {
     if (!state.isPlaying) return;
     const frames = output[0]?.length ?? 0;
+    state = chasePointer(state, frames / scope.sampleRate);
     const advanced = advanceTape(state, frames, scope.sampleRate);
     renderBlock(state, advanced.state, output);
     state = advanced.state;

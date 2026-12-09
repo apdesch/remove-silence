@@ -45,6 +45,7 @@ const useTapeAudio = ({ mediaRef, media, rate, jumps, isMuted }: TapeSetup) => {
   const scrubAudio = useScrubAudio({
     mediaRef,
     mediaId,
+    rate,
     stopReverse,
     isMuted,
   });

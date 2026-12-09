@@ -22,6 +22,7 @@ describe("getErrorMessage", () => {
       "too-large",
       "empty",
       "write-failed",
+      "disk-full",
       "unreadable",
       "no-audio",
       "invalid-duration",
