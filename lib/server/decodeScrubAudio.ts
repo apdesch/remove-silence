@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { rename, rm } from "node:fs/promises";
 
 import readProgressSeconds from "@/lib/export/readProgressSeconds";
+import alignAudioFilter from "@/lib/media/alignAudioFilter";
 
 import runFfmpegJob from "./runFfmpegJob";
 
@@ -9,6 +10,7 @@ type ScrubJob = Readonly<{
   sourcePath: string;
   outputPath: string;
   durationSeconds: number;
+  audioOffset: number;
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 }>;
@@ -16,7 +18,8 @@ type ScrubJob = Readonly<{
 // Raw 48 kHz 16-bit stereo with no header, so sample n starts at byte n × 4
 // and the tape fetches exact samples by byte range. Always stereo (mono is
 // doubled, surround folded down), so the browser needs no channel count.
-const decodeArgs = (sourcePath: string, outputPath: string) => {
+const decodeArgs = (job: ScrubJob, outputPath: string) => {
+  const align = alignAudioFilter(job.audioOffset);
   return [
     "-v",
     "error",
@@ -27,9 +30,10 @@ const decodeArgs = (sourcePath: string, outputPath: string) => {
     "-progress",
     "pipe:1",
     "-i",
-    `file:${sourcePath}`,
+    `file:${job.sourcePath}`,
     "-map",
     "0:a:0",
+    ...(align ? ["-af", align] : []),
     "-ac",
     "2",
     "-ar",
@@ -49,7 +53,7 @@ const reportProgress = (job: ScrubJob, text: string) => {
 const runDecode = (job: ScrubJob, workingPath: string) => {
   return runFfmpegJob({
     job: "Scrub audio",
-    args: decodeArgs(job.sourcePath, workingPath),
+    args: decodeArgs(job, workingPath),
     signal: job.signal,
     onProgress: (text) => reportProgress(job, text),
   });

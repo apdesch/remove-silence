@@ -9,6 +9,7 @@ type Encode = Readonly<{
   sourcePath: string;
   outputPath: string;
   encoder: string;
+  audioOffset: number;
   signal: AbortSignal;
   onFrame: (frame: number) => void;
 }>;

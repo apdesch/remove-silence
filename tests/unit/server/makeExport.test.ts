@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,7 +19,7 @@ const record = {
   fileName: "take 1.mp4",
   info: {
     durationSeconds: 10,
-    audio: { codec: "aac", sampleRate: 48_000 },
+    audio: { codec: "aac", sampleRate: 48_000, offsetSamples: 0 },
     video: {
       codec: "h264",
       profile: "High",
@@ -31,6 +32,11 @@ const record = {
 
 const kept = [{ start: 25, end: 75 }, { start: 150, end: 200 }];
 const ripple: SequenceMode = "ripple";
+
+const recordWith = (offsetSamples: number) => {
+  const audio = { ...record.info.audio, offsetSamples };
+  return { ...record, info: { ...record.info, audio } };
+};
 
 const exportAs = (
   format: "mp4" | "wav",
@@ -52,12 +58,28 @@ const exportAs = (
   return { done, progress };
 };
 
+const findClick = async (path: string) => {
+  const output = `${path}.pcm`;
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-i", path, "-ac", "1", "-f", "s16le", output],
+  ]);
+  const bytes = await readFile(output);
+  const samples = new Int16Array(bytes.buffer, bytes.byteOffset);
+  return samples.findIndex((sample) => Math.abs(sample) > 8000);
+};
+
 beforeAll(async () => {
   await mkdir(directory, { recursive: true });
   await runTool("ffmpeg", [
     ...["-v", "error", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=25"],
     ...["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000"],
     ...["-t", "10", "-c:v", "libx264", "-c:a", "aac", "-f", "mp4", sourcePath],
+  ], { timeoutMs: 60_000 });
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=25"],
+    ...["-f", "lavfi", "-i", "aevalsrc='if(eq(n,84000),0.9,0)':s=48000"],
+    ...["-t", "10", "-c:v", "libx264", "-c:a", "pcm_s16le"],
+    join(directory, "click.mov"),
   ], { timeoutMs: 60_000 });
 }, 60_000);
 
@@ -133,12 +155,37 @@ describe("makeExport", () => {
     expect(names.filter((name) => /partial|filter/.test(name))).toEqual([]);
   });
 
+  it("cuts the sound at the picture's times when it starts apart", async () => {
+    const clickAfter = async (offsetSamples: number) => {
+      const id = randomUUID();
+      const clickPath = join(directory, "click.mov");
+      const isMade = await makeExport({
+        exportId: id,
+        record: recordWith(offsetSamples),
+        sourcePath: clickPath,
+        exportsDirectory,
+        request: {
+          format: "wav",
+          mode: ripple,
+          kept,
+          fades: false,
+        },
+      }, { signal: new AbortController().signal, onProgress: () => undefined });
+      expect(isMade).toBe(true);
+      return findClick(join(exportsDirectory, `${id}.wav`));
+    };
+    // The click is sample 84,000, and the first kept range starts at 48,000.
+    expect(await clickAfter(0)).toBe(36_000);
+    expect(await clickAfter(24_000)).toBe(60_000);
+    expect(await clickAfter(-12_000)).toBe(24_000);
+  }, 60_000);
+
   it("stops when canceled and keeps nothing", async () => {
     const controller = new AbortController();
     const { done } = exportAs("wav", controller.signal);
     controller.abort();
     expect(await done).toBe(false);
     const names = await readdir(exportsDirectory);
-    expect(names.filter((name) => name.endsWith(".wav"))).toEqual([]);
+    expect(names).not.toContain(`${exportId}.wav`);
   }, 60_000);
 });

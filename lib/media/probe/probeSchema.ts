@@ -23,7 +23,6 @@ type ProbeStream = Readonly<{
   channels?: number;
   duration?: string;
   nb_frames?: string;
-  nb_read_packets?: string;
   disposition?: Readonly<{ attached_pic?: number }>;
   tags?: ProbeTags;
 }>;
@@ -60,7 +59,6 @@ const streamSchema = z.object({
   channels: z.number().optional(),
   duration: z.string().optional(),
   nb_frames: z.string().optional(),
-  nb_read_packets: z.string().optional(),
   disposition: z.object({ attached_pic: z.number().optional() }).optional(),
   tags: tagsSchema,
 });

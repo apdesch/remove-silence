@@ -2,7 +2,7 @@ import type { FileLoad } from "@/components/media/useMediaUpload";
 import type { MediaPlayback } from "@/components/player/useMediaPlayback";
 import type { ProgressNoticeProps } from "@/components/ui/ProgressNotice";
 
-import describeVideoCodec from "@/lib/media/playback/describeVideoCodec";
+import describeCopyReason from "@/lib/media/playback/describeCopyReason";
 
 type Notice = Omit<ProgressNoticeProps, "onCancel">;
 type UploadingLoad = Extract<FileLoad, { status: "uploading" }>;
@@ -22,14 +22,12 @@ const describeUpload = (load: UploadingLoad): Notice => {
 };
 
 const describeCopy = (load: StoredLoad, playback: MediaPlayback): Notice => {
-  const { video } = load.media.info;
-  const codec = video && describeVideoCodec(video);
   return {
     title: "Making a playback copy…",
     step: load.isStepped ? { number: 2, total: 3 } : null,
     label: "Playback copy progress",
     fraction: playback.copy.status?.progress ?? 0,
-    note: codec && `This browser can’t play ${codec} video.`,
+    note: describeCopyReason(load.media),
   };
 };
 

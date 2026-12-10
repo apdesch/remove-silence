@@ -11,6 +11,7 @@ import type { Players } from "./standby/useTwoPlayers";
 import type { MediaPlayback } from "./useMediaPlayback";
 import type { Playback } from "./usePlayback";
 
+import describeCopyReason from "@/lib/media/playback/describeCopyReason";
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 
 import AudioWaveform from "./AudioWaveform";
@@ -125,9 +126,9 @@ const VideoStage: FC<VideoStageProps> = ({
             onSeek={seekTo}
           />
         )}
-        {video && isAwaitingCopy && (
+        {isAwaitingCopy && (
           <PlaybackCopyMessage
-            video={video}
+            reason={describeCopyReason(media)}
             status={copy.status}
             onCancel={copy.cancel}
             onRetry={copy.retry}

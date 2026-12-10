@@ -19,6 +19,7 @@ type ScrubSource = Readonly<{
   sourcePath: string;
   outputPath: string;
   durationSeconds: number;
+  audioOffset: number;
 }>;
 
 const pollMilliseconds = 100;
@@ -26,11 +27,13 @@ const pollMilliseconds = 100;
 const findSource = async (id: string): Promise<ScrubSource | null> => {
   const media = await readMedia(id);
   if (!media) return null;
+  const { info } = media.record;
   return {
     jobId: scrubJobId(id),
     sourcePath: media.paths.source,
     outputPath: media.paths.scrubAudio,
-    durationSeconds: media.record.info.durationSeconds,
+    durationSeconds: info.durationSeconds,
+    audioOffset: info.audio.offsetSamples,
   };
 };
 

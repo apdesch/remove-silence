@@ -6,6 +6,8 @@ type AudioInfo = Readonly<{
   channels: number;
   trackCount: number;
   trackName: string | null;
+  // Samples the audio starts after the first frame (before, if negative).
+  offsetSamples: number;
 }>;
 
 // What apps write when nobody named the track: SoundHandler, Core Media
@@ -34,6 +36,7 @@ const readAudio = (streams: readonly ProbeStream[]): AudioInfo | null => {
     channels: first.channels ?? 0,
     trackCount: audioStreams.length,
     trackName: readTrackName(first),
+    offsetSamples: 0,
   };
 };
 

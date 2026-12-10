@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import buildCopyArgs from "@/lib/media/playback/buildCopyArgs";
 
-const paths = { sourcePath: "/m/source", outputPath: "/m/copy.mp4" };
+const paths = {
+  sourcePath: "/m/source",
+  outputPath: "/m/copy.mp4",
+  audioOffset: 0,
+};
 
 describe("buildCopyArgs", () => {
   it("keeps every frame, scaled down to 1080p at most", () => {
@@ -12,6 +16,17 @@ describe("buildCopyArgs", () => {
     expect(filter).toContain("min(1920,iw)");
     expect(filter).toContain("min(1080,ih)");
     expect(filter).toContain("format=yuv420p");
+  });
+
+  it("starts the sound and the picture together", () => {
+    const args = buildCopyArgs({
+      ...paths,
+      encoder: "libx264",
+      audioOffset: 24_000,
+    });
+    expect(args[args.indexOf("-vf") + 1]).toMatch(/,setpts=PTS-STARTPTS$/);
+    expect(args[args.indexOf("-af") + 1])
+      .toBe("adelay=delays=24000S:all=1,asetpts=N/SR/TB");
   });
 
   it("reads and writes plain file paths", () => {

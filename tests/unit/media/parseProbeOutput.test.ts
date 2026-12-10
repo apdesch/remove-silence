@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { TrackTiming } from "@/lib/media/probe/readAudioOffset";
+
 import parseProbeOutput from "@/lib/media/parseProbeOutput";
 
 const audioStream = {
@@ -23,16 +25,30 @@ const format = {
   format_name: "mov,mp4,m4a,3gp,3g2,mj2",
 };
 
-const probe = (streams: readonly object[], formatOverrides = {}) => {
+const noTiming: TrackTiming = {
+  frameCount: null,
+  videoStart: null,
+  audioStart: null,
+};
+
+const probe = (
+  streams: readonly object[],
+  formatOverrides = {},
+  timing = noTiming,
+) => {
   const output = JSON.stringify({
     streams,
     format: { ...format, ...formatOverrides },
   });
-  return parseProbeOutput(output);
+  return parseProbeOutput(output, timing);
 };
 
-const infoOf = (streams: readonly object[], formatOverrides = {}) => {
-  const result = probe(streams, formatOverrides);
+const infoOf = (
+  streams: readonly object[],
+  formatOverrides = {},
+  timing = noTiming,
+) => {
+  const result = probe(streams, formatOverrides, timing);
   if (!result.ok) throw new Error(`probe failed: ${result.error}`);
   return result.info;
 };
@@ -48,6 +64,7 @@ describe("parseProbeOutput", () => {
         channels: 2,
         trackCount: 1,
         trackName: null,
+        offsetSamples: 0,
       },
       video: {
         codec: "h264",
@@ -150,8 +167,8 @@ describe("parseProbeOutput", () => {
 
   it("rejects output that is not ffprobe JSON", () => {
     const expected = { ok: false, error: "unreadable" };
-    expect(parseProbeOutput("not json")).toEqual(expected);
-    expect(parseProbeOutput('{"streams": "nope"}')).toEqual(expected);
+    expect(parseProbeOutput("not json", noTiming)).toEqual(expected);
+    expect(parseProbeOutput('{"streams": "nope"}', noTiming)).toEqual(expected);
   });
 
   describe("video length comes from the video track's frames", () => {
@@ -166,8 +183,9 @@ describe("parseProbeOutput", () => {
     };
 
     it("uses the packets counted while probing", () => {
-      const counted = { ...pal, nb_read_packets: "272", nb_frames: "999" };
-      const info = infoOf([counted, audioStream], paddedAudio);
+      const counted = { ...pal, nb_frames: "999" };
+      const timing = { ...noTiming, frameCount: 272 };
+      const info = infoOf([counted, audioStream], paddedAudio, timing);
       expect(info.durationSeconds).toBe(10.88);
     });
 
@@ -186,9 +204,9 @@ describe("parseProbeOutput", () => {
         ...videoStream,
         r_frame_rate: "30000/1001",
         avg_frame_rate: "30000/1001",
-        nb_read_packets: "326",
       };
-      const info = infoOf([ntsc, audioStream], paddedAudio);
+      const timing = { ...noTiming, frameCount: 326 };
+      const info = infoOf([ntsc, audioStream], paddedAudio, timing);
       expect(info.durationSeconds * 30000 / 1001).toBeCloseTo(326, 9);
     });
   });

@@ -1,8 +1,9 @@
-import type { MediaInfo, ProbeResult } from "@/lib/media/parseProbeOutput";
+import type { ProbeResult } from "@/lib/media/parseProbeOutput";
 
 import parseProbeOutput from "@/lib/media/parseProbeOutput";
 
-import countShownFrames from "./countShownFrames";
+import readAudioStart from "./readAudioStart";
+import readShownFrames from "./readShownFrames";
 import runTool from "./runTool";
 
 const probeArgs = [
@@ -12,16 +13,18 @@ const probeArgs = [
   "json",
   "-show_format",
   "-show_streams",
-  "-count_packets",
 ];
 
-// The probe counts packets, and some of a VP8 video's are hidden frames.
-const readVp8Length = async (path: string, info: MediaInfo) => {
-  if (info.video?.codec !== "vp8") return info;
-  const frames = await countShownFrames(path);
-  if (frames === null) return info;
-  const { numerator, denominator } = info.video.frameRate;
-  return { ...info, durationSeconds: (frames * denominator) / numerator };
+const readTiming = async (path: string) => {
+  const [frames, audioStart] = await Promise.all([
+    readShownFrames(path),
+    readAudioStart(path),
+  ]);
+  return {
+    frameCount: frames?.count ?? null,
+    videoStart: frames?.startSeconds ?? null,
+    audioStart,
+  };
 };
 
 const probeMedia = async (absolutePath: string): Promise<ProbeResult> => {
@@ -32,10 +35,7 @@ const probeMedia = async (absolutePath: string): Promise<ProbeResult> => {
   });
   if (!result.ok) return { ok: false, error: "unreadable" };
 
-  const probe = parseProbeOutput(result.stdout);
-  if (!probe.ok) return probe;
-
-  return { ok: true, info: await readVp8Length(absolutePath, probe.info) };
+  return parseProbeOutput(result.stdout, await readTiming(absolutePath));
 };
 
 export default probeMedia;

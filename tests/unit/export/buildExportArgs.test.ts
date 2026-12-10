@@ -37,6 +37,7 @@ const exportAs = async (
   const encoding = chooseEncoding(format, source);
   const filter = buildCutFilter(kept, {
     rate: ntsc,
+    audioOffset: 0,
     isVariableFrameRate: false,
     sampleRate: 48_000,
     hasVideo: encoding.video !== null,
@@ -65,6 +66,7 @@ const exportAt44k = async (format: MediaFormat) => {
   const timing = { rate: ntsc, sampleRate: 44_100 };
   const filter = buildCutFilter(kept, {
     ...timing,
+    audioOffset: 0,
     isVariableFrameRate: false,
     hasVideo: encoding.video !== null,
     mode: ripple,
@@ -95,6 +97,7 @@ const exportFloat = async (format: MediaFormat) => {
   const timing = { rate: ntsc, sampleRate: 48_000 };
   const filter = buildCutFilter(kept, {
     ...timing,
+    audioOffset: 0,
     isVariableFrameRate: false,
     hasVideo: false,
     mode: ripple,
@@ -125,6 +128,7 @@ const exportVaried = async () => {
     { start: 46, end: 68 },
   ], {
     ...timing,
+    audioOffset: 0,
     isVariableFrameRate: true,
     hasVideo: true,
     mode: ripple,

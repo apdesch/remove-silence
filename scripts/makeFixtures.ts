@@ -70,6 +70,14 @@ const makeVideoFile = (name: string, rate: string, extraArgs: string[]) => {
   ]);
 };
 
+// Sound that starts half a second after the picture. In H.264 4:2:0, so
+// that's the only reason it needs a playback copy.
+const makeLateSoundFile = (name: string) => {
+  const picture = ["-f", "lavfi", "-i", videoSource("25")];
+  const sound = ["-itsoffset", "0.5", "-f", "lavfi", "-i", audioSource(false)];
+  runFfmpeg([...picture, ...sound, "-pix_fmt", "yuv420p", fixturePath(name)]);
+};
+
 const makeFixtures = () => {
   mkdirSync(fixtureDirectory, { recursive: true });
   makeAudioFile("tone-silence.wav", false);
@@ -82,6 +90,7 @@ const makeFixtures = () => {
   // accept (the default 4:4:4 above usually isn't).
   const decodable = ["-pix_fmt", "yuv420p", "-g", "25", "-sc_threshold", "0"];
   makeVideoFile("reverse-420.mp4", "25", decodable);
+  makeLateSoundFile("late-sound.mp4");
   const dropFrameTimecode = ["-timecode", "01:00:00;00"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);
   // ProRes 422 HQ with PCM, as cameras record it: Chrome loads the file but

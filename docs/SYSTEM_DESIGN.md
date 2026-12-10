@@ -150,7 +150,7 @@ sequenceDiagram
   Store->>Store: checkRequest: declared size vs limit, body present
   Store->>Disk: saveSource: new UUID folder (0700), stream in (wx, 0600)
   Note over Store,Disk: byte counter stops at the limit and the folder is removed
-  Store->>Probe: inspectSource: ffprobe -show_format -show_streams -count_packets
+  Store->>Probe: inspectSource: ffprobe, the frames shown and where the sound starts
   Probe-->>Store: JSON, validated with zod (video length = counted frames)
   opt audio-only
     Store->>Probe: preparePlayback: ffmpeg decodes to playback.wav
@@ -249,8 +249,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Source["source<br/>(the original)"] --> Count["countVideoPackets<br/>original's frames"]
-  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames, ≤1080p,<br/>keyframe each second, AAC, +faststart"]
+  Source["source<br/>(the original)"] --> Count["readShownFrames<br/>original's frames"]
+  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames, ≤1080p,<br/>sound and picture from 0,<br/>keyframe each second, AAC, +faststart"]
   Encode -- "fails (no GPU)" --> Software["libx264"]
   Encode & Software -- "frame=N" --> Progress["progress = N / frames"]
   Encode & Software --> Check{"copy's frames<br/>= original's?"}
@@ -658,6 +658,10 @@ keeps its id and keep/remove state.
 Audio (from the decoded WAV): $\text{seconds} = \dfrac{\text{data bytes}}{\text{bytes per second}}$, so 396,900
 mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted frames): $\text{seconds} =
 \text{frames} \times \dfrac{\text{denominator}}{\text{numerator}}$, so 272 frames at 25 fps is exactly 10.880 s.
+Frames a trim hides (flagged D, discard) aren't counted.
+
+The first frame is time zero. Sound that starts $d$ seconds after it is shifted by $\mathrm{round}(d \times \text{sample
+rate})$ samples: silence is added in front, or with $d < 0$ that many samples are dropped (`alignAudioFilter`).
 
 > The MP3 behind this rule claims 9.038 s in its container; the extra 38 ms is encoder padding, not audio.
 

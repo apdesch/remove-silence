@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import countShownFrames from "@/lib/server/countShownFrames";
 import probeMedia from "@/lib/server/probeMedia";
+import readShownFrames from "@/lib/server/readShownFrames";
 import runTool from "@/lib/server/runTool";
 
 const directory = join(tmpdir(), `remove-silence-frames-${process.pid}`);
@@ -53,10 +53,14 @@ afterAll(async () => {
   await rm(directory, { recursive: true, force: true });
 });
 
-describe("countShownFrames", () => {
+const countShown = async (name: string) => {
+  return (await readShownFrames(pathTo(name)))?.count;
+};
+
+describe("readShownFrames", () => {
   it("leaves out a VP8 video's hidden frames", async () => {
     expect(await countPackets("hidden.webm")).toBeGreaterThan(180);
-    expect(await countShownFrames(pathTo("hidden.webm"))).toBe(180);
+    expect(await countShown("hidden.webm")).toBe(180);
   });
 
   it("gives the VP8 video its exact length", async () => {
@@ -65,10 +69,10 @@ describe("countShownFrames", () => {
   });
 
   it("counts an MPEG-TS file, whose track ffprobe lists twice", async () => {
-    expect(await countShownFrames(pathTo("camera.ts"))).toBe(180);
+    expect(await countShown("camera.ts")).toBe(180);
   });
 
   it("counts nothing in a file it can't read", async () => {
-    expect(await countShownFrames(pathTo("missing.webm"))).toBeNull();
+    expect(await countShown("missing.webm")).toBeUndefined();
   });
 });

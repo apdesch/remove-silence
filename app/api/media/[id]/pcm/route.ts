@@ -13,7 +13,12 @@ const GET = withLocalGuard<Context>(async (request, context) => {
 
   const asked = new URL(request.url).searchParams.get("channels");
   const channels = asked === "2" ? 2 : 1;
-  return streamPcm(media.paths.source, request.signal, channels);
+  return streamPcm({
+    sourcePath: media.paths.source,
+    signal: request.signal,
+    channels,
+    audioOffset: media.record.info.audio.offsetSamples,
+  });
 });
 
 export { GET };

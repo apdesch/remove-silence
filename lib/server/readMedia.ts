@@ -10,6 +10,7 @@ type MediaRecord = Readonly<{
   info: Readonly<{
     formatName: string;
     durationSeconds: number;
+    audio: Readonly<{ offsetSamples: number }>;
     video: object | null;
   }>;
 }>;
@@ -21,6 +22,7 @@ const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
   info: z.looseObject({
     formatName: z.string(),
     durationSeconds: z.number(),
+    audio: z.looseObject({ offsetSamples: z.number().int() }),
     video: z.looseObject({}).nullable(),
   }),
 });

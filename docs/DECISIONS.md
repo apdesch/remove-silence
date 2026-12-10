@@ -763,3 +763,11 @@ public spec). OTIO can't say drop-frame, so a drop-frame timeline is drop-frame 
 playback copy opening the editor without a picture, as before (it read as a failure, and one bar needs one Cancel).
 **Why:** it takes about a second per 8 minutes, and a wait on the loading bar is expected, while one at the first scrub
 looks like a freeze. The cost is about 350 MB of temporary space per 30 minutes.
+
+## 139. The first frame is time zero
+**Chose:** when a file's sound and picture start at different times, the sound shifts to the first frame by whole
+samples, for detection, scrubbing and exports. A gap of a frame or more plays from a playback copy; a smaller one plays
+the original, so only the preview is off, by less than a frame. Frames a trim hides aren't counted. **Considered:** a
+warning, with editor exports refused (cuts would still be wrong); a copy for any gap (phone video would always wait for
+one); keeping sound from before the picture (it has no frame to sit on). **Why:** timing is exact, and Firefox plays
+these files out of sync while Chrome doesn't, so the original can't be trusted for playback.

@@ -22,12 +22,19 @@ const generate = (source: string, name: string) => {
   ]);
 };
 
-const decode = (name: string, output: string, signal?: AbortSignal) => {
+type DecodeOptions = Readonly<{ signal?: AbortSignal; audioOffset?: number }>;
+
+const decode = (
+  name: string,
+  output: string,
+  { signal, audioOffset = 0 }: DecodeOptions = {},
+) => {
   const progress: number[] = [];
   const isMade = decodeScrubAudio({
     sourcePath: pathTo(name),
     outputPath: output,
     durationSeconds: 1,
+    audioOffset,
     signal: signal ?? new AbortController().signal,
     onProgress: (fraction) => progress.push(fraction),
   });
@@ -65,6 +72,16 @@ describe("decodeScrubAudio", () => {
     expect(bytes.readInt16LE(4800 * 4 + 2)).toBe(bytes.readInt16LE(4800 * 4));
   });
 
+  it("lines the sound up with the first frame", async () => {
+    // The click is sample 4,410 of 44,100: 2,205 later, then 2,205 sooner.
+    const late = pathTo("late.pcm");
+    await decode("click.wav", late, { audioOffset: 2205 });
+    expect(loudestLeftSample(await readFile(late))).toBe(7200);
+    const early = pathTo("early.pcm");
+    await decode("click.wav", early, { audioOffset: -2205 });
+    expect(loudestLeftSample(await readFile(early))).toBe(2400);
+  });
+
   it("leaves out the MP3 encoder's padding", async () => {
     const output = pathTo("tone.pcm");
     expect((await decode("tone.mp3", output)).isMade).toBe(true);
@@ -86,7 +103,9 @@ describe("decodeScrubAudio", () => {
 
   it("leaves nothing behind when it's canceled", async () => {
     const output = pathTo("canceled.pcm");
-    const { isMade } = await decode("click.wav", output, AbortSignal.abort());
+    const { isMade } = await decode("click.wav", output, {
+      signal: AbortSignal.abort(),
+    });
     expect(isMade).toBe(false);
     const left = await readdir(directory);
     expect(left.filter((name) => name.startsWith("canceled"))).toEqual([]);
