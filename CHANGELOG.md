@@ -17,6 +17,7 @@ notes.
 
 - The up and down arrows stop at every edge: where each silence starts and ends, and each split. Up goes forward and
   down goes back, the other way round from before.
+- The Export menu's OpenTimelineIO row is now Other editors.
 
 ### Fixed
 

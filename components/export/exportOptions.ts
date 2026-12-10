@@ -106,8 +106,8 @@ const editorFormats: readonly EditorOption[] = [
   },
   {
     id: "otio",
-    label: "OpenTimelineIO",
-    buttonLabel: "Export OTIO",
+    label: "Other editors",
+    buttonLabel: "Export to editor",
     extension: "otio",
     write: writeOtio,
   },
