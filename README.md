@@ -105,8 +105,9 @@ Not sure about a file? Drop it in: if the app can't open it, it says so and why.
   inside MOV, MP4 and MXF. Audio-only files show a waveform instead of a picture.
 - **Frame rates:** any constant rate, such as 23.976, 24, 25, 29.97 and 59.94 (drop-frame or non-drop), 30, 50 and
   60, with the file's start timecode. Variable frame rate (common on phones) uses the average rate.
-- **Good to know:** only the first audio track is analyzed, with its channels mixed together; video-only files
-  (such as Avid OP-Atom MXF, which keeps audio in separate files) can't be opened.
+- **Good to know:** only the first audio track is used, with its channels mixed together for detection; a badge on the
+  timeline says so when a file has several. Video-only files (such as Avid OP-Atom MXF, which keeps audio in separate
+  files) can't be opened.
 
 ## How it works
 

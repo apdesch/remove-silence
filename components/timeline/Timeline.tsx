@@ -1,5 +1,6 @@
 import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { UploadedAudio } from "@/lib/media/uploadMedia";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
@@ -21,7 +22,7 @@ type TimelineProps = {
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
-  channels: number;
+  audio: UploadedAudio;
   onSeek: (seconds: number) => void;
   onEdit: (action: TimelineAction) => void;
   meter: ReactNode;

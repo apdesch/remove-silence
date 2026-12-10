@@ -278,7 +278,8 @@ track shows what the file has:
 Considered: a badge only (hides who's talking), and a lane per channel (unreadable past two).
 
 How it works:
-- The upload info carries `audio.channels`; the track shows `describeChannels` as a badge.
+- The upload info carries `audio.channels`; the track shows `describeChannels` as a badge. It also carries how many
+  audio tracks the file has and the first one's name, for the track badge (`describeTrack`).
 - Stereo files ask the PCM route for `?channels=2`. The worker splits the interleaved samples (`splitStereo`) into
   left, right and their mix: a peak pyramid per side becomes `lanePeaks`; the mix drives detection and the stage's
   waveform. Mono and 3+ channel files stay one mixed decode, so they cost nothing extra.

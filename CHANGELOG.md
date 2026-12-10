@@ -11,6 +11,7 @@ notes.
 
 - Frame steps (← and →) play the frame they land on, so you can find where a word starts by ear. Turn it off with
   Scrub audio, in Settings.
+- A file with several audio tracks says which one is used, beside Mono or Stereo on the timeline.
 
 ### Changed
 

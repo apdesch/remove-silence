@@ -50,8 +50,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   onCloseFile,
   drawer,
 }) => {
-  const { channels } = media.info.audio;
-  const laneChannels = channels === 2 ? 2 : 1;
+  const { audio } = media.info;
+  const laneChannels = audio.channels === 2 ? 2 : 1;
   const { analysis, ranges, detect } = useAnalysis(media.id, laneChannels);
   const timebase = getPlaybackTimebase(media.info);
   const { rate } = timebase;
@@ -215,7 +215,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
                 totalFrames={totalFrames}
                 mediaRef={mediaRef}
                 isPlaying={playback.isPlaying}
-                channels={channels}
+                audio={audio}
                 onSeek={steeredPlayback.seekTo}
                 onEdit={editor.edit}
                 meter={meter}
