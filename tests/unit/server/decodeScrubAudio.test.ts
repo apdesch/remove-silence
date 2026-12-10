@@ -22,6 +22,18 @@ const generate = (source: string, name: string) => {
   ]);
 };
 
+const decode = (name: string, output: string, signal?: AbortSignal) => {
+  const progress: number[] = [];
+  const isMade = decodeScrubAudio({
+    sourcePath: pathTo(name),
+    outputPath: output,
+    durationSeconds: 1,
+    signal: signal ?? new AbortController().signal,
+    onProgress: (fraction) => progress.push(fraction),
+  });
+  return isMade.then((made) => ({ isMade: made, progress }));
+};
+
 const loudestLeftSample = (bytes: Buffer) => {
   let loudest = 0;
   for (let sample = 1; sample < bytes.length / 4; sample += 1) {
@@ -46,7 +58,7 @@ afterAll(async () => {
 describe("decodeScrubAudio", () => {
   it("writes exactly 48,000 stereo samples per second, no header", async () => {
     const output = pathTo("click.pcm");
-    expect(await decodeScrubAudio(pathTo("click.wav"), output)).toBe(true);
+    expect((await decode("click.wav", output)).isMade).toBe(true);
     const bytes = await readFile(output);
     expect(bytes.length).toBe(48_000 * 4);
     expect(loudestLeftSample(bytes)).toBe(4800);
@@ -55,14 +67,28 @@ describe("decodeScrubAudio", () => {
 
   it("leaves out the MP3 encoder's padding", async () => {
     const output = pathTo("tone.pcm");
-    expect(await decodeScrubAudio(pathTo("tone.mp3"), output)).toBe(true);
+    expect((await decode("tone.mp3", output)).isMade).toBe(true);
     expect((await readFile(output)).length).toBe(48_000 * 4);
   });
 
   it("fails cleanly for a file that isn't media", async () => {
     const output = pathTo("notes.pcm");
-    expect(await decodeScrubAudio(pathTo("notes.txt"), output)).toBe(false);
+    expect((await decode("notes.txt", output)).isMade).toBe(false);
     const left = await readdir(directory);
     expect(left.filter((name) => name.startsWith("notes.pcm"))).toEqual([]);
+  });
+
+  it("reports its progress up to the end", async () => {
+    const { progress } = await decode("click.wav", pathTo("progress.pcm"));
+    expect(progress.at(-1)).toBeCloseTo(1, 2);
+    expect(Math.max(...progress)).toBeLessThanOrEqual(1);
+  });
+
+  it("leaves nothing behind when it's canceled", async () => {
+    const output = pathTo("canceled.pcm");
+    const { isMade } = await decode("click.wav", output, AbortSignal.abort());
+    expect(isMade).toBe(false);
+    const left = await readdir(directory);
+    expect(left.filter((name) => name.startsWith("canceled"))).toEqual([]);
   });
 });

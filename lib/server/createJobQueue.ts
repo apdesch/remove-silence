@@ -132,7 +132,7 @@ const removeJobs = (entries: Entries, prefix: string) => {
   }
 };
 
-// One ffmpeg encode at a time, playback copies and exports alike (PLAN §5):
+// One ffmpeg job at a time, copies, scrub audio and exports alike (PLAN §5):
 // each job waits for the one before it. A canceled job still waiting is
 // skipped when its turn comes. Joining an id already under way returns
 // that job instead of starting another.

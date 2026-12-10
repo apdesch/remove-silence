@@ -29,11 +29,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (canceling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
-- `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the stage to poll.
+- `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the loading bar to poll.
 - `app/api/media/[id]/exports/route.ts` — Queues a media export of the kept ranges and answers its id.
 - `app/api/media/[id]/exports/[exportId]/route.ts` — Downloads a finished export under its name ("interview-cut.mp4"), or cancels it.
 - `app/api/media/[id]/exports/[exportId]/progress/route.ts` — Streams an export's state and progress; a dropped connection cancels it.
-- `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
+- `app/api/media/[id]/scrub/route.ts` — Prepares the tape's 48 kHz samples, and streams them by byte range.
+- `app/api/media/[id]/scrub/status/route.ts` — The scrub audio's state and progress, for the loading bar to poll.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
 - `instrumentation.ts` — Runs the startup tasks once when the server starts.
@@ -502,13 +503,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
-- `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies and exports) one at a time, tracking each one's state, progress and cancel signal.
+- `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies, scrub audio and exports) one at a time, tracking each one's state, progress and cancel signal.
 - `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
 - `lib/server/createProcessLimit.ts` — A cap on programs running at once: up to a maximum, the rest wait in order.
 - `lib/server/processLimit.ts` — The server's one process cap (half the cores, at least 2), shared by `runTool` and
   `streamTool`.
 - `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
-- `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
+- `lib/server/scrubJobId.ts` — The queue's key for an upload's scrub audio.
+- `lib/server/readJobStatus.ts` — A job's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; canceled by a signal.
 - `lib/server/makeExport.ts` — Runs one media export: plan, encode with progress, keep the file only if ffmpeg finished.
 - `lib/server/planExport.ts` — An export's files, ffmpeg arguments and length, with its filter graph written to a file.

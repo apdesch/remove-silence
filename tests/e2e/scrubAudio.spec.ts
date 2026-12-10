@@ -30,3 +30,25 @@ test.describe("GET /api/media/:id/scrub", () => {
     expect(response.status()).toBe(404);
   });
 });
+
+test.describe("POST /api/media/:id/scrub", () => {
+  test("prepares the samples ahead of time", async ({ request }) => {
+    const media = await uploadFixture(request, "tone-silence.mp4");
+    const url = `/api/media/${media.id}/scrub`;
+    const readState = async () => {
+      const status = await (await request.get(`${url}/status`)).json();
+      return status.state;
+    };
+    expect(await readState()).toBe("none");
+    expect((await request.post(url)).status()).toBe(202);
+    await expect.poll(readState, { timeout: 30_000 }).toBe("done");
+    expect((await request.get(url)).status()).toBe(200);
+  });
+
+  test("answers 404 for an unknown id", async ({ request }) => {
+    const unknown = "3f2b8c1e-9d4a-4b7e-8c2f-1a2b3c4d5e6f";
+    const url = `/api/media/${unknown}/scrub`;
+    expect((await request.post(url)).status()).toBe(404);
+    expect((await request.get(`${url}/status`)).status()).toBe(404);
+  });
+});
