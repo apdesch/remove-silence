@@ -24,6 +24,7 @@ const describe = (index: VideoIndex) => {
     timeBase: index.timeBase,
     description: toBase64(index.description),
     count: index.packets.pts.length,
+    hiddenFrames: index.packets.hiddenFrames,
   });
 };
 

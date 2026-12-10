@@ -20,6 +20,18 @@ describe("parsePacketLines", () => {
     expect(table?.pts[0]).toBe(512);
   });
 
+  it("counts the frames a trim hides before the first one shown", () => {
+    const table = parsePacketLines([
+      "pts=-1024|dts=-1024|size=9|pos=7|flags=KD_",
+      "pts=512|dts=-512|size=9|pos=16|flags=___",
+      "pts=-512|dts=0|size=9|pos=25|flags=_D_",
+      "pts=0|dts=512|size=9|pos=34|flags=___",
+      "pts=1024|dts=1024|size=9|pos=43|flags=_D_",
+    ].join("\n"));
+    expect(table?.hiddenFrames).toBe(2);
+    expect([...(table?.isKey ?? [])]).toEqual([1, 0, 0, 0, 0]);
+  });
+
   it("gives null when a packet has no byte position, or for nothing", () => {
     expect(parsePacketLines("pts=0|size=9|pos=N/A|flags=K__")).toBeNull();
     expect(parsePacketLines("")).toBeNull();

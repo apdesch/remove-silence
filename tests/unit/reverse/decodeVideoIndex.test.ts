@@ -17,6 +17,7 @@ const index: VideoIndex = {
     pos: Float64Array.from([48, 3200, 3900]),
     size: Uint32Array.from([3152, 482, 47]),
     isKey: Uint8Array.from([1, 0, 0]),
+    hiddenFrames: 0,
   },
 };
 
@@ -35,6 +36,12 @@ describe("decodeVideoIndex", () => {
     });
     expect([...(decoded?.packets.pos ?? [])]).toEqual([48, 3200, 3900]);
     expect([...(decoded?.order.packetOfFrame ?? [])]).toEqual([0, 2, 1]);
+  });
+
+  it("numbers frames from the first one shown", () => {
+    const packets = { ...index.packets, hiddenFrames: 1 };
+    const decoded = decodeVideoIndex(encoded({ ...index, packets }));
+    expect([...(decoded?.order.packetOfFrame ?? [])]).toEqual([2, 1]);
   });
 
   it("gives null without a codec string or when cut short", () => {

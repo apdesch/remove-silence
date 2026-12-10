@@ -54,7 +54,8 @@ const planRun = (index: RunIndex, frame: number): Run | null => {
   const packet = index.order.packetOfFrame[frame];
   if (packet === undefined) return null;
   const firstPacket = findKeyBefore(index.packets.isKey, packet);
-  const firstFrame = index.order.frameOfPacket[firstPacket] ?? 0;
+  const keyFrame = index.order.frameOfPacket[firstPacket] ?? 0;
+  const firstFrame = Math.max(keyFrame, 0);
   const lastPacket = findLastPacket(index.order, firstFrame, frame);
   return {
     firstPacket,

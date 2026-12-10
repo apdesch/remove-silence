@@ -24,6 +24,7 @@ type IndexHeader = Readonly<{
   codedHeight: number;
   description: string;
   count: number;
+  hiddenFrames: number;
 }>;
 
 const headerSchema: z.ZodType<IndexHeader> = z.object({
@@ -32,6 +33,7 @@ const headerSchema: z.ZodType<IndexHeader> = z.object({
   codedHeight: z.number(),
   description: z.string(),
   count: z.number().int().nonnegative(),
+  hiddenFrames: z.number().int().nonnegative(),
 });
 
 const readHeader = (buffer: ArrayBuffer) => {
@@ -49,7 +51,7 @@ const readHeader = (buffer: ArrayBuffer) => {
 const readPackets = (
   buffer: ArrayBuffer,
   headerLength: number,
-  count: number,
+  { count, hiddenFrames }: IndexHeader,
 ): PacketTable | null => {
   const start = Math.ceil((8 + headerLength) / 8) * 8;
   if (buffer.byteLength < start + 21 * count) return null;
@@ -58,6 +60,7 @@ const readPackets = (
     pos: new Float64Array(buffer, start + 8 * count, count),
     size: new Uint32Array(buffer, start + 16 * count, count),
     isKey: new Uint8Array(buffer, start + 20 * count, count),
+    hiddenFrames,
   };
 };
 
@@ -78,9 +81,9 @@ const decodeVideoIndex = (buffer: ArrayBuffer): ReverseIndex | null => {
   const read = buffer.byteLength >= 8 ? readHeader(buffer) : null;
   const codec = read?.header.codec;
   if (!read || !codec) return null;
-  const packets = readPackets(buffer, read.length, read.header.count);
+  const packets = readPackets(buffer, read.length, read.header);
   if (!packets) return null;
-  const order = sortByPresentation(packets.pts);
+  const order = sortByPresentation(packets);
   return { setup: readSetup(read.header, codec), packets, order };
 };
 
