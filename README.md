@@ -94,13 +94,13 @@ Not sure about a file? Drop it in: if the app can't open it, it says so and why.
 | Apple ProRes (422 Proxy to 4444 XQ) | Atomos and other recorders, Blackmagic, ARRI, editor exports | Yes | Playback copy | ProRes, same profile |
 | Avid DNxHD / DNxHR | Avid and Resolve exports | Yes | Playback copy | DNxHR (DNxHD becomes DNxHR HQ) |
 | MPEG-2 | Sony XDCAM, HDV, older broadcast cameras | Yes | Playback copy | MPEG-2 |
-| VP9, AV1 | Web downloads, screen recordings | Yes | Yes | Same codec |
+| VP8, VP9, AV1 | Web downloads, screen recordings | Yes | Yes | Same codec |
 | Motion JPEG, MPEG-4 Part 2 | Older cameras and webcams | Yes | Playback copy | Same codec |
 | Other codecs ffmpeg reads (CineForm…) | Older or specialist cameras | Yes | Playback copy | H.264 |
 | Camera raw: Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW | Cinema cameras | No | — | Export a ProRes or H.264 copy from your camera's software or Resolve first |
 
 - **Containers:** MP4, MOV, MXF, MKV, WebM, AVI, MTS/M2TS (AVCHD) and MPEG-TS. Same as source keeps MP4, MOV, MXF,
-  MKV, WebM and AVI; others come out as MKV.
+  MKV, WebM and AVI when they can hold the file's codecs; everything else comes out as MKV.
 - **Audio:** WAV and Broadcast WAV, AIFF, MP3, AAC/M4A, FLAC, ALAC, Ogg Vorbis and Opus, AC-3, and uncompressed PCM
   inside MOV, MP4 and MXF. Audio-only files show a waveform instead of a picture.
 - **Frame rates:** any constant rate, such as 23.976, 24, 25, 29.97 and 59.94 (drop-frame or non-drop), 30, 50 and

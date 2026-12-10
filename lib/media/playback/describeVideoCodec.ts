@@ -3,6 +3,7 @@ type CodecName = Readonly<{ codec: string; profile: string | null }>;
 const codecNames: Readonly<Record<string, string>> = {
   h264: "H.264",
   hevc: "HEVC",
+  vp8: "VP8",
   vp9: "VP9",
   av1: "AV1",
   mpeg2video: "MPEG-2",

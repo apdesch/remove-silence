@@ -49,6 +49,11 @@ describe("toDecodingQuery", () => {
     expect(query).toBe('video/mp4; codecs="hvc1.2.4.L123.B0"');
   });
 
+  it("asks about VP8, which has no profiles", () => {
+    const vp8 = { ...video, codec: "vp8", profile: "0" };
+    expect(toDecodingQuery(vp8)).toBe('video/webm; codecs="vp8"');
+  });
+
   it("gives no query for codecs no browser plays", () => {
     const dnxhd = { ...video, codec: "dnxhd" };
     expect(toDecodingQuery(dnxhd)).toBeNull();

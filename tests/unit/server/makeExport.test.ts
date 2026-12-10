@@ -65,6 +65,42 @@ afterAll(async () => {
   await rm(directory, { recursive: true, force: true });
 });
 
+const countFrames = async (name: string) => {
+  const result = await runTool("ffprobe", [
+    ...["-v", "error", "-select_streams", "v", "-count_frames"],
+    ...["-show_entries", "stream=codec_name,nb_read_frames"],
+    ...["-of", "csv=p=0", join(exportsDirectory, name)],
+  ]);
+  return result.ok ? result.stdout.trim() : result.stderr;
+};
+
+const exportWebm = async (codec: string, encoder: string) => {
+  const webmPath = join(directory, `${codec}.webm`);
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-i", sourcePath, "-c:v", encoder],
+    ...["-c:a", "libopus", webmPath],
+  ], { timeoutMs: 60_000 });
+  const { info } = record;
+  const audio = { ...info.audio, codec: "opus" };
+  const video = { ...info.video, codec };
+  const signal = new AbortController().signal;
+  return makeExport({
+    exportId,
+    record: {
+      fileName: `${codec}.webm`,
+      info: { ...info, audio, video },
+    },
+    sourcePath: webmPath,
+    exportsDirectory,
+    request: {
+      format: "source",
+      mode: ripple,
+      kept,
+      fades: true,
+    },
+  }, { signal, onProgress: () => undefined });
+};
+
 describe("makeExport", () => {
   it("keeps 100 frames and records the download name", async () => {
     const { done, progress } = exportAs("mp4");
@@ -82,6 +118,15 @@ describe("makeExport", () => {
     });
     expect(progress.at(-1)).toBeGreaterThan(0.9);
   }, 60_000);
+
+  it.each([["vp8", "libvpx"], ["vp9", "libvpx-vp9"]])(
+    "keeps a %s WebM's codec and 100 frames",
+    async (codec, encoder) => {
+      expect(await exportWebm(codec, encoder)).toBe(true);
+      expect(await countFrames(`${exportId}.webm`)).toBe(`${codec},100`);
+    },
+    60_000,
+  );
 
   it("leaves only finished files behind", async () => {
     const names = await readdir(exportsDirectory);
