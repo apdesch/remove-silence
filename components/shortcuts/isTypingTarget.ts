@@ -38,8 +38,9 @@ const isTypingTarget = (event: KeyboardEvent) => {
   const isField = target.closest(textFields) !== null;
   if (isField || target.isContentEditable) return true;
   const isRange = target.matches("input[type=range]");
-  const isSlider = isRange || target.getAttribute("role") === "slider";
-  if (isSlider && sliderKeys.has(event.key)) return true;
+  // The big waveform is the playhead, so the playback keys drive it.
+  const isSlider = target.matches("[role=slider]:not([data-app-keys])");
+  if ((isRange || isSlider) && sliderKeys.has(event.key)) return true;
   return isButtonPress(event, target);
 };
 

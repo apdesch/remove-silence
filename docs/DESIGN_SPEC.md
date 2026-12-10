@@ -414,7 +414,8 @@ On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ign
 even when a button has focus, and a user who binds Enter or Tab gets that action instead of a button press or focus
 moving. A key bound to nothing keeps its browser behavior, so with the defaults Enter presses buttons and Tab moves
 focus. Three places keep their own keys: text fields, sliders (their arrows, Home, End, Page Up/Down, since the
-defaults bind the arrows) and open menus or dialogs. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
+defaults bind the arrows) and open menus or dialogs. The audio-only waveform isn't one of them: it's the playhead, so
+the playback keys move it. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
 reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
 
 | Area | Key | Action |
@@ -492,7 +493,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Situation | What the user sees |
 |---|---|
 | No media loaded | Only the header and the upload panel (§8): the page heading, "Drop an audio or video file", a "Choose file" button, accepted formats |
-| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
+| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, and playback carries on if it was running; the playback keys (§11) move it as they do everywhere else ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
 | Video with no audio track | A dialog: "This video has no sound", "There’s nothing to find silences in. Slow-motion clips often record no sound.", with Close and Choose another file (which opens the file picker). Other unreadable files keep the short line under the drop zone |
 | Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |

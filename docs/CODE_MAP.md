@@ -157,7 +157,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
 - `components/player/WaveformCanvas.tsx` — Draws a waveform shape, one column per device pixel, in the canvas's text color.
 - `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
-- `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
+- `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click or drag.
 
 **Detection**
 - `components/detection/DetectionPanel.tsx` — The four sliders, Fade audio at cuts and the result line.

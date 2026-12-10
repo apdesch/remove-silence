@@ -1,4 +1,4 @@
-import type { FC, KeyboardEvent, ReactNode, RefObject } from "react";
+import type { FC, ReactNode, RefObject } from "react";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 
 import formatPlaybackTime from "@/lib/format/formatPlaybackTime";
@@ -22,8 +22,6 @@ type WaveformScrubberProps = {
 const scrubberClassName = "absolute inset-x-4 inset-y-6 cursor-pointer touch-pan-y rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-muted";
 const playheadClassName = "pointer-events-none absolute -inset-y-3 w-0.5 -translate-x-1/2 rounded-full bg-playhead";
 
-const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
-
 const getProgressPercent = (seconds: number, durationSeconds: number) => {
   if (!(durationSeconds > 0) || !Number.isFinite(seconds)) return 0;
   return Math.min(Math.max(seconds / durationSeconds, 0), 1) * 100;
@@ -45,16 +43,6 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
     onSeek,
   });
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = keySteps[event.key];
-    const shouldJump = event.key === "Home" || event.key === "End";
-    if (step === undefined && !shouldJump) return;
-    event.preventDefault();
-    if (event.key === "Home") return onSeek(0);
-    if (event.key === "End") return onSeek(durationSeconds);
-    onSeek(currentTime + (step ?? 0) * (event.shiftKey ? 10 : 1));
-  };
-
   return (
     <div
       role="slider"
@@ -65,7 +53,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
       aria-valuenow={Math.round(currentTime)}
       aria-valuetext={formatPlaybackTime(currentTime, timebase)}
       {...drag}
-      onKeyDown={handleKeyDown}
+      data-app-keys
       data-keeps-selection
       className={scrubberClassName}
     >
