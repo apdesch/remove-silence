@@ -333,8 +333,9 @@ broken.
 keep speech clear longer, and 3–4× stay for skimming.
 
 ## 71. FCPXML is one writer at two versions
-**Chose:** Resolve gets 1.9 and Final Cut 1.11 from one writer: an asset and a spine, with `<gap>`s for gaps.
-**Considered:** a writer per app. **Why:** the apps differ only in version (Final Cut also needs #94).
+**Superseded by #137.** **Chose:** Resolve gets 1.9 and Final Cut 1.11 from one writer: an asset and a spine, with
+`<gap>`s for gaps. **Considered:** a writer per app. **Why:** the apps differ only in version (Final Cut also needs
+#94).
 
 ## 72. Audio files go to editors at 29.97 drop-frame
 **Superseded by #74 and #75.** **Chose:** a fixed 29.97 DF editor rate for audio-only edits, clips rounded outward.
@@ -414,8 +415,9 @@ Theme inside the dropdown. **Why:** the submenu ran off a phone screen.
 **Considered:** one tall Export sheet; no drag. **Why:** iPhone users expect to swipe a sheet away.
 
 ## 90. Editor timelines point at the original by a relative path
-**Chose:** XML, FCPXML and OTIO name the bare file, so a timeline saved beside the original links on import.
-**Considered:** `file:///name`. **Why:** that pointed at the root of the disk (confirmed in Resolve and Premiere).
+**Partly superseded by #137** (Resolve). **Chose:** XML, FCPXML and OTIO name the bare file, so a timeline saved
+beside the original links on import. **Considered:** `file:///name`. **Why:** that pointed at the root of the disk
+(confirmed in Resolve and Premiere).
 
 ## 91. Editor exports write the standard frame rate
 **Chose:** a rate within 0.001 fps of a standard one (2997/100) is written as it (30000/1001); counts don't change.
@@ -733,3 +735,10 @@ each split, and the ends of the file. The `‹ 2/3 ›` stepper still goes from 
 starts only (it skips where each silence ends, half the places worth checking); ↑ for back and ↓ for forward, as
 Premiere, Resolve and Final Cut have it. **Why:** checking a cut means looking at both its sides, and the user expects
 up to move forward; the shortcut editor can swap them.
+
+## 137. DaVinci Resolve gets OpenTimelineIO
+**Chose:** Resolve's timeline is an `.otio`, the only format where it finds a video saved beside the timeline.
+**Considered:** FCPXML, as before, with a popup asking for the video's folder (Resolve needs an absolute path there,
+which a browser can't know, and it breaks when the files move); Premiere's XML (the same); Resolve's own `.drt` (no
+public spec). OTIO can't say drop-frame, so a drop-frame timeline is drop-frame in Resolve only when its project is.
+**Why:** it links by itself, survives moving both files together, and needs less code.

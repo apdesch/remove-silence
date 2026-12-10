@@ -1,6 +1,6 @@
 ---
 name: nle-formats
-description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, DaVinci Resolve FCPXML, Final Cut Pro FCPXML, OpenTimelineIO, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
+description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, Final Cut Pro FCPXML, OpenTimelineIO for DaVinci Resolve and others, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
 ---
 
 # NLE export formats
@@ -59,26 +59,18 @@ Rules:
 - Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
   <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
 
-## DaVinci Resolve: FCPXML
+## DaVinci Resolve: OpenTimelineIO
 
-- Root: `<?xml version="1.0" encoding="UTF-8"?>` then `<fcpxml version="1.10">`. Resolve imports FCPXML through
-  File > Import > Timeline. **[spec: confirm which versions Resolve accepts]**
-- Time is rational seconds, not frames: a value of `n` frames at `num/den` fps is written `"${n * den}/${num}s"`,
-  reduced, and whole seconds may be written `"${s}s"`. Example: 24 frames at 24000/1001 is `"24024/24000s"`, which
-  reduces to `"1001/1000s"`. **[spec]**
-- `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
-  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="…"`). **[spec]**
-- `src` is the file name as a relative URL, percent-encoded. Saved beside the original, the timeline links on
-  import; `file:///name` pointed at the root of the disk and left the clips offline. **[verified: Resolve,
-  2026-12-01]**
-- Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
-  Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
-  **[spec]**
-- `start` on an asset-clip is in the asset's timeline, so include the source start timecode. **[spec: verify]**
-- The asset's `audioRate` is the file's own rate (`44100`); the sequence's is the matching project rate (`44.1k`)
-  when Final Cut and Resolve offer it (32k, 44.1k, 48k, 88.2k, 96k, 176.4k, 192k), else `48k`. Final Cut's own
-  export of a 44.1 kHz file says `44100` and `44.1k`. **[spec: confirm the import]**
-
+- Resolve gets an `.otio` (DECISIONS #137). It finds a video saved beside the timeline by its
+  bare name, in a new project too, and keeps each clip's picture and sound linked. **[verified: Resolve 21.2.1,
+  2026-12-10]**
+- `target_url` isn't percent-encoded: Resolve looked for `D%C3%ADa%201.mov` on disk. Spaces, accents, `#` and
+  parentheses work as they are. **[verified: Resolve 21.2.1, 2026-12-10]**
+- OTIO can't say drop-frame. Resolve turns `global_start_time` into a non-drop clock and keeps that label, so
+  `writeResolveOtio` writes the frame that reads as the file's start (108000 for `01:00:00;00`). The timeline is
+  drop-frame when the project is. **[verified: Resolve 21.2.1, 2026-12-10]**
+- It doesn't find the video from FCPXML or FCP7 XML: those need an absolute path, which a browser can't know.
+  **[verified: Resolve 21.2.1, 2026-12-10]**
 
 ## Final Cut Pro (current): FCPXML
 
@@ -87,11 +79,21 @@ Rules:
 - The project's format must be one of Final Cut's named formats (`FFVideoFormat1080p2997`, `findFormatName`). A
   640x360 sequence format failed with "Encountered an unexpected value (…/sequence[1]/@format)". A standard size gets
   its name on the file's format; any other size keeps an unnamed format for the asset, and the project gets a named
-  1080p format (`r3`) that Final Cut scales the file into. Resolve gets plain formats. **[verified: Final Cut Pro,
-  2026-12-01]**
-- Share the Resolve writer's structure where the versions overlap; keep the version and anything version-specific in
-  one place so both targets stay correct.
-
+  1080p format (`r3`) that Final Cut scales the file into. **[verified: Final Cut Pro, 2026-12-01]**
+- Time is rational seconds, not frames: a value of `n` frames at `num/den` fps is written `"${n * den}/${num}s"`,
+  reduced, and whole seconds may be written `"${s}s"`. Example: 24 frames at 24000/1001 is `"24024/24000s"`, which
+  reduces to `"1001/1000s"`. **[spec]**
+- `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
+  `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="…"`). **[spec]**
+- `src` is the file name as a relative URL, percent-encoded, so the timeline links when it's saved beside the
+  original. **[verified: Final Cut Pro]**
+- Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
+  Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
+  **[spec]**
+- `start` on an asset-clip is in the asset's timeline, so include the source start timecode. **[spec: verify]**
+- The asset's `audioRate` is the file's own rate (`44100`); the sequence's is the matching project rate (`44.1k`)
+  when Final Cut offers it (32k, 44.1k, 48k, 88.2k, 96k, 176.4k, 192k), else `48k`. Final Cut's own
+  export of a 44.1 kHz file says `44100` and `44.1k`. **[spec: confirm the import]**
 
 ## OpenTimelineIO (`.otio`)
 
@@ -100,9 +102,9 @@ Rules:
 - Times are `RationalTime.1` (`value`, `rate`) and ranges `TimeRange.1` (`start_time`, `duration`); keep values in
   whole frames at the file's rate so timecode never drifts. **[spec]**
 - Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
-  the file name as a relative URL, as in the other formats. **[spec]**
-- Resolve and recent Premiere Pro import it; Avid's support is a preview; Final Cut Pro has none natively. Verify by
-  importing into Resolve and record the result here. **[unverified until built]**
+  the bare file name, not percent-encoded (see DaVinci Resolve). **[verified: Resolve 21.2.1, 2026-12-10]**
+- Resolve **[verified: 21.2.1, 2026-12-10]** and recent Premiere Pro import it; Avid's support is a preview; Final Cut
+  Pro has none natively. **[spec]**
 
 ## Avid Media Composer: CMX3600 EDL
 

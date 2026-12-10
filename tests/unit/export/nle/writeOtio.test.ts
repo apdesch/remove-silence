@@ -61,6 +61,12 @@ describe("writeOtio", () => {
     expect(reference.available_range.duration.value).toBe(300);
   });
 
+  it("leaves spaces and accents in the name as they are", () => {
+    const fileName = "Día 1 (take #2).mov";
+    const [video] = parse(writeOtio({ ...timeline, fileName })).tracks.children;
+    expect(video.children[0].media_reference.target_url).toBe(fileName);
+  });
+
   it("writes only audio for an audio file", () => {
     const otio = parse(writeOtio({ ...timeline, video: null }));
     expect(otio.tracks.children).toHaveLength(1);

@@ -23,7 +23,7 @@ never changes how the kept audio sounds: no noise reduction, voice isolation, mu
 | Media engine | **Native ffmpeg/ffprobe** on `PATH`, spawned by route handlers |
 | Detection | RMS/dBFS on 16 kHz mono PCM in a **Web Worker**, live as sliders move |
 | AI detection (Phase 2, #7) | **Silero VAD** (ONNX, ~2 MB) via `onnxruntime-web`, local, loaded only when ticked |
-| Editor exports | Premiere FCP7 XML · Resolve FCPXML · Final Cut FCPXML · OpenTimelineIO · Avid **CMX3600 EDL** · AAF in Phase 2 (#2) |
+| Editor exports | Premiere FCP7 XML · Resolve OpenTimelineIO · Final Cut FCPXML · OpenTimelineIO · Avid **CMX3600 EDL** · AAF in Phase 2 (#2) |
 | UI | Tailwind v4, Radix primitives, lucide icons; green on gray by default (no purple) |
 | Themes | Appearance (System/Light/Dark) plus 10 themes (DESIGN_SPEC §3) |
 | Responsive | **Mobile-first**, every feature from 320 px up, touch editing on the timeline (DESIGN_SPEC §7) |
