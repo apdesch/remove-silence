@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import openFixture from "./openFixture";
+import waitForSeek from "./waitForSeek";
 
 
 const currentTimecode = (page: Page) => page.getByLabel("Current timecode");
@@ -55,6 +56,7 @@ test("an audio-only file steps in hundredths", async ({ page }) => {
   await expect(currentTimecode(page)).toHaveText("0:00:00.00");
   await page.keyboard.press("ArrowRight");
   await expect(currentTimecode(page)).toHaveText("0:00:00.01");
+  await waitForSeek(page);
   await page.keyboard.press("ArrowLeft");
   await expect(currentTimecode(page)).toHaveText("0:00:00.00");
 });
