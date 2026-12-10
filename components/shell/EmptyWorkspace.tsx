@@ -4,8 +4,8 @@ import AppHeader from "./AppHeader";
 
 type EmptyWorkspaceProps = { children: ReactNode };
 
-// One size for every step (choose, upload, playback copy), so the panel
-// never jumps; the editor replaces the whole screen once the file is ready.
+// One size for choosing a file and every loading step, so the panel never
+// jumps; the editor replaces the whole screen once the file is ready.
 const panelClassName = "relative h-64 w-full max-w-[560px]";
 const mainClassName = "flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-auto p-4";
 

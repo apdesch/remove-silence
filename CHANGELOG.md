@@ -21,6 +21,9 @@ notes.
 
 ### Fixed
 
+- The first scrub or reverse on a long video plays at once. The wait is now a step on the loading bar, Preparing audio.
+- Cancel on the loading bar always goes back to the start. While a playback copy was being made, it opened the editor
+  instead, without a picture.
 - After clicking an audio file's waveform, the arrow keys step one frame, as they do everywhere else, instead of a
   second.
 - DaVinci Resolve finds the video by itself when the timeline is saved beside it. It now gets an OpenTimelineIO file

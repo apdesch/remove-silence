@@ -29,11 +29,12 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (canceling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
-- `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the stage to poll.
+- `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the loading bar to poll.
 - `app/api/media/[id]/exports/route.ts` — Queues a media export of the kept ranges and answers its id.
 - `app/api/media/[id]/exports/[exportId]/route.ts` — Downloads a finished export under its name ("interview-cut.mp4"), or cancels it.
 - `app/api/media/[id]/exports/[exportId]/progress/route.ts` — Streams an export's state and progress; a dropped connection cancels it.
-- `app/api/media/[id]/scrub/route.ts` — Streams the tape's 48 kHz samples by byte range, decoding them on first use.
+- `app/api/media/[id]/scrub/route.ts` — Prepares the tape's 48 kHz samples, and streams them by byte range.
+- `app/api/media/[id]/scrub/status/route.ts` — The scrub audio's state and progress, for the loading bar to poll.
 - `app/api/media/[id]/pcm/route.ts` — Streams decoded audio samples for analysis (mono, or stereo on request).
 - `app/api/media/[id]/audio/route.ts` — Streams the decoded WAV that audio-only files play from.
 - `instrumentation.ts` — Runs the startup tasks once when the server starts.
@@ -46,7 +47,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shell/AppShell.tsx` — Top level: the empty screen with the drop zone, or the open file's workspace; a file dropped anywhere opens.
 - `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
 - `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
-- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: the header, the page heading and one fixed-size panel for the drop zone, upload and playback copy.
+- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: the header, the page heading and one fixed-size panel for the drop zone and the loading steps.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export; only the theme and settings before a file is open.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
 - `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
@@ -64,7 +65,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Editor**
 - `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
-- `components/editor/MediaLoader.tsx` — Keeps the upload's screen while the playback copy is made, then opens the workspace.
+- `components/editor/MediaLoader.tsx` — One loading notice from the upload through the playback copy and the audio, then the workspace.
+- `components/editor/describeLoading.ts` — What the loading notice says at each step: title, number, progress and note.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
 - `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
@@ -72,10 +74,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
 **Media and analysis**
-- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress, Cancel and errors.
+- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with errors.
 - `components/media/checkLocalPlayback.ts` — Before uploading, whether this browser can play the picked video, from its header.
-- `components/media/UploadStepsContext.ts` — Whether the open file's upload was step 1 of 2, so the playback copy shows as step 2.
-- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether it's step 1 of 2); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether a playback copy will follow); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
 - `components/media/NoAudioDialog.tsx` — The dialog for a video with no sound: the slow-motion hint, Close and Choose
   another file.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
@@ -99,14 +100,16 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
 - `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
 - `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
+- `components/player/usePreparedAudio.ts` — Prepares the scrub audio as the last loading step, and follows its progress.
+- `components/player/followJob.ts` — Starts a server job and polls its status until it ends.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
-- `components/player/PlaybackCopyMessage.tsx` — "Making a playback copy" with the upload's progress bar and Cancel, or the failure with Try again.
+- `components/player/PlaybackCopyMessage.tsx` — In the viewer, after a copy failed: Try again, then the new copy's progress and Cancel.
 - `components/player/Transport.tsx` — Play, Loop, Skip silences, the stepper, speed and volume: one row from tablet up.
 - `components/player/SilenceStepper.tsx` — `‹ 2/3 ›` at a fixed width: jumps to the previous or next silence's start.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
-- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
+- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and which loading step it's on.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.
@@ -261,11 +264,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
 - `components/ui/ButtonTooltip.tsx` — The tooltip on hover or Tab, not when a closing menu hands focus back.
-- `components/ui/StepNumber.tsx` — The light `1/2` or `2/2` before an upload or playback copy title.
 - `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labeled progress bar that never shows a broken percentage.
-- `components/ui/ProgressNotice.tsx` — The upload's and the playback copy's shared notice, with the bar fixed in the middle so it never moves.
+- `components/ui/NoticePanel.tsx` — The dashed panel around a notice, in the upload's place and look.
+- `components/ui/ProgressNotice.tsx` — Every loading step's notice: its number, one bar across all the steps, and Cancel.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
 - `components/ui/DropdownMenuCheckboxItem.tsx` — A checkbox choice inside a dropdown menu.
 - `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.
@@ -502,13 +505,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
-- `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies and exports) one at a time, tracking each one's state, progress and cancel signal.
+- `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies, scrub audio and exports) one at a time, tracking each one's state, progress and cancel signal.
 - `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
 - `lib/server/createProcessLimit.ts` — A cap on programs running at once: up to a maximum, the rest wait in order.
 - `lib/server/processLimit.ts` — The server's one process cap (half the cores, at least 2), shared by `runTool` and
   `streamTool`.
 - `lib/server/copyJobId.ts` — The queue's key for an upload's playback copy.
-- `lib/server/readCopyStatus.ts` — A copy's status: done if its file exists, else what the queue says.
+- `lib/server/scrubJobId.ts` — The queue's key for an upload's scrub audio.
+- `lib/server/readJobStatus.ts` — A job's status: done if its file exists, else what the queue says.
 - `lib/server/encodePlaybackCopy.ts` — Runs one ffmpeg encode of the copy, reporting frames done; canceled by a signal.
 - `lib/server/makeExport.ts` — Runs one media export: plan, encode with progress, keep the file only if ffmpeg finished.
 - `lib/server/planExport.ts` — An export's files, ffmpeg arguments and length, with its filter graph written to a file.

@@ -4,8 +4,8 @@ import copyJobId from "@/lib/server/copyJobId";
 import jobQueue from "@/lib/server/jobQueue";
 import makePlaybackCopy from "@/lib/server/makePlaybackCopy";
 import rangeNotSatisfiable from "@/lib/server/rangeNotSatisfiable";
-import readCopyStatus from "@/lib/server/readCopyStatus";
 import readFileSize from "@/lib/server/readFileSize";
+import readJobStatus from "@/lib/server/readJobStatus";
 import readMedia from "@/lib/server/readMedia";
 import streamFile from "@/lib/server/streamFile";
 import withLocalGuard from "@/lib/server/withLocalGuard";
@@ -40,7 +40,7 @@ const POST = withLocalGuard<Context>(async (_request, context) => {
   if (!media) return errorResponse("not-found", 404);
 
   const { paths } = media;
-  const status = await readCopyStatus(id, paths.playbackCopy);
+  const status = await readJobStatus(copyJobId(id), paths.playbackCopy);
   if (status.state === "done") return Response.json(status);
 
   const started = jobQueue.start({

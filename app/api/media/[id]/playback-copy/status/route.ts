@@ -1,5 +1,6 @@
 import errorResponse from "@/lib/errors/errorResponse";
-import readCopyStatus from "@/lib/server/readCopyStatus";
+import copyJobId from "@/lib/server/copyJobId";
+import readJobStatus from "@/lib/server/readJobStatus";
 import readMedia from "@/lib/server/readMedia";
 import withLocalGuard from "@/lib/server/withLocalGuard";
 
@@ -12,7 +13,8 @@ const GET = withLocalGuard<Context>(async (_request, context) => {
   const media = await readMedia(id);
   if (!media) return errorResponse("not-found", 404);
 
-  const status = await readCopyStatus(id, media.paths.playbackCopy);
+  const { playbackCopy } = media.paths;
+  const status = await readJobStatus(copyJobId(id), playbackCopy);
   return Response.json(status, { headers: { "Cache-Control": "no-store" } });
 });
 

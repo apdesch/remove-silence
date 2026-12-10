@@ -48,22 +48,31 @@ test("the copy's progress shows where the upload's did", async ({
     return route.fulfill({ json: { state: "running", progress: 0.42 } });
   });
   await chooseProRes(page);
-  const message = page.getByRole("status").filter({
-    hasText: "Making a playback copy",
-  });
-  const bar = message.getByRole("progressbar", {
+  const bar = page.getByRole("progressbar", {
     name: "Playback copy progress",
   });
-  // The upload was step 1 of 2, so the copy's 42% is 71% of the whole.
-  await expect(bar).toHaveAttribute("aria-valuenow", "71");
-  await expect(message).toContainText(
-    "This browser can’t play ProRes 422 HQ video.",
-  );
-  await expect(message.getByRole("button", { name: "Cancel" })).toBeVisible();
+  // The copy is step 2 of 3, so its 42% is 47% of the whole.
+  await expect(bar).toHaveAttribute("aria-valuenow", "47");
+  await expect(page.getByText("This browser can’t play ProRes 422 HQ video."))
+    .toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
   // The workspace waits for the copy: nothing else has opened yet.
   await expect(page.getByRole("region", { name: "Timeline" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Close file" }))
     .toHaveCount(0);
+});
+
+test("Cancel while making the copy returns to the drop zone", async ({
+  page,
+}) => {
+  await page.route("**/playback-copy**", (route) => {
+    return route.fulfill({ json: { state: "running", progress: 0.42 } });
+  });
+  await chooseProRes(page);
+  await expect(page.getByText("Making a playback copy…")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Drop an audio or video file")).toBeVisible();
+  await expect(page.getByText("couldn’t be made")).toHaveCount(0);
 });
 
 test("a failed copy offers Try again, keeping the edits", async ({
@@ -107,7 +116,7 @@ const holdUpload = (page: Page) => {
   return page.route("**/api/media", () => new Promise(() => undefined));
 };
 
-test("a file this browser can't play uploads as step 1 of 2", async ({
+test("a file this browser can't play uploads as step 1 of 3", async ({
   page,
   browserName,
 }) => {
@@ -116,18 +125,18 @@ test("a file this browser can't play uploads as step 1 of 2", async ({
   await page.goto("/");
   const chooser = page.getByLabel("Choose file");
   await chooser.setInputFiles(fixturePath("prores-hq.mov"));
-  await expect(page.getByText("1/2 Uploading prores-hq.mov…"))
+  await expect(page.getByText("1/3 Uploading prores-hq.mov…"))
     .toBeVisible();
 });
 
-test("a file this browser plays uploads with no step number", async ({
+test("a file this browser plays uploads as step 1 of 2", async ({
   page,
 }) => {
   await holdUpload(page);
   await page.goto("/");
   const chooser = page.getByLabel("Choose file");
   await chooser.setInputFiles(fixturePath("tone-silence.mp4"));
-  await expect(page.getByText("Uploading tone-silence.mp4…", { exact: true }))
+  await expect(page.getByText("1/2 Uploading tone-silence.mp4…"))
     .toBeVisible();
 });
 
@@ -140,7 +149,7 @@ test("the playback copy is step 2 after a stepped upload", async ({
     return route.fulfill({ json: { state: "running", progress: 0.42 } });
   });
   await chooseProRes(page);
-  await expect(page.getByText("2/2 Making a playback copy…")).toBeVisible();
+  await expect(page.getByText("2/3 Making a playback copy…")).toBeVisible();
 });
 
 test("the bar stays put from the upload to the copy", async ({
@@ -163,4 +172,43 @@ test("the bar stays put from the upload to the copy", async ({
   const copyBox = await copy.boundingBox();
   expect(copyBox?.y).toBe(uploadBox?.y);
   expect(copyBox?.x).toBe(uploadBox?.x);
+});
+
+const answerJob = (page: Page, url: RegExp, job: object) => {
+  return page.route(url, (route) => route.fulfill({ json: job }));
+};
+
+// Holds the upload until the returned function is called.
+const gateUpload = async (page: Page) => {
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/api/media", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  return () => gate.resolve();
+};
+
+test("Cancel stays put, and a press as the step changes still counts", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", proResOnLinuxWebKit);
+  const copyJob = { state: "running", progress: 0.42 };
+  await answerJob(page, /\/playback-copy/, copyJob);
+  await answerJob(page, /\/scrub/, { state: "running", progress: 0.5 });
+  const letUploadEnd = await gateUpload(page);
+  await chooseProRes(page);
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  await expect(page.getByText("Uploading prores-hq.mov…")).toBeVisible();
+  const before = await cancel.boundingBox();
+  letUploadEnd();
+  await expect(page.getByText("Making a playback copy…")).toBeVisible();
+  expect(await cancel.boundingBox()).toEqual(before);
+  await cancel.hover();
+  await page.mouse.down();
+  copyJob.state = "done";
+  await expect(page.getByText("Preparing audio…")).toBeVisible();
+  expect(await cancel.boundingBox()).toEqual(before);
+  await page.mouse.up();
+  await expect(page.getByText("Drop an audio or video file")).toBeVisible();
 });

@@ -1,9 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { rename, rm } from "node:fs/promises";
 
-import runTool from "./runTool";
+import readProgressSeconds from "@/lib/export/readProgressSeconds";
 
-const decodeTimeoutMilliseconds = 10 * 60 * 1000;
+import runFfmpegJob from "./runFfmpegJob";
+
+type ScrubJob = Readonly<{
+  sourcePath: string;
+  outputPath: string;
+  durationSeconds: number;
+  signal: AbortSignal;
+  onProgress: (fraction: number) => void;
+}>;
 
 // Raw 48 kHz 16-bit stereo with no header, so sample n starts at byte n × 4
 // and the tape fetches exact samples by byte range. Always stereo (mono is
@@ -13,6 +21,11 @@ const decodeArgs = (sourcePath: string, outputPath: string) => {
     "-v",
     "error",
     "-nostdin",
+    "-nostats",
+    "-stats_period",
+    "0.1",
+    "-progress",
+    "pipe:1",
     "-i",
     `file:${sourcePath}`,
     "-map",
@@ -27,13 +40,19 @@ const decodeArgs = (sourcePath: string, outputPath: string) => {
   ];
 };
 
-const runDecode = async (sourcePath: string, workingPath: string) => {
-  const args = decodeArgs(sourcePath, workingPath);
-  const result = await runTool("ffmpeg", args, {
-    timeoutMs: decodeTimeoutMilliseconds,
+const reportProgress = (job: ScrubJob, text: string) => {
+  const seconds = readProgressSeconds(text);
+  if (seconds === null) return;
+  job.onProgress(Math.min(seconds / job.durationSeconds, 1));
+};
+
+const runDecode = (job: ScrubJob, workingPath: string) => {
+  return runFfmpegJob({
     job: "Scrub audio",
+    args: decodeArgs(job.sourcePath, workingPath),
+    signal: job.signal,
+    onProgress: (text) => reportProgress(job, text),
   });
-  return result.ok;
 };
 
 const discard = async (workingPath: string) => {
@@ -41,16 +60,15 @@ const discard = async (workingPath: string) => {
   return false;
 };
 
-// Decoded on first use, not at upload, so uploads stay fast. Each decode
-// writes its own partial file and renames it into place, so two requests
-// racing for the same file can't leave a half-written one.
-const decodeScrubAudio = async (sourcePath: string, outputPath: string) => {
-  const workingPath = `${outputPath}.${randomUUID()}.partial`;
+// Writes a partial file and renames it into place, so a canceled or failed
+// decode can't leave a half-written one to play.
+const decodeScrubAudio = async (job: ScrubJob) => {
+  const workingPath = `${job.outputPath}.${randomUUID()}.partial`;
 
-  const isDecoded = await runDecode(sourcePath, workingPath);
+  const isDecoded = await runDecode(job, workingPath);
   if (!isDecoded) return discard(workingPath);
 
-  await rename(workingPath, outputPath);
+  await rename(workingPath, job.outputPath);
   return true;
 };
 

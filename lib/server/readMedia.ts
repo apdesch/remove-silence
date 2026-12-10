@@ -7,7 +7,11 @@ type MediaRecord = Readonly<{
   id: string;
   fileName: string;
   sizeBytes: number;
-  info: Readonly<{ formatName: string; video: object | null }>;
+  info: Readonly<{
+    formatName: string;
+    durationSeconds: number;
+    video: object | null;
+  }>;
 }>;
 
 const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
@@ -16,6 +20,7 @@ const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
   sizeBytes: z.number().int().nonnegative(),
   info: z.looseObject({
     formatName: z.string(),
+    durationSeconds: z.number(),
     video: z.looseObject({}).nullable(),
   }),
 });

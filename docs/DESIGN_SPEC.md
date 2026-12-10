@@ -346,10 +346,13 @@ Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
   video file", button "Choose file", accepted formats line). The whole workspace accepts a dropped file, and the
   panel's dashed edge highlights while one is dragged over. No editor panels or placeholder notes; the editor's
   layout appears once, when the file is ready.
-- Loading: inside the same panel, which keeps its size, a progress bar with a step label (Uploading → Reading audio →
-  Detecting silence). While uploading, a **Cancel** button stops the upload and returns to the empty drop zone with no
-  error; opening another file or closing also cancels a running upload, so an older upload can never finish over a
-  newer one.
+- Loading: inside the same panel, which keeps its size, one progress bar across numbered steps (the number lighter):
+  `1/2 Uploading interview.mov…`, then `2/2 Preparing audio…`, which readies the sound for scrubbing and reverse
+  play. When a playback copy is needed it's step 2 of 3 (§10). **Cancel** on any step closes the file and returns to
+  the empty drop zone with no error; opening another file or closing also cancels a running upload, so an older
+  upload can never finish over a newer one. If the audio can't be prepared, the file opens anyway. **Cancel** sits
+  right under the bar and any note goes below it, so nothing moves from step to step, and it's one button throughout,
+  so a press as the step changes still counts.
 - Errors: inline alert with plain cause and fix ("No audio stream found in this file").
 
 ## 9. Accessibility
@@ -370,17 +373,17 @@ Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", 
 automatically, with no prompt.
 - In the stage, in the upload notice's style: `Making a playback copy…`, the progress bar with its percent, one line
   `This browser can't play ProRes 422 HQ video.` and `Cancel`.
-- **Steps.** When a copy will follow, upload and copy are two steps, `1/2 Uploading interview.mov…` then
-  `2/2 Making a playback copy…` (the number lighter). The upload notice adds `This browser can't play this video, so
-  a playback copy follows.`, so the bar doesn't move between steps. One bar runs across both halves, and the percent
-  counts the whole load. The viewer keeps the panel color with a dashed edge until the video is ready, then turns
-  black.
+- **Steps.** When a copy will follow, the load has three steps: `1/3 Uploading interview.mov…`,
+  `2/3 Making a playback copy…` and `3/3 Preparing audio…`. The upload notice adds `This browser can't play this
+  video, so a playback copy follows.` One bar runs across all the steps, an equal share each, without moving, and the
+  percent counts the whole load. The viewer keeps the panel color with a dashed edge until the video is ready, then
+  turns black.
 - Whether a copy will follow is guessed before upload by opening the picked file's header in a hidden video element.
-  Audio and playable video show plain `Uploading interview.mov…`. The server still decides; a copy after a plain
-  upload shows without a number, so the count is never wrong.
+  Audio and playable video have two steps (§8). The server still decides; after a wrong guess, the copy and the
+  audio show without a number, so the count is never wrong.
 - While it runs, the upload screen stays; header, transport, timeline and detection open together when it's done,
-  with no toast. On failure or Cancel the workspace opens and the viewer offers `Try again`; once open, it stays open
-  and edits are kept.
+  with no toast. Cancel returns to the drop zone, as on every step. On failure the workspace opens and the viewer
+  offers `Try again`; once open, it stays open and edits are kept, and Cancel stops only the copy.
 - Failure text: `The playback copy couldn't be made. Your original file wasn't changed.` with `Try again`. Detection
   and export still work.
 
