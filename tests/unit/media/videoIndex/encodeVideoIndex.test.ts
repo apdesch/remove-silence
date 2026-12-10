@@ -14,6 +14,7 @@ const index = {
     pos: Float64Array.from([48, 3200]),
     size: Uint32Array.from([3152, 482]),
     isKey: Uint8Array.from([1, 0]),
+    hiddenFrames: 0,
   },
 };
 

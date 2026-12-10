@@ -25,7 +25,6 @@ type TimelineCanvasProps = {
   silences: readonly FrameRange[] | null;
   timebase: PlaybackTimebase;
   sequence: Sequence;
-  sourceFrames: number;
   view: TimelineView;
 };
 
@@ -66,7 +65,7 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
         lanes: props.lanes,
         silences: props.silences,
         sequence: props.sequence,
-        sourceFrames: props.sourceFrames,
+        framesPerSecond,
         view: props.view,
         pixelsPerFrame,
         exact: samples && { samples, samplesPerFrame },
@@ -74,7 +73,7 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
     };
 
     paint();
-  }, [props, themeId, isDark, samples, samplesPerFrame]);
+  }, [props, themeId, isDark, samples, framesPerSecond, samplesPerFrame]);
 
   return (
     <canvas

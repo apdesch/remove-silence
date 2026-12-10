@@ -72,7 +72,7 @@ const useMediaPlayback = (
 ): MediaPlayback => {
   const isUploaded = media !== null;
   const { mediaId, video } = identify(media);
-  const { playability, markUnplayable } = usePlayability(video);
+  const { playability, markUnplayable } = usePlayability(media);
   const isUnplayable = video !== null && playability === "unplayable";
   const copy = usePlaybackCopy(mediaId, isUnplayable);
   const isReady = playability === "playable" || isEnded(copy.status);

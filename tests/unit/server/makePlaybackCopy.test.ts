@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -10,11 +10,16 @@ const directory = join(tmpdir(), `remove-silence-copy-${process.pid}`);
 
 const pathTo = (name: string) => join(directory, name);
 
-const copyOf = (sourceName: string, signal = new AbortController().signal) => {
+const copyOf = (
+  sourceName: string,
+  signal = new AbortController().signal,
+  audioOffset = 0,
+) => {
   const progress: number[] = [];
   const done = makePlaybackCopy({
     sourcePath: pathTo(sourceName),
     outputPath: pathTo(`${sourceName}.mp4`),
+    audioOffset,
     signal,
     onProgress: (fraction) => progress.push(fraction),
   });
@@ -25,11 +30,24 @@ const probeVideo = async (name: string) => {
   const result = await runTool("ffprobe", [
     ...["-v", "error", "-select_streams", "v:0", "-count_packets"],
     "-show_entries",
-    "stream=nb_read_packets,r_frame_rate,width,height:stream_tags=timecode",
+    "stream=nb_read_packets,r_frame_rate,width,height,start_time"
+      + ":stream_tags=timecode",
     ...["-of", "json", pathTo(name)],
   ]);
   if (!result.ok) throw new Error(result.stderr);
   return JSON.parse(result.stdout).streams[0];
+};
+
+// Where the copy's one click is heard, in samples.
+const findClick = async (name: string) => {
+  const output = pathTo(`${name}.pcm`);
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-i", pathTo(name), "-ac", "1", "-ar", "48000"],
+    ...["-f", "s16le", output],
+  ]);
+  const bytes = await readFile(output);
+  const samples = new Int16Array(bytes.buffer, bytes.byteOffset);
+  return samples.findIndex((sample) => Math.abs(sample) > 8000);
 };
 
 // Encoding the 1440p ProRes source takes longer than the default 10 s
@@ -45,6 +63,15 @@ beforeAll(async () => {
     ...["-c:a", "pcm_s16le", "-timecode", "01:00:00;00"],
     pathTo("dropframe.mov"),
   ], { timeoutMs: 60_000 });
+  // A picture that starts half a second after its sound; the sound clicks
+  // on from 1.5 s, which is 1 s into the picture.
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-itsoffset", "0.5", "-f", "lavfi"],
+    ...["-i", "testsrc=size=320x180:rate=30:duration=2", "-f", "lavfi"],
+    ...["-i", "aevalsrc='if(gte(t,1.5),0.8*sin(6283*t),0)':s=48000:d=2.5"],
+    ...["-fps_mode", "passthrough", "-c:v", "libx264", "-c:a", "pcm_s16le"],
+    pathTo("late-picture.mov"),
+  ]);
   await writeFile(pathTo("notes.txt"), "not media");
 }, 60_000);
 
@@ -69,6 +96,17 @@ describe("makePlaybackCopy", () => {
     const copy = await probeVideo("dropframe.mov.mp4");
     expect([copy.width, copy.height]).toEqual([1920, 1080]);
   });
+
+  it("starts the sound and the picture together", async () => {
+    const { signal } = new AbortController();
+    const { done } = copyOf("late-picture.mov", signal, -24_000);
+    expect(await done).toBe(true);
+    const copy = await probeVideo("late-picture.mov.mp4");
+    expect(Number(copy.start_time)).toBe(0);
+    // AAC smears a sharp start over a few samples.
+    const click = await findClick("late-picture.mov.mp4");
+    expect(Math.abs(click - 48_000)).toBeLessThan(48);
+  }, 60_000);
 
   it("stops when canceled and leaves nothing behind", async () => {
     const controller = new AbortController();

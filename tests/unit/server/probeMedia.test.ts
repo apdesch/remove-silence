@@ -10,6 +10,37 @@ const directory = join(tmpdir(), `remove-silence-probe-${process.pid}`);
 
 const pathTo = (name: string) => join(directory, name);
 
+// Six seconds at 30 fps with a keyframe every two, both tracks from 0
+// unless one is held back half a second.
+const makeTake = (name: string, late: "audio" | "picture" | null) => {
+  const delay = ["-itsoffset", "0.5"];
+  return runTool("ffmpeg", [
+    ...["-v", "error", ...(late === "picture" ? delay : [])],
+    ...["-f", "lavfi", "-i", "testsrc=size=320x180:rate=30:duration=6"],
+    ...(late === "audio" ? delay : []),
+    ...["-f", "lavfi", "-i", "sine=sample_rate=48000:duration=6"],
+    ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "60", "-bf", "2"],
+    // Passthrough, or ffmpeg fills the gap before a late picture.
+    ...["-fps_mode", "passthrough"],
+    ...["-c:a", "pcm_s16le", pathTo(name)],
+  ]);
+};
+
+// Trimmed to start at 1.3 s without re-encoding, as a phone or a lossless
+// cutter does it: the file keeps everything from the keyframe at 0.
+const trimTake = (source: string, name: string) => {
+  return runTool("ffmpeg", [
+    ...["-v", "error", "-ss", "1.3", "-i", pathTo(source)],
+    ...["-c", "copy", pathTo(name)],
+  ]);
+};
+
+const readInfo = async (name: string) => {
+  const result = await probeMedia(pathTo(name));
+  if (!result.ok) throw new Error(result.error);
+  return result.info;
+};
+
 beforeAll(async () => {
   await mkdir(directory, { recursive: true });
   await runTool("ffmpeg", [
@@ -28,6 +59,10 @@ beforeAll(async () => {
     "-shortest",
     pathTo("sample.mov"),
   ]);
+  await makeTake("take.mov", null);
+  await makeTake("late-audio.mov", "audio");
+  await makeTake("late-picture.mov", "picture");
+  await trimTake("take.mov", "trimmed.mov");
   await writeFile(pathTo("notes.txt"), "not media");
 });
 
@@ -50,6 +85,21 @@ describe("probeMedia", () => {
       text: "01:00:00;00",
       dropFrame: true,
     });
+  });
+
+  it("reads how many samples apart the sound and picture start", async () => {
+    expect((await readInfo("take.mov")).audio.offsetSamples).toBe(0);
+    expect((await readInfo("late-audio.mov")).audio.offsetSamples)
+      .toBe(24_000);
+    expect((await readInfo("late-picture.mov")).audio.offsetSamples)
+      .toBe(-24_000);
+  });
+
+  it("counts only the frames a trimmed clip shows", async () => {
+    expect((await readInfo("take.mov")).durationSeconds).toBe(6);
+    const trimmed = await readInfo("trimmed.mov");
+    expect(trimmed.durationSeconds * 30).toBeCloseTo(141, 9);
+    expect(trimmed.audio.offsetSamples).toBe(0);
   });
 
   it("reports files ffprobe cannot read", async () => {

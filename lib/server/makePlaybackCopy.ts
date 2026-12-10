@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { rename, rm } from "node:fs/promises";
 
-import countShownFrames from "./countShownFrames";
 import encodePlaybackCopy from "./encodePlaybackCopy";
+import readShownFrames from "./readShownFrames";
 
 type CopyJob = Readonly<{
   sourcePath: string;
   outputPath: string;
+  audioOffset: number;
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 }>;
@@ -42,7 +43,7 @@ const encodeWithFallback = async (
 };
 
 const hasFrames = async (path: string, totalFrames: number) => {
-  return (await countShownFrames(path)) === totalFrames;
+  return (await readShownFrames(path))?.count === totalFrames;
 };
 
 const discard = async (workingPath: string) => {
@@ -60,8 +61,8 @@ const keep = async (workingPath: string, outputPath: string) => {
 const makePlaybackCopy = async (job: CopyJob) => {
   const workingPath = `${job.outputPath}.${randomUUID()}.partial`;
 
-  const totalFrames = await countShownFrames(job.sourcePath);
-  if (totalFrames === null) return false;
+  const totalFrames = (await readShownFrames(job.sourcePath))?.count;
+  if (totalFrames === undefined) return false;
 
   const isEncoded = await encodeWithFallback(job, workingPath, totalFrames);
   if (!isEncoded) return discard(workingPath);

@@ -39,7 +39,7 @@ const POST = withLocalGuard<Context>(async (_request, context) => {
   const media = await readMedia(id);
   if (!media) return errorResponse("not-found", 404);
 
-  const { paths } = media;
+  const { paths, record } = media;
   const status = await readJobStatus(copyJobId(id), paths.playbackCopy);
   if (status.state === "done") return Response.json(status);
 
@@ -49,6 +49,7 @@ const POST = withLocalGuard<Context>(async (_request, context) => {
       ...controls,
       sourcePath: paths.source,
       outputPath: paths.playbackCopy,
+      audioOffset: record.info.audio.offsetSamples,
     }),
   });
   return Response.json(started, { status: 202 });

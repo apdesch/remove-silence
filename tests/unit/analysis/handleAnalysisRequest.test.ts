@@ -103,7 +103,12 @@ const expression = [
 // The app's own path: ffmpeg's analysis decode, then the analysis worker.
 const detectInFile = async () => {
   const signal = new AbortController().signal;
-  const response = await streamPcm(source, signal, 1);
+  const response = await streamPcm({
+    sourcePath: source,
+    signal,
+    channels: 1,
+    audioOffset: 0,
+  });
   const samples = new Float32Array(await response.arrayBuffer());
   const { state } = handleAnalysisRequest(initialAnalysisState, {
     type: "load",

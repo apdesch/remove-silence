@@ -35,7 +35,12 @@ describe("readMedia", () => {
     const record = {
       fileName: "talk.wav",
       sizeBytes: 44,
-      info: { formatName: "wav", durationSeconds: 1, video: null },
+      info: {
+        formatName: "wav",
+        durationSeconds: 1,
+        audio: { offsetSamples: 0 },
+        video: null,
+      },
     };
     const id = await storeMetadata((newId) => {
       return JSON.stringify({ id: newId, ...record });

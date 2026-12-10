@@ -102,7 +102,8 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 
 **Playback copies for files the browser can't play**
 1. Decided per file: the browser is asked about the probe's exact codec (`MediaCapabilities`, then `canPlayType`).
-   A file that loads with no picture counts as unplayable.
+   A file that loads with no picture counts as unplayable, and so does one whose sound and picture start a frame or
+   more apart (browsers disagree about playing it).
 2. The copy is for playback only: H.264/AAC MP4 up to 1080p, made automatically in a background job with progress
    and Cancel, which closes the file. Detection and editor exports always use the original.
 3. Frame-exact or nothing: same rate, frame count and start timecode, checked by counting frames.
@@ -136,6 +137,9 @@ processing (#12).
 - Several audio tracks: the first is used, and a badge on the timeline says so. Picking another is for Phase 2.
 - Variable frame rate (phone video): timecode uses the average rate, video exports are evened out to it, and editor
   timelines use a standard rate, so all of them stay in sync. MKV isn't detected yet (#196).
+- Sound and picture that start at different times: the first frame is zero, and the sound shifts to match it by whole
+  samples, adding silence or leaving out sound from before the picture. A gap of a frame or more plays from a playback
+  copy. Frames hidden by a trim aren't counted.
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
 - File names with spaces, unicode, `&` or `<` are escaped in XML and EDL; EDL reels are truncated to spec.
@@ -150,7 +154,6 @@ processing (#12).
 - Very long files (2–3 hours): analysis holds all 16 kHz samples (about 1.4 GB for 3 hours of stereo); stream PCM in
   chunks instead.
 - Maximum zoom on long files can exceed browsers' scroll-width limits; cap the zoom by total width.
-- MP4 edit lists that offset audio from video: read the offset in the probe and shift.
 - A full disk during decode reads as "unreadable"; give it its own message.
 
 ## 7. Security

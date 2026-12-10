@@ -14,6 +14,12 @@ notes.
 - Every other file that opens exports as Same as source too: a container that can't hold the file's codecs comes out
   as MKV.
 - AVCHD, MPEG-TS and some MPEG videos get their playback copy, which was always thrown away.
+- A video whose sound and picture start at different times keeps them in sync: its silences, scrubbing and exports now
+  match the picture exactly. Before, the sound was off by the difference.
+- A video trimmed without re-encoding has the right length. Frames hidden before its start were counted, so it could
+  look seconds longer than it is.
+- The waveform and the volume meter line up with the silences in a video whose sound is longer or shorter than its
+  picture. Before, they drifted further off toward the end.
 
 ## [1.2.2] - 2026-12-10
 

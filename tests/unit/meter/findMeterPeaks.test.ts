@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import findMeterPeaks from "@/lib/meter/findMeterPeaks";
 
-// 8 s of 5 ms peaks, at 8 frames a second.
-const file = { frameSeconds: 0.125, durationSeconds: 8, peakCount: 1600 };
+// 8 s of picture at 8 frames a second, its sound in 5 ms peaks.
+const file = { frameSeconds: 0.125, durationSeconds: 8, peaksPerSecond: 200 };
 
 describe("findMeterPeaks", () => {
   it("reads the frame under a still playhead", () => {

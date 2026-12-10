@@ -3,6 +3,8 @@ type PacketTable = Readonly<{
   pos: Float64Array;
   size: Uint32Array;
   isKey: Uint8Array;
+  // Frames a trim hides before the first one shown.
+  hiddenFrames: number;
 }>;
 
 type Packet = Readonly<{
@@ -10,6 +12,7 @@ type Packet = Readonly<{
   pos: number;
   size: number;
   isKey: boolean;
+  isHidden: boolean;
 }>;
 
 // ffprobe writes a missing value as "N/A".
@@ -31,13 +34,21 @@ const readPacket = (line: string): Packet | null => {
   const pos = read("pos");
   const size = read("size");
   if (pts === null || pos === null || size === null) return null;
-  const isKey = (fields.get("flags") ?? "").startsWith("K");
+  const flags = fields.get("flags") ?? "";
   return {
     pts,
     pos,
     size,
-    isKey,
+    isKey: flags.startsWith("K"),
+    isHidden: flags.includes("D"),
   };
+};
+
+const countHidden = (packets: readonly Packet[]) => {
+  const start = packets.reduce((earliest, { pts, isHidden }) => {
+    return isHidden ? earliest : Math.min(earliest, pts);
+  }, Infinity);
+  return packets.filter(({ pts }) => pts < start).length;
 };
 
 const toTable = (packets: readonly Packet[]): PacketTable => ({
@@ -45,6 +56,7 @@ const toTable = (packets: readonly Packet[]): PacketTable => ({
   pos: Float64Array.from(packets, (packet) => packet.pos),
   size: Uint32Array.from(packets, (packet) => packet.size),
   isKey: Uint8Array.from(packets, (packet) => Number(packet.isKey)),
+  hiddenFrames: countHidden(packets),
 });
 
 // Null when any packet lacks a byte position (or a time): then packets

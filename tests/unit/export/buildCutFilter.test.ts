@@ -12,6 +12,7 @@ const video = {
   rate: pal,
   isVariableFrameRate: false,
   sampleRate: 48_000,
+  audioOffset: 0,
   hasVideo: true,
   mode: ripple,
   fades: false,
@@ -41,9 +42,31 @@ describe("buildCutFilter", () => {
       isVariableFrameRate: true,
     });
     const [picture, ...rest] = filter.split(";");
-    expect(picture)
-      .toBe("[0:v:0]fps=32400/1199,segment=frames=10|40[v0][v1][v2]");
+    expect(picture).toBe("[0:v:0]setpts=PTS-STARTPTS,fps=32400/1199,"
+      + "segment=frames=10|40[v0][v1][v2]");
     expect(rest.join(";")).not.toContain("fps=");
+  });
+
+  it("lines the sound up with the first frame before cutting it", () => {
+    const kept = [{ start: 10, end: 40 }];
+    const late = buildCutFilter(kept, { ...video, audioOffset: 24_000 });
+    expect(late).toContain("[0:a:0]adelay=delays=24000S:all=1,"
+      + "asetpts=N/SR/TB,asegment=samples=19200|76800");
+    const early = { ...video, audioOffset: -805 };
+    expect(buildCutFilter(kept, early))
+      .toContain("[0:a:0]atrim=start_sample=805,asetpts=N/SR/TB,asegment");
+  });
+
+  it("lines it up with gaps and with fades too", () => {
+    const kept = [{ start: 10, end: 40 }, { start: 60, end: 90 }];
+    const late = { ...video, audioOffset: 24_000 };
+    const lined = "[0:a:0]adelay=delays=24000S:all=1,asetpts=N/SR/TB,";
+    const faded = buildCutFilter(kept, { ...late, fades: true });
+    expect(faded).toContain(`${lined}asplit=3`);
+    const muted = { ...late, mode: gaps };
+    expect(buildCutFilter(kept, muted)).toContain(`${lined}asegment`);
+    const fadedGaps = { ...muted, fades: true };
+    expect(buildCutFilter(kept, fadedGaps)).toContain(`${lined}asegment`);
   });
 
   it("keeps the first piece when the edit starts at frame 0", () => {
@@ -65,7 +88,7 @@ describe("buildCutFilter", () => {
       mode: gaps,
     });
     expect(filter.split(";")).toEqual([
-      "[0:v:0]null[v]",
+      "[0:v:0]setpts=PTS-STARTPTS[v]",
       "[0:a:0]asegment=samples=19200|76800[a0][a1][a2]",
       "[a0]volume=0,asetpts=PTS-STARTPTS[a0k]",
       "[a1]asetpts=PTS-STARTPTS[a1k]",
@@ -117,7 +140,7 @@ describe("buildCutFilter", () => {
       fades: true,
     });
     expect(filter.split(";")).toEqual([
-      "[0:v:0]null[v]",
+      "[0:v:0]setpts=PTS-STARTPTS[v]",
       "[0:a:0]asegment=samples=17280|19200|76800|78720[a0][a1][a2][a3][a4]",
       "[a0]volume=0,asetpts=PTS-STARTPTS[a0k]",
       "[a1]asetpts=PTS-STARTPTS,afade=t=in:ns=1920[a1k]",

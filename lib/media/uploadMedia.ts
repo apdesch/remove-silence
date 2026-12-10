@@ -22,6 +22,8 @@ type UploadedAudio = Readonly<{
   sampleRate: number;
   trackCount: number;
   trackName: string | null;
+  // Samples the audio starts after the first frame (before, if negative).
+  offsetSamples: number;
 }>;
 
 type UploadedMedia = Readonly<{
@@ -59,6 +61,7 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
       sampleRate: z.number().positive().catch(48_000),
       trackCount: z.number(),
       trackName: z.string().nullable(),
+      offsetSamples: z.number().catch(0),
     }),
     timeReference: z.number().nullable().catch(null),
     video: z

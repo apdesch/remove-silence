@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import planRun from "@/lib/reverse/planRun";
 import sortByPresentation from "@/lib/reverse/sortByPresentation";
 
-const indexOf = (pts: readonly number[], keys: readonly number[]) => {
+const indexOf = (
+  pts: readonly number[],
+  keys: readonly number[],
+  hiddenFrames = 0,
+) => {
   const count = pts.length;
   const packets = {
     pts: Float64Array.from(pts),
@@ -12,8 +16,9 @@ const indexOf = (pts: readonly number[], keys: readonly number[]) => {
     isKey: Uint8Array.from({ length: count }, (_, at) => {
       return Number(keys.includes(at));
     }),
+    hiddenFrames,
   };
-  return { packets, order: sortByPresentation(packets.pts) };
+  return { packets, order: sortByPresentation(packets) };
 };
 
 describe("planRun", () => {
@@ -44,6 +49,13 @@ describe("planRun", () => {
     const run = planRun(indexOf(pts, [0]), 999);
     expect(run?.keptFrames.length).toBe(200);
     expect(run?.keptFrames.slice(0, 3)).toEqual([999, 994, 989]);
+  });
+
+  it("decodes from a hidden keyframe but keeps only shown frames", () => {
+    const run = planRun(indexOf([-2, -1, 0, 1], [0], 2), 1);
+    expect(run?.firstPacket).toBe(0);
+    expect(run?.lastPacket).toBe(3);
+    expect(run?.keptFrames).toEqual([1, 0]);
   });
 
   it("gives null for a frame past the end", () => {

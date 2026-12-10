@@ -192,7 +192,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
             silences={silences}
             timebase={timebase}
             sequence={sequence}
-            sourceFrames={totalFrames}
             view={zoom.view}
           />
           <RulerCanvas

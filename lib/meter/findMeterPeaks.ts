@@ -4,7 +4,7 @@ type MeterRead = Readonly<{
   seconds: number;
   frameSeconds: number;
   durationSeconds: number;
-  peakCount: number;
+  peaksPerSecond: number;
 }>;
 
 type Span = Readonly<{ start: number; end: number }>;
@@ -29,8 +29,8 @@ const frameSpan = ({ seconds, frameSeconds }: MeterRead): Span => ({
 });
 
 const toPeak = (seconds: number, read: MeterRead) => {
-  const share = seconds / read.durationSeconds;
-  return Math.min(Math.max(share * read.peakCount, 0), read.peakCount);
+  const inFile = Math.min(Math.max(seconds, 0), read.durationSeconds);
+  return inFile * read.peaksPerSecond;
 };
 
 const isSeek = ({ previousSeconds, seconds }: MeterRead) => {

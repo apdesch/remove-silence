@@ -1,4 +1,5 @@
 import type { MediaInfo } from "./probe/buildMediaInfo";
+import type { TrackTiming } from "./probe/readAudioOffset";
 
 import buildMediaInfo from "./probe/buildMediaInfo";
 import probeSchema from "./probe/probeSchema";
@@ -23,7 +24,10 @@ const fail = (error: ProbeError): ProbeResult => {
   return { ok: false, error };
 };
 
-const parseProbeOutput = (output: string): ProbeResult => {
+const parseProbeOutput = (
+  output: string,
+  timing: TrackTiming,
+): ProbeResult => {
   const parsed = probeSchema.safeParse(parseJson(output));
   if (!parsed.success) return fail("unreadable");
 
@@ -33,8 +37,8 @@ const parseProbeOutput = (output: string): ProbeResult => {
   const durationSeconds = readDuration(parsed.data.format?.duration);
   if (durationSeconds === null) return fail("invalid-duration");
 
-  const info = buildMediaInfo(parsed.data, audio, durationSeconds);
-  return { ok: true, info };
+  const probe = { data: parsed.data, audio, timing };
+  return { ok: true, info: buildMediaInfo(probe, durationSeconds) };
 };
 
 export type { MediaInfo, ProbeResult };

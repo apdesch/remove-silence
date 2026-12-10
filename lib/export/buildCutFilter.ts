@@ -4,6 +4,8 @@ import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Crossfades, SampleRange } from "./planCrossfades";
 import type { GapRole, GapSegment } from "./planGapFades";
 
+import alignAudioFilter from "@/lib/media/alignAudioFilter";
+
 import planCrossfades from "./planCrossfades";
 import planGapFades from "./planGapFades";
 import sampleAtFrameStart from "./sampleAtFrameStart";
@@ -12,6 +14,8 @@ type CutSource = Readonly<{
   rate: FrameRate;
   isVariableFrameRate: boolean;
   sampleRate: number;
+  // Samples the audio starts after the first frame.
+  audioOffset: number;
   hasVideo: boolean;
   mode: SequenceMode;
   // Fade audio at cuts (#4); off writes exactly the graph from before it.
@@ -87,16 +91,28 @@ const cutStream = (
 // frames, so each cut falls where the sound's does.
 const toPicture = ({ rate, isVariableFrameRate }: CutSource): StreamKind => {
   if (!isVariableFrameRate) return video;
-  const evened = `fps=${rate.numerator}/${rate.denominator},`;
+  const steady = `fps=${rate.numerator}/${rate.denominator}`;
+  const evened = `${video.restart},${steady},`;
   return { ...video, input: `${video.input}${evened}` };
+};
+
+// Samples count from the first frame, so a sound that starts before or
+// after it is lined up first.
+const toSound = ({ audioOffset }: CutSource): StreamKind => {
+  const align = alignAudioFilter(audioOffset);
+  return align ? { ...audio, input: `${audio.input}${align},` } : audio;
 };
 
 // With gaps the audio keeps every piece, in order, and the removed ones
 // are silenced: muting by sample edges, not by timestamps, stays exact
 // (a volume filter's time switch acts on whole audio frames).
-const muteStream = (points: readonly number[], kept: readonly FrameRange[]) => {
+const muteStream = (
+  sound: StreamKind,
+  points: readonly number[],
+  kept: readonly FrameRange[],
+) => {
   const pieces = [...points, null].map((_, index) => `[a${index}]`);
-  const split = `${audio.input}${audio.splitter}=${points.join("|")}`;
+  const split = `${sound.input}${audio.splitter}=${points.join("|")}`;
   const quieted = pieces.map((piece, index) => {
     const mute = isKeptPiece(index, kept) ? "" : "volume=0,";
     return `${piece}${mute}${audio.restart}${piece.replace("]", "k]")}`;
@@ -116,10 +132,13 @@ const shapeGapPiece = (role: GapRole, length: number) => {
 
 // Leave gaps with fades: the same pieces in order, the removed ones muted
 // or fading, so the length never changes.
-const fadeGapStream = (segments: readonly GapSegment[]) => {
+const fadeGapStream = (
+  sound: StreamKind,
+  segments: readonly GapSegment[],
+) => {
   const ends = segments.flatMap(({ end }) => (end === null ? [] : [end]));
   const pieces = segments.map((_, index) => `[a${index}]`);
-  const split = `${audio.input}${audio.splitter}=${ends.join("|")}`;
+  const split = `${sound.input}${audio.splitter}=${ends.join("|")}`;
   const shaped = segments.map((segment, index) => {
     const start = ends[index - 1] ?? 0;
     const length = (segment.end ?? start) - start;
@@ -138,11 +157,12 @@ const buildGapFilter = (
   kept: readonly FrameRange[],
   source: CutSource,
 ) => {
+  const sound = toSound(source);
   const audioPart = source.fades
-    ? fadeGapStream(planGapFades(kept, source))
-    : muteStream(samples, kept);
+    ? fadeGapStream(sound, planGapFades(kept, source))
+    : muteStream(sound, samples, kept);
   if (!source.hasVideo) return audioPart.join(";");
-  return ["[0:v:0]null[v]", ...audioPart].join(";");
+  return ["[0:v:0]setpts=PTS-STARTPTS[v]", ...audioPart].join(";");
 };
 
 // Picks these ranges (in order, apart) out of one copy of the audio, the
@@ -179,7 +199,8 @@ const mixBlend = (picked: number, join: number, length: number) => {
 // on both sides of a cut. acrossfade isn't used: in ffmpeg 6.1 it drops
 // the pieces after the first when they come from asegment or the graph
 // has video. Each copy streams once, in order, so memory stays flat.
-const crossfadeStream = ({ bodies, blends }: Crossfades) => {
+const crossfadeStream = (sound: StreamKind, plan: Crossfades) => {
+  const { bodies, blends } = plan;
   const joins = blends.flatMap((blend, join) => {
     return blend ? [{ blend, join }] : [];
   });
@@ -191,7 +212,7 @@ const crossfadeStream = ({ bodies, blends }: Crossfades) => {
     return blends[index] ? [body, `[m${index}]`] : [body];
   });
   return [
-    `${audio.input}asplit=3[body][out][into]`,
+    `${sound.input}asplit=3[body][out][into]`,
     ...pickRanges("body", bodies),
     ...pickRanges("out", joins.map(({ blend }) => blend.out)),
     ...pickRanges("into", joins.map(({ blend }) => blend.into)),
@@ -207,8 +228,9 @@ const rippleAudio = (
 ) => {
   const plan = planCrossfades(kept, source);
   const hasBlends = plan.blends.some(Boolean);
-  if (!source.fades || !hasBlends) return cutStream(audio, samples, kept);
-  return crossfadeStream(plan);
+  const sound = toSound(source);
+  if (!source.fades || !hasBlends) return cutStream(sound, samples, kept);
+  return crossfadeStream(sound, plan);
 };
 
 // The filter graph keeping only these ranges (tidied, in frames), with

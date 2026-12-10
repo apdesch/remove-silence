@@ -64,6 +64,7 @@ const writeFilter = async (
     rate: source.rate,
     isVariableFrameRate: source.isVariableFrameRate,
     sampleRate: source.sampleRate,
+    audioOffset: source.audioOffset,
     hasVideo: encoding.video !== null,
     mode: input.request.mode,
     fades: input.request.fades,

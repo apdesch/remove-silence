@@ -5,6 +5,7 @@ import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import type { SampleWindow } from "@/components/player/useSampleWindow";
 import type { Painter } from "./createPainter";
 
+import analysisSampleRate from "@/lib/analysis/analysisSampleRate";
 import tapeSampleRate from "@/lib/tape/tapeSampleRate";
 import findSilentColumns from "@/lib/waveform/findSilentColumns";
 import getColumnSpan from "@/lib/waveform/getColumnSpan";
@@ -23,7 +24,7 @@ type WaveformScene = Readonly<{
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
   sequence: Sequence;
-  sourceFrames: number;
+  framesPerSecond: number;
   view: TimelineView;
   pixelsPerFrame: number;
 }>;
@@ -83,13 +84,15 @@ const readExactColumns = (
 };
 
 // The audio itself when zoomed in past the peak levels and its samples are
-// in, else the peak levels.
+// in, else the peak levels. Placed by time, never stretched to the file's
+// length: a video's sound can be longer or shorter than its picture.
 const readColumns = (scene: WaveformScene, lane: Lane, range: ColumnRange) => {
   const exact = scene.exact && readExactColumns(scene.exact, lane, range);
   if (exact) return exact;
+  const samplesPerFrame = analysisSampleRate / scene.framesPerSecond;
   return getWaveformColumns(lane.peaks, range.count, {
     firstColumn: range.first,
-    columnShare: range.framesPerColumn / scene.sourceFrames,
+    samplesPerColumn: range.framesPerColumn * samplesPerFrame,
   });
 };
 

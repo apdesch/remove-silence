@@ -4,10 +4,9 @@ import selectPeakLevel from "./selectPeakLevel";
 
 type WaveformColumns = { minimums: Float32Array; maximums: Float32Array };
 
-// Column n covers the share of the file from n × columnShare to
-// (n + 1) × columnShare, so a column always shows the same audio, wherever
-// the drawing starts.
-type ColumnGrid = Readonly<{ firstColumn: number; columnShare: number }>;
+// Column n covers samples n × samplesPerColumn up to the next column, so a
+// column always shows the same audio, wherever the drawing starts.
+type ColumnGrid = Readonly<{ firstColumn: number; samplesPerColumn: number }>;
 
 const getTotalSamples = (levels: readonly PeakLevel[]) => {
   const finest = levels[0];
@@ -68,11 +67,10 @@ const getWaveformColumns = (
   grid?: ColumnGrid,
 ): WaveformColumns => {
   const count = Math.max(Math.floor(columnCount), 0);
-  const { firstColumn, columnShare } = grid ?? {
+  const { firstColumn, samplesPerColumn } = grid ?? {
     firstColumn: 0,
-    columnShare: 1 / count,
+    samplesPerColumn: getTotalSamples(levels) / count,
   };
-  const samplesPerColumn = getTotalSamples(levels) * columnShare;
   const level = selectPeakLevel(levels, samplesPerColumn);
   const isDrawable = level !== undefined && samplesPerColumn > 0;
   if (!isDrawable) return emptyColumns(count);
