@@ -11,7 +11,12 @@ const media: UploadedMedia = {
   fileName: "interview.mov",
   info: {
     durationSeconds: 10,
-    audio: { channels: 2, sampleRate: 48_000 },
+    audio: {
+      channels: 2,
+      sampleRate: 48_000,
+      trackCount: 1,
+      trackName: null,
+    },
     video: {
       frameRate: { numerator: 25, denominator: 1 },
       codec: "prores",

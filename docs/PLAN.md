@@ -133,6 +133,7 @@ processing (#12).
 - Ripple delete that would leave nothing, or deleting the last clip: disabled, with the reason.
 - Silence at the very start or end; pre head and post tail larger than a silence (the region drops out); trims that
   would overlap or invert (clamped to at least one frame).
+- Several audio tracks: the first is used, and a badge on the timeline says so. Picking another is for Phase 2.
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
 - File names with spaces, unicode, `&` or `<` are escaped in XML and EDL; EDL reels are truncated to spec.
@@ -150,7 +151,6 @@ processing (#12).
 - Variable frame rate (phone video): timecode and XML use the average rate; the probe flags it, but nothing warns
   yet; warn on import.
 - MP4 edit lists that offset audio from video: read the offset in the probe and shift.
-- Several audio tracks: the first is used without a word; say which, and let the user pick in Phase 2.
 - A full disk during decode reads as "unreadable"; give it its own message.
 
 ## 7. Security

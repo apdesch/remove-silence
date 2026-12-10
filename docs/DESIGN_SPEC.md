@@ -258,12 +258,12 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
   or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout.
 - **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel
-  badge; phones show the badge alone. While something is selected, a divider follows, then its name and range
-  (`Silence 5 00:00:19:22 – 00:00:23:13`; the name alone on touch screens, neither on phones). On the right, the
-  tools, from what acts on one spot to the whole timeline, then the view: Delete · Split clip · Ripple delete · Leave
-  gaps · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is always there, disabled until something is selected,
-  and its name says what it removes (`Delete marker`, `Delete clip`). No track name (there's only ever one track) and
-  no mute, which is in the volume popover.
+  badge and, for a file with several audio tracks, the track badge; phones show one badge alone. While something is
+  selected, a divider follows, then its name and range (`Silence 5 00:00:19:22 – 00:00:23:13`; the name alone on touch
+  screens, neither on phones). On the right, the tools, from what acts on one spot to the whole timeline, then the
+  view: Delete · Split clip · Ripple delete · Leave gaps · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is
+  always there, disabled until something is selected, and its name says what it removes (`Delete marker`, `Delete
+  clip`). No track heading (the timeline only ever has one track) and no mute, which is in the volume popover.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
   timeline under it; **Fixed playhead** keeps it centered from the start; **Off** never scrolls. Scrolling by hand
   during playback pauses following until the next play.
@@ -279,6 +279,14 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Channels: a `Mono` / `Stereo` badge after the `Timeline` heading; stereo draws two lanes (L above R), 3+ channels
   one mixed lane badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
+- **Audio track:** a file with several audio tracks gets a second badge after the channel badge, saying which one is
+  used (always the first). It's information only, not a button. A file with one track shows no badge.
+  - From 1024 px: `Audio track 1 of 2`, then ` · Camera mic` when the file names the track. The badge is at most 240 px
+    wide; a longer name is cut short, and hovering shows it whole. A recorder's placeholder name (`SoundHandler`)
+    isn't shown.
+  - Tablets: `Track 1 of 2`, without the name.
+  - Phones: `Track 1/2`, in place of the channel badge.
+  - Screen readers hear `Audio track 1 of 2` at every width.
 - **Resize:** drag the gap above the timeline (a short grip shows in it, `row-resize` cursor) to make the timeline
   taller or shorter; the viewer takes the rest. The timeline never goes below its minimum (the lanes' 64 px), and
   the picture (or an audio file's waveform) keeps at least 120 px with the transport below it whole, on every

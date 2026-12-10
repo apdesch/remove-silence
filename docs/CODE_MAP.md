@@ -170,7 +170,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Timeline** (in depth: `TIMELINE.md`)
 - `components/timeline/Timeline.tsx` — Loading and error states; mounts the track once the audio is ready.
 - `components/timeline/TimelineTrack.tsx` — Wires the timeline together: toolbar, canvas, overlays, ruler and playheads.
-- `components/timeline/TimelineHeading.tsx` — The `Timeline` heading and the Mono / Stereo badge; phones show the badge.
+- `components/timeline/TimelineHeading.tsx` — The `Timeline` heading with its channel and audio track badges; phones show one badge.
 - `components/timeline/TimelineToolbar.tsx` — The one row above the track: heading and selection left, tools right.
 - `components/timeline/describeSelection.ts` — Names what's selected and what Delete would remove, or null.
 - `components/timeline/DeleteButton.tsx` — The first tool: always there, disabled with nothing selected.
@@ -178,6 +178,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useSplitAtPlayhead.ts` — B and the blade button: a split at the frame on screen.
 - `components/timeline/SnappingToggle.tsx` — The magnet toggle.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
+- `components/timeline/TrackLabel.tsx` — The audio track badge's words, shorter on smaller screens.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
 - `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
 - `components/timeline/RulerCanvas.tsx` — The ruler's own small canvas, repainted every frame of a resize or zoom.
@@ -468,7 +469,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/describeVendorFormat.ts` — The way forward for Blackmagic RAW or RED R3D, which ffmpeg can't open; null otherwise.
 - `lib/media/parseProbeOutput.ts` — ffprobe's JSON to the upload's details, or why it can't be used; steps below.
 - `lib/media/probe/probeSchema.ts` — The parts of ffprobe's JSON the app reads, checked against named types.
-- `lib/media/probe/readAudio.ts` — The first audio stream (the one used) and how many there are.
+- `lib/media/probe/readAudio.ts` — The first audio stream (the one used), its name, and how many there are.
 - `lib/media/probe/findVideoStream.ts` — The first real video stream, skipping cover art.
 - `lib/media/probe/readVideo.ts` — The video's codec (with profile, level, tag and bit depth), size and frame rate.
 - `lib/media/probe/readFrameRates.ts` — The frame rate, and whether the video is variable frame rate.
@@ -485,7 +486,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/playback/describeVideoCodec.ts` — The codec as an editor names it: "ProRes 422 HQ", "H.264".
 - `lib/media/mimeTypeFor.ts` — The right content type for a container.
 - `lib/media/sanitizeFileName.ts` — Makes an uploaded file name safe to show and store.
-- `lib/media/describeChannels.ts` — The track badge: Mono, Stereo, or "6 ch · shown mixed".
+- `lib/media/describeChannels.ts` — The channel badge: Mono, Stereo, or "6 ch · shown mixed".
+- `lib/media/describeTrack.ts` — The track badge: which audio track is used, at three lengths.
 
 **Server** (`lib/server`, side effects)
 - `lib/server/storeUpload.ts` — The upload coordinator: check, save, inspect (probe and decode), record.

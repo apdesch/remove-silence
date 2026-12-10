@@ -45,6 +45,15 @@ const makeStereoFile = (name: string) => {
   runFfmpeg([...args, fixturePath(name)]);
 };
 
+// Two audio tracks, the first one named, as a camera with a second mic
+// records them.
+const makeTwoTrackFile = (name: string) => {
+  const source = ["-f", "lavfi", "-i", audioSource(false)];
+  const trackName = ["-metadata:s:a:0", "handler_name=Camera mic"];
+  const tracks = ["-map", "0:a", "-map", "0:a", ...trackName];
+  runFfmpeg([...source, ...tracks, fixturePath(name)]);
+};
+
 const makeVideoFile = (name: string, rate: string, extraArgs: string[]) => {
   runFfmpeg([
     "-f",
@@ -67,6 +76,7 @@ const makeFixtures = () => {
   makeAudioFile("tone-silence-noisy.wav", true);
   makeAudioFile("tone-silence.mp3", false);
   makeStereoFile("tone-silence-stereo.wav");
+  makeTwoTrackFile("two-tracks.m4a");
   makeVideoFile("tone-silence.mp4", "25", []);
   // 4:2:0 with a keyframe every second, which browsers' WebCodecs decoders
   // accept (the default 4:4:4 above usually isn't).

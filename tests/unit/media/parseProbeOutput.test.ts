@@ -46,7 +46,8 @@ describe("parseProbeOutput", () => {
         codec: "aac",
         sampleRate: 48_000,
         channels: 2,
-        streamCount: 1,
+        trackCount: 1,
+        trackName: null,
       },
       video: {
         codec: "h264",
@@ -121,7 +122,18 @@ describe("parseProbeOutput", () => {
 
   it("counts every audio stream", () => {
     const streams = [videoStream, audioStream, audioStream];
-    expect(infoOf(streams).audio.streamCount).toBe(2);
+    expect(infoOf(streams).audio.trackCount).toBe(2);
+  });
+
+  it("names the first audio track from its title, then its handler", () => {
+    const nameOf = (tags: object) => {
+      return infoOf([{ ...audioStream, tags }, audioStream]).audio.trackName;
+    };
+    expect(nameOf({ handler_name: " Camera mic " })).toBe("Camera mic");
+    expect(nameOf({ title: "Lav", handler_name: "Mic" })).toBe("Lav");
+    expect(nameOf({ title: " ", handler_name: "SoundHandler" })).toBeNull();
+    expect(nameOf({ handler_name: "Core Media Audio" })).toBeNull();
+    expect(nameOf({})).toBeNull();
   });
 
   it("rejects files without audio", () => {

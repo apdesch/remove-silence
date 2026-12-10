@@ -4,6 +4,7 @@ import {   useRef } from "react";
 
 import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { UploadedAudio } from "@/lib/media/uploadMedia";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
 import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
@@ -58,7 +59,7 @@ type TimelineTrackProps = {
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
-  channels: number;
+  audio: UploadedAudio;
   onSeek: (seconds: number) => void;
   onEdit: (action: TimelineAction) => void;
   meter: ReactNode;
@@ -89,7 +90,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   totalFrames,
   mediaRef,
   isPlaying,
-  channels,
+  audio,
   onSeek,
   onEdit,
   meter,
@@ -157,7 +158,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
       onKeyDown={(event) => handleTab(event) || actions.handleKeyDown(event)}
     >
       <TimelineToolbar
-        heading={<TimelineHeading channels={channels} />}
+        heading={<TimelineHeading audio={audio} />}
         selection={summary && <SelectionLabel {...summary} />}
         tools={
           <>

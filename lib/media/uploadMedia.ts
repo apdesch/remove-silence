@@ -15,12 +15,19 @@ type UploadedVideo = Readonly<{
   height: number;
 }>;
 
+type UploadedAudio = Readonly<{
+  channels: number;
+  sampleRate: number;
+  trackCount: number;
+  trackName: string | null;
+}>;
+
 type UploadedMedia = Readonly<{
   id: string;
   fileName: string;
   info: Readonly<{
     durationSeconds: number;
-    audio: Readonly<{ channels: number; sampleRate: number }>;
+    audio: UploadedAudio;
     video: UploadedVideo | null;
     startTimecode: Readonly<{ text: string; dropFrame: boolean }> | null;
     // A Broadcast Wave start, in samples since midnight.
@@ -48,6 +55,8 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
     audio: z.object({
       channels: z.number(),
       sampleRate: z.number().positive().catch(48_000),
+      trackCount: z.number(),
+      trackName: z.string().nullable(),
     }),
     timeReference: z.number().nullable().catch(null),
     video: z
@@ -131,5 +140,5 @@ const uploadMedia = (
   });
 };
 
-export type { UploadedMedia, UploadedVideo, UploadResult };
+export type { UploadedAudio, UploadedMedia, UploadedVideo, UploadResult };
 export default uploadMedia;
