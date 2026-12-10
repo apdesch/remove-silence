@@ -12,6 +12,11 @@ notes.
 - Frame steps (← and →) play the frame they land on, so you can find where a word starts by ear. Turn it off with
   Scrub audio, in Settings.
 
+### Changed
+
+- The up and down arrows stop at every edge: where each silence starts and ends, and each split. Up goes forward and
+  down goes back, the other way round from before.
+
 ### Fixed
 
 - Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.

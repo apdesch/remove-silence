@@ -312,6 +312,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
 - `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
 - `lib/timeline/sequenceRange.ts` — Where a clip sits on the timeline, in sequence frames.
+- `lib/timeline/findEdges.ts` — Where ↑ and ↓ stop: every clip and silence edge, and each split.
 - `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
 - `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
 - `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.

@@ -46,8 +46,9 @@ const defaultKeymap: Record<ActionId, readonly string[]> = {
   secondForward: ["Shift+ArrowRight"],
   goToStart: ["Home"],
   goToEnd: ["End"],
-  previousSilence: ["ArrowUp"],
-  nextSilence: ["ArrowDown"],
+  // They stop at every edge; a new name would drop saved shortcuts.
+  previousSilence: ["ArrowDown"],
+  nextSilence: ["ArrowUp"],
   toggleSkipPreview: ["S"],
   toggleMute: ["M"],
   deleteMarker: ["Delete", "Backspace"],

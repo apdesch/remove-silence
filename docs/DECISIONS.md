@@ -726,3 +726,10 @@ in an audio file, where a step is 10 ms, it plays 40 ms. **Considered:** playing
 easier to recognize forward); exactly 10 ms in audio files (too short to make out); its own setting (Scrub audio
 already says whether moving the playhead is heard). **Why:** finding a word's first frame takes the ear, and other
 editors do it.
+
+## 134. Up and Down stop at every edge, and Up goes forward
+**Chose:** ↑ moves the playhead to the next edge and ↓ to the previous one: every start and end of a clip or silence,
+each split, and the ends of the file. The `‹ 2/3 ›` stepper still goes from silence to silence. **Considered:** silence
+starts only (it skips where each silence ends, half the places worth checking); ↑ for back and ↓ for forward, as
+Premiere, Resolve and Final Cut have it. **Why:** checking a cut means looking at both its sides, and the user expects
+up to move forward; the shortcut editor can swap them.

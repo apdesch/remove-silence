@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import commandKey from "./commandKey";
 import makeWav from "./makeWav";
 import openFixture from "./openFixture";
+import waitForSeek from "./waitForSeek";
 
 const timeline = (page: Page) => page.getByRole("region", { name: "Timeline" });
 
@@ -25,16 +26,51 @@ test("playback keys work straight after choosing a file", async ({ page }) => {
   await open(page);
   const timecode = page.getByLabel("Current timecode");
   const start = await firstStart(page);
-  await page.keyboard.press("ArrowDown");
-  await expect(timecode).toHaveText(start);
-  await page.keyboard.press("ArrowDown");
-  await expect(timecode).not.toHaveText(start);
   await page.keyboard.press("ArrowUp");
+  await expect(timecode).toHaveText(start);
+  await waitForSeek(page);
+  await page.keyboard.press("ArrowUp");
+  await expect(timecode).not.toHaveText(start);
+  await waitForSeek(page);
+  await page.keyboard.press("ArrowDown");
   await expect(timecode).toHaveText(start);
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.keyboard.press("k");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+// Every silence's start and end, as the timeline names them.
+const readEdges = async (page: Page) => {
+  const names = await silences(page).evaluateAll((buttons) => {
+    return buttons.map((button) => button.getAttribute("aria-label") ?? "");
+  });
+  return names.flatMap((name) => name.match(/\d+:\d\d:\d\d\.\d\d/g) ?? []);
+};
+
+const expectStops = async (page: Page, key: string, stops: string[]) => {
+  for (const stop of stops) {
+    await waitForSeek(page);
+    await page.keyboard.press(key);
+    await expect(page.getByLabel("Current timecode")).toHaveText(stop);
+  }
+};
+
+test("Up and Down stop at every edge and split", async ({ page }) => {
+  await open(page);
+  const edges = await readEdges(page);
+  expect(edges).toHaveLength(6);
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("b");
+  await expect(page.getByRole("button", { name: /^Clip \d+,/ }))
+    .toHaveCount(4);
+  await page.keyboard.press("Home");
+  // The last silence runs to the end of the file, so the playhead stops on
+  // the last frame.
+  const stops = ["0:00:01.00", ...edges.slice(0, -1)];
+  await expectStops(page, "ArrowUp", [...stops, "0:00:10.89"]);
+  await expectStops(page, "ArrowDown", stops.toReversed());
+  await expectStops(page, "ArrowDown", ["0:00:00.00"]);
 });
 
 test("edit and view keys: skip, zoom, ripple, undo", async ({ page }) => {

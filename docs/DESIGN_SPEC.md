@@ -227,7 +227,7 @@ One scale for every toolbar, so controls line up and nothing touches:
   alone. It's never split onto a second line.
 - Silence stepper: a separate pill after a divider, `‹ 2/3 ›` at every width, sized for its largest count so stepping
   never changes its width, kept apart from playback the way NLEs keep
-  marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
+  marker navigation apart. The arrows jump the playhead to the start of the previous or next silence.
   The number is the silence under the playhead, otherwise the next one ahead.
 - It appears once detection has found silences and is hidden before that, never shown disabled. Each arrow disables
   only past the first or last silence.
@@ -428,7 +428,8 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
-| | ↑ / ↓ | Jump to previous / next silence |
+| | ↑ | Jump to next edge (where a clip or silence starts or ends) |
+| | ↓ | Jump to previous edge |
 | | S | Toggle "Skip silences" |
 | Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in; a shortcut bound to Tab wins) |
 | | Esc | Clear selection (built in, not reassignable) |
