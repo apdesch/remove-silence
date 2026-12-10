@@ -25,6 +25,8 @@ notes.
 - Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.
 - Exporting a video whose frame rate varies (common on phones and in screen recordings) keeps the picture in sync with
   the sound. Before, it could drift by seconds, and some of these files couldn't be exported at all.
+- Editor timelines of a video whose frame rate varies play at the right speed. They used its average rate, which editors
+  don't support, so Resolve played one at 24 fps.
 - The volume meter always falls to rest when the sound stops. In browsers that blur their clock against fingerprinting
   (LibreWolf, Tor), it could stay lit.
 

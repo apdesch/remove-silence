@@ -619,6 +619,10 @@ frames up to 3.3 s from there. So a video export of a variable-rate file evens t
 (`fps=numerator/denominator` before `segment`), repeating or dropping frames, and its cuts fall where the sound's do
 (DECISIONS #135). Leave gaps makes no cuts, so it needs none of this.
 
+Editor timelines can't use the average: editors play only the standard rates, and Resolve plays a 27.01 fps timeline at
+24, slowing the speech. `toSteadyEdit` counts the edit again at a standard rate, each edge on the nearest frame:
+`toSteadyRate` picks the rate the file claims, or the standard one closest to the average when that isn't standard.
+
 ### Kept ranges after ripple delete
 
 `lib/timeline/computeKeptRanges.ts` · `computeKeptRanges`

@@ -12,6 +12,7 @@ type VideoInfo = Readonly<{
   width: number;
   height: number;
   frameRate: FrameRate;
+  nominalFrameRate: FrameRate;
   isVariableFrameRate: boolean;
 }>;
 
@@ -43,14 +44,16 @@ const readCodecDetails = (stream: ProbeStream) => {
 
 const readVideo = (stream?: ProbeStream): VideoInfo | null => {
   if (!stream) return null;
-  const { frameRate, isVariableFrameRate } = readFrameRates(stream);
-  if (!frameRate) return null;
+  const rates = readFrameRates(stream);
+  const { frameRate, nominalFrameRate, isVariableFrameRate } = rates;
+  if (!frameRate || !nominalFrameRate) return null;
   return {
     codec: stream.codec_name ?? "unknown",
     ...readCodecDetails(stream),
     width: stream.width ?? 0,
     height: stream.height ?? 0,
     frameRate,
+    nominalFrameRate,
     isVariableFrameRate,
   };
 };

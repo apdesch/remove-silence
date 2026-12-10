@@ -31,6 +31,9 @@ Rules:
   **[verified]**
 - Every writer gets the standard rate: a rate within 0.001 fps of one (an encoder's 2997/100) is written as it
   (30000/1001) by `toEditorRate`; frame counts don't change. **[spec]**
+- A variable-rate video's timeline goes on a standard rate (`toSteadyRate`), its edges on the nearest frame. Resolve
+  places the file itself by time, at the rate it claims, but plays a timeline at a rate it doesn't know (27.01 fps) at
+  24. **[verified: Resolve 21, 2026-12-10]**
 - Any format that states an audio sample rate writes the source's own, from the probe (`sampleRate` on the
   timeline), never a fixed 48 kHz (#136). FCP7 XML, OTIO and the EDL state none today. **[spec]**
 - Drop-frame applies only at 29.97 and 59.94 (`isDropFrameRate`). Every format must state drop-frame vs non-drop

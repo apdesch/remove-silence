@@ -422,6 +422,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
 - `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
 - `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
+- `lib/export/nle/toSteadyEdit.ts` — A variable-rate video's edit, counted again at a standard rate for editors.
+- `lib/export/nle/toSteadyRate.ts` — The standard rate for a video whose own varies.
 - `lib/export/nle/findFormatName.ts` — Final Cut's name for a standard project format (FFVideoFormat1080p2997), or null.
 - `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
@@ -472,7 +474,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/probe/readAudio.ts` — The first audio stream (the one used), its name, and how many there are.
 - `lib/media/probe/findVideoStream.ts` — The first real video stream, skipping cover art.
 - `lib/media/probe/readVideo.ts` — The video's codec (with profile, level, tag and bit depth), size and frame rate.
-- `lib/media/probe/readFrameRates.ts` — The frame rate, and whether the video is variable frame rate.
+- `lib/media/probe/readFrameRates.ts` — The frame rate, the rate the file claims, and whether it's variable.
 - `lib/media/probe/parseFrameRate.ts` — "30000/1001" to a frame rate.
 - `lib/media/probe/countVideoFrames.ts` — The video track's exact frame count: counted packets first.
 - `lib/media/probe/readDuration.ts` — A usable number of seconds from ffprobe's text.

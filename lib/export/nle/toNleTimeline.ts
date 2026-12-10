@@ -2,11 +2,13 @@ import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { EditorFrameRate } from "./editorFrameRates";
+import type { VideoEdit } from "./toSteadyEdit";
 
 import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 
 import toAudioFrames from "./toAudioFrames";
 import toEditorRate from "./toEditorRate";
+import toSteadyEdit from "./toSteadyEdit";
 
 type NleClip = Readonly<{
   sourceIn: number;
@@ -49,11 +51,8 @@ const toNleClips = (sequence: Sequence): readonly NleClip[] => {
 
 // A video's own timebase (as the standard rate editors know) and frames,
 // placed as the sequence places them.
-const toVideoFrames = (
-  media: UploadedMedia,
-  sequence: Sequence,
-  sourceFrames: number,
-) => {
+const toVideoFrames = (edit: VideoEdit) => {
+  const { media, sequence, sourceFrames } = toSteadyEdit(edit);
   const { rate, isDropFrame, startFrame } = getPlaybackTimebase(media.info);
   return {
     rate: toEditorRate(rate),
@@ -79,7 +78,7 @@ const toNleTimeline = (
   const { sourceFrames, editorRate } = options;
   const target = { editorRate, timeReference, sampleRate: audio.sampleRate };
   const frames = video
-    ? toVideoFrames(media, sequence, sourceFrames)
+    ? toVideoFrames({ media, sequence, sourceFrames })
     : toAudioFrames(sequence, sourceFrames, target);
   return {
     name: toBaseName(media.fileName),
