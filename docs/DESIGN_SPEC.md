@@ -389,7 +389,7 @@ automatically, with no prompt.
   `QuickTime` (`Larger file for editing. Opens in every major editor.`).
 - `Export audio`: `WAV` (`Uncompressed audio.`), `MP3` (`Plays almost anywhere.`), `Ogg` (`Smaller audio file.`).
 - `Export to editor`: `Adobe Premiere Pro`, `DaVinci Resolve`, `Final Cut Pro`, `Avid Media Composer`,
-  `OpenTimelineIO`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
+  `Other editors`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
   it. Each editor gets the format it imports best.
 - **Split button.** Before any export the header has one `Export` button that opens the menu. After one, it becomes
   a split button: the main part says what it repeats (`Export MP4`, `Export to Resolve`) and runs it again; the arrow
