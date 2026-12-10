@@ -719,3 +719,10 @@ earlier (the jump was already on time; the seek itself is the stall); playing th
 picture still stalls, and the two have to be kept in step). **Why:** a seek in a playing video costs 50–200 ms, so the
 shortest skips took longer than the silence they removed. With two players, 33 skips measured in Chromium and Firefox
 had no gap in the sound.
+
+## 133. A frame step plays its frame
+**Chose:** with Scrub audio on, each step plays the frame it lands on, forward at normal speed whichever way you step;
+in an audio file, where a step is 10 ms, it plays 40 ms. **Considered:** playing a step back in reverse (the word is
+easier to recognize forward); exactly 10 ms in audio files (too short to make out); its own setting (Scrub audio
+already says whether moving the playhead is heard). **Why:** finding a word's first frame takes the ear, and other
+editors do it.

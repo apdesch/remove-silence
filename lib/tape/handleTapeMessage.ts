@@ -10,7 +10,8 @@ type TapeChunk = Readonly<{
   right: Float32Array;
 }>;
 
-type TapeJump = Readonly<{ position: number; rate: number }>;
+// end: where a frame step's sound stops; without one, the tape plays on.
+type TapeJump = Readonly<{ position: number; rate: number; end?: number }>;
 
 type TapeState = Readonly<{
   isPlaying: boolean;
@@ -28,6 +29,8 @@ type TapeState = Readonly<{
   // The target gliding toward the pointer while scrubbing, else null.
   chase: ScrubGlide | null;
   scrubLevel: number;
+  // The sample a frame step's sound ends at, else null.
+  end: number | null;
 }>;
 
 type TapePlay = Readonly<{
@@ -36,6 +39,7 @@ type TapePlay = Readonly<{
   rate: number;
   totalSamples: number;
   isTapePitch: boolean;
+  end?: number;
 }>;
 
 type TapeRequest =
@@ -75,8 +79,8 @@ const quiet = (state: TapeState): TapeResult => ({ state, reply: null });
 // A play while sounding (the next scrub snippet) fades out first, then
 // jumps (advanceTape), so the join doesn't click.
 const queueJump = (state: TapeState, request: TapePlay) => {
-  const { position, rate, totalSamples } = request;
-  const jump = { position, rate };
+  const { position, rate, totalSamples, end } = request;
+  const jump = { position, rate, end };
   return quiet({
     ...state,
     isStopping: true,
@@ -110,6 +114,7 @@ const startPlaying = (state: TapeState, request: TapePlay) => {
     grains: freshGrains(position, rate),
     chase: null,
     scrubLevel: 0,
+    end: request.end ?? null,
   });
 };
 

@@ -5,6 +5,8 @@ type TapeMessage = {
   rate?: number;
   target?: number;
   isTapePitch?: boolean;
+  position?: number;
+  end?: number;
 };
 
 // Records what the page tells the tape worklets (the only sign of tape
@@ -20,11 +22,15 @@ const recordTapeMessages = async (page: Page) => {
       const rate: unknown = Reflect.get(message, "rate");
       const target: unknown = Reflect.get(message, "target");
       const isTapePitch: unknown = Reflect.get(message, "isTapePitch");
+      const position: unknown = Reflect.get(message, "position");
+      const end: unknown = Reflect.get(message, "end");
       sent.push({
         type,
         rate,
         target,
         isTapePitch,
+        position,
+        end,
       });
     };
     window.AudioWorkletNode = new Proxy(window.AudioWorkletNode, {

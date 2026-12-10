@@ -460,7 +460,8 @@ back a hair early (2.05 s stored as 2.0499…) and show the frame before.
 
 **Scrub audio.** Dragging the ruler or the stage waveform (`useScrubDrag`) also plays the audio on a second tape that
 chases the pointer at normal pitch, backward too, landing on the playhead whenever the hand stops
-(`REVERSE_PLAYBACK.md` §5); with the setting off, a drag seeks silently.
+(`REVERSE_PLAYBACK.md` §5). A frame step plays its frame on the same tape (`useStepSound`, DECISIONS #133). With the
+setting off, drags and steps are silent.
 
 **Tests.** Unit tests pin `getFollowScroll` (each mode, both clamps, the out-of-view case), `snapFrame` (inside, at
 and past the tolerance; nearest of two) and `parsePlaybackSettings` (junk falls back). E2E: zoomed-in playback keeps

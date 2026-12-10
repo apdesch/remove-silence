@@ -23,6 +23,7 @@ type MeterSettings = Readonly<{
   thresholdDb: number;
   isCompact: boolean;
   isScrubbing: () => boolean;
+  isStepping: () => boolean;
   // Changes when the theme does, so the colors are read again.
   themeKey: string;
 }>;
@@ -112,8 +113,9 @@ const readHearing = (
   source: MeterSource,
   seconds: number,
 ): Hearing => {
-  const { isScrubbing, frameSeconds } = source.read();
+  const { isScrubbing, isStepping, frameSeconds } = source.read();
   if (isMediaPlaying(source)) return playingFrom(state.previousSeconds);
+  if (isStepping()) return playingFrom(null);
   if (!isScrubbing()) return settling;
   const scrub = followScrub(state.heardSeconds, seconds, frameSeconds);
   return { isSettling: false, ...scrub, fromSeconds: state.heardSeconds };

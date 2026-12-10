@@ -7,12 +7,14 @@ import type { ScrubPoint, Seek } from "./createScrubber";
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
 import createScrubber from "./createScrubber";
+import useStepSound from "./useStepSound";
 import useTape from "./useTape";
 
 type ScrubSetup = Readonly<{
   mediaRef: RefObject<HTMLMediaElement | null>;
   mediaId: string;
   rate: FrameRate;
+  hasVideo: boolean;
   stopReverse: () => Promise<boolean>;
   isMuted: boolean;
 }>;
@@ -24,6 +26,10 @@ type ScrubAudio = Readonly<{
   end: () => void;
   // Whether a drag is held, with or without its sound, for the meter.
   isScrubbing: () => boolean;
+  // Plays the frame a step landed on.
+  step: (frame: number) => void;
+  // Whether a step just sounded, for the meter.
+  isStepping: () => boolean;
 }>;
 
 const ignore = () => undefined;
@@ -47,12 +53,15 @@ const useHeldScrub = (): ScrubAudio => {
       held.current = false;
     },
     isScrubbing: () => held.current,
+    step: ignore,
+    isStepping: () => false,
   };
 };
 
 // Dragging the playhead plays the audio under it at the drag's speed and
 // direction, at normal pitch (Scrub audio, on by default; DECISIONS
-// #129). Playback and a J tape stop first.
+// #129), and a frame step plays its frame. Playback and a J tape stop
+// first.
 const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
   const { settings } = usePlaybackSettings();
   const tape = useTape({
@@ -64,9 +73,13 @@ const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
   });
   const [scrubber] = useState(() => createScrubber(() => tape.current));
   const held = useHeldScrub();
+  const stepSound = useStepSound(tape, setup);
   if (!settings.scrubAudio) return held;
   return {
+    ...held,
+    ...stepSound,
     start: (point, seek) => {
+      stepSound.forget();
       held.start(point, ignore);
       setup.mediaRef.current?.pause();
       void setup.stopReverse();
@@ -77,7 +90,6 @@ const useScrubAudio = (setup: ScrubSetup): ScrubAudio => {
       held.end();
       scrubber.end();
     },
-    isScrubbing: held.isScrubbing,
   };
 };
 

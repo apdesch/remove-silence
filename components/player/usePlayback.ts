@@ -8,10 +8,13 @@ import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
 
+type OnStepped = (frame: number) => void;
+
 type Playback = {
   isPlaying: boolean;
   togglePlay: () => void;
-  stepFrames: (count: number) => void;
+  // onStepped gets the frame the step landed on.
+  stepFrames: (count: number, onStepped?: OnStepped) => void;
   seekTo: (seconds: number) => void;
 };
 
@@ -73,11 +76,13 @@ const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {
     if (mediaRef.current) togglePlayback(mediaRef.current);
   };
 
-  const stepFrames = (count: number) => {
+  const stepFrames = (count: number, onStepped?: OnStepped) => {
     const media = mediaRef.current;
     if (!media) return;
     media.pause();
-    media.currentTime = getFrameStepTarget(media, rate, count);
+    const target = getFrameStepTarget(media, rate, count);
+    media.currentTime = target;
+    onStepped?.(frameAtSeconds(target, rate));
   };
 
   const seekTo = (seconds: number) => {

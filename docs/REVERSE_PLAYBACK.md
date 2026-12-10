@@ -98,6 +98,7 @@ The chase time, top speed, glide limit, silence speed and jump distance are cons
 | L again (each press) | `<video>` (`playbackRate`, pitch kept by the browser; with Tape-style pitch, `preservesPitch = false`) | 1.25×, 1.5×, 1.75×, 2×, 3×, 4× |
 | J once, then again | tape | −1×, then −1.25×, −1.5×, −1.75×, −2×, −3×, −4×; faster than 1× at normal pitch through grains (§13), or raised like tape with Tape-style pitch |
 | Dragging the playhead or ruler (Scrub audio on) | a second tape | chases the pointer, ±16× (§5) |
+| ← / → and ⇧← / ⇧→ (Scrub audio on) | the second tape | 1×, one frame (40 ms in an audio file), from the frame's exact first sample |
 | K, or releasing the drag | stops; the position is kept | 0 |
 
 Every switch happens at one position, in whole samples: the element pauses, the tape starts at the frame-middle

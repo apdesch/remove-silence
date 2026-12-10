@@ -59,6 +59,7 @@ test("dragging plays one tape that chases the pointer", async ({ page }) => {
       rate: 0,
       target: undefined,
       isTapePitch: false,
+      position: expect.any(Number),
     },
   ]);
   expect(isSorted(await chaseTargets(readTapeMessages), 1)).toBe(true);

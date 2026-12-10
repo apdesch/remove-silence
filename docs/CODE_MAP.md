@@ -127,6 +127,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
 - `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then a tape of its own chases the pointer.
+- `components/player/tape/useStepSound.ts` — A frame step's sound on the scrub's tape, dropped if it would come late.
 - `components/player/tape/useScrubDrag.ts` — A press seeks; a drag past 3 px is handed to the scrub.
 - `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
 - `components/player/tape/createScrubber.ts` — Moves the playhead with the pointer and sends the pointer to the chasing tape.
@@ -373,6 +374,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/planChunks.ts` — Which 2 s chunks of scrub audio to fetch and drop around the tape's position.
 - `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
 - `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number math.
+- `lib/tape/findStepSamples.ts` — What a frame step plays: the frame's exact samples, or 40 ms in an audio file.
 - `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number math.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.

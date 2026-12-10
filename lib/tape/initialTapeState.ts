@@ -17,6 +17,7 @@ const initialTapeState: TapeState = {
   grains: freshGrains(0, 0),
   chase: null,
   scrubLevel: 0,
+  end: null,
 };
 
 export default initialTapeState;

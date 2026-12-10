@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Added
+
+- Frame steps (← and →) play the frame they land on, so you can find where a word starts by ear. Turn it off with
+  Scrub audio, in Settings.
+
 ### Fixed
 
 - Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.

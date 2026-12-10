@@ -53,6 +53,7 @@ const VolumeMeter: FC<VolumeMeterProps> = ({
     thresholdDb,
     isCompact,
     isScrubbing: scrub?.isScrubbing ?? notScrubbing,
+    isStepping: scrub?.isStepping ?? notScrubbing,
     themeKey: `${themeId} ${isDark}`,
   });
   // The canvas sits out of the flow, so the pixels it's sized to never feed

@@ -67,6 +67,26 @@ describe("handleTapeMessage", () => {
     expect(state.jump).toEqual({ position: 5000, rate: -1 });
   });
 
+  it("keeps a frame step's end, and the next play clears it", () => {
+    const step = handleTapeMessage(initialTapeState, {
+      type: "play",
+      position: 1920,
+      rate: 1,
+      totalSamples: 48_000,
+      isTapePitch: false,
+      end: 3840,
+    });
+    expect(step.state.end).toBe(3840);
+    const { state } = handleTapeMessage(step.state, {
+      type: "play",
+      position: 1920,
+      rate: 1,
+      totalSamples: 48_000,
+      isTapePitch: false,
+    });
+    expect(state.end).toBeNull();
+  });
+
   it("chases the pointer once told where it is, and play clears it", () => {
     const playing = { ...initialTapeState, isPlaying: true };
     const chased = handleTapeMessage(playing, { type: "chase", target: 7200 });
