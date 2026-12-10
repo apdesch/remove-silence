@@ -614,6 +614,11 @@ $$
 ffprobe reports a stream rate and an average rate. Phone footage often claims 120/1 while averaging 30000/1001; when
 they disagree, the average is used for timecode and exports.
 
+Frame $n$ is at $n / \mathit{fps}_{\text{average}}$ only when the rate is steady: one minute at 30 fps and then 24 puts
+frames up to 3.3 s from there. So a video export of a variable-rate file evens the picture out to the average first
+(`fps=numerator/denominator` before `segment`), repeating or dropping frames, and its cuts fall where the sound's do
+(DECISIONS #135). Leave gaps makes no cuts, so it needs none of this.
+
 ### Kept ranges after ripple delete
 
 `lib/timeline/computeKeptRanges.ts` · `computeKeptRanges`
@@ -663,7 +668,7 @@ flowchart LR
   Split -- removed --> Sink["nullsink / anullsink"]
   Split -- kept --> Restart["setpts / asetpts = PTS − STARTPTS"]
   Restart --> Concat["concat, video and audio separately"]
-  Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate)"]
+  Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate),<br/>or the sample rate past 2³¹ − 1"]
 ```
 
 With **Leave gaps** the export keeps the original's length instead: the picture passes through untouched
