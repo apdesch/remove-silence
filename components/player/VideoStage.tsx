@@ -42,7 +42,8 @@ const noPlayback: MediaPlayback = {
   markUnplayable: () => undefined,
   copy: { status: null, cancel: () => undefined, retry: () => undefined },
   isCopyReady: false,
-  isLoading: false,
+  audioProgress: 0,
+  loading: null,
 };
 
 // Black for a picture, muted for an audio file's waveform, and the panel's

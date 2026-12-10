@@ -195,7 +195,7 @@ keyframes on the server).
 
 | Piece | Where |
 |---|---|
-| Scrub audio: decoded once on first request (raw 48 kHz 16-bit stereo, `scrub.pcm`), cached next to the upload; byte-range route `GET /api/media/:id/scrub` | `lib/server/decodeScrubAudio.ts`, `app/api/media/[id]/scrub/route.ts` |
+| Scrub audio: decoded once while the file loads (raw 48 kHz 16-bit stereo, `scrub.pcm`), started by `POST /api/media/:id/scrub` and cached next to the upload; byte-range route `GET /api/media/:id/scrub` | `lib/server/decodeScrubAudio.ts`, `app/api/media/[id]/scrub/route.ts` |
 | Pure tape math: `readSample`, `smoothRate`, `planChunks`, sample/frame mapping; the reverse jump rule beside the forward one | `lib/tape/*`, `lib/timeline/findReverseJump.ts` |
 | The worklet, wrapping the pure tape (`handleTapeMessage`, `advanceTape`); bundled by `pnpm worklet` (rolldown) into `public/worklets/tape.js`, since Turbopack doesn't compile worklets and the security policy blocks blob scripts | `workers/tape.worklet.ts`, `scripts/buildWorklet.ts` |
 | Audio graph, chunk loader, handover (fades are in the worklet) | `components/player/tape/*` (`createTape`, `createChunkLoader`, `useReversePlayback`) |
@@ -215,8 +215,8 @@ keyframes on the server).
 2. **Reverse video with WebCodecs now** (decided), stepping the element as the fallback when WebCodecs or the
    file's codec isn't supported. Packets come from an ffprobe index and byte ranges of the original file rather than
    a demuxer library such as mp4box.js: no new dependency, and it covers MKV and WebM too.
-3. **The scrub audio is decoded on first use**, not at upload, so uploads stay fast. The first J or drag on a
-   long video waits a few seconds while it's decoded, with no status shown (DECISIONS #98).
+3. **The scrub audio is decoded while the file loads**, the loading bar's last step, so the first J or drag plays at
+   once (DECISIONS #138). If that fails, the first one decodes it and waits.
 
 ## 13. Normal pitch at speed (grains)
 

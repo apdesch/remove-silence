@@ -9,28 +9,35 @@ import uploadMedia from "@/lib/media/uploadMedia";
 import checkLocalPlayback from "./checkLocalPlayback";
 
 // isStepped: the browser couldn't play the file, so a playback copy will
-// likely follow and the upload shows as step 1 of 2. isNoAudio: a video
+// likely follow and the load has three steps, not two. isNoAudio: a video
 // with no sound, which gets a dialog instead of a line.
+// loadId: the same from the upload until the file closes, so the loading
+// notice and its Cancel button stay one element from step to step.
 type UploadState =
   | { status: "idle" }
   | {
     status: "uploading";
+    loadId: number;
     fileName: string;
     progress: number;
     isStepped: boolean;
   }
-  | { status: "ready"; media: UploadedMedia; isStepped: boolean }
+  | {
+    status: "ready";
+    loadId: number;
+    media: UploadedMedia;
+    isStepped: boolean;
+  }
   | { status: "failed"; message: string; isNoAudio: boolean };
 
 const idle: UploadState = { status: "idle" };
 
-const toFinalState = (
-  result: UploadResult,
-  isStepped: boolean,
-): UploadState => {
+type Load = Readonly<{ loadId: number; isStepped: boolean }>;
+
+const toFinalState = (result: UploadResult, load: Load): UploadState => {
   if (result.status === "failed") return result;
   if (result.status !== "stored") return idle;
-  return { status: "ready", media: result.media, isStepped };
+  return { status: "ready", media: result.media, ...load };
 };
 
 const failedWith = (message: string): UploadState => {
@@ -43,19 +50,23 @@ const discardReady = (state: UploadState) => {
 
 // Only the newest upload may set the state: starting another, closing or
 // canceling stops the running one, and its late answer is ignored.
+type Started = Readonly<{ controller: AbortController; loadId: number }>;
+
 type UploadController = Readonly<{
-  start: () => AbortController;
+  start: () => Started;
   stop: () => void;
   isCurrent: (controller: AbortController) => boolean;
 }>;
 
 const useUploadController = (): UploadController => {
   const current = useRef<AbortController | null>(null);
+  const loadCount = useRef(0);
   const start = () => {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
-    return controller;
+    loadCount.current += 1;
+    return { controller, loadId: loadCount.current };
   };
   const stop = () => {
     current.current?.abort();
@@ -74,20 +85,22 @@ type UploadRun = Readonly<{
 }>;
 
 const runUpload = async ({ file, uploads, setUploadState }: UploadRun) => {
-  const controller = uploads.start();
+  const { controller, loadId } = uploads.start();
   const isStepped = await checkLocalPlayback(file) === "needs-copy";
   if (!uploads.isCurrent(controller)) return;
+  const load = { loadId, isStepped };
+  const fileName = file.name;
   const showProgress = (progress: number) => {
     setUploadState({
       status: "uploading",
-      fileName: file.name,
+      fileName,
       progress,
-      isStepped,
+      ...load,
     });
   };
   showProgress(0);
   const result = await uploadMedia(file, showProgress, controller.signal);
-  const final = toFinalState(result, isStepped);
+  const final = toFinalState(result, load);
   if (uploads.isCurrent(controller)) setUploadState(final);
 };
 
@@ -110,5 +123,8 @@ const useMediaUpload = () => {
   return { uploadState, upload, close };
 };
 
-export type { UploadState };
+// A file on its way in, or open.
+type FileLoad = Extract<UploadState, { loadId: number }>;
+
+export type { FileLoad, UploadState };
 export default useMediaUpload;

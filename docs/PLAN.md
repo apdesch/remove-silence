@@ -104,7 +104,7 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 1. Decided per file: the browser is asked about the probe's exact codec (`MediaCapabilities`, then `canPlayType`).
    A file that loads with no picture counts as unplayable.
 2. The copy is for playback only: H.264/AAC MP4 up to 1080p, made automatically in a background job with progress
-   and Cancel. Detection and editor exports always use the original.
+   and Cancel, which closes the file. Detection and editor exports always use the original.
 3. Frame-exact or nothing: same rate, frame count and start timecode, checked by counting frames.
 4. ffmpeg can't read Blackmagic RAW or RED R3D; those get a clear message instead of a failed upload (#9).
 5. Copies count toward disk use and the stale-file sweep; one encode at a time; hardware encoders when present,

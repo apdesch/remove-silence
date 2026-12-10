@@ -47,7 +47,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shell/AppShell.tsx` — Top level: the empty screen with the drop zone, or the open file's workspace; a file dropped anywhere opens.
 - `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
 - `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
-- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: the header, the page heading and one fixed-size panel for the drop zone, upload and playback copy.
+- `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: the header, the page heading and one fixed-size panel for the drop zone and the loading steps.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export; only the theme and settings before a file is open.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.
 - `components/shell/useDetectionDrawer.ts` — Whether Detection is open: CSS decides until the user toggles it.
@@ -65,7 +65,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Editor**
 - `components/editor/MediaWorkspace.tsx` — Everything for one open file: analysis, editing history, playback, layout.
-- `components/editor/MediaLoader.tsx` — Keeps the upload's screen while the playback copy is made, then opens the workspace.
+- `components/editor/MediaLoader.tsx` — One loading notice from the upload through the playback copy and the audio, then the workspace.
+- `components/editor/describeLoading.ts` — What the loading notice says at each step: title, number, progress and note.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
 - `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
@@ -73,10 +74,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
 **Media and analysis**
-- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with upload progress, Cancel and errors.
+- `components/media/DropZone.tsx` — The empty state: drop or choose a file, with errors.
 - `components/media/checkLocalPlayback.ts` — Before uploading, whether this browser can play the picked video, from its header.
-- `components/media/UploadStepsContext.ts` — Whether the open file's upload was step 1 of 2, so the playback copy shows as step 2.
-- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether it's step 1 of 2); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
+- `components/media/useMediaUpload.ts` — Upload state (idle, uploading, ready, failed, and whether a playback copy will follow); only the newest upload counts, and replacing, closing or canceling stops and cleans up.
 - `components/media/NoAudioDialog.tsx` — The dialog for a video with no sound: the slow-motion hint, Close and Choose
   another file.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
@@ -100,14 +100,16 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
 - `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
 - `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
+- `components/player/usePreparedAudio.ts` — Prepares the scrub audio as the last loading step, and follows its progress.
+- `components/player/followJob.ts` — Starts a server job and polls its status until it ends.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
-- `components/player/PlaybackCopyMessage.tsx` — "Making a playback copy" with the upload's progress bar and Cancel, or the failure with Try again.
+- `components/player/PlaybackCopyMessage.tsx` — In the viewer, after a copy failed: Try again, then the new copy's progress and Cancel.
 - `components/player/Transport.tsx` — Play, Loop, Skip silences, the stepper, speed and volume: one row from tablet up.
 - `components/player/SilenceStepper.tsx` — `‹ 2/3 ›` at a fixed width: jumps to the previous or next silence's start.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
-- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and whether it's still loading.
+- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and which loading step it's on.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.
@@ -262,11 +264,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **UI building blocks**
 - `components/ui/IconButton.tsx` — An icon button with a label and tooltip, in the default or small (in a group) size.
 - `components/ui/ButtonTooltip.tsx` — The tooltip on hover or Tab, not when a closing menu hands focus back.
-- `components/ui/StepNumber.tsx` — The light `1/2` or `2/2` before an upload or playback copy title.
 - `components/ui/InlineAlert.tsx` — A choice asked in place: a message with confirm and Cancel, or Cancel alone.
 - `components/ui/SliderField.tsx` — A slider with a number box: typing, arrow-key steps, clamping.
 - `components/ui/ProgressBar.tsx` — A labeled progress bar that never shows a broken percentage.
-- `components/ui/ProgressNotice.tsx` — The upload's and the playback copy's shared notice, with the bar fixed in the middle so it never moves.
+- `components/ui/NoticePanel.tsx` — The dashed panel around a notice, in the upload's place and look.
+- `components/ui/ProgressNotice.tsx` — Every loading step's notice: its number, one bar across all the steps, and Cancel.
 - `components/ui/DropdownMenuContent.tsx` — The styled panel of a dropdown menu.
 - `components/ui/DropdownMenuCheckboxItem.tsx` — A checkbox choice inside a dropdown menu.
 - `components/ui/DropdownMenuLabel.tsx` — A heading inside a dropdown menu.

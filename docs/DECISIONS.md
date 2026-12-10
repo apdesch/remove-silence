@@ -450,9 +450,9 @@ anyway; the name `pnpm setup` (pnpm's own built-in runs instead) or `setup:tools
 `pnpm install` surprise people and break CI, and an app without ffmpeg only fails.
 
 ## 98. No "Preparing audio…" status for the first scrub or reverse
-**Chose:** the first J or drag on a long video waits silently while the scrub audio decodes. **Considered:** a
-"Preparing audio…" line, planned but never built. **Why:** the wait is a few seconds, once per file, so the
-status isn't worth building; dropped at the Sprint 6 audit.
+**Superseded by #138.** **Chose:** the first J or drag on a long video waits silently while the scrub audio decodes.
+**Considered:** a "Preparing audio…" line, planned but never built. **Why:** the wait is a few seconds, once per file,
+so the status isn't worth building; dropped at the Sprint 6 audit.
 
 ## 99. Semantic versioning, with a CHANGELOG in the repo
 **Chose:** versions follow semantic versioning from 1.0.0, each tagged on `main`; `CHANGELOG.md` (Keep a Changelog)
@@ -756,3 +756,10 @@ place such a file by time, so only the timeline's own rate was wrong, and half a
 which a browser can't know, and it breaks when the files move); Premiere's XML (the same); Resolve's own `.drt` (no
 public spec). OTIO can't say drop-frame, so a drop-frame timeline is drop-frame in Resolve only when its project is.
 **Why:** it links by itself, survives moving both files together, and needs less code.
+
+## 138. The audio for scrubbing is prepared while a file loads
+**Chose:** a last step on the loading bar, `Preparing audio…`, for every file; Cancel on any step closes the file.
+**Considered:** a status at the first scrub or reverse; preparing in the background with no status; Cancel during the
+playback copy opening the editor without a picture, as before (it read as a failure, and one bar needs one Cancel).
+**Why:** it takes about a second per 8 minutes, and a wait on the loading bar is expected, while one at the first scrub
+looks like a freeze. The cost is about 350 MB of temporary space per 30 minutes.

@@ -56,20 +56,21 @@ flowchart TB
     Stream["GET /api/media/:id<br/>range streaming"]
     Pcm["GET /api/media/:id/pcm<br/>16 kHz f32, mono or ?channels=2"]
     Audio["GET /api/media/:id/audio<br/>decoded WAV, range streaming"]
-    Scrub["GET /api/media/:id/scrub<br/>48 kHz s16 stereo, decoded on first use"]
+    Scrub["POST, GET /api/media/:id/scrub<br/>prepare, stream; 48 kHz s16 stereo"]
+    ScrubStatus["GET /api/media/:id/scrub/status<br/>state + progress, polled"]
     VideoIndex["GET /api/media/:id/video-index<br/>packet index, built on first use"]
     Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
     CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/media/:id/exports<br/>GET …/exports/:exportId/progress (stream)<br/>GET, DELETE …/exports/:exportId"]
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & VideoIndex & Copy & CopyStatus & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & Copy & CopyStatus & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (after first scrub),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
+    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (made while loading),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
   end
 
   UI -- "fetch" --> Guard
@@ -224,9 +225,10 @@ flowchart LR
 
 Some uploads load without an error yet show no picture (ProRes in Chrome), so the stage asks before playback and
 watches during it. Unplayable video gets a playback copy automatically (PLAN §5); detection and export always read the
-original. `useMediaPlayback` runs in `MediaLoader`, in front of the workspace: while a copy runs, the upload's screen
-stays with its notice in the same place, and the workspace opens all at once when the copy is done (or failed, so Try
-again, detection and export are reachable). The viewer reads the same result through `MediaPlaybackContext`; an
+original. `useMediaPlayback` runs in `MediaLoader`, in front of the workspace: while a copy runs and then while the
+scrub audio is prepared (`usePreparedAudio`), the upload's screen stays with its notice in the same place, and the
+workspace opens all at once when both have ended (done or failed, so Try again, detection and export are reachable).
+Both hooks poll their job with `followJob`. The viewer reads the same result through `MediaPlaybackContext`; an
 element that overrules the check after opening shows the copy notice in the viewer instead.
 
 ```mermaid
@@ -234,10 +236,11 @@ flowchart LR
   Probe["Upload info<br/>codec, profile, level,<br/>bit depth, tag"] --> Query["toDecodingQuery<br/>video/mp4; codecs=avc1.640029"]
   Query -- "no query<br/>(DNxHD, MPEG-2…)" --> Unplayable
   Query --> Ask["MediaCapabilities.decodingInfo<br/>canPlayType if missing or refused"]
-  Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 500 ms"]
+  Ask -- "not supported" --> Unplayable["usePlaybackCopy<br/>POST …/playback-copy,<br/>poll …/status every 250 ms"]
   Element["video element"] -- "error, or loaded<br/>with videoWidth 0" --> Unplayable
-  Unplayable -- "queued, running" --> Progress["MediaLoader keeps the upload's screen<br/>2/2 Making a playback copy…<br/>one bar from 50%, Cancel"]
-  Unplayable -- "failed, canceled" --> Retry["workspace opens; the viewer says<br/>The playback copy couldn’t be made.<br/>Try again"]
+  Unplayable -- "queued, running" --> Progress["MediaLoader keeps the upload's screen<br/>2/3 Making a playback copy…<br/>one bar from 33%"]
+  Progress -- "Cancel" --> Closed["file closed,<br/>back to the drop zone"]
+  Unplayable -- "failed" --> Retry["workspace opens; the viewer says<br/>The playback copy couldn’t be made.<br/>Try again"]
   Unplayable -- "done" --> Swap["useCopySource<br/>src = …/playback-copy,<br/>time and play state kept"]
   Swap --> Element
 ```
@@ -260,9 +263,9 @@ over. Detection and exports never read the copy. Copies and exports run ffmpeg t
 its `-progress` output on and kills it when the job's signal fires.
 
 `POST /api/media/:id/playback-copy` queues the copy (or joins the one under way) on the server's one job queue,
-which runs copies and exports one at a time, in order. Every other ffmpeg and ffprobe run (`runTool`, `streamTool`)
+which runs copies, scrub audio and exports one at a time, in order. Every other ffmpeg and ffprobe run (`runTool`, `streamTool`)
 waits for a slot in the server's process cap, half the cores and at least 2 (`processLimit`).
-The stage polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
+The page polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
 `canceled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
 folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.
 
@@ -281,7 +284,7 @@ flowchart LR
   J["J"] --> Reverse["useReversePlayback<br/>pause element, start at the<br/>frame's middle sample"]
   Reverse --> Tape["createTape<br/>open graph on first use"]
   Tape --> Loader["createChunkLoader<br/>planChunks around the tape"]
-  Loader -- "GET /api/media/:id/scrub<br/>byte ranges" --> Server["scrub.pcm<br/>decoded on first use"]
+  Loader -- "GET /api/media/:id/scrub<br/>byte ranges" --> Server["scrub.pcm<br/>decoded while the file loads"]
   Loader -- "load / drop chunks" --> Worklet["tape worklet<br/>handleTapeMessage, advanceTape"]
   Tape -- "play / stop" --> Worklet
   Worklet -- "held, position, stopped" --> Tape

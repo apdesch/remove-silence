@@ -33,4 +33,5 @@ const usePlayability = (video: UploadedVideo | null): PlayabilityCheck => {
   return { playability: checked, markUnplayable };
 };
 
+export type { Playability };
 export default usePlayability;

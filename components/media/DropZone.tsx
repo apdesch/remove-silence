@@ -5,27 +5,17 @@ import { Upload } from "lucide-react";
 import type { ChangeEvent, FC } from "react";
 import type { UploadState } from "./useMediaUpload";
 
-import ProgressNotice from "@/components/ui/ProgressNotice";
-import StepNumber from "@/components/ui/StepNumber";
-
 import NoAudioDialog from "./NoAudioDialog";
 
 type DropZoneProps = {
   state: UploadState;
   isDragging: boolean;
   onFile: (file: File) => void;
-  onCancel: () => void;
+  onDismiss: () => void;
 };
 
 type DropPromptProps = { state: UploadState; onFile: (file: File) => void };
 type ChooseFileProps = { onFile: (file: File) => void };
-
-type UploadingNoticeProps = {
-  fileName: string;
-  progress: number;
-  isStepped: boolean;
-  onCancel: () => void;
-};
 
 const uploadFormats = "MP4, MOV, MKV, WebM, WAV, MP3, M4A, AAC, OGG or FLAC";
 const chooseClassName = "cursor-pointer rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 pointer-coarse:py-3";
@@ -64,46 +54,18 @@ const DropPrompt: FC<DropPromptProps> = ({ state, onFile }) => (
   </>
 );
 
-const steppedNote = "This browser can’t play this video, so a playback copy "
-  + "follows.";
-
-const UploadingNotice: FC<UploadingNoticeProps> = ({
-  fileName,
-  progress,
-  isStepped,
-  onCancel,
-}) => (
-  <ProgressNotice
-    title={(
-      <>
-        {isStepped && <StepNumber step={1} />}
-        Uploading {fileName}…
-      </>
-    )}
-    label="Upload progress"
-    fraction={isStepped ? progress / 2 : progress}
-    note={isStepped ? steppedNote : null}
-    onCancel={onCancel}
-  />
-);
-
 const DropZone: FC<DropZoneProps> = ({
   state,
   isDragging,
   onFile,
-  onCancel,
+  onDismiss,
 }) => (
   <div data-dragging={isDragging} className={dropClassName}>
-    {state.status === "uploading" && (
-      <UploadingNotice {...state} onCancel={onCancel} />
-    )}
-    {state.status !== "uploading" && (
-      <DropPrompt state={state} onFile={onFile} />
-    )}
+    <DropPrompt state={state} onFile={onFile} />
     <NoAudioDialog
       isOpen={state.status === "failed" && state.isNoAudio}
       onFile={onFile}
-      onClose={onCancel}
+      onClose={onDismiss}
     />
   </div>
 );
