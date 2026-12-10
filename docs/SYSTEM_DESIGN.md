@@ -656,7 +656,7 @@ keeps its id and keep/remove state.
 ### Exact lengths
 
 Audio (from the decoded WAV): $\text{seconds} = \dfrac{\text{data bytes}}{\text{bytes per second}}$, so 396,900
-mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted packets): $\text{seconds} =
+mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted frames): $\text{seconds} =
 \text{frames} \times \dfrac{\text{denominator}}{\text{numerator}}$, so 272 frames at 25 fps is exactly 10.880 s.
 
 > The MP3 behind this rule claims 9.038 s in its container; the extra 38 ms is encoder padding, not audio.

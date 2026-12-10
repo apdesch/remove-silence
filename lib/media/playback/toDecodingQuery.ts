@@ -29,6 +29,7 @@ const hevc: QueryBuilder = ({ bitDepth, level }) => {
 const builders: Readonly<Record<string, QueryBuilder>> = {
   h264: avc,
   hevc,
+  vp8: () => 'video/webm; codecs="vp8"',
   vp9: ({ bitDepth }) => {
     const profile = bitDepth > 8 ? "02" : "00";
     return `video/webm; codecs="vp09.${profile}.10.${hex(bitDepth)}"`;

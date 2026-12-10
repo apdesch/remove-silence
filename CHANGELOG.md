@@ -9,9 +9,11 @@ notes.
 
 ### Fixed
 
-- A VP8 WebM exports as Same as source. Before, every one failed.
+- A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and
+  opens at its exact length.
 - Every other file that opens exports as Same as source too: a container that can't hold the file's codecs comes out
   as MKV.
+- AVCHD, MPEG-TS and some MPEG videos get their playback copy, which was always thrown away.
 
 ## [1.2.2] - 2026-12-10
 

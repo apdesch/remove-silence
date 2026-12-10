@@ -527,7 +527,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
   A failure that wasn't a cancel logs the end of ffmpeg's errors.
 - `lib/server/logToolFailure.ts` — Logs a failed ffmpeg or ffprobe job to the terminal: its name, why, and ffmpeg's last
   20 lines. Never shown in the page.
-- `lib/server/countVideoPackets.ts` — Counts a file's video frames packet by packet with ffprobe.
+- `lib/server/countShownFrames.ts` — Counts a file's video frames with ffprobe, leaving out VP8's hidden ones.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths; warns when they're there but unreadable.
 - `lib/server/removeMedia.ts` — Deletes an upload's folder.
