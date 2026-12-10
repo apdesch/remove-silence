@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-10
+
+More fixes found in real use: playback glides past silences, frame steps play their audio, variable frame rate videos
+stay in sync, and the first scrub on a long video is ready when it opens.
+
 ### Added
 
 - Frame steps (← and →) play the frame they land on, so you can find where a word starts by ear. Turn it off with
@@ -35,6 +40,22 @@ notes.
   don't support, so Resolve played one at 24 fps.
 - The volume meter always falls to rest when the sound stops. In browsers that blur their clock against fingerprinting
   (LibreWolf, Tor), it could stay lit.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **Very long files** (2–3 hours) use a lot of memory during analysis, about 1.4 GB for three hours ([#29](https://github.com/apdesch/remove-silence/issues/29)).
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width,
+  and the Avid EDL can't carry those rates (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses its average frame rate for timecode. An MKV one still exports
+  with the picture out of sync ([#196](https://github.com/apdesch/remove-silence/issues/196)).
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together. Chrome can play a different
+  one ([#193](https://github.com/apdesch/remove-silence/issues/193)).
+- **MP4 and MOV edit lists** that start the audio later or earlier than the video are read as if both start
+  together ([#152](https://github.com/apdesch/remove-silence/issues/152)).
 
 ## [1.2.1] - 2026-12-09
 
@@ -267,7 +288,8 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/apdesch/remove-silence/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/apdesch/remove-silence/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/apdesch/remove-silence/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/apdesch/remove-silence/compare/v1.0.1...v1.1.0
