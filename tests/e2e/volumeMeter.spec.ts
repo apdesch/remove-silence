@@ -99,6 +99,59 @@ test.describe("on a desktop", () => {
     await page.mouse.up();
   });
 
+  // Every way to make sound, then stop it, in a steady tone: two equal
+  // readings in a row must never leave the bars lit.
+  const soundings: [string, string[], string[]][] = [
+    ["a frame step", ["ArrowRight"], []],
+    ["a one-second step", ["Shift+ArrowRight"], []],
+    ["shuttling forward", ["l", "l"], ["k"]],
+    ["shuttling slowly", ["Shift+L"], ["k"]],
+    ["shuttling backward", ["Shift+ArrowRight", "j"], ["k"]],
+  ];
+  for (const [name, startKeys, stopKeys] of soundings) {
+    test(`${name} lights the bars, which then fall`, async ({ page }) => {
+      await openFixture(page, { width: 1280, silenceCount: 3 });
+      await expect.poll(() => litAmount(page)).toBeGreaterThan(0);
+      const rest = await litAmount(page);
+      for (const key of startKeys) await page.keyboard.press(key);
+      await expect.poll(() => litAmount(page), { intervals: [20] })
+        .toBeGreaterThan(rest * 1.5);
+      for (const key of stopKeys) await page.keyboard.press(key);
+      await expect.poll(() => litAmount(page), { timeout: 4000 }).toBe(rest);
+    });
+  }
+
+  // LibreWolf and Tor blur the clock, so many frames report the same time.
+  test("a blurred clock still lets the bars fall", async ({ page }) => {
+    await page.addInitScript(() => {
+      const readClock = performance.now.bind(performance);
+      performance.now = () => Math.floor(readClock() / 100) * 100;
+    });
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(0);
+    const rest = await litAmount(page);
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => litAmount(page), { intervals: [20] })
+      .toBeGreaterThan(rest * 1.5);
+    await expect.poll(() => litAmount(page), { timeout: 4000 }).toBe(rest);
+  });
+
+  test("holding a scrub still lets the bars fall", async ({ page }) => {
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    await expect.poll(() => litAmount(page)).toBeGreaterThan(0);
+    const rest = await litAmount(page);
+    const timeline = page.getByRole("region", { name: "Timeline" });
+    const ruler = await timeline.locator("canvas").first().boundingBox();
+    if (!ruler) throw new Error("the timeline is not visible");
+    const y = ruler.y + 10;
+    await page.mouse.move(ruler.x + 4, y);
+    await page.mouse.down();
+    await page.mouse.move(ruler.x + 84, y, { steps: 20 });
+    await expect.poll(() => litAmount(page), { timeout: 4000 }).toBe(rest);
+    await page.mouse.up();
+    await expect.poll(() => litAmount(page), { timeout: 4000 }).toBe(rest);
+  });
+
   test("muted, it dims and still measures the file", async ({ page }) => {
     await openFixture(page, { width: 1280, silenceCount: 3 });
     await expect.poll(() => litAmount(page)).toBeGreaterThan(0);

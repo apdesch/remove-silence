@@ -15,6 +15,8 @@ notes.
 ### Fixed
 
 - Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.
+- The volume meter always falls to rest when the sound stops. In browsers that blur their clock against fingerprinting
+  (LibreWolf, Tor), it could stay lit.
 
 ## [1.2.1] - 2026-12-09
 

@@ -194,15 +194,14 @@ const createMeterEngine = (
       state.colors = readColors(canvas);
       state.colorKey = settings.themeKey;
     }
-    const previous = state.channels;
     const hearing = readHearing(state, source, seconds);
     state.channels = readChannels(state, source, { now, hearing });
     state.heardSeconds = hearing.heardSeconds;
     state.previousSeconds = seconds;
     state.lastFrame = now;
     paintMeter(context, state.colors, toScene(state, settings, now));
-    if (isMediaPlaying(source)) return true;
-    return !isMeterAtRest(previous, state.channels, now);
+    if (hearing.isHeard) return true;
+    return !isMeterAtRest(state.channels, now);
   };
   const loop = createFrameLoop(onFrame);
   const stop = () => Object.assign(state, { isStopped: true });
