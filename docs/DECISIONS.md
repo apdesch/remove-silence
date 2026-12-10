@@ -736,6 +736,20 @@ starts only (it skips where each silence ends, half the places worth checking); 
 Premiere, Resolve and Final Cut have it. **Why:** checking a cut means looking at both its sides, and the user expects
 up to move forward; the shortcut editor can swap them.
 
+## 135. Exports even out a frame rate that varies
+**Chose:** a video export of a variable frame rate file first evens the picture out to its average rate, repeating or
+dropping frames, then cuts it. Steady files, and Leave gaps, keep every frame as it is. **Considered:** cutting at frame
+numbers as before (right only at a steady rate: a phone clip's picture ended up 3.3 s from its sound); cutting at each
+frame's own time (keeps every frame, but the timeline and the editor exports count frames at the average rate, so the
+export would no longer match them). **Why:** sound in sync matters more than a repeated frame nobody sees.
+
+## 136. A frame rate that varies goes to editors at a standard one
+**Chose:** an editor timeline of a variable frame rate video uses the standard rate its file claims (a phone's 30), or
+the one closest to its average when the claim isn't standard, with each cut on the nearest frame. **Considered:** the
+average, as before (Resolve played a 27.01 fps timeline at 24, 11% slow); a warning on import or in the Export menu
+(#156; nothing is left to warn about); asking for the rate, as audio files do (the file already says). **Why:** editors
+place such a file by time, so only the timeline's own rate was wrong, and half a frame is the most a cut moves.
+
 ## 137. DaVinci Resolve gets OpenTimelineIO
 **Chose:** Resolve's timeline is an `.otio`, the only format where it finds a video saved beside the timeline.
 **Considered:** FCPXML, as before, with a popup asking for the video's folder (Resolve needs an absolute path there,

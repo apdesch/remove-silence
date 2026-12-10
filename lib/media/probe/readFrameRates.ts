@@ -14,6 +14,7 @@ const ratesDiffer = (first: FrameRate, second: FrameRate) => {
 
 // The stream's frame rate. When the real and average rates differ the
 // video is variable frame rate, and the average is the one to count with.
+// The nominal rate is what editors read such a file at.
 const readFrameRates = (stream: ProbeStream) => {
   const realRate = parseFrameRate(stream.r_frame_rate);
   const averageRate = parseFrameRate(stream.avg_frame_rate);
@@ -23,6 +24,7 @@ const readFrameRates = (stream: ProbeStream) => {
   const steadyRate = realRate ?? averageRate;
   return {
     frameRate: isVariableFrameRate ? averageRate : steadyRate,
+    nominalFrameRate: steadyRate,
     isVariableFrameRate,
   };
 };

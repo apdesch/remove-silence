@@ -6,6 +6,8 @@ import getErrorMessage from "@/lib/errors/getErrorMessage";
 
 type UploadedVideo = Readonly<{
   frameRate: FrameRate;
+  nominalFrameRate: FrameRate;
+  isVariableFrameRate: boolean;
   codec: string;
   profile: string | null;
   codecTag: string | null;
@@ -62,6 +64,8 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
     video: z
       .object({
         frameRate: frameRateSchema,
+        nominalFrameRate: frameRateSchema,
+        isVariableFrameRate: z.boolean(),
         codec: z.string(),
         profile: z.string().nullable(),
         codecTag: z.string().nullable(),

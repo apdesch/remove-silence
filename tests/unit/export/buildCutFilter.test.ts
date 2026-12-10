@@ -10,6 +10,7 @@ const gaps: SequenceMode = "gaps";
 
 const video = {
   rate: pal,
+  isVariableFrameRate: false,
   sampleRate: 48_000,
   hasVideo: true,
   mode: ripple,
@@ -31,6 +32,18 @@ describe("buildCutFilter", () => {
       "[a1]asetpts=PTS-STARTPTS[a1k]",
       "[a1k]concat=n=1:v=0:a=1[a]",
     ]);
+  });
+
+  it("evens out a variable-rate picture before cutting it", () => {
+    const filter = buildCutFilter([{ start: 10, end: 40 }], {
+      ...video,
+      rate: { numerator: 32400, denominator: 1199 },
+      isVariableFrameRate: true,
+    });
+    const [picture, ...rest] = filter.split(";");
+    expect(picture)
+      .toBe("[0:v:0]fps=32400/1199,segment=frames=10|40[v0][v1][v2]");
+    expect(rest.join(";")).not.toContain("fps=");
   });
 
   it("keeps the first piece when the edit starts at frame 0", () => {

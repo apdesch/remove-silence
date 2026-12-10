@@ -6,6 +6,7 @@ import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 type ExportSource = Readonly<{
   codecs: SourceCodecs;
   rate: FrameRate;
+  isVariableFrameRate: boolean;
   sampleRate: number;
   startTimecode: string | null;
   durationSeconds: number;
@@ -20,6 +21,7 @@ type StoredDetails = Readonly<{
       codec: string;
       profile: string | null;
       frameRate: FrameRate;
+      isVariableFrameRate: boolean;
     }> | null;
     startTimecode: Readonly<{ text: string }> | null;
   }>;
@@ -38,6 +40,7 @@ const storedDetailsSchema: z.ZodType<StoredDetails> = z.object({
           numerator: z.number().int().positive(),
           denominator: z.number().int().positive(),
         }),
+        isVariableFrameRate: z.boolean(),
       })
       .nullable(),
     startTimecode: z.object({ text: z.string() }).nullable(),
@@ -65,6 +68,7 @@ const readExportSource = (record: unknown): ExportSource | null => {
   return {
     codecs: toCodecs(parsed.data),
     rate: info.video?.frameRate ?? hundredths,
+    isVariableFrameRate: info.video?.isVariableFrameRate ?? false,
     sampleRate: info.audio.sampleRate,
     startTimecode: info.startTimecode?.text ?? null,
     durationSeconds: info.durationSeconds,
