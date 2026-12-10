@@ -6,6 +6,8 @@ import toDecodingQuery from "@/lib/media/playback/toDecodingQuery";
 
 const video: UploadedVideo = {
   frameRate: { numerator: 25, denominator: 1 },
+  nominalFrameRate: { numerator: 25, denominator: 1 },
+  isVariableFrameRate: false,
   codec: "h264",
   profile: "High",
   codecTag: "avc1",

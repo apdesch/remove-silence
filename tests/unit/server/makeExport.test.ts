@@ -23,6 +23,7 @@ const record = {
       codec: "h264",
       profile: "High",
       frameRate: { numerator: 25, denominator: 1 },
+      isVariableFrameRate: false,
     },
     startTimecode: null,
   },

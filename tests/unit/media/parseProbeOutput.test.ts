@@ -58,6 +58,7 @@ describe("parseProbeOutput", () => {
         width: 1920,
         height: 1080,
         frameRate: { numerator: 24000, denominator: 1001 },
+        nominalFrameRate: { numerator: 24000, denominator: 1001 },
         isVariableFrameRate: false,
       },
       startTimecode: null,
@@ -89,6 +90,7 @@ describe("parseProbeOutput", () => {
     const { video } = infoOf([phoneVideo, audioStream]);
     expect(video?.isVariableFrameRate).toBe(true);
     expect(video?.frameRate).toEqual({ numerator: 30000, denominator: 1001 });
+    expect(video?.nominalFrameRate).toEqual({ numerator: 120, denominator: 1 });
   });
 
   it("falls back to the stream rate when the average is unknown", () => {

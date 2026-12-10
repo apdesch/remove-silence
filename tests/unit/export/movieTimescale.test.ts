@@ -13,4 +13,9 @@ describe("movieTimescale", () => {
     const pal = { numerator: 25, denominator: 1 };
     expect(movieTimescale(pal, 48_000)).toBe(48_000);
   });
+
+  it("is the sample rate when a file couldn't hold the exact clock", () => {
+    const average = { numerator: 768_743_749, denominator: 12_816_375 };
+    expect(movieTimescale(average, 48_000)).toBe(48_000);
+  });
 });

@@ -62,6 +62,7 @@ const writeFilter = async (
 ) => {
   const filter = buildCutFilter(input.request.kept, {
     rate: source.rate,
+    isVariableFrameRate: source.isVariableFrameRate,
     sampleRate: source.sampleRate,
     hasVideo: encoding.video !== null,
     mode: input.request.mode,

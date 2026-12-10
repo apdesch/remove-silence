@@ -10,6 +10,7 @@ import sampleAtFrameStart from "./sampleAtFrameStart";
 
 type CutSource = Readonly<{
   rate: FrameRate;
+  isVariableFrameRate: boolean;
   sampleRate: number;
   hasVideo: boolean;
   mode: SequenceMode;
@@ -79,6 +80,15 @@ const cutStream = (
     }),
     `${restarted.join("")}${join}`,
   ];
+};
+
+// Frame numbers stand for times only at a steady rate. A picture whose
+// rate varies is evened out to its average first, repeating or dropping
+// frames, so each cut falls where the sound's does.
+const toPicture = ({ rate, isVariableFrameRate }: CutSource): StreamKind => {
+  if (!isVariableFrameRate) return video;
+  const evened = `fps=${rate.numerator}/${rate.denominator},`;
+  return { ...video, input: `${video.input}${evened}` };
 };
 
 // With gaps the audio keeps every piece, in order, and the removed ones
@@ -214,7 +224,8 @@ const buildCutFilter = (kept: readonly FrameRange[], source: CutSource) => {
   if (mode === "gaps") return buildGapFilter(samples, kept, source);
   const audioPart = rippleAudio(samples, kept, source);
   if (!source.hasVideo) return audioPart.join(";");
-  return [...cutStream(video, edges, kept), ...audioPart].join(";");
+  const videoPart = cutStream(toPicture(source), edges, kept);
+  return [...videoPart, ...audioPart].join(";");
 };
 
 export default buildCutFilter;

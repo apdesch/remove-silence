@@ -134,6 +134,8 @@ processing (#12).
 - Silence at the very start or end; pre head and post tail larger than a silence (the region drops out); trims that
   would overlap or invert (clamped to at least one frame).
 - Several audio tracks: the first is used, and a badge on the timeline says so. Picking another is for Phase 2.
+- Variable frame rate (phone video): timecode uses the average rate, video exports are evened out to it, and editor
+  timelines use a standard rate, so all of them stay in sync. MKV isn't detected yet (#196).
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
 - File names with spaces, unicode, `&` or `<` are escaped in XML and EDL; EDL reels are truncated to spec.
@@ -148,8 +150,6 @@ processing (#12).
 - Very long files (2–3 hours): analysis holds all 16 kHz samples (about 1.4 GB for 3 hours of stereo); stream PCM in
   chunks instead.
 - Maximum zoom on long files can exceed browsers' scroll-width limits; cap the zoom by total width.
-- Variable frame rate (phone video): timecode and XML use the average rate; the probe flags it, but nothing warns
-  yet; warn on import.
 - MP4 edit lists that offset audio from video: read the offset in the probe and shift.
 - A full disk during decode reads as "unreadable"; give it its own message.
 

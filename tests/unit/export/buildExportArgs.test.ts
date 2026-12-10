@@ -37,6 +37,7 @@ const exportAs = async (
   const encoding = chooseEncoding(format, source);
   const filter = buildCutFilter(kept, {
     rate: ntsc,
+    isVariableFrameRate: false,
     sampleRate: 48_000,
     hasVideo: encoding.video !== null,
     mode,
@@ -64,6 +65,7 @@ const exportAt44k = async (format: MediaFormat) => {
   const timing = { rate: ntsc, sampleRate: 44_100 };
   const filter = buildCutFilter(kept, {
     ...timing,
+    isVariableFrameRate: false,
     hasVideo: encoding.video !== null,
     mode: ripple,
     fades: false,
@@ -93,6 +95,7 @@ const exportFloat = async (format: MediaFormat) => {
   const timing = { rate: ntsc, sampleRate: 48_000 };
   const filter = buildCutFilter(kept, {
     ...timing,
+    isVariableFrameRate: false,
     hasVideo: false,
     mode: ripple,
     fades: false,
@@ -108,6 +111,48 @@ const exportFloat = async (format: MediaFormat) => {
   }), { timeoutMs: 60_000 });
   if (!result.ok) throw new Error(result.stderr);
   return outputPath;
+};
+
+// Two seconds of black at 30 fps, then two of white at 15: 90 frames, so
+// 22.5 fps on average, and white from frame 45. Keeps the last second of
+// black and the first of white, apart.
+const exportVaried = async () => {
+  const encoding = chooseEncoding("mov", source);
+  const average = { numerator: 45, denominator: 2 };
+  const timing = { rate: average, sampleRate: 48_000 };
+  const filter = buildCutFilter([
+    { start: 22, end: 44 },
+    { start: 46, end: 68 },
+  ], {
+    ...timing,
+    isVariableFrameRate: true,
+    hasVideo: true,
+    mode: ripple,
+    fades: false,
+  });
+  const outputPath = pathTo("cut-varied.mov");
+  const result = await runTool("ffmpeg", buildExportArgs({
+    ...timing,
+    sourcePath: pathTo("take-varied.mov"),
+    outputPath,
+    encoding,
+    filterArgs: ["-filter_complex", filter],
+    startTimecode: null,
+  }), { timeoutMs: 60_000 });
+  if (!result.ok) throw new Error(result.stderr);
+  return outputPath;
+};
+
+// Each frame's average brightness, 0 (black) to 255 (white).
+const readBrightness = async (path: string) => {
+  const rawPath = `${path}.gray`;
+  const result = await runTool("ffmpeg", [
+    ...["-v", "error", "-i", path, "-vf", "scale=1:1:flags=area"],
+    ...["-fps_mode", "passthrough", "-pix_fmt", "gray"],
+    ...["-f", "rawvideo", "-y", rawPath],
+  ], { timeoutMs: 60_000 });
+  if (!result.ok) throw new Error(result.stderr);
+  return Array.from(await readFile(rawPath));
 };
 
 // The loudest float sample in a file, decoded as floats.
@@ -184,6 +229,16 @@ beforeAll(async () => {
     ...["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100"],
     ...["-frames:v", "200", "-shortest", "-c:v", "prores_ks"],
     ...["-c:a", "pcm_s16le", pathTo("take-44k.mov")],
+  ], { timeoutMs: 60_000 });
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi"],
+    ...["-i", "color=black:size=320x180:rate=30:duration=2"],
+    ...["-f", "lavfi", "-i", "color=white:size=320x180:rate=15:duration=2"],
+    ...["-f", "lavfi", "-i", "sine=sample_rate=48000:duration=4"],
+    ...["-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]"],
+    ...["-map", "[v]", "-map", "2:a", "-fps_mode", "passthrough"],
+    ...["-c:v", "prores_ks", "-c:a", "pcm_s16le"],
+    pathTo("take-varied.mov"),
   ], { timeoutMs: 60_000 });
   // A float recorder's take: peaks at twice full scale, which only float
   // can hold (sine plays at 1/8 of full scale, so ×16).
@@ -301,6 +356,18 @@ describe("buildExportArgs", () => {
     expect(await peakIn(path, 65_666, 158_559)).toBe(0);
     expect(await peakIn(path, 158_559, 160_160)).toBeGreaterThan(0);
     expect(await peakIn(path, 262_663, 300_000)).toBe(0);
+  }, 60_000);
+
+  it("keeps a variable-rate picture with its sound", async () => {
+    const original = await readBrightness(pathTo("take-varied.mov"));
+    expect(original).toHaveLength(90);
+    const path = await exportVaried();
+    const brightness = await readBrightness(path);
+    expect(brightness).toHaveLength(44);
+    expect(Math.max(...brightness.slice(0, 22))).toBeLessThan(20);
+    expect(Math.min(...brightness.slice(22))).toBeGreaterThan(235);
+    // Samples 46,934–93,867 and 98,134–145,067.
+    expect(await decodedSamples(path)).toBe(93_866);
   }, 60_000);
 
   // Every format keeps the source's own rate: none resamples to 48 kHz.
