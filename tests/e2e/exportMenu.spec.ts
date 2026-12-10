@@ -71,15 +71,15 @@ test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
   expect(xml).toContain("<xmeml version=\"4\">");
 });
 
-test("DaVinci Resolve saves FCPXML", async ({ page }) => {
+test("DaVinci Resolve saves OpenTimelineIO", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
   await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "DaVinci Resolve" }).click();
   const download = await downloading;
-  expect(download.suggestedFilename()).toBe("tone-silence-cut.fcpxml");
-  const xml = readFileSync(await download.path(), "utf8");
-  expect(xml).toContain("<fcpxml version=\"1.9\">");
+  expect(download.suggestedFilename()).toBe("tone-silence-cut.otio");
+  const otio = JSON.parse(readFileSync(await download.path(), "utf8"));
+  expect(otio.OTIO_SCHEMA).toBe("Timeline.1");
 });
 
 test("Final Cut Pro saves FCPXML at its newer version", async ({ page }) => {
@@ -166,7 +166,7 @@ test("after an export the split button repeats it", async ({ page }) => {
   await expect(again).toBeVisible();
   const second = page.waitForEvent("download");
   await again.click();
-  expect((await second).suggestedFilename()).toBe("tone-silence-cut.fcpxml");
+  expect((await second).suggestedFilename()).toBe("tone-silence-cut.otio");
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await expect(page.getByRole("button", { name: "Export to Resolve" }))
     .toBeVisible();

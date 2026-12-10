@@ -428,8 +428,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked.
-- `lib/export/nle/writeFcpxml.ts` — FCPXML for Resolve and Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats for Final Cut.
+- `lib/export/nle/writeFcpxml.ts` — FCPXML for Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats.
 - `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate.
+- `lib/export/nle/writeResolveOtio.ts` — OpenTimelineIO for DaVinci Resolve, starting where Resolve reads a drop-frame start.
 - `lib/export/nle/toAudioFrames.ts` — An audio-only edit on the chosen editor rate, from its Broadcast Wave start, clips rounded outward.
 - `lib/export/nle/editorFrameRates.ts` — The editor timeline rates an audio file can go out at, 29.97 by default.
 - `lib/export/nle/writeEdl.ts` — A CMX3600 EDL: one cut event per kept clip, with legal reel names and drop-frame timecode.

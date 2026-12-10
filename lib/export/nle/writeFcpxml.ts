@@ -14,8 +14,6 @@ type FormatSpec = Readonly<{
 }>;
 
 type Formats = Readonly<{ nodes: XmlNode[]; sequence: string }>;
-// The version an app reads, and whether its project needs a named format.
-type FcpxmlApp = Readonly<{ version: string; namesFormats: boolean }>;
 
 const hd: FrameSize = { width: 1920, height: 1080 };
 
@@ -44,8 +42,8 @@ const toFormat = (timeline: NleTimeline, spec: FormatSpec): XmlNode => {
 // Final Cut takes only its standard formats for a project ("Encountered
 // an unexpected value" on a 640x360 sequence). A file of another size
 // keeps its own format, and the project gets a named 1080p one, which
-// Final Cut scales the file to fit. Resolve reads the plain format.
-const toNamedFormats = (timeline: NleTimeline): Formats => {
+// Final Cut scales the file to fit.
+const toFormats = (timeline: NleTimeline): Formats => {
   const size = timeline.video ?? hd;
   const own = findFormatName(timeline.rate, size);
   const file = toFormat(timeline, { id: "r1", size, name: own });
@@ -55,15 +53,8 @@ const toNamedFormats = (timeline: NleTimeline): Formats => {
   return { nodes: [file, named], sequence: "r3" };
 };
 
-const toFormats = (timeline: NleTimeline, app: FcpxmlApp): Formats => {
-  if (app.namesFormats) return toNamedFormats(timeline);
-  const size = timeline.video ?? hd;
-  const file = toFormat(timeline, { id: "r1", size, name: null });
-  return { nodes: [file], sequence: "r1" };
-};
-
-// The project audio rates Final Cut and Resolve offer; the asset states
-// the file's own rate either way, so another rate falls back to 48k.
+// The project audio rates Final Cut offers; the asset states the file's
+// own rate either way, so another rate falls back to 48k.
 const projectRates = new Map([
   [32_000, "32k"],
   [44_100, "44.1k"],
@@ -173,15 +164,14 @@ const toLibrary = (timeline: NleTimeline, format: string): XmlNode => {
   return { name: "library", children: [event] };
 };
 
-// FCPXML for DaVinci Resolve and Final Cut Pro, which differ in the
-// version they read: one asset for the file, and a project whose spine
-// holds each kept clip at its record place.
-const writeFcpxml = (timeline: NleTimeline, app: FcpxmlApp) => {
-  const formats = toFormats(timeline, app);
+// FCPXML for Final Cut Pro: one asset for the file, and a project whose
+// spine holds each kept clip at its record place.
+const writeFcpxml = (timeline: NleTimeline) => {
+  const formats = toFormats(timeline);
   const resources = [...formats.nodes, toAsset(timeline)];
   return toXml({
     name: "fcpxml",
-    attributes: { version: app.version },
+    attributes: { version: "1.11" },
     children: [
       { name: "resources", children: resources },
       toLibrary(timeline, formats.sequence),
@@ -189,5 +179,4 @@ const writeFcpxml = (timeline: NleTimeline, app: FcpxmlApp) => {
   }, "fcpxml");
 };
 
-export type { FcpxmlApp };
 export default writeFcpxml;

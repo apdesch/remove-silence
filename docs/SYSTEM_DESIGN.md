@@ -122,7 +122,7 @@ flowchart TD
   Marked -- "Open another file" --> Uploading
   Marked -- "Close file" --> Empty
   ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, MP3, Ogg]
-  ExportChoice --> Nle[Editor timeline:<br/>Premiere XML, Resolve FCPXML,<br/>Final Cut Pro FCPXML, OpenTimelineIO, Avid EDL]
+  ExportChoice --> Nle[Editor timeline:<br/>Premiere XML, Final Cut Pro FCPXML,<br/>OpenTimelineIO for Resolve and others, Avid EDL]
   Media --> Done([Done])
   Nle --> Done
 ```
@@ -721,14 +721,18 @@ $f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at th
 no word is clipped. A Broadcast Wave file's time reference (samples since midnight) sets the start, on the nearest
 frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. Each writer is a pure function from that description to a file:
 `writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
-serializes and escapes) and `writeFcpxml` (Resolve at version 1.9: an asset for the file and a spine of clips, the
-stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`; Final Cut Pro gets the same at version 1.11) and `writeOtio`
-(OpenTimelineIO JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds only order).
-The browser never sees the original's folder, so XML, FCPXML and OTIO point at the bare, percent-encoded file name:
-a timeline saved beside the original links on import (verified in Resolve, Premiere and Final Cut). A rate within
+serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a spine of
+clips, the stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`) and `writeOtio`
+(DaVinci Resolve and OpenTimelineIO, as JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds
+only order).
+The browser never sees the original's folder, so XML, FCPXML and OTIO point at the bare file name (percent-encoded,
+except in OTIO, where Resolve would look for the encoded name on disk): a timeline saved beside the original links on
+import (checked in Premiere, Final Cut and, for OTIO, Resolve). Resolve needs an absolute path in XML and FCPXML, so it
+gets OTIO (DECISIONS #137). OTIO can't say drop-frame, so Resolve reads a start frame as non-drop; `writeResolveOtio`
+writes the frame it reads as the file's own start timecode (108,000 for 107,892, which is `01:00:00;00`). A rate within
 0.001 fps of a standard one (2997/100) is written as that rate (30000/1001) by `toEditorRate`, without changing any
-frame count. Final Cut also gets a named format (`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML
-always has a video section and links each clip's pieces.
+frame count. Final Cut also gets a named format (`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML always
+has a video section and links each clip's pieces.
 
 ### Seeking with byte ranges
 

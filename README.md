@@ -74,7 +74,7 @@ Each editor gets the format it imports best. Save the timeline next to the origi
 
 | Editor | Format | Import checked |
 |---|---|---|
-| DaVinci Resolve | FCPXML 1.9 | Yes |
+| DaVinci Resolve | OpenTimelineIO | Yes |
 | Adobe Premiere Pro | FCP7 XML | Yes |
 | Final Cut Pro | FCPXML 1.11 | Yes |
 | Avid Media Composer | CMX3600 EDL | Yes (Avid and Premiere) |

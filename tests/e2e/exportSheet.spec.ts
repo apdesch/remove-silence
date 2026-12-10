@@ -43,7 +43,7 @@ test("Export to editor opens in place, with the frame rate for audio", async ({
   const downloading = page.waitForEvent("download");
   await resolve.click();
   const fileName = (await downloading).suggestedFilename();
-  expect(fileName).toBe("tone-silence-cut.fcpxml");
+  expect(fileName).toBe("tone-silence-cut.otio");
 });
 
 test("the inner page goes back to the formats", async ({ page }) => {

@@ -22,6 +22,8 @@ notes.
 
 - After clicking an audio file's waveform, the arrow keys step one frame, as they do everywhere else, instead of a
   second.
+- DaVinci Resolve finds the video by itself when the timeline is saved beside it. It now gets an OpenTimelineIO file
+  instead of FCPXML.
 - Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.
 - Exporting a video whose frame rate varies (common on phones and in screen recordings) keeps the picture in sync with
   the sound. Before, it could drift by seconds, and some of these files couldn't be exported at all.

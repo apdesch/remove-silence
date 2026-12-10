@@ -33,10 +33,11 @@ const toRange = (
 });
 
 // The browser never sees the file's folder, so the path is relative:
-// saved beside the original, the timeline links on import.
+// saved beside the original, the timeline links on import. The name isn't
+// percent-encoded: Resolve looks for the encoded name on disk.
 const toMediaReference = (timeline: NleTimeline) => ({
   OTIO_SCHEMA: "ExternalReference.1",
-  target_url: encodeURIComponent(timeline.fileName),
+  target_url: timeline.fileName,
   available_range: toRange(
     timeline,
     timeline.startFrame,
@@ -97,13 +98,16 @@ const toTrack = (timeline: NleTimeline, kind: string, name: string) => ({
 // OpenTimelineIO (the Academy Software Foundation's open JSON format,
 // read by Resolve and recent Premiere): a video track (for video files)
 // and an audio track, starting at the file's own timecode.
-const writeOtio = (timeline: NleTimeline) => {
+const writeOtio = (
+  timeline: NleTimeline,
+  startFrame = timeline.startFrame,
+) => {
   const video = timeline.video ? [toTrack(timeline, "Video", "V1")] : [];
   const tracks = [...video, toTrack(timeline, "Audio", "A1")];
   const otio = {
     OTIO_SCHEMA: "Timeline.1",
     name: `${timeline.name}-cut`,
-    global_start_time: toTime(timeline, timeline.startFrame),
+    global_start_time: toTime(timeline, startFrame),
     tracks: {
       OTIO_SCHEMA: "Stack.1",
       name: "tracks",
