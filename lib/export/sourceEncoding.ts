@@ -1,36 +1,13 @@
 import type { Encoding } from "./chooseEncoding";
 
+import chooseContainer from "./chooseContainer";
+
 type SourceCodecs = Readonly<{
   fileName: string;
   videoCodec: string | null;
   videoProfile: string | null;
   audioCodec: string;
 }>;
-
-type Container = Readonly<{ extension: string; muxer: string }>;
-
-const containers: Readonly<Record<string, string>> = {
-  mp4: "mp4",
-  m4v: "mp4",
-  mov: "mov",
-  m4a: "ipod",
-  mkv: "matroska",
-  webm: "webm",
-  avi: "avi",
-  mxf: "mxf",
-  wav: "wav",
-  aif: "aiff",
-  aiff: "aiff",
-  mp3: "mp3",
-  ogg: "ogg",
-  oga: "ogg",
-  opus: "ogg",
-  flac: "flac",
-  aac: "adts",
-};
-
-// Matroska holds any codec, so an unusual container still exports.
-const fallbackContainer: Container = { extension: "mkv", muxer: "matroska" };
 
 const proresProfiles: Readonly<Record<string, string>> = {
   "Proxy": "0",
@@ -44,6 +21,7 @@ const proresProfiles: Readonly<Record<string, string>> = {
 const videoEncoders: Readonly<Record<string, readonly string[]>> = {
   h264: ["-c:v", "libx264", "-preset", "medium", "-crf", "18"],
   hevc: ["-c:v", "libx265", "-preset", "medium", "-crf", "20"],
+  vp8: ["-c:v", "libvpx", "-crf", "10", "-b:v", "20M"],
   vp9: ["-c:v", "libvpx-vp9", "-crf", "31", "-b:v", "0"],
   av1: ["-c:v", "libsvtav1", "-crf", "30"],
   mpeg2video: ["-c:v", "mpeg2video", "-q:v", "2"],
@@ -59,12 +37,6 @@ const audioEncoders: Readonly<Record<string, readonly string[]>> = {
   flac: ["-c:a", "flac"],
   alac: ["-c:a", "alac"],
   ac3: ["-c:a", "ac3", "-b:a", "448k"],
-};
-
-const readContainer = (fileName: string): Container => {
-  const extension = fileName.split(".").at(-1)?.toLowerCase() ?? "";
-  const muxer = fileName.includes(".") ? containers[extension] : undefined;
-  return muxer ? { extension, muxer } : fallbackContainer;
 };
 
 const proresEncoder = (profile: string | null) => {
@@ -83,13 +55,22 @@ const dnxhrEncoder = (profile: string | null) => {
 const readVideoEncoder = (codec: string, profile: string | null) => {
   if (codec === "prores") return proresEncoder(profile);
   if (codec === "dnxhd") return dnxhrEncoder(profile);
-  return videoEncoders[codec] ?? videoEncoders.h264 ?? [];
+  return videoEncoders[codec] ?? [];
 };
 
-// PCM keeps its exact sample format; anything unknown becomes AAC.
-const readAudioEncoder = (codec: string) => {
-  if (codec.startsWith("pcm_")) return ["-c:a", codec];
-  return audioEncoders[codec] ?? audioEncoders.aac ?? [];
+// The PCM Matroska can't hold (a Blu-ray's, or big-endian floats), as the
+// PCM that keeps every bit of it.
+const matroskaPcm: Readonly<Record<string, string>> = {
+  pcm_bluray: "pcm_s24le",
+  pcm_dvd: "pcm_s24le",
+  pcm_f32be: "pcm_f32le",
+  pcm_f64be: "pcm_f64le",
+  pcm_s8: "pcm_s16le",
+};
+
+const readAudioEncoder = (codec: string, muxer: string) => {
+  const standIn = muxer === "matroska" ? matroskaPcm[codec] : undefined;
+  return audioEncoders[codec] ?? ["-c:a", standIn ?? codec];
 };
 
 // Apple players read HEVC in MP4 and QuickTime only with the hvc1 tag.
@@ -98,14 +79,29 @@ const appleTag = (codec: string | null, muxer: string) => {
   return codec === "hevc" && isApple ? ["-tag:v", "hvc1"] : [];
 };
 
+const isKeptVideo = (codec: string) => {
+  return codec in videoEncoders || codec === "prores" || codec === "dnxhd";
+};
+
+// The codecs the file comes out with: its own, or H.264 and AAC for one
+// that can't be written.
+const toKeptCodecs = (source: SourceCodecs): SourceCodecs => {
+  const { videoCodec, audioCodec } = source;
+  const video = videoCodec && !isKeptVideo(videoCodec) ? "h264" : videoCodec;
+  const isPcm = audioCodec.startsWith("pcm_");
+  const audio = isPcm || audioCodec in audioEncoders ? audioCodec : "aac";
+  return { ...source, videoCodec: video, audioCodec: audio };
+};
+
 const sourceEncoding = (source: SourceCodecs): Encoding => {
-  const { videoCodec } = source;
-  const container = readContainer(source.fileName);
+  const { fileName, videoCodec, audioCodec } = toKeptCodecs(source);
+  const codecs = videoCodec ? [videoCodec, audioCodec] : [audioCodec];
+  const container = chooseContainer(fileName, codecs);
   const video = videoCodec && readVideoEncoder(videoCodec, source.videoProfile);
   return {
     ...container,
     video: video ? [...video, ...appleTag(videoCodec, container.muxer)] : null,
-    audio: readAudioEncoder(source.audioCodec),
+    audio: readAudioEncoder(audioCodec, container.muxer),
     extra: [],
   };
 };

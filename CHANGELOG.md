@@ -7,6 +7,12 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A VP8 WebM exports as Same as source. Before, every one failed.
+- Every other file that opens exports as Same as source too: a container that can't hold the file's codecs comes out
+  as MKV.
+
 ## [1.2.2] - 2026-12-10
 
 More fixes found in real use: playback glides past silences, frame steps play their audio, variable frame rate videos

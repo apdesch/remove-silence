@@ -25,6 +25,22 @@ describe("sourceEncoding", () => {
     expect(encoding.audio).toContain("libopus");
   });
 
+  it("keeps VP8, which a WebM holds and an MP4 doesn't", () => {
+    const vp8 = { ...base, videoCodec: "vp8", audioCodec: "vorbis" };
+    const webm = sourceEncoding({ ...vp8, fileName: "clip.webm" });
+    expect(webm).toMatchObject({ extension: "webm", muxer: "webm" });
+    expect(webm.video).toContain("libvpx");
+    const mp4 = sourceEncoding({ ...vp8, fileName: "clip.mp4" });
+    expect(mp4).toMatchObject({ extension: "mkv", muxer: "matroska" });
+    expect(mp4.video).toContain("libvpx");
+  });
+
+  it("writes a Blu-ray's PCM as PCM that Matroska holds", () => {
+    const disc = { ...base, fileName: "a.m2ts", videoCodec: "h264" };
+    const encoding = sourceEncoding({ ...disc, audioCodec: "pcm_bluray" });
+    expect(encoding.audio).toEqual(["-c:a", "pcm_s24le"]);
+  });
+
   it("tags HEVC as hvc1 in MP4 and QuickTime only", () => {
     const hevc = { ...base, fileName: "a.mp4", videoCodec: "hevc" };
     expect(sourceEncoding(hevc).video).toContain("hvc1");

@@ -423,7 +423,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/sampleAtFrameStart.ts` — The first audio sample of a frame, in whole numbers.
 - `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
-- `lib/export/sourceEncoding.ts` — Same as source: the original's container and the encoders matching its codecs.
+- `lib/export/chooseContainer.ts` — Same as source's container: the original's, or MKV when it can't hold the codecs.
+- `lib/export/sourceEncoding.ts` — Same as source: the encoders matching the original's codecs.
 - `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
 - `lib/export/nle/toSteadyEdit.ts` — A variable-rate video's edit, counted again at a standard rate for editors.
 - `lib/export/nle/toSteadyRate.ts` — The standard rate for a video whose own varies.
