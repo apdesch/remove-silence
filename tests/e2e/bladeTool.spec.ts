@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import openFixture from "./openFixture";
+import waitForSeek from "./waitForSeek";
 
 const clips = (page: Page) => {
   return page.getByRole("button", { name: /^Clip \d+,/ });
@@ -16,8 +17,11 @@ const silences = (page: Page) => {
 // so whole seconds from the start land inside clips.
 const goToSecond = async (page: Page, seconds: number) => {
   await page.keyboard.press("Home");
-  const steps = Array.from({ length: seconds }, () => "Shift+ArrowRight");
-  for (const key of steps) await page.keyboard.press(key);
+  await waitForSeek(page);
+  for (let step = 0; step < seconds; step += 1) {
+    await page.keyboard.press("Shift+ArrowRight");
+    await waitForSeek(page);
+  }
   const timecode = page.getByLabel("Current timecode");
   await expect(timecode).toHaveText(`0:00:0${seconds}.00`);
 };

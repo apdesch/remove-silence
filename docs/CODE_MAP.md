@@ -127,6 +127,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/useSteppedVideo.ts` — Steps the picture with the tape by seeking to its frame, skipping when behind.
 - `components/player/tape/useTape.ts` — One tape per file and use (reversing, scrubbing), closed on unmount.
 - `components/player/tape/useScrubAudio.ts` — Drag scrubbing's audio: stops playback, then a tape of its own chases the pointer.
+- `components/player/tape/useStepSound.ts` — A frame step's sound on the scrub's tape, dropped if it would come late.
 - `components/player/tape/useScrubDrag.ts` — A press seeks; a drag past 3 px is handed to the scrub.
 - `components/player/tape/ScrubAudioContext.ts` — Hands the open file's scrub audio to every draggable playhead.
 - `components/player/tape/createScrubber.ts` — Moves the playhead with the pointer and sends the pointer to the chasing tape.
@@ -156,7 +157,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/AudioWaveform.tsx` — Audio-only stage: the themed waveform with loading and fallback states.
 - `components/player/WaveformCanvas.tsx` — Draws a waveform shape, one column per device pixel, in the canvas's text color.
 - `components/player/PlayheadMarker.tsx` — The playhead's downward triangle, shared by the stage and timeline.
-- `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click, drag or arrow keys.
+- `components/player/WaveformScrubber.tsx` — Makes the stage waveform a seek bar: click or drag.
 
 **Detection**
 - `components/detection/DetectionPanel.tsx` — The four sliders, Fade audio at cuts and the result line.
@@ -311,6 +312,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
 - `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
 - `lib/timeline/sequenceRange.ts` — Where a clip sits on the timeline, in sequence frames.
+- `lib/timeline/findEdges.ts` — Where ↑ and ↓ stop: every clip and silence edge, and each split.
 - `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
 - `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
 - `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
@@ -373,6 +375,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/tape/planChunks.ts` — Which 2 s chunks of scrub audio to fetch and drop around the tape's position.
 - `lib/tape/tapeSampleRate.ts` — The scrub audio's sample rate, 48 kHz.
 - `lib/tape/sampleAtFrameMiddle.ts` — The tape sample halfway through a frame, in whole-number math.
+- `lib/tape/findStepSamples.ts` — What a frame step plays: the frame's exact samples, or 40 ms in an audio file.
 - `lib/tape/frameAtSample.ts` — The frame a tape position falls in, in whole-number math.
 - `lib/tape/handleTapeMessage.ts` — The tape's state change for each message: load or drop chunks, play, rate, stop.
 - `lib/tape/initialTapeState.ts` — The tape before anything is loaded: stopped, silent, no chunks.

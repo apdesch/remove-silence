@@ -46,6 +46,7 @@ const useTapeAudio = ({ mediaRef, media, rate, jumps, isMuted }: TapeSetup) => {
     mediaRef,
     mediaId,
     rate,
+    hasVideo,
     stopReverse,
     isMuted,
   });
@@ -62,11 +63,12 @@ const useWorkspacePlayback = (setup: WorkspacePlaybackSetup) => {
   usePlaybackVolume(mediaRef, isMuted);
   const tape = useTapeAudio({ ...setup, isMuted });
   const { stopReverse } = tape.reversePlayback;
+  const { step } = tape.scrubAudio;
   return {
     ...tape,
     isMuted,
     toggleMute: () => setIsMuted((wasMuted) => !wasMuted),
-    steeredPlayback: withTapeStops(playback, stopReverse),
+    steeredPlayback: withTapeStops(playback, stopReverse, step),
   };
 };
 

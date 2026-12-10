@@ -59,6 +59,32 @@ describe("advanceTape", () => {
     });
   });
 
+  it("fades out to end with a frame step's frame, never past it", () => {
+    const step = {
+      ...playing,
+      rate: 1,
+      targetRate: 1,
+      end: 11_920,
+    };
+    let result = advanceTape(step, 128, 48_000);
+    while (!result.isDone) result = advanceTape(result.state, 128, 48_000);
+    expect(result.state.gain).toBe(0);
+    expect(result.state.position).toBeLessThanOrEqual(11_920);
+    expect(result.state.position).toBeGreaterThan(11_920 - 256);
+  });
+
+  it("takes on a queued step's end", () => {
+    const jump = { position: 20_000, rate: 1, end: 21_920 };
+    const jumping = {
+      ...playing,
+      gain: 0,
+      isStopping: true,
+      jump,
+    };
+    const { state } = advanceTape({ ...jumping, end: 11_920 }, 128, 48_000);
+    expect(state.end).toBe(21_920);
+  });
+
   it("fades out while muted but keeps moving", () => {
     const muted = { ...playing, gain: 0.5, isMuted: true };
     const { state, isDone } = advanceTape(muted, 120, 48_000);

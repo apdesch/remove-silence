@@ -39,9 +39,16 @@ test("a press outside clears the selection, scrubbing keeps it", async ({
   await expect(first).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the playhead at the last frame adds no scrollbar", async ({ page }) => {
+test("the playhead at the very end adds no scrollbar", async ({ page }) => {
   await openFixture(page, { width: 1280 });
-  await page.getByRole("slider", { name: "Playhead position" }).press("End");
+  const waveform = page.getByRole("slider", { name: "Playhead position" });
+  const bounds = await waveform.boundingBox();
+  if (!bounds) throw new Error("waveform is not visible");
+  const [right, y] = [bounds.x + bounds.width, bounds.y + 10];
+  await page.mouse.move(right - 10, y);
+  await page.mouse.down();
+  await page.mouse.move(right + 10, y);
+  await page.mouse.up();
   const playhead = page.getByTestId("timeline-playhead");
   const measure = () => {
     return playhead.evaluate((element) => {

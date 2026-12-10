@@ -92,9 +92,9 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 
 **Additions** (from Recut, TimeBolt and AutoCut, kept small)
 - **Skip silences** beside the transport, to hear the result before cutting.
-- **Silence stepper** (`‹ Silence 2 of 3 ›`) and ↑/↓ to jump between silences.
+- **Silence stepper** (`‹ Silence 2 of 3 ›`) to jump between silences, and ↑/↓ to stop at every edge.
 - **Reverse playback and scrubbing:** `J` plays genuinely backward; dragging plays the audio at the drag's speed
-  and normal pitch, backward too.
+  and normal pitch, backward too; a frame step plays its frame.
 - **Stats line:** silences marked, time removed, new length.
 - **Presets:** save and recall slider settings.
 - **Settings:** Appearance, Theme and Playback options.

@@ -1,5 +1,4 @@
 import type { RefObject } from "react";
-import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type {
@@ -10,7 +9,6 @@ import type { Playback } from "@/components/player/usePlayback";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
-import findSilenceStep from "@/lib/timeline/findSilenceStep";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import useShortcuts from "@/components/shortcuts/useShortcuts";
@@ -23,7 +21,7 @@ type WorkspaceShortcuts = Readonly<{
   reversePlayback: ReversePlayback;
   rate: FrameRate;
   totalFrames: number;
-  silences: readonly FrameRange[];
+  edges: readonly number[];
   isCut: boolean;
   onUndo: () => void;
   onRedo: () => void;
@@ -37,15 +35,24 @@ type WorkspaceShortcuts = Readonly<{
 type Actions = ReadonlyMap<ActionId, () => void>;
 
 const createSeeks = (shortcuts: WorkspaceShortcuts) => {
-  const { mediaRef, rate, playback, silences } = shortcuts;
-  const seekToFrame = (frame: number | null) => {
-    if (frame !== null) playback.seekTo(frameMiddleSeconds(frame, rate));
+  const { mediaRef, rate, playback, edges, totalFrames } = shortcuts;
+  const seekToFrame = (frame: number | undefined) => {
+    if (frame === undefined) return;
+    const shown = Math.min(frame, totalFrames - 1);
+    playback.seekTo(frameMiddleSeconds(shown, rate));
   };
-  const step = () => {
-    const now = frameAtSeconds(mediaRef.current?.currentTime ?? 0, rate);
-    return findSilenceStep(silences, now);
+  const readFrame = () => {
+    return frameAtSeconds(mediaRef.current?.currentTime ?? 0, rate);
   };
-  return { seekToFrame, step };
+  const seekBack = () => {
+    const now = readFrame();
+    seekToFrame(edges.findLast((edge) => edge < now));
+  };
+  const seekAhead = () => {
+    const now = readFrame();
+    seekToFrame(edges.find((edge) => edge > now));
+  };
+  return { seekToFrame, seekBack, seekAhead };
 };
 
 type ActionEntry = [ActionId, () => void];
@@ -66,7 +73,7 @@ const createShuttleActions = (
 
 const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
   const { playback, rate, totalFrames } = shortcuts;
-  const { seekToFrame, step } = createSeeks(shortcuts);
+  const { seekToFrame, seekBack, seekAhead } = createSeeks(shortcuts);
   const second = Math.round(toFramesPerSecond(rate));
   return new Map([
     ...createShuttleActions(shortcuts),
@@ -76,8 +83,8 @@ const createPlaybackActions = (shortcuts: WorkspaceShortcuts): Actions => {
     ["secondForward", () => playback.stepFrames(second)],
     ["goToStart", () => seekToFrame(0)],
     ["goToEnd", () => seekToFrame(totalFrames - 1)],
-    ["previousSilence", () => seekToFrame(step().previous)],
-    ["nextSilence", () => seekToFrame(step().next)],
+    ["previousSilence", seekBack],
+    ["nextSilence", seekAhead],
   ]);
 };
 

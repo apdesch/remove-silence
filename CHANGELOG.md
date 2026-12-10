@@ -7,9 +7,23 @@ notes.
 
 ## [Unreleased]
 
+### Added
+
+- Frame steps (← and →) play the frame they land on, so you can find where a word starts by ear. Turn it off with
+  Scrub audio, in Settings.
+
+### Changed
+
+- The up and down arrows stop at every edge: where each silence starts and ends, and each split. Up goes forward and
+  down goes back, the other way round from before.
+
 ### Fixed
 
+- After clicking an audio file's waveform, the arrow keys step one frame, as they do everywhere else, instead of a
+  second.
 - Skip silences no longer pauses at each skip in a video: the sound and the picture run straight on.
+- The volume meter always falls to rest when the sound stops. In browsers that blur their clock against fingerprinting
+  (LibreWolf, Tor), it could stay lit.
 
 ## [1.2.1] - 2026-12-09
 

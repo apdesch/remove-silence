@@ -37,6 +37,7 @@ const jumpTo = (state: TapeState, jump: TapeJump): TapeState => ({
   jump: null,
   grains: freshGrains(jump.position, jump.rate),
   scrubLevel: 0,
+  end: jump.end ?? null,
 });
 
 const moveOn = (state: TapeState, frames: number, contextRate: number) => {
@@ -55,15 +56,25 @@ const moveOn = (state: TapeState, frames: number, contextRate: number) => {
   return { moved, isOffFile };
 };
 
+// A frame step's sound fades out just in time to end with its frame.
+const withEnd = (state: TapeState, frames: number, contextRate: number) => {
+  if (state.end === null) return state;
+  const fadeFrames = fadeSeconds * contextRate + frames;
+  const left = state.end - state.position;
+  const isEnding = left <= tapeStep(state.rate, contextRate) * fadeFrames;
+  return isEnding ? { ...state, isStopping: true } : state;
+};
+
 // One block on: the position moves at this block's rate, then the rate
 // eases toward its target and the fade moves on. A finished fade-out
 // with a jump queued picks up at the jump; otherwise running off either
 // end of the file, or finishing a stop's fade, ends playback.
 const advanceTape = (
-  state: TapeState,
+  from: TapeState,
   frames: number,
   contextRate: number,
 ): Advance => {
+  const state = withEnd(from, frames, contextRate);
   const { moved, isOffFile } = moveOn(state, frames, contextRate);
   const isFaded = state.isStopping && moved.gain === 0;
   const jumped = isFaded && state.jump ? jumpTo(state, state.jump) : null;

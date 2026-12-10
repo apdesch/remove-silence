@@ -23,6 +23,7 @@ type MeterSettings = Readonly<{
   thresholdDb: number;
   isCompact: boolean;
   isScrubbing: () => boolean;
+  isStepping: () => boolean;
   // Changes when the theme does, so the colors are read again.
   themeKey: string;
 }>;
@@ -112,8 +113,9 @@ const readHearing = (
   source: MeterSource,
   seconds: number,
 ): Hearing => {
-  const { isScrubbing, frameSeconds } = source.read();
+  const { isScrubbing, isStepping, frameSeconds } = source.read();
   if (isMediaPlaying(source)) return playingFrom(state.previousSeconds);
+  if (isStepping()) return playingFrom(null);
   if (!isScrubbing()) return settling;
   const scrub = followScrub(state.heardSeconds, seconds, frameSeconds);
   return { isSettling: false, ...scrub, fromSeconds: state.heardSeconds };
@@ -192,15 +194,14 @@ const createMeterEngine = (
       state.colors = readColors(canvas);
       state.colorKey = settings.themeKey;
     }
-    const previous = state.channels;
     const hearing = readHearing(state, source, seconds);
     state.channels = readChannels(state, source, { now, hearing });
     state.heardSeconds = hearing.heardSeconds;
     state.previousSeconds = seconds;
     state.lastFrame = now;
     paintMeter(context, state.colors, toScene(state, settings, now));
-    if (isMediaPlaying(source)) return true;
-    return !isMeterAtRest(previous, state.channels, now);
+    if (hearing.isHeard) return true;
+    return !isMeterAtRest(state.channels, now);
   };
   const loop = createFrameLoop(onFrame);
   const stop = () => Object.assign(state, { isStopped: true });

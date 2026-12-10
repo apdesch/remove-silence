@@ -1,3 +1,4 @@
+import type { SampleRange } from "@/lib/tape/findStepSamples";
 import type { TapeReply } from "@/lib/tape/handleTapeMessage";
 import type { ChunkLoader } from "./createChunkLoader";
 import type { PlayState } from "./createPlayState";
@@ -9,6 +10,8 @@ import createTapeConnection from "./createTapeConnection";
 
 type Tape = Readonly<{
   play: (position: number, rate: number) => Promise<boolean>;
+  // Forward at normal speed, up to the range's end.
+  playRange: (range: SampleRange) => Promise<boolean>;
   stop: () => Promise<number | null>;
   isPlaying: () => boolean;
   isStarting: () => boolean;
@@ -113,7 +116,10 @@ type Start = Readonly<{
   position: number;
   rate: number;
   totalSamples: number;
+  end?: number;
 }>;
+
+type Place = Readonly<{ position: number; rate: number; end?: number }>;
 
 const playFrom = (parts: TapeParts, port: MessagePort, start: Start) => {
   const isTapePitch = parts.readTapePitch();
@@ -122,14 +128,20 @@ const playFrom = (parts: TapeParts, port: MessagePort, start: Start) => {
   parts.clock.run(start.position, start.rate);
 };
 
-const startTape = async (parts: TapeParts, position: number, rate: number) => {
+const startTape = async (parts: TapeParts, place: Place) => {
+  const { position, rate, end } = place;
   const request = parts.requests.next();
   parts.starting.set(rate);
   const { port, totalSamples } = await prepareTape(parts, position, rate);
   const isReady = port !== null && Number.isFinite(totalSamples);
   if (!isReady || !parts.requests.isCurrent(request)) return false;
   const startRate = parts.starting.take() ?? rate;
-  playFrom(parts, port, { position, rate: startRate, totalSamples });
+  playFrom(parts, port, {
+    position,
+    rate: startRate,
+    totalSamples,
+    end,
+  });
   return true;
 };
 
@@ -193,7 +205,10 @@ const createTape = (setup: TapeSetup): Tape => {
   const parts = createParts(setup);
   const { playing, requests, connection } = parts;
   return {
-    play: (position, rate) => startTape(parts, position, rate),
+    play: (position, rate) => startTape(parts, { position, rate }),
+    playRange: ({ start, end }) => {
+      return startTape(parts, { position: start, rate: 1, end });
+    },
     stop: () => stopTape(parts),
     isPlaying: () => isMoving(parts),
     isStarting: () => parts.starting.peek() !== null,

@@ -9,6 +9,7 @@ import getPlaybackTimebase from "@/lib/timecode/getPlaybackTimebase";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 import buildExportSequence from "@/lib/timeline/buildExportSequence";
 import describeRemoval from "@/lib/timeline/describeRemoval";
+import findEdges from "@/lib/timeline/findEdges";
 import findExportBlock from "@/lib/timeline/findExportBlock";
 
 import useAnalysis from "@/components/analysis/useAnalysis";
@@ -114,7 +115,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     reversePlayback,
     rate,
     totalFrames,
-    silences: silences ?? [],
+    edges: findEdges(sequence, regions, splits),
     isCut: sequence.isCut,
     onUndo: editor.undo,
     onRedo: editor.redo,

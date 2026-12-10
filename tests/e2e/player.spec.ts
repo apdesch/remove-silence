@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import openFixture from "./openFixture";
+import waitForSeek from "./waitForSeek";
 
 
 const currentTimecode = (page: Page) => page.getByLabel("Current timecode");
@@ -36,18 +37,23 @@ test("clicking the waveform moves the playhead there", async ({ page }) => {
   await expect(currentTimecode(page)).toHaveText(/^0:00:05\./);
 });
 
-test("the waveform answers the keyboard", async ({ page, browserName }) => {
-  // GStreamer never finishes a seek to exactly the duration (End), and a
-  // busy run then drops the Home that follows; Safari has neither problem.
-  test.skip(browserName === "webkit", "GStreamer never lands a seek to end");
-  await openFixture(page, { name: "tone-silence.wav" });
-  await waveform(page).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(currentTimecode(page)).toHaveText("0:00:01.00");
-  await page.keyboard.press("End");
-  await expect(currentTimecode(page)).not.toHaveText("0:00:01.00");
-  await page.keyboard.press("Home");
-  await expect(currentTimecode(page)).toHaveText("0:00:00.00");
+test("after a click on the waveform, the playback keys still work", async ({
+  page,
+}) => {
+  await openFixture(page, { name: "tone-silence.wav", silenceCount: 3 });
+  await waveform(page).click({ position: { x: 0, y: 10 } });
+  const presses: [string, string | RegExp][] = [
+    ["ArrowRight", "0:00:00.01"],
+    ["Shift+ArrowRight", "0:00:01.01"],
+    ["ArrowLeft", "0:00:01.00"],
+    ["ArrowUp", /^0:00:02\./],
+    ["Home", "0:00:00.00"],
+  ];
+  for (const [key, timecode] of presses) {
+    await waitForSeek(page);
+    await page.keyboard.press(key);
+    await expect(currentTimecode(page)).toHaveText(timecode);
+  }
 });
 
 test("an audio-only file steps in hundredths", async ({ page }) => {
@@ -55,6 +61,7 @@ test("an audio-only file steps in hundredths", async ({ page }) => {
   await expect(currentTimecode(page)).toHaveText("0:00:00.00");
   await page.keyboard.press("ArrowRight");
   await expect(currentTimecode(page)).toHaveText("0:00:00.01");
+  await waitForSeek(page);
   await page.keyboard.press("ArrowLeft");
   await expect(currentTimecode(page)).toHaveText("0:00:00.00");
 });

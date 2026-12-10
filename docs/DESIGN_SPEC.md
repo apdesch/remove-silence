@@ -227,7 +227,7 @@ One scale for every toolbar, so controls line up and nothing touches:
   alone. It's never split onto a second line.
 - Silence stepper: a separate pill after a divider, `‹ 2/3 ›` at every width, sized for its largest count so stepping
   never changes its width, kept apart from playback the way NLEs keep
-  marker navigation apart. The arrows jump the playhead to the start of the previous or next silence; ↑/↓ do the same.
+  marker navigation apart. The arrows jump the playhead to the start of the previous or next silence.
   The number is the silence under the playhead, otherwise the next one ahead.
 - It appears once detection has found silences and is hidden before that, never shown disabled. Each arrow disables
   only past the first or last silence.
@@ -253,7 +253,8 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
   It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
   on (the default), dragging plays the audio under the playhead at the drag's speed and direction, at normal pitch,
-  landing on the playhead whenever the hand stops (DECISIONS #129); audio plays only while you drag, never on hover.
+  landing on the playhead whenever the hand stops (DECISIONS #129), and each frame step (← →, ⇧← ⇧→) plays the frame it
+  lands on, forward at normal speed, or 40 ms in an audio file. Audio never plays on hover.
 - Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
   or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout.
 - **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel
@@ -413,7 +414,8 @@ On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ign
 even when a button has focus, and a user who binds Enter or Tab gets that action instead of a button press or focus
 moving. A key bound to nothing keeps its browser behavior, so with the defaults Enter presses buttons and Tab moves
 focus. Three places keep their own keys: text fields, sliders (their arrows, Home, End, Page Up/Down, since the
-defaults bind the arrows) and open menus or dialogs. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
+defaults bind the arrows) and open menus or dialogs. The audio-only waveform isn't one of them: it's the playhead, so
+the playback keys move it. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
 reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
 
 | Area | Key | Action |
@@ -427,7 +429,8 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
-| | ↑ / ↓ | Jump to previous / next silence |
+| | ↑ | Jump to next edge (where a clip or silence starts or ends) |
+| | ↓ | Jump to previous edge |
 | | S | Toggle "Skip silences" |
 | Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in; a shortcut bound to Tab wins) |
 | | Esc | Clear selection (built in, not reassignable) |
@@ -490,7 +493,7 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
 | Situation | What the user sees |
 |---|---|
 | No media loaded | Only the header and the upload panel (§8): the page heading, "Drop an audio or video file", a "Choose file" button, accepted formats |
-| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, ←/→ for a second (⇧ for ten), Home/End for the ends; playback carries on if it was running ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
+| Audio-only file | The stage switches to the theme's muted surface and shows the file's waveform in theme colors (`--wave-unplayed`, which is `--wave` unless a theme's wave and accent share a hue), the played part in the accent, with a playhead (the timeline's downward triangle, no round knob) that follows playback. The waveform is the seek bar: click or tap to jump, drag to scrub, and playback carries on if it was running; the playback keys (§11) move it as they do everywhere else ("Reading audio…" while it loads; a music icon with "Audio only" if it can't be drawn) |
 | Video with no audio track | A dialog: "This video has no sound", "There’s nothing to find silences in. Slow-motion clips often record no sound.", with Close and Choose another file (which opens the file picker). Other unreadable files keep the short line under the drop zone |
 | Media still loading / analyzing | Progress bar with the current step; controls disabled, not hidden |
 | No silence found | Timeline shows the waveform plus "No silence found. Try raising the threshold." |
