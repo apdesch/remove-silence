@@ -3,6 +3,7 @@ import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import type { TapeClock } from "@/components/player/tape/createTapeClock";
 import type { MeterColors } from "./paintMeter";
 
+import analysisSampleRate from "@/lib/analysis/analysisSampleRate";
 import findMeterPeaks from "@/lib/meter/findMeterPeaks";
 import followScrub from "@/lib/meter/followScrub";
 import isMeterAtRest from "@/lib/meter/isMeterAtRest";
@@ -142,7 +143,7 @@ const readChannels = (
       seconds,
       frameSeconds,
       durationSeconds,
-      peakCount: level.maximums.length,
+      peaksPerSecond: analysisSampleRate / level.samplesPerPeak,
     });
     const peak = readPeakDecibels(level, span.from, span.to);
     const start = span.isSeek ? silentChannel : last;

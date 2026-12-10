@@ -29,7 +29,7 @@ describe("getWaveformColumns", () => {
 
   it("reads only the columns a grid asks for", () => {
     const peaks = buildPeakPyramid(loudThenQuiet);
-    const grid = { firstColumn: 6, columnShare: 1 / 8 };
+    const grid = { firstColumn: 6, samplesPerColumn: 2000 };
     const quietHalf = getWaveformColumns(peaks, 2, grid);
     expect(quietHalf.maximums[0]).toBeCloseTo(0.1);
     expect(quietHalf.maximums[1]).toBeCloseTo(0.1);
@@ -40,18 +40,31 @@ describe("getWaveformColumns", () => {
       return index / 48_000;
     });
     const peaks = buildPeakPyramid(ramp);
-    const columnShare = 1 / 300;
+    const samplesPerColumn = 160;
     const fromStart = getWaveformColumns(peaks, 40, {
       firstColumn: 0,
-      columnShare,
+      samplesPerColumn,
     });
     const fromLater = getWaveformColumns(peaks, 20, {
       firstColumn: 17,
-      columnShare,
+      samplesPerColumn,
     });
     expect([...fromLater.maximums]).toEqual([
       ...fromStart.maximums.slice(17, 37),
     ]);
+  });
+
+  it("keeps its place in a video longer or shorter than its sound", () => {
+    const peaks = buildPeakPyramid(loudThenQuiet);
+    // 320 samples a column: 25 loud, 25 quiet, then past the sound's end.
+    const { maximums } = getWaveformColumns(peaks, 60, {
+      firstColumn: 0,
+      samplesPerColumn: 320,
+    });
+    expect(maximums[24]).toBeCloseTo(0.8);
+    expect(maximums[25]).toBeCloseTo(0.1);
+    expect(maximums[49]).toBeCloseTo(0.1);
+    expect(maximums[50]).toBe(0);
   });
 
   it("steps through the pairs when zoomed in past them, never blending", () => {

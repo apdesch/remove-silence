@@ -1,6 +1,6 @@
-import streamTool from "./streamTool";
+import analysisSampleRate from "@/lib/analysis/analysisSampleRate";
 
-const pcmSampleRate = 16_000;
+import streamTool from "./streamTool";
 
 const pcmArgs = (sourcePath: string, channels: number) => {
   return [
@@ -14,7 +14,7 @@ const pcmArgs = (sourcePath: string, channels: number) => {
     "-ac",
     String(channels),
     "-ar",
-    String(pcmSampleRate),
+    String(analysisSampleRate),
     "-f",
     "f32le",
     "pipe:1",
@@ -33,7 +33,7 @@ const streamPcm = async (
       "Cache-Control": "no-store",
       "Content-Type": "application/octet-stream",
       "X-Sample-Format": "f32le",
-      "X-Sample-Rate": String(pcmSampleRate),
+      "X-Sample-Rate": String(analysisSampleRate),
       "X-Channels": String(channels),
     },
   });

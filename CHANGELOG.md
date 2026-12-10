@@ -14,6 +14,8 @@ notes.
 - Every other file that opens exports as Same as source too: a container that can't hold the file's codecs comes out
   as MKV.
 - AVCHD, MPEG-TS and some MPEG videos get their playback copy, which was always thrown away.
+- The waveform and the volume meter line up with the silences in a video whose sound is longer or shorter than its
+  picture. Before, they drifted further off toward the end.
 
 ## [1.2.2] - 2026-12-10
 

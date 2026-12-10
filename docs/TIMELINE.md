@@ -161,6 +161,10 @@ Zoomed out, that comes from the peak levels. Once a column covers less than 5 ms
 48 kHz audio the tape plays, fetched for the view only, with the line between samples counted at the column's edges.
 Each column is filled to the center line. Until the samples arrive, the finest peaks are drawn stepped.
 
+Columns are placed by time (16,000 samples a second), never stretched to the file's length, so the waveform stays
+under its silences when a video's sound is longer or shorter than its picture. The volume meter reads the same peaks
+the same way.
+
 Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames
 *n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a clip draws only the whole
 columns inside it. Scrolling or trimming moves the columns but never changes what one shows, so the waveform doesn't
