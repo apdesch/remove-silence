@@ -38,6 +38,17 @@ const probeVideo = async (name: string) => {
   return JSON.parse(result.stdout).streams[0];
 };
 
+// When each frame is shown, in seconds.
+const frameTimes = async (name: string) => {
+  const result = await runTool("ffprobe", [
+    ...["-v", "error", "-select_streams", "v:0"],
+    ...["-show_entries", "packet=pts_time", "-of", "csv=p=0", pathTo(name)],
+  ]);
+  if (!result.ok) throw new Error(result.stderr);
+  const times = result.stdout.trim().split("\n").map(Number);
+  return times.sort((first, second) => first - second);
+};
+
 // Where the copy's one click is heard, in samples.
 const findClick = async (name: string) => {
   const output = pathTo(`${name}.pcm`);
@@ -72,6 +83,20 @@ beforeAll(async () => {
     ...["-fps_mode", "passthrough", "-c:v", "libx264", "-c:a", "pcm_s16le"],
     pathTo("late-picture.mov"),
   ]);
+  // A second at 30 fps, then one at 24, whose frames fall between. As MP4
+  // first: copied into MKV, it claims one rate for both.
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi"],
+    ...["-i", "testsrc=size=320x180:rate=30:duration=1"],
+    ...["-f", "lavfi", "-i", "testsrc=size=320x180:rate=24:duration=1"],
+    ...["-filter_complex", "[0:v][1:v]concat=n=2[v]", "-map", "[v]"],
+    ...["-fps_mode", "passthrough", "-enc_time_base", "1:1000"],
+    ...["-c:v", "libx264", pathTo("uneven.mp4")],
+  ]);
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-i", pathTo("uneven.mp4"), "-c", "copy"],
+    pathTo("uneven.mkv"),
+  ]);
   await writeFile(pathTo("notes.txt"), "not media");
 }, 60_000);
 
@@ -95,6 +120,19 @@ describe("makePlaybackCopy", () => {
   it("scales down to fit 1920×1080", async () => {
     const copy = await probeVideo("dropframe.mov.mp4");
     expect([copy.width, copy.height]).toEqual([1920, 1080]);
+  });
+
+  it("shows every frame when the original does", async () => {
+    const { done } = copyOf("uneven.mkv");
+    expect(await done).toBe(true);
+    const times = await frameTimes("uneven.mkv.mp4");
+    const originals = await frameTimes("uneven.mkv");
+    const start = originals[0] ?? 0;
+    expect(times).toHaveLength(54);
+    const drifts = times.map((time, frame) => {
+      return Math.abs(time - (originals[frame] ?? 0) + start);
+    });
+    expect(Math.max(...drifts)).toBeLessThan(0.001);
   });
 
   it("starts the sound and the picture together", async () => {

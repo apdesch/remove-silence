@@ -20,6 +20,7 @@ const mediaWith = (offsetSamples: number, hasVideo = true) => ({
   fileName: "take.mp4",
   info: {
     durationSeconds: 10,
+    storesLength: true,
     audio: {
       channels: 2,
       sampleRate: 48_000,
@@ -37,6 +38,13 @@ describe("describeCopyReason", () => {
   it("says when the sound and picture start apart", () => {
     expect(describeCopyReason(mediaWith(24_000)))
       .toBe("This video’s sound and picture start at different times.");
+  });
+
+  it("says when a recording stores no length", () => {
+    const { id, fileName, info } = mediaWith(0);
+    const recording = { id, fileName, info: { ...info, storesLength: false } };
+    expect(describeCopyReason(recording))
+      .toBe("This video’s length is missing.");
   });
 
   it("otherwise names the video the browser can't play", () => {

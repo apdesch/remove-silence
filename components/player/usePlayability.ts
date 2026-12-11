@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 
-import startsApart from "@/lib/media/playback/startsApart";
+import needsCopy from "@/lib/media/playback/needsCopy";
 
 import canBrowserPlay from "./canBrowserPlay";
 
@@ -15,11 +15,11 @@ type PlayabilityCheck = Readonly<{
 
 // The answer before playback, from the probe; the element can still
 // overrule it (markUnplayable), since a browser may claim a codec and then
-// show no picture. A file whose sound and picture start apart plays from a
-// copy everywhere, as if unplayable.
+// show no picture. A file that needs a copy plays from one everywhere, as
+// if unplayable.
 const usePlayability = (media: UploadedMedia | null): PlayabilityCheck => {
   const video = media?.info.video ?? null;
-  const isApart = media !== null && startsApart(media.info);
+  const isCopied = media !== null && needsCopy(media);
   const [checked, setChecked] = useState<Playability>("checking");
   const [isOverruled, setIsOverruled] = useState(false);
   useEffect(() => {
@@ -33,7 +33,7 @@ const usePlayability = (media: UploadedMedia | null): PlayabilityCheck => {
     };
   }, [video]);
   const markUnplayable = () => setIsOverruled(true);
-  const isUnplayable = isOverruled || isApart;
+  const isUnplayable = isOverruled || isCopied;
   if (isUnplayable) return { playability: "unplayable", markUnplayable };
   if (!video) return { playability: "playable", markUnplayable };
   return { playability: checked, markUnplayable };

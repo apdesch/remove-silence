@@ -35,6 +35,30 @@ const trimTake = (source: string, name: string) => {
   ]);
 };
 
+// Thirty frames a second, then 24, in a container that claims one rate.
+const makeVaryingTake = (name: string) => {
+  const half = "testsrc=size=320x180:duration=3:rate=";
+  return runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi", "-i", `${half}30`],
+    ...["-f", "lavfi", "-i", `${half}24`],
+    ...["-f", "lavfi", "-i", "sine=sample_rate=48000:duration=6"],
+    "-filter_complex",
+    "[0]settb=1/1000[a];[1]settb=1/1000[b];[a][b]concat=n=2[v]",
+    ...["-map", "[v]", "-map", "2:a", "-fps_mode", "vfr"],
+    ...["-c:v", "libx264", "-c:a", "pcm_s16le", pathTo(name)],
+  ]);
+};
+
+// A browser's recording: its length was never written back.
+const makeRecording = (name: string, hasVideo: boolean) => {
+  const picture = ["-f", "lavfi", "-i", "testsrc=size=160x90:rate=30"];
+  return runTool("ffmpeg", [
+    ...["-v", "error", ...(hasVideo ? picture : [])],
+    ...["-f", "lavfi", "-i", "sine=sample_rate=48000", "-t", "2"],
+    ...["-c:v", "libvpx", "-c:a", "libopus", "-live", "1", pathTo(name)],
+  ], { timeoutMs: 60_000 });
+};
+
 const readInfo = async (name: string) => {
   const result = await probeMedia(pathTo(name));
   if (!result.ok) throw new Error(result.error);
@@ -63,6 +87,9 @@ beforeAll(async () => {
   await makeTake("late-audio.mov", "audio");
   await makeTake("late-picture.mov", "picture");
   await trimTake("take.mov", "trimmed.mov");
+  await makeVaryingTake("varying.mkv");
+  await makeRecording("recording.webm", true);
+  await makeRecording("voice.webm", false);
   await writeFile(pathTo("notes.txt"), "not media");
 });
 
@@ -100,6 +127,23 @@ describe("probeMedia", () => {
     const trimmed = await readInfo("trimmed.mov");
     expect(trimmed.durationSeconds * 30).toBeCloseTo(141, 9);
     expect(trimmed.audio.offsetSamples).toBe(0);
+  });
+
+  it("sees a rate that varies in a container claiming one", async () => {
+    const { video, durationSeconds } = await readInfo("varying.mkv");
+    expect(video?.isVariableFrameRate).toBe(true);
+    expect(durationSeconds).toBeCloseTo(6, 1);
+  });
+
+  it("finds the length of a recording that stores none", async () => {
+    const recording = await readInfo("recording.webm");
+    expect(recording.storesLength).toBe(false);
+    expect(recording.video?.isVariableFrameRate).toBe(false);
+    expect(recording.durationSeconds).toBe(2);
+    const voice = await readInfo("voice.webm");
+    expect(voice.storesLength).toBe(false);
+    expect(voice.durationSeconds).toBeCloseTo(2, 1);
+    expect((await readInfo("sample.mov")).storesLength).toBe(true);
   });
 
   it("reports files ffprobe cannot read", async () => {

@@ -1,7 +1,11 @@
 type TrackTiming = Readonly<{
   frameCount: number | null;
+  // When each frame is shown, in seconds; empty when the file doesn't say.
+  frameTimes: readonly number[];
   videoStart: number | null;
   audioStart: number | null;
+  // When the last packet ends, for a file that stores no length.
+  endSeconds: number | null;
 }>;
 
 type Lengths = Readonly<{ sampleRate: number; durationSeconds: number }>;

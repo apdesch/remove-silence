@@ -5,7 +5,14 @@ import readAudioOffset from "@/lib/media/probe/readAudioOffset";
 const lengths = { sampleRate: 48_000, durationSeconds: 6 };
 
 const offsetOf = (videoStart: number | null, audioStart: number | null) => {
-  return readAudioOffset({ frameCount: 180, videoStart, audioStart }, lengths);
+  const timing = {
+    frameCount: 180,
+    frameTimes: [],
+    videoStart,
+    audioStart,
+    endSeconds: null,
+  };
+  return readAudioOffset(timing, lengths);
 };
 
 describe("readAudioOffset", () => {

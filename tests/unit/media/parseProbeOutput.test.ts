@@ -27,8 +27,10 @@ const format = {
 
 const noTiming: TrackTiming = {
   frameCount: null,
+  frameTimes: [],
   videoStart: null,
   audioStart: null,
+  endSeconds: null,
 };
 
 const probe = (
@@ -57,6 +59,7 @@ describe("parseProbeOutput", () => {
   it("reads a typical video file", () => {
     expect(infoOf([videoStream, audioStream])).toEqual({
       durationSeconds: 768,
+      storesLength: true,
       formatName: "mov,mp4,m4a,3gp,3g2,mj2",
       audio: {
         codec: "aac",
@@ -110,6 +113,18 @@ describe("parseProbeOutput", () => {
     expect(video?.nominalFrameRate).toEqual({ numerator: 120, denominator: 1 });
   });
 
+  it("takes a varying video's length from its frames' own times", () => {
+    const frameTimes = [0, 0.04, 0.08, 0.16, 0.2];
+    const timing = { ...noTiming, frameCount: 5, frameTimes };
+    const pal = { ...videoStream, r_frame_rate: "25/1", avg_frame_rate: "" };
+    const still = frameTimes.map((time) => time * 10);
+    const slow = { ...timing, frameTimes: still };
+    expect(infoOf([pal, audioStream], {}, timing).durationSeconds)
+      .toBeCloseTo(0.25, 9);
+    expect(infoOf([pal, audioStream], {}, slow).durationSeconds)
+      .toBeCloseTo(2.5, 9);
+  });
+
   it("falls back to the stream rate when the average is unknown", () => {
     const unknownAverage = { ...videoStream, avg_frame_rate: "0/0" };
     const { video } = infoOf([unknownAverage, audioStream]);
@@ -157,6 +172,13 @@ describe("parseProbeOutput", () => {
 
   it("rejects files without audio", () => {
     expect(probe([videoStream])).toEqual({ ok: false, error: "no-audio" });
+  });
+
+  it("finds a missing length from the last packet", () => {
+    const timing = { ...noTiming, endSeconds: 12.5 };
+    const info = infoOf([audioStream], { duration: undefined }, timing);
+    expect(info.durationSeconds).toBe(12.5);
+    expect(info.storesLength).toBe(false);
   });
 
   it("rejects missing or broken durations", () => {

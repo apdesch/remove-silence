@@ -34,7 +34,8 @@ const parseProbeOutput = (
   const audio = readAudio(parsed.data.streams);
   if (!audio) return fail("no-audio");
 
-  const durationSeconds = readDuration(parsed.data.format?.duration);
+  const stored = readDuration(parsed.data.format?.duration);
+  const durationSeconds = stored ?? timing.endSeconds;
   if (durationSeconds === null) return fail("invalid-duration");
 
   const probe = { data: parsed.data, audio, timing };

@@ -42,19 +42,19 @@ const readCodecDetails = (stream: ProbeStream) => {
   };
 };
 
-const readVideo = (stream?: ProbeStream): VideoInfo | null => {
+const readVideo = (
+  stream: ProbeStream | undefined,
+  frameTimes: readonly number[],
+): VideoInfo | null => {
   if (!stream) return null;
-  const rates = readFrameRates(stream);
-  const { frameRate, nominalFrameRate, isVariableFrameRate } = rates;
-  if (!frameRate || !nominalFrameRate) return null;
+  const rates = readFrameRates(stream, frameTimes);
+  if (!rates) return null;
   return {
     codec: stream.codec_name ?? "unknown",
     ...readCodecDetails(stream),
     width: stream.width ?? 0,
     height: stream.height ?? 0,
-    frameRate,
-    nominalFrameRate,
-    isVariableFrameRate,
+    ...rates,
   };
 };
 

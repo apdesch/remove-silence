@@ -55,6 +55,10 @@ const sumKeptSeconds = (input: ExportInput, source: ExportSource) => {
   return (frames * denominator) / numerator;
 };
 
+const keepsFrameTimes = (input: ExportInput, source: ExportSource) => {
+  return input.request.mode === "gaps" && source.isVariableFrameRate;
+};
+
 const writeFilter = async (
   input: ExportInput,
   source: ExportSource,
@@ -88,6 +92,7 @@ const planExport = async (input: ExportInput): Promise<ExportPlan | null> => {
     sourcePath: input.sourcePath,
     outputPath: files.partial,
     encoding,
+    keepsFrameTimes: keepsFrameTimes(input, source),
     filterArgs: await readFilterArgs(files.filter),
   });
   return {

@@ -483,7 +483,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/probe/readFrameRates.ts` — The frame rate, the rate the file claims, and whether it's variable.
 - `lib/media/probe/parseFrameRate.ts` — "30000/1001" to a frame rate.
 - `lib/media/probe/countVideoFrames.ts` — The video track's exact frame count: counted frames first.
-- `lib/media/probe/parseShownFrames.ts` — ffprobe's packet list to the number of frames shown and when the first is.
+- `lib/media/probe/measureFrames.ts` — The frames' average rate and length, from when each is shown.
+- `lib/media/probe/parseShownFrames.ts` — ffprobe's packet list to the number of frames shown and when each is.
+- `lib/media/probe/parsePacketEnd.ts` — ffprobe's packet list to when the last one ends.
 - `lib/media/probe/readAudioOffset.ts` — How many samples the sound starts after the first frame.
 - `lib/media/probe/readDuration.ts` — A usable number of seconds from ffprobe's text.
 - `lib/media/probe/parseStartTimecode.ts` — A timecode tag to a start timecode, spotting drop-frame.
@@ -496,6 +498,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/playback/readProgressFrame.ts` — The last whole frame count in a chunk of ffmpeg's progress output.
 - `lib/media/playback/describeVideoCodec.ts` — The codec as an editor names it: "ProRes 422 HQ", "H.264".
 - `lib/media/playback/startsApart.ts` — Whether the sound and picture start a frame or more apart.
+- `lib/media/playback/needsCopy.ts` — Whether a video plays from a copy in every browser.
 - `lib/media/playback/describeCopyReason.ts` — Why a file plays from a copy, for the loading notice and the viewer.
 - `lib/media/mimeTypeFor.ts` — The right content type for a container.
 - `lib/media/sanitizeFileName.ts` — Makes an uploaded file name safe to show and store.
@@ -506,7 +509,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/storeUpload.ts` — The upload coordinator: check, save, inspect (probe and decode), record.
 - `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
 - `lib/server/isDiskFull.ts` — Whether a failure means the disk is full: Node's ENOSPC, or ffmpeg's message for it, so the upload says so instead of calling the file unreadable.
-- `lib/server/probeMedia.ts` — Runs ffprobe for the details, the frame count and where the sound starts.
+- `lib/server/probeMedia.ts` — Runs ffprobe for the details, the frames and where the sound starts.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
@@ -533,7 +536,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
   A failure that wasn't a cancel logs the end of ffmpeg's errors.
 - `lib/server/logToolFailure.ts` — Logs a failed ffmpeg or ffprobe job to the terminal: its name, why, and ffmpeg's last
   20 lines. Never shown in the page.
-- `lib/server/readShownFrames.ts` — Counts the frames a video shows with ffprobe (no hidden ones), and finds the first one's time.
+- `lib/server/readShownFrames.ts` — Counts the frames a video shows with ffprobe (no hidden ones), with their times.
+- `lib/server/readPacketEnd.ts` — How long a file runs when it stores no length.
 - `lib/server/readAudioStart.ts` — When a file's first decoded sample plays.
 - `lib/server/readFileSize.ts` — A file's size in bytes, or null when it's missing or not a file.
 - `lib/server/readMedia.ts` — Loads and validates an upload's details and paths; warns when they're there but unreadable.

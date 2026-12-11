@@ -29,6 +29,12 @@ describe("buildCopyArgs", () => {
       .toBe("adelay=delays=24000S:all=1,asetpts=N/SR/TB");
   });
 
+  it("keeps each frame's own time, with every encoder", () => {
+    const args = buildCopyArgs({ ...paths, encoder: "h264_nvenc" });
+    expect(args[args.indexOf("-enc_time_base") + 1]).toBe("1:120000");
+    expect(args[args.indexOf("-bf") + 1]).toBe("0");
+  });
+
   it("reads and writes plain file paths", () => {
     const args = buildCopyArgs({ ...paths, encoder: "libx264" });
     expect(args).toContain("file:/m/source");

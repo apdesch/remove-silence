@@ -18,6 +18,11 @@ notes.
   match the picture exactly. Before, the sound was off by the difference.
 - A video trimmed without re-encoding has the right length. Frames hidden before its start were counted, so it could
   look seconds longer than it is.
+- A variable frame rate MKV, WebM or other video exports in sync, not only MP4 and MOV. Before, its picture could be
+  seconds from its sound.
+- WebM recordings that store no length, as some browsers make them, open.
+- The playback copy of a video whose frame rate varies shows each frame at its exact time, and so does a Leave gaps
+  export. Before, frames could be up to a tenth of a second off.
 - The waveform and the volume meter line up with the silences in a video whose sound is longer or shorter than its
   picture. Before, they drifted further off toward the end.
 

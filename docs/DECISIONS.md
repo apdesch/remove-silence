@@ -771,3 +771,10 @@ the original, so only the preview is off, by less than a frame. Frames a trim hi
 warning, with editor exports refused (cuts would still be wrong); a copy for any gap (phone video would always wait for
 one); keeping sound from before the picture (it has no frame to sit on). **Why:** timing is exact, and Firefox plays
 these files out of sync while Chrome doesn't, so the original can't be trusted for playback.
+
+## 140. The frames' own times say the rate
+**Chose:** a video keeps the rate its file claims only if every frame is within half a frame of it; otherwise it's
+variable, at its frames' average, or 60 fps when that's too low to cut on (under film's 23.976). **Considered:**
+comparing the two rates ffprobe reports, as before (an MKV reports one for both, so its exports were up to 3.3 s out of
+sync); counting a recording with no rate at 60 (a 30 fps one would play at double speed). **Why:** the times are what
+players follow, and they're already read to count the frames.

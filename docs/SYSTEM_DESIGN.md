@@ -250,13 +250,18 @@ flowchart LR
 ```mermaid
 flowchart LR
   Source["source<br/>(the original)"] --> Count["readShownFrames<br/>original's frames"]
-  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames, ≤1080p,<br/>sound and picture from 0,<br/>keyframe each second, AAC, +faststart"]
+  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames<br/>at their own times, ≤1080p,<br/>sound and picture from 0,<br/>keyframe each second, AAC, +faststart"]
   Encode -- "fails (no GPU)" --> Software["libx264"]
   Encode & Software -- "frame=N" --> Progress["progress = N / frames"]
   Encode & Software --> Check{"copy's frames<br/>= original's?"}
   Check -- No --> Discard["delete the partial file"]
   Check -- Yes --> Keep["rename to playback.mp4"]
 ```
+
+ffmpeg encodes on a clock of the rate a file claims, so passthrough alone moved each frame of a variable rate to its
+nearest tick, up to 18 ms on a phone's video and 100 ms on a 5 fps recording. The copy's clock is 1/120000 s instead
+(`-enc_time_base`), which holds the standard rates and WebM's milliseconds exactly. Leave gaps exports do the same at
+1/60000.
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
 over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes
@@ -608,14 +613,28 @@ minute not divisible by 10) are rejected as invalid.
 
 ### Variable frame rate
 
-`lib/media/parseProbeOutput.ts` · `readFrameRates`
+`lib/media/parseProbeOutput.ts` · `readFrameRates`, `measureFrames`
+
+With $t_n$ the time frame $n$ of $N$ is shown:
 
 $$
-\text{variable} \iff \left|\mathit{fps}_{\text{stream}} - \mathit{fps}_{\text{average}}\right| > 0.01
+\text{steady at } \mathit{fps} \iff \left|(t_n - t_0) \cdot \mathit{fps} - n\right| < 0.5 \text{ for every } n
+\qquad
+\mathit{fps}_{\text{average}} = \frac{N - 1}{t_{N-1} - t_0}
 $$
 
-ffprobe reports a stream rate and an average rate. Phone footage often claims 120/1 while averaging 30000/1001; when
-they disagree, the average is used for timecode and exports.
+ffprobe reports a stream rate and an average rate. The first of the two that the frames keep to is the rate. When they
+keep to neither, the rate is variable, and their measured average is used for timecode and exports. A claim alone isn't
+enough: an MKV states one rate however much it varies, and a browser's recording can state 1000. Phone footage that
+claims 120/1 but is steady at 30000/1001 reads as 30000/1001. A file with no frame times (AVI) is variable when its two
+claims differ by more than 0.01 fps.
+
+A measured average under 23.9 fps becomes 60: a screen recording stores a frame only when the picture changes, and at
+5 fps every cut would land on a 0.2 s step. The length is the frames' own, $N / \mathit{fps}_{\text{average}}$, in whole
+frames of the rate used.
+
+> 900 frames at 30 fps, then 720 at 24, in an MKV claiming 27.0075: frame 900 is shown at 30 s, where frame 810 would
+> be, so it's variable at 27.002 fps.
 
 Frame $n$ is at $n / \mathit{fps}_{\text{average}}$ only when the rate is steady: one minute at 30 fps and then 24 puts
 frames up to 3.3 s from there. So a video export of a variable-rate file evens the picture out to the average first
