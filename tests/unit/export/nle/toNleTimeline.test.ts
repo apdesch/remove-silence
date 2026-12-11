@@ -17,6 +17,7 @@ const media: UploadedMedia = {
       sampleRate: 48_000,
       trackCount: 1,
       trackName: null,
+      isDefaultTrack: true,
       offsetSamples: 0,
     },
     video: {

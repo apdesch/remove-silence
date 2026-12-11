@@ -134,7 +134,9 @@ processing (#12).
 - Ripple delete that would leave nothing, or deleting the last clip: disabled, with the reason.
 - Silence at the very start or end; pre head and post tail larger than a silence (the region drops out); trims that
   would overlap or invert (clamped to at least one frame).
-- Several audio tracks: the first is used, and a badge on the timeline says so. Picking another is for Phase 2.
+- Several audio tracks: the first is used, and a badge on the timeline says so. Picking another is for Phase 2. A video
+  that marks another track to play first plays from a playback copy holding only the first, since Chrome plays the
+  marked one.
 - Variable frame rate (phone video, screen recordings), found from the frames' own times: timecode uses the average
   rate, or 60 fps when that's under 23.9; video exports are evened out to it, and editor timelines use a standard rate,
   so all of them stay in sync.

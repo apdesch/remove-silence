@@ -23,6 +23,8 @@ notes.
 - WebM recordings that store no length, as some browsers make them, open.
 - The playback copy of a video whose frame rate varies shows each frame at its exact time, and so does a Leave gaps
   export. Before, frames could be up to a tenth of a second off.
+- In Chrome, a video with several audio tracks plays the one on the timeline. Before, when the file marked another
+  track to play first, Chrome played that one instead.
 - The waveform and the volume meter line up with the silences in a video whose sound is longer or shorter than its
   picture. Before, they drifted further off toward the end.
 

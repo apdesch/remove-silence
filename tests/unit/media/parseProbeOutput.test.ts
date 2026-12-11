@@ -67,6 +67,7 @@ describe("parseProbeOutput", () => {
         channels: 2,
         trackCount: 1,
         trackName: null,
+        isDefaultTrack: true,
         offsetSamples: 0,
       },
       video: {
@@ -157,6 +158,19 @@ describe("parseProbeOutput", () => {
   it("counts every audio stream", () => {
     const streams = [videoStream, audioStream, audioStream];
     expect(infoOf(streams).audio.trackCount).toBe(2);
+  });
+
+  it("sees when players pick another audio track first", () => {
+    const marked = (isDefault: number) => {
+      return { ...audioStream, disposition: { default: isDefault } };
+    };
+    const isFirstPlayed = (streams: readonly object[]) => {
+      return infoOf([videoStream, ...streams]).audio.isDefaultTrack;
+    };
+    expect(isFirstPlayed([marked(0), marked(1)])).toBe(false);
+    expect(isFirstPlayed([marked(1), marked(1)])).toBe(true);
+    expect(isFirstPlayed([marked(0), marked(0)])).toBe(true);
+    expect(isFirstPlayed([audioStream, audioStream])).toBe(true);
   });
 
   it("names the first audio track from its title, then its handler", () => {

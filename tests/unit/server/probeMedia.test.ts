@@ -59,6 +59,19 @@ const makeRecording = (name: string, hasVideo: boolean) => {
   ], { timeoutMs: 60_000 });
 };
 
+// Two audio tracks, marked to play the second (or the first) by default.
+const makeTwoTracks = (name: string, defaultTrack: number) => {
+  const tone = "sine=sample_rate=48000:duration=1";
+  return runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi"],
+    ...["-i", "testsrc=size=160x90:rate=30:duration=1"],
+    ...["-f", "lavfi", "-i", tone, "-f", "lavfi", "-i", tone],
+    ...["-map", "0", "-map", "1", "-map", "2", "-pix_fmt", "yuv420p"],
+    ...["-disposition:a", "0", `-disposition:a:${defaultTrack}`, "default"],
+    pathTo(name),
+  ]);
+};
+
 const readInfo = async (name: string) => {
   const result = await probeMedia(pathTo(name));
   if (!result.ok) throw new Error(result.error);
@@ -90,6 +103,8 @@ beforeAll(async () => {
   await makeVaryingTake("varying.mkv");
   await makeRecording("recording.webm", true);
   await makeRecording("voice.webm", false);
+  await makeTwoTracks("second-first.mp4", 1);
+  await makeTwoTracks("first-first.mp4", 0);
   await writeFile(pathTo("notes.txt"), "not media");
 });
 
@@ -133,6 +148,14 @@ describe("probeMedia", () => {
     const { video, durationSeconds } = await readInfo("varying.mkv");
     expect(video?.isVariableFrameRate).toBe(true);
     expect(durationSeconds).toBeCloseTo(6, 1);
+  });
+
+  it("sees when another audio track is set to play first", async () => {
+    const second = await readInfo("second-first.mp4");
+    expect(second.audio.isDefaultTrack).toBe(false);
+    const first = await readInfo("first-first.mp4");
+    expect(first.audio.isDefaultTrack).toBe(true);
+    expect((await readInfo("take.mov")).audio.isDefaultTrack).toBe(true);
   });
 
   it("finds the length of a recording that stores none", async () => {

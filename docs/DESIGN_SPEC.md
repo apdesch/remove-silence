@@ -370,11 +370,11 @@ audit in the e2e suite (`accessibility.spec.ts`).
 Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", "Minimum to strip"). No exclamation marks.
 
 **Playback copy progress.** Shown when ffmpeg can read a file but this browser can't play it, when its sound and
-picture start a frame or more apart, or when a video stores no length. The copy is made automatically, with no
-prompt.
+picture start a frame or more apart, when a video stores no length, or when it marks another audio track to play
+first. The copy is made automatically, with no prompt.
 - In the stage, in the upload notice's style: `Making a playback copy…`, the progress bar with its percent, one line
   `This browser can't play ProRes 422 HQ video.` (or `This video's sound and picture start at different times.`, or
-  `This video's length is missing.`) and `Cancel`.
+  `This video's length is missing.`, or `This video has another audio track set to play first.`) and `Cancel`.
 - **Steps.** When a copy will follow, the load has three steps: `1/3 Uploading interview.mov…`,
   `2/3 Making a playback copy…` and `3/3 Preparing audio…`. The upload notice adds `This browser can't play this
   video, so a playback copy follows.` One bar runs across all the steps, an equal share each, without moving, and the
