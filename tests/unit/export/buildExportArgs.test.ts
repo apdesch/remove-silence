@@ -51,6 +51,7 @@ const exportAs = async (
     sourcePath: pathTo("take.mov"),
     outputPath,
     encoding,
+    keepsFrameTimes: false,
     filterArgs: ["-filter_complex", filter],
     startTimecode: "01:00:00;00",
     rate: ntsc,
@@ -78,6 +79,7 @@ const exportAt44k = async (format: MediaFormat) => {
     sourcePath: pathTo("take-44k.mov"),
     outputPath,
     encoding,
+    keepsFrameTimes: false,
     filterArgs: ["-filter_complex", filter],
     startTimecode: null,
   }), { timeoutMs: 60_000 });
@@ -109,6 +111,7 @@ const exportFloat = async (format: MediaFormat) => {
     sourcePath: pathTo("take-float.wav"),
     outputPath,
     encoding,
+    keepsFrameTimes: false,
     filterArgs: ["-filter_complex", filter],
     startTimecode: null,
   }), { timeoutMs: 60_000 });
@@ -119,7 +122,7 @@ const exportFloat = async (format: MediaFormat) => {
 // Two seconds of black at 30 fps, then two of white at 15: 90 frames, so
 // 22.5 fps on average, and white from frame 45. Keeps the last second of
 // black and the first of white, apart.
-const exportVaried = async () => {
+const exportVaried = async (name: string, mode: SequenceMode = ripple) => {
   const encoding = chooseEncoding("mov", source);
   const average = { numerator: 45, denominator: 2 };
   const timing = { rate: average, sampleRate: 48_000 };
@@ -131,15 +134,16 @@ const exportVaried = async () => {
     audioOffset: 0,
     isVariableFrameRate: true,
     hasVideo: true,
-    mode: ripple,
+    mode,
     fades: false,
   });
-  const outputPath = pathTo("cut-varied.mov");
+  const outputPath = pathTo(`${mode}-${name}.mov`);
   const result = await runTool("ffmpeg", buildExportArgs({
     ...timing,
-    sourcePath: pathTo("take-varied.mov"),
+    sourcePath: pathTo(name),
     outputPath,
     encoding,
+    keepsFrameTimes: mode === gaps,
     filterArgs: ["-filter_complex", filter],
     startTimecode: null,
   }), { timeoutMs: 60_000 });
@@ -179,6 +183,17 @@ const probe = async (path: string, entries: string) => {
   ]);
   if (!result.ok) throw new Error(result.stderr);
   return JSON.parse(result.stdout).streams;
+};
+
+// When each frame is shown, in seconds.
+const frameTimes = async (path: string) => {
+  const result = await runTool("ffprobe", [
+    ...["-v", "error", "-select_streams", "v:0"],
+    ...["-show_entries", "packet=pts_time", "-of", "csv=p=0", path],
+  ]);
+  if (!result.ok) throw new Error(result.stderr);
+  const times = result.stdout.trim().split("\n").map(Number);
+  return times.sort((first, second) => first - second);
 };
 
 const countVideoFrames = async (path: string) => {
@@ -244,6 +259,22 @@ beforeAll(async () => {
     ...["-c:v", "prores_ks", "-c:a", "pcm_s16le"],
     pathTo("take-varied.mov"),
   ], { timeoutMs: 60_000 });
+  // A second at 30 fps, then one at 24, whose frames fall between. As MP4
+  // first: copied into MKV, it claims one rate for both.
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-f", "lavfi"],
+    ...["-i", "testsrc=size=320x180:rate=30:duration=1"],
+    ...["-f", "lavfi", "-i", "testsrc=size=320x180:rate=24:duration=1"],
+    ...["-f", "lavfi", "-i", "sine=sample_rate=48000:duration=2"],
+    ...["-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]"],
+    ...["-map", "[v]", "-map", "2:a", "-fps_mode", "passthrough"],
+    ...["-enc_time_base:v", "1:1000", "-c:v", "libx264"],
+    ...["-c:a", "aac", pathTo("take-uneven.mp4")],
+  ], { timeoutMs: 60_000 });
+  await runTool("ffmpeg", [
+    ...["-v", "error", "-i", pathTo("take-uneven.mp4"), "-c", "copy"],
+    pathTo("take-uneven.mkv"),
+  ]);
   // A float recorder's take: peaks at twice full scale, which only float
   // can hold (sine plays at 1/8 of full scale, so ×16).
   await runTool("ffmpeg", [
@@ -365,13 +396,25 @@ describe("buildExportArgs", () => {
   it("keeps a variable-rate picture with its sound", async () => {
     const original = await readBrightness(pathTo("take-varied.mov"));
     expect(original).toHaveLength(90);
-    const path = await exportVaried();
+    const path = await exportVaried("take-varied.mov");
     const brightness = await readBrightness(path);
     expect(brightness).toHaveLength(44);
     expect(Math.max(...brightness.slice(0, 22))).toBeLessThan(20);
     expect(Math.min(...brightness.slice(22))).toBeGreaterThan(235);
     // Samples 46,934–93,867 and 98,134–145,067.
     expect(await decodedSamples(path)).toBe(93_866);
+  }, 60_000);
+
+  it("with gaps shows every frame when the original does", async () => {
+    const path = await exportVaried("take-uneven.mkv", gaps);
+    const times = await frameTimes(path);
+    const originals = await frameTimes(pathTo("take-uneven.mkv"));
+    const start = originals[0] ?? 0;
+    expect(times).toHaveLength(54);
+    const drifts = times.map((time, frame) => {
+      return Math.abs(time - (originals[frame] ?? 0) + start);
+    });
+    expect(Math.max(...drifts)).toBeLessThan(0.001);
   }, 60_000);
 
   // Every format keeps the source's own rate: none resamples to 48 kHz.

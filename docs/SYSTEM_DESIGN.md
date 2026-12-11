@@ -250,13 +250,18 @@ flowchart LR
 ```mermaid
 flowchart LR
   Source["source<br/>(the original)"] --> Count["readShownFrames<br/>original's frames"]
-  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames, ≤1080p,<br/>sound and picture from 0,<br/>keyframe each second, AAC, +faststart"]
+  Count --> Encode["encodePlaybackCopy<br/>ffmpeg: passthrough frames<br/>at their own times, ≤1080p,<br/>sound and picture from 0,<br/>keyframe each second, AAC, +faststart"]
   Encode -- "fails (no GPU)" --> Software["libx264"]
   Encode & Software -- "frame=N" --> Progress["progress = N / frames"]
   Encode & Software --> Check{"copy's frames<br/>= original's?"}
   Check -- No --> Discard["delete the partial file"]
   Check -- Yes --> Keep["rename to playback.mp4"]
 ```
+
+ffmpeg encodes on a clock of the rate a file claims, so passthrough alone moved each frame of a variable rate to its
+nearest tick, up to 18 ms on a phone's video and 100 ms on a 5 fps recording. The copy's clock is 1/120000 s instead
+(`-enc_time_base`), which holds the standard rates and WebM's milliseconds exactly. Leave gaps exports do the same at
+1/60000.
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
 over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes

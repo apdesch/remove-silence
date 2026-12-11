@@ -21,6 +21,12 @@ const scaleFilter = [
   "force_divisible_by=2",
 ].join(":");
 
+// Without a time base of its own, ffmpeg moves each frame onto a grid of
+// the rate the file claims. This one holds every standard rate exactly,
+// and WebM's milliseconds. NVENC's B-frames lose their times when the
+// rate varies, so there are none.
+const exactTimes = ["-enc_time_base", "1:120000", "-bf", "0"];
+
 const startAtZero = "asetpts=PTS-STARTPTS";
 
 // Frame-exact (PLAN §5): passthrough keeps every frame and its timestamp,
@@ -36,7 +42,7 @@ const buildCopyArgs = (copy: CopyArgs) => {
     ...["-i", `file:${sourcePath}`, "-map", "0:v:0", "-map", "0:a:0?"],
     ...["-vf", picture, "-fps_mode", "passthrough", "-af", sound],
     ...["-force_key_frames", "expr:gte(t,n_forced)"],
-    ...["-c:v", encoder, ...(encoderSettings[encoder] ?? [])],
+    ...["-c:v", encoder, ...(encoderSettings[encoder] ?? []), ...exactTimes],
     ...["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
     ...["-f", "mp4", `file:${outputPath}`],
   ];

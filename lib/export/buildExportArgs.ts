@@ -12,6 +12,8 @@ type ExportCommand = Readonly<{
   startTimecode: string | null;
   rate: FrameRate;
   sampleRate: number;
+  // A picture whose rate varies, with no cuts to even it out.
+  keepsFrameTimes: boolean;
 }>;
 
 const quickTimeMuxers = new Set(["mov", "mp4", "ipod"]);
@@ -26,6 +28,14 @@ const timescaleArgs = (command: ExportCommand) => {
   return ["-movie_timescale", String(timescale)];
 };
 
+// Without this, ffmpeg moves each frame onto a grid of the rate the file
+// claims. MPEG-2 allows only the standard rates, so it stays on the grid.
+const frameTimeArgs = ({ keepsFrameTimes, encoding }: ExportCommand) => {
+  const isGridOnly = encoding.video?.includes("mpeg2video");
+  if (!keepsFrameTimes || isGridOnly) return [];
+  return ["-enc_time_base:v", "1:60000"];
+};
+
 // The picture's maps and settings: every frame kept as cut (passthrough),
 // and the original's start timecode, since a ripple export starts there.
 const videoArgs = (command: ExportCommand) => {
@@ -35,6 +45,7 @@ const videoArgs = (command: ExportCommand) => {
   const timecode = hasTimecode ? ["-timecode", startTimecode] : [];
   return [
     ...["-map", "[v]", ...encoding.video, "-fps_mode", "passthrough"],
+    ...frameTimeArgs(command),
     ...timecode,
   ];
 };
