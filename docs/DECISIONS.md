@@ -785,3 +785,10 @@ keeping only those. **Considered:** the page reading the stream and posting chun
 the worker worked, so chunks queued: 800 MB at the peak for a 3-hour file); one whole buffer, as before (4 GB). **Why:**
 reading at the worker's own pace bounds memory, and every window, bucket and filter state carries across chunks, so
 the results match the whole buffer's exactly.
+
+## 142. The editor loads after the upload panel
+**Chose:** the start screen loads without the editor, which is most of the app's script, and fetches it as soon as the
+page has started, before anyone can pick a file. **Considered:** lazy-loading the shortcut editor too (it's rendered
+from the start, so it would load at once anyway); waiting for an idle moment (Safari has no `requestIdleCallback`).
+**Why:** measured at a 6x slower processor, the start screen was ready in 616–723 ms instead of 905 ms, and a file
+opens as fast as before.

@@ -1,11 +1,12 @@
 "use client";
 
 import * as Tooltip from "@radix-ui/react-tooltip";
+import dynamic from "next/dynamic";
+import { useEffect } from "react";
 
 import type { FC } from "react";
 
 import TouchDebug from "@/components/dev/TouchDebug";
-import MediaLoader from "@/components/editor/MediaLoader";
 import DropZone from "@/components/media/DropZone";
 import useMediaUpload from "@/components/media/useMediaUpload";
 import useAudioUnlock from "@/components/player/tape/useAudioUnlock";
@@ -18,6 +19,12 @@ import FfmpegNotice from "./FfmpegNotice";
 import useDetectionDrawer from "./useDetectionDrawer";
 import useFfmpegMissing from "./useFfmpegMissing";
 import useFileDrop from "./useFileDrop";
+
+// The editor is most of the app's code and isn't needed until a file is
+// chosen, so the upload panel works first and the editor loads right after,
+// before anyone can pick a file. (Safari has no requestIdleCallback.)
+const loadEditor = () => import("@/components/editor/MediaLoader");
+const MediaLoader = dynamic(loadEditor);
 
 // Set by pnpm dev:lan --touch-debug; Next writes it into the page.
 const isTouchDebug = process.env.NEXT_PUBLIC_TOUCH_DEBUG === "1";
@@ -32,6 +39,9 @@ const AppShell: FC = () => {
   const drawer = useDetectionDrawer();
   const shortcutEditor = useShortcutEditor();
   const isFfmpegMissing = useFfmpegMissing();
+  useEffect(() => {
+    void loadEditor();
+  }, []);
 
   const openFile = (file: File) => {
     upload(file).catch(() => undefined);
