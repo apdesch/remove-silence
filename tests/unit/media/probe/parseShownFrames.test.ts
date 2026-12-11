@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import parseShownFrames from "@/lib/media/probe/parseShownFrames";
 
 describe("parseShownFrames", () => {
-  it("counts the frames and finds the first one's time", () => {
+  it("counts the frames and lists their times in order", () => {
     const lines = [
       "pts_time=0.500000|flags=K__",
       "pts_time=0.633333|flags=___",
@@ -11,7 +11,7 @@ describe("parseShownFrames", () => {
       "",
     ];
     const frames = parseShownFrames(lines.join("\n"));
-    expect(frames).toEqual({ count: 3, startSeconds: 0.5 });
+    expect(frames).toEqual({ count: 3, times: [0.5, 0.566667, 0.633333] });
   });
 
   it("leaves out the frames a trim hides", () => {
@@ -22,12 +22,12 @@ describe("parseShownFrames", () => {
       "pts_time=0.033333|flags=___",
     ];
     const frames = parseShownFrames(lines.join("\n"));
-    expect(frames).toEqual({ count: 2, startSeconds: 0 });
+    expect(frames).toEqual({ count: 2, times: [0, 0.033333] });
   });
 
   it("still counts frames whose times are missing", () => {
     const frames = parseShownFrames("pts_time=N/A|flags=K__");
-    expect(frames).toEqual({ count: 1, startSeconds: null });
+    expect(frames).toEqual({ count: 1, times: [] });
   });
 
   it("gives null when nothing is shown", () => {

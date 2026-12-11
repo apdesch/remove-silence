@@ -11,6 +11,7 @@ const media: UploadedMedia = {
   fileName: "interview.mov",
   info: {
     durationSeconds: 10,
+    storesLength: true,
     audio: {
       channels: 2,
       sampleRate: 48_000,

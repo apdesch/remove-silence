@@ -31,6 +31,8 @@ type UploadedMedia = Readonly<{
   fileName: string;
   info: Readonly<{
     durationSeconds: number;
+    // False for a browser's recording, which plays from a copy.
+    storesLength: boolean;
     audio: UploadedAudio;
     video: UploadedVideo | null;
     startTimecode: Readonly<{ text: string; dropFrame: boolean }> | null;
@@ -56,6 +58,7 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
   fileName: z.string(),
   info: z.object({
     durationSeconds: z.number(),
+    storesLength: z.boolean().catch(true),
     audio: z.object({
       channels: z.number(),
       sampleRate: z.number().positive().catch(48_000),

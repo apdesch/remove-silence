@@ -104,8 +104,8 @@ Not sure about a file? Drop it in: if the app can't open it, it says so and why.
 - **Audio:** WAV and Broadcast WAV, AIFF, MP3, AAC/M4A, FLAC, ALAC, Ogg Vorbis and Opus, AC-3, and uncompressed PCM
   inside MOV, MP4 and MXF. Audio-only files show a waveform instead of a picture.
 - **Frame rates:** any constant rate, such as 23.976, 24, 25, 29.97 and 59.94 (drop-frame or non-drop), 30, 50 and
-  60, with the file's start timecode. Variable frame rate (common on phones) uses the average rate, and a
-  standard one in editor timelines.
+  60, with the file's start timecode. Variable frame rate (common on phones and in screen recordings) uses the average
+  rate, or 60 when that's under 24, and a standard one in editor timelines.
 - **Good to know:** only the first audio track is used, with its channels mixed together for detection; a badge on the
   timeline says so when a file has several. Video-only files (such as Avid OP-Atom MXF, which keeps audio in separate
   files) can't be opened.
