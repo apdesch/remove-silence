@@ -287,8 +287,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Detection** (`lib/detect`)
 - `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: runs `findSilentRuns` then `toFrameRegions`.
-- `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS.
+- `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS, from a whole buffer.
+- `lib/detect/createLevelBuilder.ts` — The same levels from samples that arrive in chunks.
 - `lib/detect/filterBelowSpeech.ts` — An 80 Hz high-pass filter on the analysis mix before its levels are measured, so rumble and hum below speech don't count as sound.
+- `lib/detect/createSpeechFilter.ts` — That filter, keeping its memory from one chunk to the next.
 - `lib/detect/findSilentRuns.ts` — Runs of quiet windows at least the minimum length.
 - `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
 - `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
@@ -309,6 +311,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
 - `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
+- `lib/analysis/createFloatList.ts` — A Float32Array that grows by doubling.
 
 **Timeline and history** (`lib/timeline`, `lib/history`)
 - `lib/timeline/buildExportSequence.ts` — What exports use: the cut sequence, or before a cut, the regions marked remove applied as if cut.
@@ -407,7 +410,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls from full scale to the floor in 1.5 s, 2 s peak hold and clip light.
 - `lib/meter/isMeterAtRest.ts` — Whether another frame would paint the same meter, so its loop can stop.
 - `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
-- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 80 samples, then halved level by level, built once per file.
+- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 80 samples, then halved level by level, from a whole buffer.
+- `lib/waveform/createPeakBuilder.ts` — The same peaks from samples that arrive in chunks.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
 - `lib/waveform/visibleSampleRange.ts` — Which 48 kHz samples the view shows, or none past 30 s.
