@@ -2,14 +2,18 @@ import type {
   AnalysisReply,
   AnalysisRequest,
 } from "@/lib/analysis/handleAnalysisRequest";
+import type { FetchRequest } from "@/lib/analysis/streamAudio";
 
 import handleAnalysisRequest from "@/lib/analysis/handleAnalysisRequest";
 import initialAnalysisState from "@/lib/analysis/initialAnalysisState";
+import streamAudio from "@/lib/analysis/streamAudio";
+
+type WorkerMessage = AnalysisRequest | FetchRequest;
 
 type WorkerScope = Readonly<{
   addEventListener: (
     type: "message",
-    listener: (event: MessageEvent<AnalysisRequest>) => void,
+    listener: (event: MessageEvent<WorkerMessage>) => void,
   ) => void;
   postMessage: (message: AnalysisReply, transfer: ArrayBuffer[]) => void;
 }>;
@@ -20,10 +24,15 @@ const scope = globalThis as unknown as WorkerScope;
 
 const startAnalysisWorker = () => {
   let state = initialAnalysisState;
-  scope.addEventListener("message", (event) => {
-    const result = handleAnalysisRequest(state, event.data);
+  const handle = (request: AnalysisRequest) => {
+    const result = handleAnalysisRequest(state, request);
     state = result.state;
-    scope.postMessage(result.reply, [...result.transfer]);
+    if (result.reply) scope.postMessage(result.reply, [...result.transfer]);
+  };
+  const fail = () => scope.postMessage({ type: "failed" }, []);
+  scope.addEventListener("message", ({ data }) => {
+    if (data.type !== "fetch") return handle(data);
+    streamAudio(data.source, handle).catch(fail);
   });
 };
 

@@ -30,16 +30,36 @@ const toneThenSilence = () => {
   });
 };
 
-const load = () => {
-  return handleAnalysisRequest(initialAnalysisState, {
-    type: "load",
-    samples: toneThenSilence(),
-    sampleRate: sampleRate,
+// The audio as the page sends it: a start, its bytes in chunks, an end.
+const loadSamples = (samples: Float32Array, chunkBytes = 4096) => {
+  const bytes = new Uint8Array(samples.buffer);
+  const start = handleAnalysisRequest(initialAnalysisState, {
+    type: "start",
+    sampleRate,
     channels: 1,
   });
+  let state = start.state;
+  for (let offset = 0; offset < bytes.length; offset += chunkBytes) {
+    const chunk = bytes.slice(offset, offset + chunkBytes);
+    state = handleAnalysisRequest(state, { type: "chunk", bytes: chunk }).state;
+  }
+  return handleAnalysisRequest(state, { type: "end" });
 };
 
+const load = () => loadSamples(toneThenSilence());
+
 describe("handleAnalysisRequest: load", () => {
+  it("replies only once the audio has ended", () => {
+    const { reply, state } = handleAnalysisRequest(initialAnalysisState, {
+      type: "start",
+      sampleRate,
+      channels: 1,
+    });
+    expect(reply).toBeNull();
+    const chunk: AnalysisRequest = { type: "chunk", bytes: new Uint8Array(4) };
+    expect(handleAnalysisRequest(state, chunk).reply).toBeNull();
+  });
+
   it("measures the audio and replies with its duration and peaks", () => {
     const { state, reply } = load();
     expect(state.levels).toHaveLength(200);
@@ -48,7 +68,7 @@ describe("handleAnalysisRequest: load", () => {
 
   it("lists every peak buffer for zero-copy transfer", () => {
     const { reply, transfer } = load();
-    if (reply.type !== "loaded") throw new Error("expected loaded");
+    if (reply?.type !== "loaded") throw new Error("expected loaded");
     expect(transfer).toHaveLength(reply.peaks.length * 2);
     expect(transfer[0]).toBe(reply.peaks[0]?.minimums.buffer);
   });
@@ -110,12 +130,7 @@ const detectInFile = async () => {
     audioOffset: 0,
   });
   const samples = new Float32Array(await response.arrayBuffer());
-  const { state } = handleAnalysisRequest(initialAnalysisState, {
-    type: "load",
-    samples,
-    sampleRate,
-    channels: 1,
-  });
+  const { state } = loadSamples(samples);
   const settings = buildDetectionSettings(
     defaultDetectionValues,
     hearingRate,

@@ -778,3 +778,10 @@ variable, at its frames' average, or 60 fps when that's too low to cut on (under
 comparing the two rates ffprobe reports, as before (an MKV reports one for both, so its exports were up to 3.3 s out of
 sync); counting a recording with no rate at 60 (a 30 fps one would play at double speed). **Why:** the times are what
 players follow, and they're already read to count the frames.
+
+## 141. The analysis worker reads the audio itself
+**Chose:** the worker fetches the analysis PCM and folds each chunk into the levels and peaks before reading the next,
+keeping only those. **Considered:** the page reading the stream and posting chunks to the worker (it read faster than
+the worker worked, so chunks queued: 800 MB at the peak for a 3-hour file); one whole buffer, as before (4 GB). **Why:**
+reading at the worker's own pace bounds memory, and every window, bucket and filter state carries across chunks, so
+the results match the whole buffer's exactly.
