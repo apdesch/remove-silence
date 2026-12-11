@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type {
-  AnalysisReply,
-  AnalysisRequest,
-} from "@/lib/analysis/handleAnalysisRequest";
+import type { AnalysisReply } from "@/lib/analysis/handleAnalysisRequest";
+import type { AudioSource, FetchRequest } from "@/lib/analysis/streamAudio";
 import type { DetectionSettings } from "@/lib/detect/detectSilence";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
@@ -19,31 +17,6 @@ type Analysis =
 
 type Ranges = readonly FrameRange[] | null;
 
-const fetchSamples = async (mediaId: string, channels: number) => {
-  const url = `/api/media/${mediaId}/pcm?channels=${channels}`;
-  const response = await fetch(url);
-  const sampleRate = Number(response.headers.get("x-sample-rate"));
-  const isUsable = response.ok && Number.isSafeInteger(sampleRate);
-  if (!isUsable || sampleRate <= 0) throw new Error("pcm-unavailable");
-  const samples = new Float32Array(await response.arrayBuffer());
-  return { samples, sampleRate };
-};
-
-const loadIntoWorker = async (
-  mediaId: string,
-  channels: number,
-  worker: Worker,
-) => {
-  const { samples, sampleRate } = await fetchSamples(mediaId, channels);
-  const request: AnalysisRequest = {
-    type: "load",
-    samples,
-    sampleRate,
-    channels,
-  };
-  worker.postMessage(request, [samples.buffer]);
-};
-
 const startWorker = () => {
   const url = new URL("../../workers/analysis.worker.ts", import.meta.url);
   return new Worker(url, { type: "module" });
@@ -58,6 +31,10 @@ type ReplyTargets = {
 const toReplyHandler = (targets: ReplyTargets) => {
   return (event: MessageEvent<AnalysisReply>) => {
     const reply = event.data;
+    if (reply.type === "failed") {
+      targets.setAnalysis({ status: "failed" });
+      return;
+    }
     if (reply.type === "loaded") {
       const { peaks, lanePeaks } = reply;
       targets.setAnalysis({ status: "ready", peaks, lanePeaks });
@@ -68,16 +45,14 @@ const toReplyHandler = (targets: ReplyTargets) => {
   };
 };
 
-const startAnalysis = (
-  mediaId: string,
-  channels: number,
-  targets: ReplyTargets,
-) => {
+const startAnalysis = (source: AudioSource, targets: ReplyTargets) => {
   const worker = startWorker();
-  const fail = () => targets.setAnalysis({ status: "failed" });
   worker.addEventListener("message", toReplyHandler(targets));
-  worker.addEventListener("error", fail);
-  loadIntoWorker(mediaId, channels, worker).catch(fail);
+  worker.addEventListener("error", () => {
+    targets.setAnalysis({ status: "failed" });
+  });
+  const message: FetchRequest = { type: "fetch", source };
+  worker.postMessage(message);
   return worker;
 };
 
@@ -93,7 +68,7 @@ const useAnalysis = (mediaId: string, channels: number) => {
   useEffect(() => {
     const latestRequest = latestRequestRef;
     const targets = { setAnalysis, setRanges, latestRequest };
-    const worker = startAnalysis(mediaId, channels, targets);
+    const worker = startAnalysis({ mediaId, channels }, targets);
     workerRef.current = worker;
     return () => worker.terminate();
   }, [mediaId, channels]);

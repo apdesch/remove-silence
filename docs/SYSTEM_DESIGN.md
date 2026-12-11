@@ -44,7 +44,7 @@ flowchart TB
     UI --> Theme
     UI --> History
     UI --> Keys
-    UI -- "PCM samples" --> Worker
+    UI -- "media id" --> Worker
     Worker --> Detect
   end
 
@@ -177,15 +177,20 @@ generated files with known silences, matching within one frame.
 
 ```mermaid
 flowchart LR
-  Source[(source file)] -- "ffmpeg -map 0:a:0<br/>-ac 1 -ar 16000 -f f32le" --> Pcm["PCM samples<br/>Float32Array"]
-  Pcm --> Levels["computeWindowLevels<br/>10 ms windows → RMS → dBFS"]
+  Source[(source file)] -- "ffmpeg -map 0:a:0<br/>-ac 1 -ar 16000 -f f32le" --> Pcm["PCM samples<br/>streamed in chunks"]
+  Pcm --> Levels["createLevelBuilder<br/>10 ms windows → RMS → dBFS"]
   Levels --> Runs["findSilentRuns<br/>level below threshold,<br/>length ≥ minimum to strip"]
   Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
   Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
-  Pcm --> Peaks["buildPeakPyramid<br/>min/max per 80 samples, halved per level"]
+  Pcm --> Peaks["createPeakBuilder<br/>min/max per 80 samples, halved per level"]
   Peaks --> Columns["getWaveformColumns<br/>one min/max per pixel column"]
   Columns --> Wave["WaveformCanvas<br/>theme colors, redraws on resize or theme change"]
 ```
+
+The worker fetches the PCM itself (`streamAudio`) and folds each chunk into the levels and peaks
+(`createAudioLoader`) before it reads the next, keeping only those: a 3-hour stereo file opens at about 500 MB in the
+tab instead of 4 GB. A window, a peak bucket, a sample or a stereo pair split across chunks waits for the rest, so the
+results match the whole buffer's exactly.
 
 The sliders drive this chain live: `MediaWorkspace` builds the settings (`buildDetectionSettings`, frames to seconds
 at the file's rate) and posts them to the worker with a request number; replies to an older request are dropped, so
@@ -782,7 +787,7 @@ $S$ is the file size. A start past the end, an empty range or several ranges ans
 | Quantity | Value | Where it comes from |
 |---|---|---|
 | Analysis sample rate | 16,000 Hz mono | Plenty for speech; keeps data small |
-| Analysis data per hour | ≈ 230 MB | 4 bytes × 16,000 × 3,600 |
+| Analysis data per hour | ≈ 230 MB, streamed | 4 bytes × 16,000 × 3,600, never held whole |
 | Loudness windows per hour | 360,000 | One per 10 ms (160 samples) |
 | Silence floor | −120 dBFS | Stands in for −∞ on digital silence |
 | Drop-frame day at 29.97 | 2,589,408 frames | Checked frame by frame in tests |

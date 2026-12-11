@@ -8,8 +8,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 - **Upload:** `DropZone` → `useMediaUpload` → `uploadMedia` → `POST /api/media` → `storeUpload` (save, probe, decode
   audio-only to WAV, record) → the workspace opens.
-- **Analysis:** `useAnalysis` fetches PCM from `/api/media/:id/pcm` → the worker (`handleAnalysisRequest`) builds
-  loudness levels and waveform peaks → `useDetectionRuns` asks for detection whenever settings change → regions.
+- **Analysis:** `useAnalysis` starts the worker, which streams PCM from `/api/media/:id/pcm` (`streamAudio`) and
+  builds loudness levels and waveform peaks chunk by chunk (`createAudioLoader`) → `useDetectionRuns` asks for detection whenever settings change → regions.
 - **Editing:** timeline actions → `useEditorHistory` (`timelineReducer` + undo snapshots) → the timeline redraws.
 - **Playback:** `<video>` is the clock → `useCurrentTime` → timecode display, playhead and waveform scrubber.
 - **Playback copy:** `useMediaPlayback` asks whether the browser can play the file → `usePlaybackCopy` →
@@ -80,7 +80,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/media/NoAudioDialog.tsx` — The dialog for a video with no sound: the slow-motion hint, Close and Choose
   another file.
 - `components/media/FileActions.tsx` — The open-another-file and close-file buttons beside the file name.
-- `components/analysis/useAnalysis.ts` — Starts the analysis worker, feeds it PCM and answers detection requests.
+- `components/analysis/useAnalysis.ts` — Starts the analysis worker, which reads the PCM, and answers detection requests.
 
 **Export**
 - `components/export/ExportMenu.tsx` — The header's Export button: the menu (formats with hints, editors by name), Ctrl+E, and a split button that repeats the last export; a phone gets the sheet.
@@ -287,8 +287,10 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Detection** (`lib/detect`)
 - `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: runs `findSilentRuns` then `toFrameRegions`.
-- `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS.
+- `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS, from a whole buffer.
+- `lib/detect/createLevelBuilder.ts` — The same levels from samples that arrive in chunks.
 - `lib/detect/filterBelowSpeech.ts` — An 80 Hz high-pass filter on the analysis mix before its levels are measured, so rumble and hum below speech don't count as sound.
+- `lib/detect/createSpeechFilter.ts` — That filter, keeping its memory from one chunk to the next.
 - `lib/detect/findSilentRuns.ts` — Runs of quiet windows at least the minimum length.
 - `lib/detect/toFrameRegions.ts` — Seconds to whole frames, snapped inward, with pre head and post tail applied.
 - `lib/detect/buildDetectionSettings.ts` — Turns the sliders' frame values into detection settings at the file's rate.
@@ -306,7 +308,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `workers/analysis.worker.ts` — The Web Worker that runs analysis off the main thread.
 - `workers/tape.worklet.ts` — The tape's AudioWorklet: a thin shell that renders each block from `lib/tape`, with state per processor.
 - `lib/analysis/analysisSampleRate.ts` — The rate detection, the waveform and the meter hear the file at, 16 kHz.
-- `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: load audio, answer detect requests.
+- `lib/analysis/handleAnalysisRequest.ts` — The worker's logic as a pure function: take the audio's chunks, answer detect requests.
+- `lib/analysis/streamAudio.ts` — Reads the analysis PCM a chunk at a time, each handled before the next is read.
+- `lib/analysis/createAudioLoader.ts` — Folds each chunk into the levels and peaks, keeping only those.
+- `lib/analysis/createSampleReader.ts` — Network chunks to whole samples and stereo pairs, holding back a split one.
+- `lib/analysis/createFloatList.ts` — A Float32Array that grows by doubling.
 - `lib/analysis/initialAnalysisState.ts` — The worker's empty starting state.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
 
@@ -407,7 +413,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/meter/stepMeter.ts` — One bar's ballistics: rises at once, falls from full scale to the floor in 1.5 s, 2 s peak hold and clip light.
 - `lib/meter/isMeterAtRest.ts` — Whether another frame would paint the same meter, so its loop can stop.
 - `lib/meter/silentChannel.ts` — A bar's state at rest, at the scale's floor.
-- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 80 samples, then halved level by level, built once per file.
+- `lib/waveform/buildPeakPyramid.ts` — Min/max pairs per 80 samples, then halved level by level, from a whole buffer.
+- `lib/waveform/createPeakBuilder.ts` — The same peaks from samples that arrive in chunks.
 - `lib/waveform/selectPeakLevel.ts` — Picks the coarsest pyramid level that still has a pair per pixel.
 - `lib/waveform/getWaveformColumns.ts` — One min/max pair per column of a grid fixed to the file, for the columns asked.
 - `lib/waveform/visibleSampleRange.ts` — Which 48 kHz samples the view shows, or none past 30 s.

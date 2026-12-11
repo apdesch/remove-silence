@@ -156,8 +156,6 @@ processing (#12).
   mkcert, a per-run token), since the default stays local-only.
 
 **Open** (likely, each needs a test first)
-- Very long files (2–3 hours): analysis holds all 16 kHz samples (about 1.4 GB for 3 hours of stereo); stream PCM in
-  chunks instead.
 - Maximum zoom on long files can exceed browsers' scroll-width limits; cap the zoom by total width.
 - A full disk during decode reads as "unreadable"; give it its own message.
 
