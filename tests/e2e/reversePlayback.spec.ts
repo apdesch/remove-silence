@@ -135,6 +135,10 @@ test("L again speeds up forward play, K goes back to 1×", async ({
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.keyboard.press("l");
   await expect.poll(rate).toBe(1.25);
+  // WebKit on Linux resumes by itself when paused mid-way through a speed
+  // change, so K waits until the picture moves at the new speed.
+  const changed = await readMediaTime(page);
+  await expect.poll(() => readMediaTime(page)).toBeGreaterThan(changed);
   await page.keyboard.press("k");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   expect(await rate()).toBe(1);
