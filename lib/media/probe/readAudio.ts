@@ -6,6 +6,8 @@ type AudioInfo = Readonly<{
   channels: number;
   trackCount: number;
   trackName: string | null;
+  // False when players pick another track over this one.
+  isDefaultTrack: boolean;
   // Samples the audio starts after the first frame (before, if negative).
   offsetSamples: number;
 }>;
@@ -24,6 +26,18 @@ const readTrackName = ({ tags }: ProbeStream) => {
   return handler;
 };
 
+const isMarkedDefault = ({ disposition }: ProbeStream) => {
+  return disposition?.default === 1;
+};
+
+// Players start the track marked as the default, and the first when none
+// is.
+const isFirstPlayed = (audioStreams: readonly ProbeStream[]) => {
+  const [first, ...others] = audioStreams;
+  if (first && isMarkedDefault(first)) return true;
+  return !others.some(isMarkedDefault);
+};
+
 const readAudio = (streams: readonly ProbeStream[]): AudioInfo | null => {
   const audioStreams = streams.filter((stream) => {
     return stream.codec_type === "audio";
@@ -36,6 +50,7 @@ const readAudio = (streams: readonly ProbeStream[]): AudioInfo | null => {
     channels: first.channels ?? 0,
     trackCount: audioStreams.length,
     trackName: readTrackName(first),
+    isDefaultTrack: isFirstPlayed(audioStreams),
     offsetSamples: 0,
   };
 };

@@ -26,6 +26,7 @@ const mediaWith = (offsetSamples: number, hasVideo = true) => ({
       sampleRate: 48_000,
       trackCount: 1,
       trackName: null,
+      isDefaultTrack: true,
       offsetSamples,
     },
     video: hasVideo ? video : null,
@@ -45,6 +46,14 @@ describe("describeCopyReason", () => {
     const recording = { id, fileName, info: { ...info, storesLength: false } };
     expect(describeCopyReason(recording))
       .toBe("This video’s length is missing.");
+  });
+
+  it("says when another audio track is set to play first", () => {
+    const { id, fileName, info } = mediaWith(0);
+    const audio = { ...info.audio, isDefaultTrack: false };
+    const media = { id, fileName, info: { ...info, audio } };
+    expect(describeCopyReason(media))
+      .toBe("This video has another audio track set to play first.");
   });
 
   it("otherwise names the video the browser can't play", () => {

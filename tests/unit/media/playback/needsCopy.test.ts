@@ -26,6 +26,7 @@ const mediaWith = (storesLength: boolean, offsetSamples = 0) => ({
       sampleRate: 48_000,
       trackCount: 1,
       trackName: null,
+      isDefaultTrack: true,
       offsetSamples,
     },
     video,
@@ -41,6 +42,12 @@ describe("needsCopy", () => {
 
   it("is true when the sound and picture start apart", () => {
     expect(needsCopy(mediaWith(true, 24_000))).toBe(true);
+  });
+
+  it("is true when another audio track is set to play first", () => {
+    const { id, fileName, info } = mediaWith(true);
+    const audio = { ...info.audio, isDefaultTrack: false };
+    expect(needsCopy({ id, fileName, info: { ...info, audio } })).toBe(true);
   });
 
   it("is false for an ordinary video", () => {

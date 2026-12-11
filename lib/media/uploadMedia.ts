@@ -22,6 +22,9 @@ type UploadedAudio = Readonly<{
   sampleRate: number;
   trackCount: number;
   trackName: string | null;
+  // False when players pick another track over the first, which plays
+  // from a copy.
+  isDefaultTrack: boolean;
   // Samples the audio starts after the first frame (before, if negative).
   offsetSamples: number;
 }>;
@@ -64,6 +67,7 @@ const uploadedMediaSchema: z.ZodType<UploadedMedia> = z.object({
       sampleRate: z.number().positive().catch(48_000),
       trackCount: z.number(),
       trackName: z.string().nullable(),
+      isDefaultTrack: z.boolean().catch(true),
       offsetSamples: z.number().catch(0),
     }),
     timeReference: z.number().nullable().catch(null),
