@@ -360,7 +360,7 @@ describe("buildExportArgs", () => {
   // The join is at sample 48,048 (30 frames of 1,601.6): the blend covers
   // the frame before it and the frame after, and every other sample stays
   // exactly where the hard cut puts it.
-  it("with fades changes only the two frames around a join", async () => {
+  it("with fades changes only the four frames around a join", async () => {
     const hard = await exportAs("wav");
     const faded = await exportAs("wav", ripple, true);
     expect(await decodedSamples(hard)).toBe(keptSamples);
@@ -370,13 +370,13 @@ describe("buildExportArgs", () => {
     const part = (pcm: Buffer, from: number, to?: number) => {
       return pcm.subarray(from * 2, to === undefined ? undefined : to * 2);
     };
-    expect(part(fadedPcm, 0, 46_447)).toEqual(part(hardPcm, 0, 46_447));
-    expect(part(fadedPcm, 49_650)).toEqual(part(hardPcm, 49_650));
-    expect(part(fadedPcm, 46_447, 49_650))
-      .not.toEqual(part(hardPcm, 46_447, 49_650));
+    expect(part(fadedPcm, 0, 44_845)).toEqual(part(hardPcm, 0, 44_845));
+    expect(part(fadedPcm, 51_252)).toEqual(part(hardPcm, 51_252));
+    expect(part(fadedPcm, 44_845, 51_252))
+      .not.toEqual(part(hardPcm, 44_845, 51_252));
     // Constant gain: the blend is never louder than the audio around it.
-    expect(await peakIn(faded, 46_447, 49_650))
-      .toBeLessThanOrEqual(await peakIn(faded, 0, 46_447));
+    expect(await peakIn(faded, 44_845, 51_252))
+      .toBeLessThanOrEqual(await peakIn(faded, 0, 44_845));
   }, 60_000);
 
   it("with gaps and fades fades out of and into each gap", async () => {
@@ -385,12 +385,12 @@ describe("buildExportArgs", () => {
     expect(await countVideoFrames(path))
       .toBe(await countVideoFrames(original));
     expect(await decodedSamples(path)).toBe(await decodedSamples(original));
-    expect(await peakIn(path, 0, 14_415)).toBe(0);
-    expect(await peakIn(path, 14_415, 16_016)).toBeGreaterThan(0);
-    expect(await peakIn(path, 64_064, 65_666)).toBeGreaterThan(0);
-    expect(await peakIn(path, 65_666, 158_559)).toBe(0);
-    expect(await peakIn(path, 158_559, 160_160)).toBeGreaterThan(0);
-    expect(await peakIn(path, 262_663, 300_000)).toBe(0);
+    expect(await peakIn(path, 0, 12_813)).toBe(0);
+    expect(await peakIn(path, 12_813, 16_016)).toBeGreaterThan(0);
+    expect(await peakIn(path, 64_064, 67_268)).toBeGreaterThan(0);
+    expect(await peakIn(path, 67_268, 156_957)).toBe(0);
+    expect(await peakIn(path, 156_957, 160_160)).toBeGreaterThan(0);
+    expect(await peakIn(path, 264_264, 300_000)).toBe(0);
   }, 60_000);
 
   it("keeps a variable-rate picture with its sound", async () => {

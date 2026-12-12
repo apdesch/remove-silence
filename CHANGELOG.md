@@ -11,6 +11,10 @@ notes.
 
 - Final Cut timelines carry a short audio crossfade at each cut when Fade audio at cuts is on, so the cuts never click.
 
+### Changed
+
+- Fade audio at cuts blends over 4 frames instead of 2, the same in every export: Final Cut takes nothing shorter.
+
 ### Fixed
 
 - A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and

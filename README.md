@@ -41,7 +41,7 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 - **Any format ffmpeg reads:** files the browser can't play (ProRes, DNxHR, 10-bit HEVC) get a frame-exact playback copy
   automatically.
 - **Exports:** a finished file (same format as the source, MP4, QuickTime ProRes, WAV, MP3 or Ogg) cut to the exact
-  frame and sample, with each cut's audio faded over 2 frames so it never clicks, or a timeline for Premiere Pro,
+  frame and sample, with each cut's audio faded over 4 frames so it never clicks, or a timeline for Premiere Pro,
   DaVinci Resolve, Final Cut Pro, Avid or other editors.
 - **Yours to shape:** every shortcut rebindable, ten themes in light and dark, and the full app on a phone or tablet.
 

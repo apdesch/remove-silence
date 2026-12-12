@@ -793,8 +793,8 @@ from the start, so it would load at once anyway); waiting for an idle moment (Sa
 **Why:** measured at a 6x slower processor, the start screen was ready in 616–723 ms instead of 905 ms, and a file
 opens as fast as before.
 
-## 143. Editor timelines cross-fade over 4 frames
-**Chose:** a 4-frame audio crossfade centered on each cut in every editor timeline, between clips of 5 frames or more.
-**Considered:** 2 frames like media exports and Resolve's default (Final Cut rejects anything shorter than 4); 4 frames
-for Final Cut alone. **Why:** Final Cut's limit sets the length, and every editor gets the same one, so a timeline
-sounds the same wherever it's opened.
+## 143. Every export cross-fades over 4 frames
+**Chose:** a 4-frame crossfade centered on each cut, between clips of 5 frames or more, in media exports and every
+editor timeline alike; with Leave gaps, 2-frame fades into and out of each gap. **Considered:** 2 frames as before
+(#4) and Resolve's default, which Final Cut rejects (it takes nothing under 4); 4 frames for Final Cut alone. **Why:**
+Final Cut's limit sets the length, and every export uses it, so an edit sounds the same wherever it's opened.
