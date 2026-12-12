@@ -17,4 +17,16 @@ describe("getTimelineView", () => {
     expect(view.firstFrame).toBe(500);
     expect(view.lastFrame).toBe(1000);
   });
+
+  it("clamps a scroll left past the end by Zoom to fit", () => {
+    const scroll = { scrollLeft: 51_200, viewportWidth: 800 };
+    expect(getTimelineView(scroll, 1, 1090)).toEqual({
+      firstFrame: 0,
+      lastFrame: 1090,
+    });
+    expect(getTimelineView(scroll, 2, 1000)).toEqual({
+      firstFrame: 500,
+      lastFrame: 1000,
+    });
+  });
 });
