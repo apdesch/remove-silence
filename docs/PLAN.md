@@ -80,7 +80,8 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
   its gap over 2 frames and back in over 2. Audio-only files count their own timebase, hundredths, as frames, so their
   fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would leave none of its own audio.
   Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines carry the same crossfade as an
-  audio transition (#135): all but Avid's EDL so far.
+  audio transition (#135), except Avid's EDL, which keeps hard cuts: Premiere rejects its dissolves, Resolve drops
+  them, and Avid itself couldn't be tested.
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.

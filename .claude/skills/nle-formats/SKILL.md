@@ -149,6 +149,13 @@ Rules:
   then links every event. **[verified: Resolve 21.2.1, 2026-12-11]** Avid itself is unchecked.
 - Out points are exclusive: an event covering frames 0–47 at 24 fps has source out `00:00:02:00`. **[spec]**
 - Lines end with LF; Resolve reads them. **[verified: Resolve 21.2.1, 2026-12-11]**
+- **No crossfades:** audio dissolves written as Resolve exports them (a held `C` line, then `D 004`, under one event
+  number) failed everywhere we could test. Premiere skipped each one ("EDL import error at event n - skipped") and
+  Resolve dropped them without a word, on track `A` or `AA` and with reel `AX` or the file's. The EDL keeps hard
+  cuts. **[verified: Premiere and Resolve 21.2.1, 2026-12-11]**
+- **Premiere** imports the hard-cut EDL with every cut in place, as offline clips, one per event, each linked by
+  hand. `AA` becomes two mono channels, so linking a stereo file asks to delete the second channel's pieces. Premiere
+  users get the XML instead. **[verified: Premiere, 2026-12-11]**
 - Event numbers run 001–999; more than 999 events needs a decision (split files or EDL variants). **[spec]**
 
 ## Testing checklist
