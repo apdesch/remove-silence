@@ -275,10 +275,16 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
   ignores snapping for that drag.
 - Region states: `remove` (tint + solid edges), `selected` (ring + handles), `hover` (slightly stronger tint).
-- Trim handles sit centered on a silence's edge. On the file's first or last frame, the fitted timeline lets the
-  handle bleed over the track's border; zoomed in, the track scrolls, so the edge clips it. A handle never makes the
-  track wider or moves the ruler.
-- Trimming never overlaps: an edge stops at the neighboring region's edge and at the file's ends.
+- Trim handles sit centered on the edges of the selected silence or sound. On the file's first or last frame, the
+  fitted timeline lets the handle bleed over the track's border; zoomed in, the track scrolls, so the edge clips it. A
+  handle never makes the track wider or moves the ruler. On a stretch narrower than two handles, each handle's grab
+  area stops at its middle, so a press goes to the nearer edge.
+- Trimming never overlaps: a silence's edge stops at the next silence and at the file's ends, and on release the two
+  join. A sound's handles move the silence beside it, the mirror of a silence's: widening the sound trims that
+  silence, narrowing it grows the silence. Each drag stops where the silence or the sound reaches nothing; on release
+  an emptied silence goes and its two sounds become one, and an emptied sound goes and its two silences become one.
+  At the file's start or end, dragging a sound's outer edge inward creates a silence, kept like an added one. The
+  waveform dims under a silence as the drag moves.
 - The sound between two regions can be selected too, named `Sound n`; Delete (`Mark as silent`) marks its whole range
   for removal, for a pop or noise burst detection missed. It joins the silences on either side into one region.
 - A region added (Add silent region) or marked silent is yours: it stays when a slider changes, while detected

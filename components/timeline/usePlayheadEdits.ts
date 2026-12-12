@@ -5,7 +5,7 @@ import type { TrackSelection } from "@/lib/timeline/listTrackItems";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
-import createRegion from "@/lib/timeline/edits/createRegion";
+import createUniqueRegion from "@/lib/timeline/edits/createUniqueRegion";
 
 type PlayheadSetup = Readonly<{
   mediaRef: RefObject<HTMLMediaElement | null>;
@@ -33,7 +33,8 @@ const afterSplit = (regions: readonly Region[], frame: number) => {
   const inside = regions.some((region) => {
     return region.start < frame && frame < region.end;
   });
-  if (inside) return createRegion({ start: frame, end: frame }).id;
+  const point = { start: frame, end: frame };
+  if (inside) return createUniqueRegion(regions, point).id;
   const left = regions.find((region) => region.end === frame);
   const right = regions.find((region) => region.start === frame);
   return left && right ? left.id : null;

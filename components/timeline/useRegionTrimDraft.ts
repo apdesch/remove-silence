@@ -1,18 +1,28 @@
 import { useState } from "react";
 
 import type { RefObject } from "react";
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
+import type { SoundEdgeMove } from "@/lib/timeline/edits/moveSoundEdge";
+import type { TrimSoundAction } from "@/lib/timeline/edits/trimSound";
+import type { TrackSelection } from "@/lib/timeline/listTrackItems";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { TrimRequest } from "./RegionOverlay";
 import type { SnapTo } from "./useSnapping";
 
+import moveSoundEdge from "@/lib/timeline/edits/moveSoundEdge";
+import findSoundTrimSelection from "@/lib/timeline/findSoundTrimSelection";
 import trimRegion from "@/lib/timeline/trimRegion";
 
 type RegionTrimState = {
   draft: TrimRequest | null;
+  soundDraft: SoundEdgeMove | null;
   shownRegions: readonly Region[];
+  showSound: (sound: FrameRange) => FrameRange;
   preview: (request: TrimRequest, isSnapOff: boolean) => void;
+  previewSound: (request: SoundEdgeMove, isSnapOff: boolean) => void;
   commit: () => void;
+  commitSound: (onSelect: (selection: TrackSelection) => void) => void;
 };
 
 type RegionTrimDraft = {
@@ -24,45 +34,92 @@ type RegionTrimDraft = {
   onEdit: (action: TimelineAction) => void;
 };
 
-const applyDraft = (
+type Drafts = {
+  draft: TrimRequest | null;
+  soundDraft: SoundEdgeMove | null;
+};
+
+const applyDrafts = (
   regions: readonly Region[],
-  draft: TrimRequest | null,
+  drafts: Drafts,
   totalFrames: number,
 ) => {
+  const { draft, soundDraft } = drafts;
+  const moved = soundDraft && moveSoundEdge(regions, soundDraft, totalFrames);
+  if (moved) return moved.regions;
   if (!draft) return regions;
   return trimRegion(regions, draft, totalFrames);
 };
 
-const createPreview = (
-  trim: RegionTrimDraft,
-  setDraft: (draft: TrimRequest) => void,
-) => {
-  return (request: TrimRequest, isSnapOff: boolean) => {
+const createSnap = (trim: RegionTrimDraft) => {
+  return (frame: number, isSnapOff: boolean) => {
     const playheadSeconds = trim.mediaRef.current?.currentTime ?? 0;
     const playheadFrame = Math.round(playheadSeconds * trim.framesPerSecond);
-    const frame = trim.snapTo(request.frame, [playheadFrame], isSnapOff);
-    setDraft({ ...request, frame });
+    return trim.snapTo(frame, [playheadFrame], isSnapOff);
   };
 };
 
-// Trimming a silence: while a handle is dragged the regions are drawn with
-// the trim applied through the same clamp the commit uses, so the preview
-// never overlaps; release commits one undo step. The handle snaps to the
-// playhead; neighbors are hard stops.
+// The selected sound as the drag shows it: its moved edge, clamped the
+// same way the commit clamps it.
+const createShowSound = (
+  trim: RegionTrimDraft,
+  soundDraft: SoundEdgeMove | null,
+) => {
+  return (sound: FrameRange) => {
+    const isDragged = soundDraft?.start === sound.start
+      && soundDraft.end === sound.end;
+    if (!soundDraft || !isDragged) return sound;
+    const { frame } = moveSoundEdge(trim.regions, soundDraft, trim.totalFrames);
+    if (soundDraft.edge === "start") return { ...sound, start: frame };
+    return { ...sound, end: frame };
+  };
+};
+
+type OnSelect = (selection: TrackSelection) => void;
+
+// Commits a sound's drag as one undo step and selects what it became.
+const commitSoundDraft = (
+  trim: RegionTrimDraft,
+  soundDraft: SoundEdgeMove | null,
+  onSelect: OnSelect,
+) => {
+  if (!soundDraft) return;
+  const action: TrimSoundAction = { type: "trimSound", ...soundDraft };
+  trim.onEdit(action);
+  const picked = findSoundTrimSelection(trim.regions, action, trim.totalFrames);
+  if (picked) onSelect(picked);
+};
+
+// Trimming a silence or a sound: while a handle is dragged the regions are
+// drawn with the trim applied through the same clamp the commit uses, so
+// the preview never overlaps; release commits one undo step. The handle
+// snaps to the playhead; neighbors are hard stops.
 const useRegionTrimDraft = (trim: RegionTrimDraft): RegionTrimState => {
   const { regions, totalFrames } = trim;
   const [draft, setDraft] = useState<TrimRequest | null>(null);
-  const preview = createPreview(trim, setDraft);
+  const [soundDraft, setSoundDraft] = useState<SoundEdgeMove | null>(null);
+  const snap = createSnap(trim);
   const commit = () => {
     if (draft) trim.onEdit({ type: "trimRegion", ...draft });
     setDraft(null);
   };
-  const shownRegions = applyDraft(regions, draft, totalFrames);
+  const commitSound = (onSelect: OnSelect) => {
+    setSoundDraft(null);
+    commitSoundDraft(trim, soundDraft, onSelect);
+  };
   return {
     draft,
-    shownRegions,
-    preview,
+    soundDraft,
+    shownRegions: applyDrafts(regions, { draft, soundDraft }, totalFrames),
+    showSound: createShowSound(trim, soundDraft),
+    preview: (request, isSnapOff) => {
+      setDraft({ ...request, frame: snap(request.frame, isSnapOff) });
+    },
+    previewSound: (request, isSnapOff) => {
+      setSoundDraft({ ...request, frame: snap(request.frame, isSnapOff) });
+    },
     commit,
+    commitSound,
   };
 };
 

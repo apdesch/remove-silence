@@ -12,7 +12,19 @@ type TrimHandleProps = {
   onStep: (frames: number) => void;
 };
 
-const handleClassName = "absolute inset-y-0 z-10 flex w-3 -translate-x-1/2 cursor-ew-resize touch-none items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:w-8";
+const handleClassName = "absolute inset-y-0 z-10 flex w-3 -translate-x-1/2 cursor-ew-resize touch-none items-center justify-center outline-none [--half:6px] focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:w-8 pointer-coarse:[--half:16px]";
+
+// On a box narrower than two handles, each handle's inner half stops at the
+// box's middle (50cqw), so a press goes to the nearer edge. Not while
+// dragging, so the timecode above the handle shows whole.
+const startHalfClassName = "[clip-path:inset(-48px_max(0px,calc(var(--half)-50cqw))_-48px_-48px)]";
+const endHalfClassName = "[clip-path:inset(-48px_-48px_-48px_max(0px,calc(var(--half)-50cqw)))]";
+
+const nearerHalfClassName: Record<RegionEdge, string> = {
+  start: startHalfClassName,
+  end: endHalfClassName,
+};
+
 const barClassName = "h-6 w-1.5 rounded-full bg-ring";
 const timecodeClassName = "pointer-events-none absolute -top-6 rounded bg-foreground px-1 font-mono text-[10px] whitespace-nowrap text-background tabular-nums";
 
@@ -37,6 +49,7 @@ const TrimHandle: FC<TrimHandleProps> = ({
   onRelease,
   onStep,
 }) => {
+  const halfClassName = nearerHalfClassName[edge];
   const handlePointerDown = (event: PointerEvent<HTMLSpanElement>) => {
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -67,7 +80,7 @@ const TrimHandle: FC<TrimHandleProps> = ({
       onPointerUp={onRelease}
       onPointerCancel={onRelease}
       onKeyDown={handleKeyDown}
-      className={handleClassName}
+      className={`${handleClassName} ${isDragging ? "" : halfClassName}`}
       style={{ left: edge === "start" ? "0%" : "100%" }}
     >
       <span className={barClassName} />

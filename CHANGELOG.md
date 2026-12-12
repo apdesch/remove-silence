@@ -16,6 +16,8 @@ notes.
 - Mark as silent: select the sound between two silences and press Delete to join the three into one.
 - Silences you add or mark stay when you move a slider.
 - Clicking a silence or a sound moves the playhead there.
+- Select a sound to trim it from either side: its handles move the silences beside it. A silence or sound dragged to
+  nothing goes, and what was on either side joins, as does a silence's edge dragged into the next silence.
 
 ### Changed
 
@@ -31,6 +33,8 @@ notes.
 
 ### Fixed
 
+- On a very short silence, a press near either edge grabs that edge's handle, not the other one.
+- The waveform dims under a silence while its edge is dragged, not only once it's let go.
 - A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and
   opens at its exact length.
 - Every other file that opens exports as Same as source too: a container that can't hold the file's codecs comes out

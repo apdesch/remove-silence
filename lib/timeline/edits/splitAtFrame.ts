@@ -1,6 +1,6 @@
 import type { TimelineDocument } from "../createTimelineDocument";
 
-import createRegion from "./createRegion";
+import createUniqueRegion from "./createUniqueRegion";
 
 type SplitAction = Readonly<{ type: "split"; frame: number }>;
 
@@ -33,7 +33,10 @@ const splitAtFrame = (
   const region = document.regions[index];
   if (!region) return joinAt(document, frame);
   const left = { ...region, end: frame };
-  const right = createRegion({ start: frame, end: region.end });
+  const right = createUniqueRegion(document.regions, {
+    start: frame,
+    end: region.end,
+  });
   const regions = document.regions.toSpliced(index, 1, left, right);
   return { ...document, regions };
 };

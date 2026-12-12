@@ -83,7 +83,7 @@ flowchart TD
   Workspace["MediaWorkspace<br/>owns: analysis worker, detection settings,<br/>timeline document, media element, playback"]
   Workspace --> Timeline["Timeline<br/>loading and error states"]
   Timeline --> TrackC["TimelineTrack<br/>wires hooks and parts together"]
-  TrackC --> Hooks["hooks: useTimelineSelection, useSelectionActions,<br/>useRegionTrimDraft, useCutEditing, useRulerScrub,<br/>useSnapping, useTimelineZoom"]
+  TrackC --> Hooks["hooks: useTimelineSelection, useSelectionActions,<br/>useRegionTrimDraft, useRulerScrub,<br/>useSnapping, useTimelineZoom"]
   TrackC --> ToolbarC["TimelineToolbar<br/>TrackSelectionBar · EditControls ·<br/>SnappingToggle · ZoomControls"]
   TrackC --> CanvasC["TimelineCanvas<br/>paints the view"]
   TrackC --> OverlaysC["TrackOverlays<br/>RegionOverlay and SoundOverlay × n"]
@@ -97,7 +97,7 @@ flowchart TD
 | Detection result | `useAnalysis` | Comes from the worker; becomes regions via `replaceRegions` |
 | Media element + playback | `MediaWorkspace` (`usePlayback`) | The stage and the timeline share one clock |
 | Selection (a silence or a sound) | `useTimelineSelection` in `TimelineTrack` | Only the timeline cares |
-| Trim drafts | `useRegionTrimDraft`, `useCutEditing` | Drawn through the same clamp the commit uses |
+| Trim drafts | `useRegionTrimDraft` | Drawn through the same clamp the commit uses |
 | Scrubbing and snapping | `useRulerScrub`, `useSnapping` | Only the timeline cares |
 | Zoom and scroll | `useTimelineZoom` inside `TimelineTrack` | Only the timeline cares |
 | Current time | `useCurrentTime`, used by the playhead alone | So only the playhead re-renders each frame |
@@ -243,8 +243,15 @@ flowchart LR
 - A trim drag shows the edge moving live but commits once, on release, so one drag is one undo step.
 - **Nothing ever overlaps or overwrites.** `trimRegion` snaps to whole frames and clamps each edge between its
   neighbors: a start can't go before the previous region's end, an end can't pass the next region's start, and
-  neither can leave the file or cross its own other edge. Dragging into a neighbor stops at its edge; it never
-  trims, merges or swallows it. Regions may touch, never overlap.
+  neither can leave the file or cross its own other edge. Dragging into a neighbor stops at its edge, and on release
+  the two join (`editRegion`; the dragged region keeps its id). Regions may touch, never overlap.
+- **Trimming a sound.** A sound's edge is the edge of the silence beside it, so `moveSoundEdge` reshapes that
+  silence, clamped between the silence's far edge and the sound's other edge; the preview may leave either at zero
+  length, so ids and indexes hold still mid-drag. On release `trimSound` drops an empty silence (its two sounds
+  become one) and joins two silences an empty sound leaves touching (the left keeps its id). With no silence beside
+  it, at the file's start or end, it creates one (`createUniqueRegion`, so a trimmed region still named for that
+  frame keeps its id), and the range goes into `added`. `findSoundTrimSelection` then selects what the sound became:
+  itself at its new size, or the silence it joined.
 - **Marking a sound silent.** The stretch between two regions is a sound (for example a pop or burst of noise
   detection kept). Selecting it and pressing Delete (`markSilent`) marks its whole range for removal. Silences that
   it touches join it, so silence, sound and silence become one region (the leftmost keeps its id), as trimming an
@@ -257,7 +264,8 @@ flowchart LR
   any region it reaches; the range goes into `added`. `usePlayheadEdits` then selects the half after a split, or the
   whole after a join.
 - **Added ranges follow edits.** Trimming or deleting a region trims or drops the `added` ranges under it
-  (`editRegion`), so a deleted marker never comes back on the next slider change.
+  (`editRegion`), so a deleted marker never comes back on the next slider change. A sound that grows takes what it
+  grew over out of `added` (`trimSound`).
 - **Clicks move the playhead.** A click on a silence or a sound selects it and moves the playhead to the click,
   snapped like the ruler, so Split or add acts there. Trim handles and keyboard selection leave the playhead alone.
 - Undo restores the regions, the settings and the settings those regions were detected with. Detection runs only
@@ -366,7 +374,8 @@ In this order; each file is short.
    (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with
    its handles (dragging previews through `trimRegion`, committing on release), and the only per-frame render.
-10. **`lib/timeline/findSounds.ts`**, **`SoundOverlay.tsx`** and **`EditControls.tsx`**: sounds and the Split or add
+10. **`lib/timeline/findSounds.ts`**, **`SoundOverlay.tsx`**, **`SoundHandles.tsx`** and **`EditControls.tsx`**:
+    sounds, their trim handles (previewing through `moveSoundEdge`, committing `trimSound`) and the Split or add
     button.
 11. **`components/editor/useEditorHistory.ts`** and **`useDetectionRuns.ts`**: undo snapshots, gesture steps, and
     when detection runs.

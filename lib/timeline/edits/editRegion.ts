@@ -20,6 +20,29 @@ const mapRegions = (
   return { ...document, regions };
 };
 
+// A silence dragged up to the next one swallows the sound between them:
+// the two join on release, and the dragged one keeps its id.
+const joinAtMovedEdge = (
+  regions: readonly Region[],
+  before: Region,
+  action: TrimAction,
+) => {
+  const trimmed = regions.find((region) => region.id === action.id);
+  if (!trimmed || trimmed[action.edge] === before[action.edge]) return regions;
+  const isEnd = action.edge === "end";
+  const other = regions.find((region) => {
+    if (region.id === trimmed.id) return false;
+    return isEnd ? region.start === trimmed.end : region.end === trimmed.start;
+  });
+  if (!other) return regions;
+  const joined = isEnd
+    ? { ...trimmed, end: other.end }
+    : { ...trimmed, start: other.start };
+  return regions
+    .filter((region) => region !== other)
+    .map((region) => (region === trimmed ? joined : region));
+};
+
 const applyRegionAction = (
   regions: readonly Region[],
   action: RegionAction,
@@ -27,7 +50,10 @@ const applyRegionAction = (
 ) => {
   const isOther = (region: Region) => region.id !== action.id;
   if (action.type === "deleteRegion") return regions.filter(isOther);
-  return trimRegion(regions, action, totalFrames);
+  const before = regions.find((region) => region.id === action.id);
+  const trimmed = trimRegion(regions, action, totalFrames);
+  if (!before || trimmed === regions) return trimmed;
+  return joinAtMovedEdge(trimmed, before, action);
 };
 
 // Your added ranges follow the region: gone with it, or cut to its new
