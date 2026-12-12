@@ -113,13 +113,10 @@ flowchart TD
   Analyze --> Marked[Silences marked on the timeline]
   Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
   Adjust -- "updates live" --> Marked
-  Marked --> Review[Review regions:<br/>delete marker, trim edges]
+  Marked --> Review[Review regions:<br/>delete marker, trim, split or add,<br/>mark a sound silent]
   Review --> Preview[Skip silences preview]
   Preview --> Review
-  Review --> Cut[Ripple delete]
-  Cut -- "undo" --> Review
-  Cut --> ExportChoice{Export as}
-  Review -- "export without Cut:<br/>marked silences removed" --> ExportChoice
+  Review -- "every region cut out" --> ExportChoice{Export as}
   Marked -- "Open another file" --> Uploading
   Marked -- "Close file" --> Empty
   ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, MP3, Ogg]
@@ -214,14 +211,14 @@ flowchart LR
   Original & Wav --> Element["video element"]
   Element -- "seeking, seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
   TapeClock["tape clock (J)<br/>TapeClockContext"] -- "while the tape plays" --> Clock
-  Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
+  Clock --> Format["floor to frame,<br/>add start TC"]
   Timebase --> Format
-  Format --> Display["TimecodeDisplay<br/>sequence time"]
-  Element -- "every frame while playing,<br/>after a cut or with Skip silences" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
+  Format --> Display["TimecodeDisplay<br/>file time"]
+  Element -- "every frame while playing,<br/>with Skip silences" --> Jumps["usePlaybackJumps<br/>seek over silences"]
   Jumps --> Element
   Jumps -- "before a skip in a video" --> Standby["useStandby<br/>a second video element starts early,<br/>muted, then becomes the one on screen"]
   Standby --> Element
-  Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
+  Clock --> Scrubber["WaveformScrubber<br/>waveform + playhead"]
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
   Seek --> Element
 ```
@@ -316,8 +313,8 @@ The tape clock anchors on each position report (about 30 a second) and moves at 
 showing the middle of the tape's current frame. At a handback it holds the stopped frame until the element's seek
 lands, so the time never flashes back.
 
-Only the timecode and the scrubber re-render each frame. Seeks aim at the middle of a frame, and after a cut every
-display shows sequence time (`TIMELINE.md` §15 and §11a).
+Only the timecode and the scrubber re-render each frame. Seeks aim at the middle of a frame (`TIMELINE.md` §15 and
+§11).
 
 ## Timeline rendering
 
@@ -355,7 +352,7 @@ The DOM is the single source: the script, the menu and the toggle can't disagree
 
 ## Undo and redo
 
-History holds whole snapshots: the edit document (regions, cuts), the detection settings, and the settings those
+History holds whole snapshots: the edit document (regions, added ranges), the detection settings, and the settings those
 regions were detected with. Detection runs only when the last two differ, so undo (which restores both) never
 re-detects over edited regions. Settings changes less than 600 ms apart are one gesture and one step; a detection
 result updates the present step instead of adding one. Unchanged parts are shared between snapshots. Playhead, zoom
@@ -363,7 +360,7 @@ and selection are view state and never enter history.
 
 ```mermaid
 flowchart TD
-  Action([User edits: delete marker, trim,<br/>ripple delete, slider change]) --> Gesture{Still dragging?}
+  Action([User edits: delete marker, trim,<br/>split or add, mark silent, slider change]) --> Gesture{Still dragging?}
   Gesture -- Yes --> Draft[Render a live draft.<br/>Nothing is recorded.]
   Draft --> Gesture
   Gesture -- "No: pointer up, Enter or blur" --> Reduce["timelineReducer(present, action)"]
@@ -405,20 +402,20 @@ flowchart LR
 
 ## Region lifecycle
 
-Every region is a silence to remove. Ripple delete records the parts to keep but leaves the regions untouched, which is
-what lets one undo bring the marked timeline back.
+Every region is a silence to remove. Nothing is cut on the timeline: every export cuts every region out (DECISIONS
+#146).
 
 ```mermaid
 stateDiagram-v2
   [*] --> Remove: detected
-  Remove --> Remove: trim edge (merges into neighbors it touches)
+  [*] --> Remove: added (B over sound) or marked silent
+  Remove --> Remove: trim edge (stops at neighbors)
+  Remove --> Remove: split (B), join at a split (B)
   Remove --> [*]: delete marker (audio stays)
-  Remove --> Cut: ripple delete
-  Cut --> Remove: undo
-  note right of Cut
-    Region edits are ignored while cut.
-    Refused with no regions or if it
-    would remove the whole file.
+  note right of Remove
+    Added and marked regions survive
+    a slider change; detected ones
+    are found again.
   end note
 ```
 
@@ -451,8 +448,8 @@ flowchart LR
   Typing -- No --> Editor{"Shortcut editor open?"}
   Editor -- Yes --> Leave
   Editor -- No --> Find["comboFromPress → findAction on readKeymap()<br/>(saved changes over the defaults;<br/>Alt + a binding = same action ×10)"]
-  Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, ripple, open"]
-  Find --> TimelineKeys["useTimelineShortcuts<br/>keep, delete, nudges, zoom"]
+  Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, open"]
+  Find --> TimelineKeys["useTimelineShortcuts<br/>delete, split or add, nudges, zoom"]
   Find --> EditorKey["useShortcutEditor<br/>? opens the shortcut editor"]
   Workspace & TimelineKeys & EditorKey -- handled --> Prevent[preventDefault]
 ```
@@ -649,7 +646,7 @@ Editor timelines can't use the average: editors play only the standard rates, an
 24, slowing the speech. `toSteadyEdit` counts the edit again at a standard rate, each edge on the nearest frame:
 `toSteadyRate` picks the rate the file claims, or the standard one closest to the average when that isn't standard.
 
-### Kept ranges after ripple delete
+### Kept ranges
 
 `lib/timeline/computeKeptRanges.ts` · `computeKeptRanges`
 
@@ -690,7 +687,7 @@ rate})$ samples: silence is added in front, or with $d < 0$ that many samples ar
 
 ### Cutting a media export
 
-A media export keeps the ripple's kept ranges $[s_i, e_i)$ in frames. Video is cut at those frames; audio at each
+A media export keeps the kept ranges $[s_i, e_i)$ in frames. Video is cut at those frames; audio at each
 edge's first sample, $\text{sample}(f) = \left\lceil \dfrac{f \times \text{sample rate} \times
 \text{denominator}}{\text{numerator}} \right\rceil$, in whole numbers. At 29.97 fps and 48 kHz a frame is 1,601.6
 samples, so frame 163 starts at sample 261,061. Every edge is placed from the file's start, so rounding never adds
@@ -732,7 +729,7 @@ argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A fi
 streams it as an attachment, and deleting the upload or the stale-file sweep removes it. Every job id starts with its
 upload's id, so deleting the upload also cancels its copy and exports and frees their queue entries, and an export
 can only be canceled through its own upload's URL. In the page, `ExportMenu`
-sends the ripple's kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
+sends the kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
 file when it's done, and Cancel drops the stream.
 
 ### Editor exports

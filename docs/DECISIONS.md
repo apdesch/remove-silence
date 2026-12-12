@@ -163,9 +163,10 @@ is its own packet count. **Considered:** the container's duration; the browser's
 three different lengths on three uploads; NLE exports need exact frames.
 
 ## 34. Edits never overlap; ripple by default; stereo in two lanes
-**Partly superseded by #145** (no Leave gaps toggle). **Chose:** edges clamp to neighbors and file ends; ripple delete
-with a Leave gaps toggle; two lanes for stereo, one mixed lane for 3+. **Considered:** merging on drag; showing every
-channel. **Why:** one edge silently changing another is a surprise; more than two lanes get too thin.
+**Partly superseded by #145 and #146** (no Leave gaps toggle, no ripple delete). **Chose:** edges clamp to neighbors and
+file ends; ripple delete with a Leave gaps toggle; two lanes for stereo, one mixed lane for 3+. **Considered:** merging
+on drag; showing every channel. **Why:** one edge silently changing another is a surprise; more than two lanes get too
+thin.
 
 ## 35. A code map instead of doc comments
 **Chose:** no JSDoc; `docs/CODE_MAP.md` gives every file one line, kept current by a unit test. **Considered:**
@@ -816,3 +817,17 @@ export. The Leave gaps toggle, gap exports (media files and editor timelines) an
 **Considered:** keeping it; the Mute instead of cut checkbox planned for #172. Both keep the silence in, its gaps are
 hard edges in editor timelines, and fading them needs another round of tests in every editor. **Why:** the app
 removes silence, other silence removers don't offer it, and it halves the export paths.
+
+## 146. Only silent regions are edited; nothing is cut on the timeline
+**Partly supersedes #34.** **Chose:** the timeline always shows the whole file, and only its silent regions are edited:
+select, trim, delete, split one at the playhead (Split region), or add a half second at the playhead (Add silent
+region). Split and Add share one button and one key, B, which follows the playhead: Split on a silence, Add over sound.
+Clicking the track moves the playhead there, so the button acts where you clicked. Selecting the sound between two
+regions and pressing Delete marks it silent, joined to the regions beside it. Regions added or marked this way are
+yours: they stay when a slider changes, while detected silences are found again and merge with them where they overlap.
+Clips, Ripple delete, Shift+Delete and the condensed view are gone; every export cuts every region out (#145).
+**Considered:** keeping Ripple delete as a step (after one, a slider change put the regions back, and the condensed view
+hid the skip and stepper); editing clips (a full editor's job, out of scope, #104, #115); two buttons, each greyed where
+it can't act (two keys to learn, and B did nothing over sound); keeping trims and deleted markers through a slider
+change too (hand edits mixed with fresh detection get confusing fast). **Why:** the app removes silence; it doesn't
+edit. The timeline shows what will be removed, and the export does the cutting.

@@ -11,6 +11,11 @@ notes.
 
 - Every editor timeline carries a short audio crossfade at each cut when Fade audio at cuts is on, so the cuts never
   click.
+- Split or add (B): on a silence it splits it in two and selects the half after the split; over sound it adds half a
+  second of silence. One button in the toolbar shows which it will do.
+- Mark as silent: select the sound between two silences and press Delete to join the three into one.
+- Silences you add or mark stay when you move a slider.
+- Clicking a silence or a sound moves the playhead there.
 
 ### Changed
 
@@ -21,6 +26,8 @@ notes.
 ### Removed
 
 - Leave gaps: every cut now closes up, in the timeline and every export.
+- Ripple delete and the cut view: the timeline always shows the whole file, and every export cuts the silences out.
+  Clips and Split clip are gone with it.
 
 ### Fixed
 
@@ -42,6 +49,8 @@ notes.
   opened, and now stays near 500 MB.
 - In Chrome, a video with several audio tracks plays the one on the timeline. Before, when the file marked another
   track to play first, Chrome played that one instead.
+- Selecting the last silence no longer shifts the timeline: its trim handle used to widen the track.
+- The timeline has the same space on both sides of the track; it sat closer to the volume meter.
 - The waveform and the volume meter line up with the silences in a video whose sound is longer or shorter than its
   picture. Before, they drifted further off toward the end.
 

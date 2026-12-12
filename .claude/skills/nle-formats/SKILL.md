@@ -5,7 +5,7 @@ description: Rules for writing Remove Silence's NLE timeline exports (Premiere F
 
 # NLE export formats
 
-Remove Silence exports the **kept ranges** (frames to keep after ripple delete) as a timeline that references the
+Remove Silence exports the **kept ranges** (the frames no silent region covers) as a timeline that references the
 original source file, so the editor can keep working in their NLE. This skill holds the format rules.
 
 Each rule is tagged:

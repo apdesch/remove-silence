@@ -9,7 +9,7 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 1. **Clarity over decoration.** Plain Tailwind and Radix, with no gradients, glows, or motion beyond 150 ms state fades.
 2. **The timeline is the product.** Silence must be identifiable in under a second, in either theme.
 3. **Live feedback.** Moving a slider updates the regions immediately, with no "Analyze" button for waveform mode.
-4. **Nothing destructive without undo.** Every edit, including ripple delete, can be undone.
+4. **Nothing destructive without undo.** Every edit can be undone.
 5. **Mobile-first, responsive.** One codebase. Layouts adapt; features do not disappear on phones.
 
 ## 2. Color
@@ -94,10 +94,10 @@ Rules:
   exactly and never animates. Reduced motion turns every fade and slide off.
 - A panel that scrolls does so inside its padding: the scroll area is inset from the border on every side, so
   text is never seen cut off by a visible edge.
-- Timeline regions have square corners and 1 px edges. Clips have 6 px corners, their own 1 px edge (the muted
-  foreground mixed 60% into the card) and a 4% foreground fill; clips touch, so every cut, a removed silence or a blade
-  split, shows as two edges side by side with a notch where the corners meet. Only the selected one gets the 2 px
-  outline.
+- Timeline regions have square corners and a 1 px edge on every side. The sound between silences has square corners
+  and a 1 px edge too (the muted foreground mixed 60% into the card), with a 4% foreground fill, so the track reads
+  as one continuous waveform. Only the selected item gets the 2 px outline, drawn above every region edge and inside
+  its box, so it's never covered or clipped.
 
 ## 6. Icons
 
@@ -172,7 +172,7 @@ lines below sit 4 px apart as their own block.
 Save and recall the four slider settings, at the top of the Detection panel:
 - **Preset** select: `Default` (the defaults above), then the saved presets by name. It shows `Custom` whenever the
   sliders match none of them. Choosing one sets all four sliders at once, as one change that Undo reverts, and reruns
-  detection like moving a slider (after a cut, the same "starts over" note applies).
+  detection like moving a slider.
 - **Save as…** opens an inline name field (1–40 characters) with Save and Cancel; Enter saves, Esc cancels. Saving
   under a name that exists asks inline: `Replace “Podcast”?` with Replace / Cancel. At most 20 presets; at the limit
   Save explains that one must be deleted first.
@@ -214,14 +214,13 @@ One scale for every toolbar, so controls line up and nothing touches:
   iPhone and iPad Safari, which ignore a media element's volume.
   Applies to the video element and the tape (scrub and reverse).
 - **Mute** is one toggle (`Mute`, also the M key): at the bottom of the volume popover; in the speaker button's place
-  where volume can't be set (iPhone and iPad Safari); and on a phone at the right end of the second row, alone there
-  after a cut. Muted, it crosses out and fills with the primary color like every
-  pressed toggle; with the volume slider at 0 it does the same, and a press brings back the level the drag to 0 started
-  from (25% if it was at 25%), remembered with the volume, instead of muting; the name stays the same and its pressed
-  state says it's on, as screen readers expect of a toggle. Not remembered, so a reload never starts silent without a
-  reason on screen.
+  where volume can't be set (iPhone and iPad Safari); and on a phone at the right end of the second row. Muted, it
+  crosses out and fills with the primary color like every pressed toggle; with the volume slider at 0 it does the same,
+  and a press brings back the level the drag to 0 started from (25% if it was at 25%), remembered with the volume,
+  instead of muting; the name stays the same and its pressed state says it's on, as screen readers expect of a toggle.
+  Not remembered, so a reload never starts silent without a reason on screen.
 - The transport is one row from tablet up and never wraps. Phones always have two rows: Play · Loop · Speed ·
-  timecode, then Skip silences · stepper · Mute (Mute alone after a cut).
+  timecode, then Skip silences · stepper · Mute.
 - The timecode shows the file's length after it (`/ 00:01:29:20`, smaller and muted) only when the whole row fits with
   it; a narrower row (a phone, a small tablet, a touch screen beside the Detection sidebar) shows the playing timecode
   alone. It's never split onto a second line.
@@ -255,15 +254,18 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   on (the default), dragging plays the audio under the playhead at the drag's speed and direction, at normal pitch,
   landing on the playhead whenever the hand stops (DECISIONS #129), and each frame step (← →, ⇧← ⇧→) plays the frame it
   lands on, forward at normal speed, or 40 ms in an audio file. Audio never plays on hover.
-- Selection: clicking anywhere on the track that isn't a region, clip, handle or the selection bar clears it. Clicking
-  or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the layout.
+- Selection: clicking a silence or a sound selects it and moves the playhead to the click, snapped like the ruler (⇧
+  for no snap), so Split or add acts where you clicked. Trim handles and keyboard selection leave the playhead where
+  it is. Clicking anywhere on the track that isn't a region, a sound, a handle or the selection bar clears the
+  selection. Clicking or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the
+  layout.
 - **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel
   badge and, for a file with several audio tracks, the track badge; phones show one badge alone. While something is
   selected, a divider follows, then its name and range (`Silence 5 00:00:19:22 – 00:00:23:13`; the name alone on touch
   screens, neither on phones). On the right, the tools, from what acts on one spot to the whole timeline, then the
-  view: Delete · Split clip · Ripple delete · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is
-  always there, disabled until something is selected, and its name says what it removes (`Delete marker`, `Delete
-  clip`). No track heading (the timeline only ever has one track) and no mute, which is in the volume popover.
+  view: Delete · Split or add · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is
+  always there, disabled until something is selected, and its name says what it does (`Delete marker`, `Mark as
+  silent`). No track heading (the timeline only ever has one track) and no mute, which is in the volume popover.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
   timeline under it; **Fixed playhead** keeps it centered from the start; **Off** never scrolls. Scrolling by hand
   during playback pauses following until the next play.
@@ -273,9 +275,16 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
   ignores snapping for that drag.
 - Region states: `remove` (tint + solid edges), `selected` (ring + handles), `hover` (slightly stronger tint).
-- Trimming never overlaps: an edge stops at the neighboring region's (or clip's) edge and at the file's ends.
-- Clips (the audio between regions) can be selected too; Delete marks a clip's whole range for removal, for a pop or
-  noise burst detection missed. It joins the silences on either side into one region.
+- Trim handles sit centered on a silence's edge. On the file's first or last frame, the fitted timeline lets the
+  handle bleed over the track's border; zoomed in, the track scrolls, so the edge clips it. A handle never makes the
+  track wider or moves the ruler.
+- Trimming never overlaps: an edge stops at the neighboring region's edge and at the file's ends.
+- The sound between two regions can be selected too, named `Sound n`; Delete (`Mark as silent`) marks its whole range
+  for removal, for a pop or noise burst detection missed. It joins the silences on either side into one region.
+- A region added (Add silent region) or marked silent is yours: it stays when a slider changes, while detected
+  silences are found again and merge with it where they overlap. Trims and deleted markers on detected silences reset
+  with a slider change, and Undo brings them back. There are no clips: nothing is cut on the timeline, and every
+  export cuts every region out.
 - Channels: a `Mono` / `Stereo` badge after the `Timeline` heading; stereo draws two lanes (L above R), 3+ channels
   one mixed lane badged `6 ch · shown mixed`. Regions and the playhead span all lanes.
   Every lane is at least 64 px tall (stereo: two), on every screen, so the waveform reads as a waveform on a phone.
@@ -295,18 +304,24 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   the panel's own padding, so the main detection control always stays in view. Double-click the grip, or press Home on it, to go back to the default height.
   The grip is focusable (`Resize timeline`); ↑ and ↓ resize by 16 px. The height is remembered as a share of the workspace, so it carries between screens. On touch its hit
   area is 24 px tall, on every width.
-- **Split** (lucide `Slice`, a blade; `Split clip`, key B): splits the clip under the playhead at the start of
-  the frame on screen, so each side selects and deletes on its own. A split shows the way every cut does: the two
-  pieces touch, each with its own edge and rounded corners (§5). B on a split joins the pieces again; B inside a
-  silence, at a region's edge or at either end of the file does nothing. After a cut it splits the clip there the
-  same way. It sits before Ripple delete in the toolbar.
-- **Ripple delete** removes the regions and closes the gaps; every export cuts the same way.
+- **Split or add** (one button, key B): it follows the playhead, during playback too, and B always acts on the frame
+  under the playhead. The two icons share one rounded square, so a switch reads as the same button.
+  - **On a silence:** `Split region` (lucide `Columns2`). It splits the silence in two at the start of the frame on
+    screen and selects the half after the split; each half selects, trims and deletes on its own, and the two touch,
+    each with its own edge. Where two halves meet, it joins them and selects the whole.
+  - **Over sound:** `Add silent region` (lucide `SquarePlus`). It adds a region half a second long from the playhead:
+    half the frame rate, rounded down (12 frames at 23.976, 24 and 25 fps, 15 at 29.97 and 30), or 50 hundredths in
+    an audio file. It joins any region it reaches and stops at the file's end.
+  - **While playing,** the button switches only after the playhead has stayed on the other side for 150 ms, so Skip
+    silences' brief landings never flash it, and it never shows as disabled. **When paused,** on a silence's first
+    frame there's nothing to split: `Split region (nothing to split here)`, disabled, and B does nothing.
 - Keyboard: see §11.
 
 ### Volume meter
 A peak meter at the timeline's right edge, so you can see how loud the file is and when it drops under the threshold.
 Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
-- **Where:** a column after the ruler and lanes at every width, with a 1 px left edge (`--border`) and square corners:
+- **Where:** a column after the ruler and lanes at every width, with a 1 px left edge (`--border`) and square corners,
+  as far from the track as the panel's padding (16 px, 12 px on phones), so the track has the same space each side:
   84 px wide, 60 px on phones. Its bars run the lanes' height, and it stays put when the timeline is resized; it never
   moves or hides with the window's width. The **Volume meter** checkbox in Settings › Playback (on by default) hides
   it, and the lanes take its width.
@@ -364,7 +379,8 @@ audit in the e2e suite (`accessibility.spec.ts`).
 
 ## 10. Copy
 
-Short, sentence case, NLE vocabulary ("Ripple delete", "Pre head", "Post tail", "Minimum to strip"). No exclamation marks.
+Short, sentence case, NLE vocabulary ("Split region", "Pre head", "Post tail", "Minimum to strip"). No exclamation
+marks.
 
 **Playback copy progress.** Shown when ffmpeg can read a file but this browser can't play it, when its sound and
 picture start a frame or more apart, when a video stores no length, or when it marks another audio track to play
@@ -406,11 +422,10 @@ first. The copy is made automatically, with no prompt.
   unchanged; hovering it says `No silence to remove`.
 - Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
   editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
-  kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
+  kept stretch is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
   otherwise it starts at zero. Video files keep their own rate, with no choice.
-- **Every export removes the silences.** Playback already skips them, so an export made without pressing Cut
-  applies the silences anyway and cuts them out. After a Cut, the export
-  is exactly the cut sequence, trims and deleted clips included. Only a file with no silences left exports whole.
+- **Every export removes the silences.** Every region is cut out, the ones you added included. Only a file with no
+  silences exports whole.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:
 `interview.braw can't be opened here. Blackmagic RAW needs Blackmagic's own software. Export a ProRes or H.264 copy
@@ -440,21 +455,20 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
-| | ↑ | Jump to next edge (where a clip or silence starts or ends) |
+| | ↑ | Jump to next edge (where a silence starts or ends) |
 | | ↓ | Jump to previous edge |
 | | S | Toggle "Skip silences" |
-| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or clip, scrolling it into view (built in; a shortcut bound to Tab wins) |
+| Regions | Tab / Shift+Tab | Select and focus the next / previous silence or sound, scrolling it into view (built in; a shortcut bound to Tab wins) |
 | | Esc | Clear selection (built in, not reassignable) |
-| | Delete / Backspace | Delete the selected region's marker (that audio stays) |
+| | Delete / Backspace | Delete the selected region's marker (that audio stays), or mark the selected sound as silent |
 | | [ / ] | Nudge selected region's start edge −1 / +1 frame |
 | | Shift+[ / Shift+] | Nudge selected region's end edge −1 / +1 frame |
 | | Alt + any nudge | Nudge by 10 frames instead of 1 (follows the nudge bindings) |
-| Edit | B | Split the clip under the playhead (on a split already there, join the two pieces again) |
-| | Shift+Delete | Ripple delete all regions marked "remove" |
+| Edit | B | Split the silence under the playhead, or add a half-second silent region over sound (on a split, join the halves) |
 | | Ctrl+Z | Undo |
 | | Ctrl+Shift+Z / Ctrl+Y | Redo |
 | View | = / − | Zoom timeline in / out (also Ctrl+scroll, pinch on touch) |
-| | Shift+Z | Zoom to fit the whole clip |
+| | Shift+Z | Zoom to fit the whole file |
 | Help | ? | Open the shortcut editor |
 
 ## 12. Shortcut editor
