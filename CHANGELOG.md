@@ -34,6 +34,7 @@ notes.
 
 ### Fixed
 
+- While the window is resized, the playhead stays in its place on the timeline instead of catching up after.
 - The waveform stays in step with the silences while scrolling a zoomed-in timeline, and stays sharp through every
   zoom step.
 - On an iPhone, a video shows its first frame at once and follows the playhead from the first touch, instead

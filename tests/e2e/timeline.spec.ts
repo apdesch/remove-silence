@@ -55,7 +55,7 @@ test("the playhead at the very end adds no scrollbar", async ({ page }) => {
       const scroller = element.closest("[data-timeline-scroller]");
       if (!(scroller instanceof HTMLElement)) return null;
       return {
-        left: element.style.left,
+        left: getComputedStyle(element).left,
         overflow: scroller.scrollWidth - scroller.clientWidth,
         width: `${scroller.clientWidth}px`,
       };
