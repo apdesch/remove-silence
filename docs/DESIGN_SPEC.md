@@ -133,7 +133,7 @@ Rules:
 - **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
 - Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or
   `ctrl+wheel` to zoom. On phones the zoom buttons are hidden so the toolbar stays one row; pinch zooms. Two-finger pan
-  scrolls.
+  scrolls. Hold a finger still on a sound for 400 ms, then drag, to draw a silence; a plain drag still pans.
 - Mobile shows the same features. Export opens as a bottom sheet instead of a dropdown: `Export video` and `Export
   audio` with their hints, then `Export to editor ›`, which opens the editors (and an audio file's frame rate) in
   place, since the whole menu is too long for one screen. Choosing a format closes the sheet and starts it.
@@ -287,7 +287,12 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   waveform dims under a silence as the drag moves.
 - The sound between two regions can be selected too, named `Sound n`; Delete (`Mark as silent`) marks its whole range
   for removal, for a pop or noise burst detection missed. It joins the silences on either side into one region.
-- A region added (Add silent region) or marked silent is yours: it stays when a slider changes, while detected
+- Drag on a sound to draw a silence over part of it: past 3 px of movement a silence grows from the press, in whole
+  frames, snapped to the playhead like a trim (⇧ for no snap), with the moving edge's timecode above it. It stays on
+  that sound, stopping at the silences on either side, and joins one it touches on release. Release selects it and is
+  one undo step; Esc cancels. A press that moves less than 3 px is a click. Nothing under the pointer lights up while
+  drawing.
+- A region added (Add silent region), drawn or marked silent is yours: it stays when a slider changes, while detected
   silences are found again and merge with it where they overlap. Trims and deleted markers on detected silences reset
   with a slider change, and Undo brings them back. There are no clips: nothing is cut on the timeline, and every
   export cuts every region out.

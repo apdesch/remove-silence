@@ -32,8 +32,8 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
 - **An editor's timeline:** real waveforms, zoom, snapping, trim handles on silences and sounds, delete a marker to
-  leave a pause in, split or add a silent region, mark a stray sound as silent, a timeline you can drag taller, and
-  undo for everything.
+  leave a pause in, split or add a silent region, drag on a sound to draw a silence, mark a stray sound as silent, a
+  timeline you can drag taller, and undo for everything.
 - **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead to
   hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
 - **A volume meter:** left and right levels at the playhead, beside the timeline, with the silence threshold marked on

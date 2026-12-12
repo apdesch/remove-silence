@@ -840,3 +840,10 @@ edge dragged inward creates a silence, kept like an added one. **Considered:** k
 boundary from the sound's side meant selecting the silence first); stopping at the neighbor without joining (left
 two touching regions to delete or mark by hand). **Why:** silence and sound are the same boundary seen from either
 side, so both edit the same way, and joining on release ends a drag with the timeline as it looks.
+
+## 148. Drag on a sound to draw a silence
+**Chose:** a press on a sound that moves 3 px draws a silence from the press to the pointer, kept on that sound and
+joined to a silence it touches; on touch it starts after holding still for 400 ms, since a plain drag pans the
+timeline. Release selects it; Esc cancels. **Considered:** Add silent region then two trims (three steps for one
+cough); drawing anywhere, across silences (a drag from a silence already trims or selects it). **Why:** marking a
+stray sound is the commonest edit after detection, and a drag is what people try first.
