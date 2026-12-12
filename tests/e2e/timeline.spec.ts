@@ -138,7 +138,7 @@ test("zoom keys and buttons keep the playhead in place", async ({ page }) => {
   ];
   for (const step of steps) {
     await step();
-    // Within a pixel: the line is rounded to whole pixels.
+    // Within a pixel: the line and the scroll are whole pixels.
     const drift = async () => Math.abs((await playheadX(page)) - start);
     await expect.poll(drift).toBeLessThanOrEqual(1);
   }
