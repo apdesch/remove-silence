@@ -9,7 +9,8 @@ notes.
 
 ### Added
 
-- Final Cut timelines carry a short audio crossfade at each cut when Fade audio at cuts is on, so the cuts never click.
+- Final Cut, Resolve and Other editors timelines carry a short audio crossfade at each cut when Fade audio at cuts is
+  on, so the cuts never click.
 
 ### Changed
 

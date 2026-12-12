@@ -116,6 +116,10 @@ Rules:
   whole frames at the file's rate so timecode never drifts. **[spec]**
 - Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
   the bare file name, not percent-encoded (see DaVinci Resolve). **[verified: Resolve 21.2.1, 2026-12-10]**
+- **Crossfades:** a `Transition.1` between two clips on the Audio track only: `name` `Cross Fade 0 dB`,
+  `transition_type` `SMPTE_Dissolve`, `in_offset` and `out_offset` each half the fade, `metadata` `{}`. The clips
+  keep their source ranges; the fade reaches into the removed media. Imported with the crossfades on the audio and
+  none on the picture. **[verified: Resolve 21.2.1, 2026-12-11]**
 - Resolve **[verified: 21.2.1, 2026-12-10]** and recent Premiere Pro import it; Avid's support is a preview; Final Cut
   Pro has none natively. **[spec]**
 
