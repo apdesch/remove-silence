@@ -19,8 +19,8 @@ and localhost needs no auth.
 Moved to Phase 2 by #80 (issue #7).
 
 ## 4. Avid via EDL now, AAF later
-**Superseded by issue #2** (AAF written in TypeScript, for Pro Tools and Avid). **Chose:** CMX3600 EDL in v1, AAF
-later via pyaaf2. **Why:** Avid imports EDL today, and no maintained JS AAF writer exists.
+**Superseded by #144 and issue #2** (AAF written in TypeScript, for Pro Tools and Avid). **Chose:** CMX3600 EDL in v1,
+AAF later via pyaaf2. **Why:** Avid imports EDL today, and no maintained JS AAF writer exists.
 
 ## 5. Design A, classic NLE layout
 **Chose:** settings sidebar, video above, full-width timeline; neutral gray dark mode with a green accent.
@@ -325,8 +325,9 @@ broken.
 **Considered:** a server route per format. **Why:** the server adds nothing. Paths are relative (#90).
 
 ## 69. EDL reels and track codes
-**Chose:** the reel is the file's base name (8 characters of A–Z, 0–9, _), tracks `AA/V`, `B`, `AA` or `A`, plus
-`FROM CLIP NAME` and `SOURCE FILE` comments. **Considered:** reel `AX`. **Why:** Avid matches media by reel.
+**Superseded by #144** (the EDL is removed). **Chose:** the reel is the file's base name (8 characters of A–Z, 0–9, _),
+tracks `AA/V`, `B`, `AA` or `A`, plus `FROM CLIP NAME` and `SOURCE FILE` comments. **Considered:** reel `AX`. **Why:**
+Avid matches media by reel.
 
 ## 70. J/L step in quarters up to 2×
 **Chose:** 1, 1.25, 1.5, 1.75, 2, then 3 and 4×. **Considered:** stopping at 2×; #51's ladder. **Why:** quarter steps
@@ -751,7 +752,8 @@ average, as before (Resolve played a 27.01 fps timeline at 24, 11% slow); a warn
 place such a file by time, so only the timeline's own rate was wrong, and half a frame is the most a cut moves.
 
 ## 137. DaVinci Resolve gets OpenTimelineIO
-**Chose:** Resolve's timeline is an `.otio`, the only format where it finds a video saved beside the timeline.
+**Chose:** Resolve's timeline is an `.otio`, the only format where it finds a video saved beside the timeline; now
+through Other editors (#144).
 **Considered:** FCPXML, as before, with a popup asking for the video's folder (Resolve needs an absolute path there,
 which a browser can't know, and it breaks when the files move); Premiere's XML (the same); Resolve's own `.drt` (no
 public spec). OTIO can't say drop-frame, so a drop-frame timeline is drop-frame in Resolve only when its project is.
@@ -797,6 +799,12 @@ opens as fast as before.
 **Chose:** a 4-frame crossfade centered on each cut, between clips of 5 frames or more, in media exports and every
 editor timeline alike; with Leave gaps, 2-frame fades into and out of each gap. **Considered:** 2 frames as before
 (#4) and Resolve's default, which Final Cut rejects (it takes nothing under 4); 4 frames for Final Cut alone. **Why:**
-Final Cut's limit sets the length, and every export uses it, so an edit sounds the same wherever it's opened. Avid's
-EDL is the exception and keeps hard cuts: Premiere rejected its dissolve events, Resolve dropped them, and Avid itself
-couldn't be tested.
+Final Cut's limit sets the length, and every export uses it, so an edit sounds the same wherever it's opened.
+
+## 144. Three editor exports: Premiere, Final Cut and Other editors
+**Chose:** one entry per format: Premiere's FCP7 XML, Final Cut's FCPXML, and one OpenTimelineIO for every other
+editor, Resolve and Avid included, with Resolve's drop-frame start correction. The CMX3600 EDL is removed.
+**Considered:** keeping the EDL for Avid (it can't carry crossfades: Resolve drops its dissolves and Premiere skips
+them, and it links by hand); separate Resolve and Avid entries for the same file. **Why:** every timeline carries
+the same crossfades, the menu names three formats instead of five entries, and Media Composer imports OTIO from
+2025.6.

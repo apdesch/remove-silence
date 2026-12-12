@@ -441,11 +441,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked; crossfades as transitions on the audio.
 - `lib/export/nle/writeFcpxml.ts` — FCPXML for Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats; with crossfades, the sound in a lane of its own.
-- `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate; crossfades as transitions on the audio.
-- `lib/export/nle/writeResolveOtio.ts` — OpenTimelineIO for DaVinci Resolve, starting where Resolve reads a drop-frame start.
+- `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON for Resolve, Avid and other editors: video and audio tracks of clips and gaps, in frames at the file's rate, starting where Resolve reads a drop-frame start; crossfades as transitions on the audio.
 - `lib/export/nle/toAudioFrames.ts` — An audio-only edit on the chosen editor rate, from its Broadcast Wave start, clips rounded outward.
 - `lib/export/nle/editorFrameRates.ts` — The editor timeline rates an audio file can go out at, 29.97 by default.
-- `lib/export/nle/writeEdl.ts` — A CMX3600 EDL: one cut event per kept clip, with legal reel names and drop-frame timecode.
 - `lib/export/parseExportRequest.ts` — Checks an export request (format, kept frame ranges) with a schema and tidies the ranges.
 - `lib/export/exportFileName.ts` — The download name: "interview.mov" exported as MP4 is "interview-cut.mp4".
 - `lib/export/readProgressSeconds.ts` — The seconds written so far, from a chunk of ffmpeg's progress output.

@@ -47,7 +47,12 @@ const ExportSheetEditors: FC<ExportSheetEditorsProps> = ({
     <SheetHeading id="sheet-editors">Editor</SheetHeading>
     {exportOptions.editorFormats.map((option) => (
       <SheetButton key={option.id} onPress={() => onRunEditor(option)}>
-        {option.label}
+        <span className="flex flex-col">
+          {option.label}
+          {option.hint && (
+            <span className="text-xs text-muted-foreground">{option.hint}</span>
+          )}
+        </span>
       </SheetButton>
     ))}
   </>

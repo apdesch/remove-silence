@@ -37,7 +37,7 @@ describe("writeOtio", () => {
     expect(otio.global_start_time).toEqual({
       OTIO_SCHEMA: "RationalTime.1",
       rate: 30000 / 1001,
-      value: 107_892,
+      value: 108_000,
     });
     const kinds = otio.tracks.children.map((track: { kind: string }) => {
       return track.kind;
@@ -117,6 +117,28 @@ describe("writeOtio", () => {
       expect(ranges(audio.children)).toEqual([107_892, 107_992]);
       expect(ranges(video.children)).toEqual([107_892, 107_992]);
       expect(video.children).toHaveLength(2);
+    });
+  });
+
+  describe("its start", () => {
+    const readStart = (changes: Partial<NleTimeline>) => {
+      const otio = parse(writeOtio({ ...timeline, ...changes }));
+      return otio.global_start_time.value;
+    };
+
+    it("starts a drop-frame timeline where Resolve reads its timecode", () => {
+      // 01:00:00;00, read as non-drop.
+      expect(readStart({})).toBe(108_000);
+      const at5994 = { numerator: 60000, denominator: 1001 };
+      expect(readStart({ rate: at5994, startFrame: 215_784 })).toBe(216_000);
+    });
+
+    it("starts any other timeline at its own frame", () => {
+      expect(readStart({ isDropFrame: false })).toBe(107_892);
+      const rate = { numerator: 25, denominator: 1 };
+      expect(readStart({ isDropFrame: false, rate, startFrame: 90_000 }))
+        .toBe(90_000);
+      expect(readStart({ startFrame: 0 })).toBe(0);
     });
   });
 });

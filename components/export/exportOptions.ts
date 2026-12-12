@@ -1,11 +1,9 @@
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
 
-import writeEdl from "@/lib/export/nle/writeEdl";
 import writeFcp7Xml from "@/lib/export/nle/writeFcp7Xml";
 import writeFcpxml from "@/lib/export/nle/writeFcpxml";
 import writeOtio from "@/lib/export/nle/writeOtio";
-import writeResolveOtio from "@/lib/export/nle/writeResolveOtio";
 
 type FormatOption = Readonly<{
   id: string;
@@ -18,6 +16,7 @@ type FormatOption = Readonly<{
 type EditorOption = Readonly<{
   id: string;
   label: string;
+  hint?: string;
   buttonLabel: string;
   extension: string;
   write: (timeline: NleTimeline) => string;
@@ -73,8 +72,9 @@ const audioFormats: readonly FormatOption[] = [
   },
 ];
 
-// No file types here: each editor gets the format it imports best. Resolve
-// finds a video beside the timeline only from OpenTimelineIO.
+// No file types here: one entry per format, named for its editor. Resolve
+// finds a video beside the timeline only from OpenTimelineIO, and Avid
+// reads it too.
 const editorFormats: readonly EditorOption[] = [
   {
     id: "premiere",
@@ -84,13 +84,6 @@ const editorFormats: readonly EditorOption[] = [
     write: writeFcp7Xml,
   },
   {
-    id: "resolve",
-    label: "DaVinci Resolve",
-    buttonLabel: "Export to Resolve",
-    extension: "otio",
-    write: writeResolveOtio,
-  },
-  {
     id: "finalcut",
     label: "Final Cut Pro",
     buttonLabel: "Export to Final Cut",
@@ -98,15 +91,9 @@ const editorFormats: readonly EditorOption[] = [
     write: writeFcpxml,
   },
   {
-    id: "avid",
-    label: "Avid Media Composer",
-    buttonLabel: "Export to Avid",
-    extension: "edl",
-    write: writeEdl,
-  },
-  {
     id: "otio",
     label: "Other editors",
+    hint: "Resolve, Avid and more",
     buttonLabel: "Export to editor",
     extension: "otio",
     write: writeOtio,

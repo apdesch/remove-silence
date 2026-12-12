@@ -9,12 +9,14 @@ notes.
 
 ### Added
 
-- Premiere, Final Cut, Resolve and Other editors timelines carry a short audio crossfade at each cut when Fade audio
-  at cuts is on, so the cuts never click. Avid's EDL keeps hard cuts, since editors drop or reject EDL dissolves.
+- Every editor timeline carries a short audio crossfade at each cut when Fade audio at cuts is on, so the cuts never
+  click.
 
 ### Changed
 
 - Fade audio at cuts blends over 4 frames instead of 2, the same in every export: Final Cut takes nothing shorter.
+- Export to editor lists three: Adobe Premiere Pro, Final Cut Pro and Other editors, which DaVinci Resolve and Avid
+  open. Avid gets OpenTimelineIO instead of an EDL, so its timelines carry the crossfades too.
 
 ### Fixed
 

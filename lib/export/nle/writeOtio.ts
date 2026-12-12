@@ -1,5 +1,8 @@
 import type { NleClip, NleCrossfade, NleTimeline } from "./toNleTimeline";
 
+import framesToTimecode from "@/lib/timecode/framesToTimecode";
+import timecodeToFrames from "@/lib/timecode/timecodeToFrames";
+
 type OtioTime = Readonly<{
   OTIO_SCHEMA: string;
   rate: number;
@@ -116,19 +119,25 @@ const toTrack = (timeline: NleTimeline, kind: string, name: string) => ({
   metadata: {},
 });
 
-// OpenTimelineIO (the Academy Software Foundation's open JSON format,
-// read by Resolve and recent Premiere): a video track (for video files)
+// OpenTimelineIO can't say drop-frame, so Resolve reads the start as
+// non-drop: frame 107,892 shows 00:59:56:12, not 01:00:00;00. This is the
+// frame it reads as the file's own start.
+const toStartFrame = ({ startFrame, rate, isDropFrame }: NleTimeline) => {
+  const options = { dropFrame: isDropFrame };
+  const start = framesToTimecode(startFrame, rate, options) ?? "";
+  return timecodeToFrames(start.replace(";", ":"), rate) ?? startFrame;
+};
+
+// OpenTimelineIO (the Academy Software Foundation's open JSON format),
+// for Resolve, Avid and other editors: a video track (for video files)
 // and an audio track, starting at the file's own timecode.
-const writeOtio = (
-  timeline: NleTimeline,
-  startFrame = timeline.startFrame,
-) => {
+const writeOtio = (timeline: NleTimeline) => {
   const video = timeline.video ? [toTrack(timeline, "Video", "V1")] : [];
   const tracks = [...video, toTrack(timeline, "Audio", "A1")];
   const otio = {
     OTIO_SCHEMA: "Timeline.1",
     name: `${timeline.name}-cut`,
-    global_start_time: toTime(timeline, startFrame),
+    global_start_time: toTime(timeline, toStartFrame(timeline)),
     tracks: {
       OTIO_SCHEMA: "Stack.1",
       name: "tracks",

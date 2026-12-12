@@ -1,6 +1,6 @@
 ---
 name: nle-formats
-description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, Final Cut Pro FCPXML, OpenTimelineIO for DaVinci Resolve and others, CMX3600 EDL for Avid) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Resolve or Avid.
+description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, Final Cut Pro FCPXML, OpenTimelineIO for DaVinci Resolve, Avid and other editors) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Final Cut, Resolve or Avid.
 ---
 
 # NLE export formats
@@ -35,7 +35,7 @@ Rules:
   places the file itself by time, at the rate it claims, but plays a timeline at a rate it doesn't know (27.01 fps) at
   24. **[verified: Resolve 21, 2026-12-10]**
 - Any format that states an audio sample rate writes the source's own, from the probe (`sampleRate` on the
-  timeline), never a fixed 48 kHz (#136). FCP7 XML, OTIO and the EDL state none today. **[spec]**
+  timeline), never a fixed 48 kHz (#136). FCP7 XML and OTIO state none today. **[spec]**
 - Drop-frame applies only at 29.97 and 59.94 (`isDropFrameRate`). Every format must state drop-frame vs non-drop
   explicitly. **[spec]**
 - Audio-only sources use the editor rate chosen in the Export menu (29.97 by default), each clip rounded outward to
@@ -77,13 +77,13 @@ Rules:
 
 ## DaVinci Resolve: OpenTimelineIO
 
-- Resolve gets an `.otio` (DECISIONS #137). It finds a video saved beside the timeline by its
-  bare name, in a new project too, and keeps each clip's picture and sound linked. **[verified: Resolve 21.2.1,
+- Resolve gets an `.otio`, the Other editors export (DECISIONS #137, #144). It finds a video saved beside the timeline
+  by its bare name, in a new project too, and keeps each clip's picture and sound linked. **[verified: Resolve 21.2.1,
   2026-12-10]**
 - `target_url` isn't percent-encoded: Resolve looked for `D%C3%ADa%201.mov` on disk. Spaces, accents, `#` and
   parentheses work as they are. **[verified: Resolve 21.2.1, 2026-12-10]**
 - OTIO can't say drop-frame. Resolve turns `global_start_time` into a non-drop clock and keeps that label, so
-  `writeResolveOtio` writes the frame that reads as the file's start (108000 for `01:00:00;00`). The timeline is
+  `writeOtio` writes the frame that reads as the file's start (108000 for `01:00:00;00`). The timeline is
   drop-frame when the project is. **[verified: Resolve 21.2.1, 2026-12-10]**
 - It doesn't find the video from FCPXML or FCP7 XML: those need an absolute path, which a browser can't know.
   **[verified: Resolve 21.2.1, 2026-12-10]**
@@ -131,42 +131,21 @@ Rules:
   `transition_type` `SMPTE_Dissolve`, `in_offset` and `out_offset` each half the fade, `metadata` `{}`. The clips
   keep their source ranges; the fade reaches into the removed media. Imported with the crossfades on the audio and
   none on the picture. **[verified: Resolve 21.2.1, 2026-12-11]**
-- Resolve **[verified: 21.2.1, 2026-12-10]** and recent Premiere Pro import it; Avid's support is a preview; Final Cut
-  Pro has none natively. **[spec]**
-
-## Avid Media Composer: CMX3600 EDL
-
-- Header: `TITLE: <name>` (max 70 characters) then `FCM: NON-DROP FRAME` or `FCM: DROP FRAME`. **[spec]**
-- One event per kept range per track, in fixed columns:
-  ```
-  001  AX       V     C        01:00:00:00 01:00:02:00 01:00:00:00 01:00:02:00
-  * FROM CLIP NAME: interview_take3.mp4
-  ```
-  Columns: event number (3 digits), reel (8 characters max), track (`V`, `A`, `A2`, `AA` for stereo pair,
-  `B` for video plus audio), transition (`C` for cut), source in, source out, record in, record out. **[spec]**
-- The reel is the file's name, up to 8 letters, digits or `_` (`AX` if none is left), with `* FROM CLIP NAME:` and
-  `* SOURCE FILE:` comments. An EDL holds no path, so the clip must be in the media pool before the import; Resolve
-  then links every event. **[verified: Resolve 21.2.1, 2026-12-11]** Avid itself is unchecked.
-- Out points are exclusive: an event covering frames 0–47 at 24 fps has source out `00:00:02:00`. **[spec]**
-- Lines end with LF; Resolve reads them. **[verified: Resolve 21.2.1, 2026-12-11]**
-- **No crossfades:** audio dissolves written as Resolve exports them (a held `C` line, then `D 004`, under one event
-  number) failed everywhere we could test. Premiere skipped each one ("EDL import error at event n - skipped") and
-  Resolve dropped them without a word, on track `A` or `AA` and with reel `AX` or the file's. The EDL keeps hard
-  cuts. **[verified: Premiere and Resolve 21.2.1, 2026-12-11]**
-- **Premiere** imports the hard-cut EDL with every cut in place, as offline clips, one per event, each linked by
-  hand. `AA` becomes two mono channels, so linking a stereo file asks to delete the second channel's pieces. Premiere
-  users get the XML instead. **[verified: Premiere, 2026-12-11]**
-- Event numbers run 001–999; more than 999 events needs a decision (split files or EDL variants). **[spec]**
+- One file for Resolve, Avid and other editors (DECISIONS #144). Resolve imports it **[verified: 21.2.1,
+  2026-12-10]**; Media Composer from 2025.6, unchecked; recent Premiere Pro too, though Premiere gets its XML; Final
+  Cut Pro has none natively. **[spec]**
+- The CMX3600 EDL was removed (#144): Resolve dropped its audio dissolves and Premiere skipped them, so it couldn't
+  carry crossfades, and it linked only by hand. **[verified: Premiere and Resolve 21.2.1, 2026-12-11]**
 
 ## Testing checklist
 
 For every writer:
-1. **Structure:** XML parses (FCP7 and FCPXML); EDL lines match the column layout exactly.
-2. **Totals:** the sum of event or clip durations equals the total of the kept ranges.
+1. **Structure:** XML parses (FCP7 and FCPXML); OTIO parses as JSON.
+2. **Totals:** the sum of clip durations equals the total of the kept ranges.
 3. **Continuity:** record timecodes are contiguous, with no gaps or overlaps.
 4. **Drop-frame:** the DF/NDF flag matches the source rate, at 23.976, 25, 29.97 DF and 59.94 DF.
 5. **Escaping:** names and paths with spaces, `&`, `<`, quotes and unicode survive (XML-escaped and URL-encoded).
 6. **Start timecode:** a source starting at `01:00:00;00` exports source timecodes offset by it.
 7. **Edge cases:** a single kept range, a range at frame 0, a range ending at the last frame, audio-only sources.
-8. **Manual import** (before marking a rule [verified]): Premiere File > Import; Resolve File > Import > Timeline;
-   Avid import the EDL through its EDL tools. Note the NLE version and date next to each rule you confirm.
+8. **Manual import** (before marking a rule [verified]): Premiere File > Import; Final Cut File > Import > XML;
+   Resolve File > Import > Timeline. Note the NLE version and date next to each rule you confirm.
