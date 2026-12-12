@@ -23,7 +23,7 @@ never changes how the kept audio sounds: no noise reduction, voice isolation, mu
 | Media engine | **Native ffmpeg/ffprobe** on `PATH`, spawned by route handlers |
 | Detection | RMS/dBFS on 16 kHz mono PCM in a **Web Worker**, live as sliders move |
 | AI detection (Phase 2, #7) | **Silero VAD** (ONNX, ~2 MB) via `onnxruntime-web`, local, loaded only when ticked |
-| Editor exports | Premiere FCP7 XML · Resolve OpenTimelineIO · Final Cut FCPXML · OpenTimelineIO · Avid **CMX3600 EDL** · AAF in Phase 2 (#2) |
+| Editor exports | Premiere FCP7 XML · Final Cut FCPXML · OpenTimelineIO for Resolve, Avid and other editors · AAF in Phase 2 (#2) |
 | UI | Tailwind v4, Radix primitives, lucide icons; green on gray by default (no purple) |
 | Themes | Appearance (System/Light/Dark) plus 10 themes (DESIGN_SPEC §3) |
 | Responsive | **Mobile-first**, every feature from 320 px up, touch editing on the timeline (DESIGN_SPEC §7) |
@@ -80,15 +80,14 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
   its gap over 2 frames and back in over 2. Audio-only files count their own timebase, hundredths, as frames, so their
   fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would leave none of its own audio.
   Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines carry the same crossfade as an
-  audio transition (#135), except Avid's EDL, which keeps hard cuts: Premiere rejects its dissolves, Resolve drops
-  them, and Avid itself couldn't be tested.
+  audio transition (#135).
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.
 - Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
   leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
-- Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Resolve
-  FCPXML · Final Cut FCPXML · OpenTimelineIO · Avid EDL. QuickTime and WAV keep a PCM source's own sample format
+- Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Final
+  Cut FCPXML · OpenTimelineIO (Resolve, Avid and other editors). QuickTime and WAV keep a PCM source's own sample format
   (16-, 24- or 32-bit, float included), so a float recording's peaks above full scale survive; other audio becomes
   24-bit PCM.
 
@@ -149,7 +148,7 @@ processing (#12).
   copy. Frames hidden by a trim aren't counted.
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
-- File names with spaces, unicode, `&` or `<` are escaped in XML and EDL; EDL reels are truncated to spec.
+- File names with spaces, unicode, `&` or `<` are escaped in XML and percent-encoded in file links.
 - A file deleted while streaming, and requests the browser abandons, end cleanly.
 - Closing the tab mid-export stops ffmpeg; temp files are swept at startup.
 - Thousands of silences: only items near the view are drawn, with one tab stop for the track.

@@ -46,20 +46,6 @@ test("choosing a format downloads the cut file", async ({ page }) => {
     .toBeVisible();
 });
 
-test("Avid Media Composer saves a CMX3600 EDL", async ({ page }) => {
-  await openFixture(page, { silenceCount: 3 });
-  await openExportMenu(page);
-  const downloading = page.waitForEvent("download");
-  await page.getByRole("menuitem", { name: "Avid Media Composer" }).click();
-  const download = await downloading;
-  expect(download.suggestedFilename()).toBe("tone-silence-cut.edl");
-  const path = await download.path();
-  const edl = readFileSync(path, "utf8");
-  // An audio file goes on a 29.97 timeline by default.
-  expect(edl).toMatch(/^TITLE: tone-silence-cut\nFCM: NON-DROP FRAME\n/);
-  expect(edl).toContain("* FROM CLIP NAME: tone-silence.wav");
-});
-
 test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
   await openExportMenu(page);
@@ -69,17 +55,6 @@ test("Adobe Premiere Pro saves FCP7 XML", async ({ page }) => {
   expect(download.suggestedFilename()).toBe("tone-silence-cut.xml");
   const xml = readFileSync(await download.path(), "utf8");
   expect(xml).toContain("<xmeml version=\"4\">");
-});
-
-test("DaVinci Resolve saves OpenTimelineIO", async ({ page }) => {
-  await openFixture(page, { silenceCount: 3 });
-  await openExportMenu(page);
-  const downloading = page.waitForEvent("download");
-  await page.getByRole("menuitem", { name: "DaVinci Resolve" }).click();
-  const download = await downloading;
-  expect(download.suggestedFilename()).toBe("tone-silence-cut.otio");
-  const otio = JSON.parse(readFileSync(await download.path(), "utf8"));
-  expect(otio.OTIO_SCHEMA).toBe("Timeline.1");
 });
 
 test("Final Cut Pro saves FCPXML at its newer version", async ({ page }) => {
@@ -97,7 +72,9 @@ test("Other editors saves an .otio timeline", async ({ page }) => {
   await openFixture(page, { silenceCount: 3 });
   await openExportMenu(page);
   const downloading = page.waitForEvent("download");
-  await page.getByRole("menuitem", { name: "Other editors" }).click();
+  const other = page.getByRole("menuitem", { name: "Other editors" });
+  await expect(other).toContainText("Resolve, Avid and more");
+  await other.click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("tone-silence-cut.otio");
   const otio = JSON.parse(readFileSync(await download.path(), "utf8"));
@@ -121,15 +98,15 @@ test("an audio file's editor timeline uses the chosen frame rate", async ({
   await page.keyboard.press("ArrowLeft");
   await expect(frameRate).toContainText("25");
   const downloading = page.waitForEvent("download");
-  await page.getByRole("menuitem", { name: "Avid Media Composer" }).click();
-  const edl = readFileSync(await (await downloading).path(), "utf8");
-  expect(edl).toContain("FCM: NON-DROP FRAME");
+  await page.getByRole("menuitem", { name: "Other editors" }).click();
+  const text = readFileSync(await (await downloading).path(), "utf8");
+  expect(JSON.parse(text).global_start_time.rate).toBe(25);
 });
 
 test("a video file keeps its own rate, with no choice", async ({ page }) => {
   await openFixture(page, { name: "tone-silence.mp4" });
   await openExportMenu(page);
-  await expect(page.getByRole("menuitem", { name: "Avid Media Composer" }))
+  await expect(page.getByRole("menuitem", { name: "Other editors" }))
     .toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Frame rate/ }))
     .toHaveCount(0);
@@ -160,16 +137,30 @@ test("after an export the split button repeats it", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await openExportMenu(page);
   const first = page.waitForEvent("download");
-  await page.getByRole("menuitem", { name: "DaVinci Resolve" }).click();
+  await page.getByRole("menuitem", { name: "Final Cut Pro" }).click();
   await first;
-  const again = page.getByRole("button", { name: "Export to Resolve" });
+  const again = page.getByRole("button", { name: "Export to Final Cut" });
   await expect(again).toBeVisible();
   const second = page.waitForEvent("download");
   await again.click();
-  expect((await second).suggestedFilename()).toBe("tone-silence-cut.otio");
+  expect((await second).suggestedFilename()).toBe("tone-silence-cut.fcpxml");
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  await expect(page.getByRole("button", { name: "Export to Resolve" }))
+  await expect(page.getByRole("button", { name: "Export to Final Cut" }))
     .toBeVisible();
+});
+
+// Resolve and Avid had their own entries before Other editors took both.
+test("a remembered Resolve export repeats as Other editors", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("lastExport.v1", "resolve");
+  });
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const again = page.getByRole("button", { name: "Export to editor" });
+  const downloading = page.waitForEvent("download");
+  await again.click();
+  expect((await downloading).suggestedFilename()).toBe("tone-silence-cut.otio");
 });
 
 // The header squeezed it once and the label wrapped onto two lines.

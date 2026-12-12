@@ -393,12 +393,13 @@ first. The copy is made automatically, with no prompt.
 - `Export video`: `Same as source` (`Same format as your file.`), `MP4` (`Smaller file that plays almost anywhere.`),
   `QuickTime` (`Larger file for editing. Opens in every major editor.`).
 - `Export audio`: `WAV` (`Uncompressed audio.`), `MP3` (`Plays almost anywhere.`), `Ogg` (`Smaller audio file.`).
-- `Export to editor`: `Adobe Premiere Pro`, `DaVinci Resolve`, `Final Cut Pro`, `Avid Media Composer`,
-  `Other editors`. No file types in the menu (FCP7 XML, FCPXML, EDL, .otio); the downloaded file's extension says
-  it. Each editor gets the format it imports best.
+- `Export to editor`: `Adobe Premiere Pro`, `Final Cut Pro`, `Other editors` (`Resolve, Avid and more`). No file
+  types in the menu (FCP7 XML, FCPXML, .otio); the downloaded file's extension says it. DaVinci Resolve, Avid Media
+  Composer and the rest open Other editors' OpenTimelineIO.
 - **Split button.** Before any export the header has one `Export` button that opens the menu. After one, it becomes
-  a split button: the main part says what it repeats (`Export MP4`, `Export to Resolve`) and runs it again; the arrow
-  (`More export options`) opens the menu. The choice is remembered per browser. The main part is wide enough for the
+  a split button: the main part says what it repeats (`Export MP4`, `Export to Final Cut`) and runs it again; the arrow
+  (`More export options`) opens the menu. The choice is remembered per browser; a remembered DaVinci Resolve or Avid
+  choice becomes Other editors. The main part is wide enough for the
   longest label, so changing formats never moves the header's other buttons. Phones keep the one icon button. Ctrl+E
   (⌘E on a Mac) opens the menu.
 - **Nothing left, nothing to export.** When every part of the file is marked as silence (the Detection panel says

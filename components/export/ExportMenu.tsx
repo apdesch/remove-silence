@@ -231,6 +231,11 @@ const ExportMenu: FC<ExportMenuProps> = ({
             onSelect={() => runEditor(option)}
           >
             {option.label}
+            {option.hint && (
+              <span className="text-xs text-muted-foreground">
+                {option.hint}
+              </span>
+            )}
           </DropdownMenu.Item>
         ))}
       </DropdownMenuContent>

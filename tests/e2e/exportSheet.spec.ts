@@ -34,14 +34,14 @@ test("Export to editor opens in place, with the frame rate for audio", async ({
   await expect(sheet.getByRole("heading", { name: "Export video" }))
     .toHaveCount(0);
   await sheet.getByRole("button", { name: "Export to editor" }).click();
-  const resolve = sheet.getByRole("button", { name: "DaVinci Resolve" });
-  const box = await resolve.boundingBox();
+  const other = sheet.getByRole("button", { name: "Other editors" });
+  const box = await other.boundingBox();
   const width = page.viewportSize()?.width ?? 0;
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
   await expect(sheet.getByRole("radiogroup", { name: "Frame rate" }))
     .toBeVisible();
   const downloading = page.waitForEvent("download");
-  await resolve.click();
+  await other.click();
   const fileName = (await downloading).suggestedFilename();
   expect(fileName).toBe("tone-silence-cut.otio");
 });
