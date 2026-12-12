@@ -209,7 +209,8 @@ set `scrollLeft`. Doing it the other way round would clamp the scroll to the old
 sends several steps per frame, so each step builds on the zoom and scroll the previous step asked for, not on the
 last one drawn; otherwise the steps overwrite each other and the zoom jumps back.
 
-- **Inputs:** buttons zoom around the center; Ctrl+wheel and trackpad pinch (which browsers report as Ctrl+wheel)
+- **Inputs:** the buttons and `=` / `−` zoom around the playhead while it's in view, else the middle of the view
+  (`usePlayheadZoom`); Ctrl+wheel and trackpad pinch (which browsers report as Ctrl+wheel)
   zoom around the pointer through a non-passive listener, so the page itself doesn't zoom; two-finger touch pinch is
   tracked with pointer events and zooms around the point between the fingers, with the native pan blocked while two
   fingers are down so it can't fight the zoom; one-finger pan and the scrollbar scroll natively.

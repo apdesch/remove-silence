@@ -215,6 +215,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/readContentWidth.ts` — The track's own width, leaving out a trim handle that bleeds past its edge.
 - `components/timeline/useTrackTabbing.ts` — Tab and ⇧Tab walk every silence and sound in time order, drawn or not.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll for the timeline, and the frames in view; wires the hooks below.
+- `components/timeline/usePlayheadZoom.ts` — The buttons' and keys' zoom: anchored on the playhead in view, else the middle.
 - `components/timeline/useZoomLevel.ts` — The zoom level; keeps the anchor point still once the wider content is laid out.
 - `components/timeline/useScrollTracking.ts` — Follows scrolling and resizing, so the canvas knows what's in view.
 - `components/timeline/useWheelZoom.ts` — Ctrl+wheel and trackpad pinch zoom around the pointer.

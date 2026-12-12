@@ -45,7 +45,9 @@ const useZoomLevel = (scrollRef: ScrollRef, maxZoom: number) => {
     const element = scrollRef.current;
     const { scrollLeft } = latest.current;
     if (!element || scrollLeft === null) return;
-    element.scrollLeft = scrollLeft;
+    // Rounded here: WebKit drops the fraction instead, so each zoom step
+    // crept a pixel to the left.
+    element.scrollLeft = Math.round(scrollLeft);
     latest.current = { zoom, scrollLeft: null };
   }, [zoom, scrollRef]);
 
