@@ -52,7 +52,9 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
 }) => {
   const left = (region.start / totalFrames) * 100;
   const width = ((region.end - region.start) / totalFrames) * 100;
-  const selectedClassName = isSelected ? "ring-2 ring-inset ring-ring" : "";
+  const selectedClassName = isSelected
+    ? "z-10 ring-2 ring-inset ring-ring"
+    : "";
   const buttonClassName = [
     regionClassName,
     removeClassName,
@@ -85,7 +87,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
   return (
     <div
       data-keeps-selection
-      className={isSelected ? `${boxClassName} z-10` : boxClassName}
+      className={boxClassName}
       style={{ left: `${left}%`, width: `${width}%` }}
     >
       <button
