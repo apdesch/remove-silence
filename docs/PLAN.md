@@ -76,16 +76,15 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - Sliders with number inputs: Threshold (dB), Pre head, Post tail, Minimum to strip (frames); results update live.
 - **Fade audio at cuts** (a checkbox, on by default): every export blends each join with a 4-frame constant-gain
   crossfade centered on the cut, the shortest Final Cut accepts (#135). Media exports make it of the frames on either
-  side of the cut, so the length and every timecode stay exactly the same; with Leave gaps, each clip fades out into
-  its gap over 2 frames and back in over 2. Audio-only files count their own timebase, hundredths, as frames, so their
-  fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would leave none of its own audio.
-  Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines carry the same crossfade as an
-  audio transition (#135).
+  side of the cut, so the length and every timecode stay exactly the same. Audio-only files count their own timebase,
+  hundredths, as frames, so their fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would
+  leave none of its own audio. Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines
+  carry the same crossfade as an audio transition (#135).
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.
 - Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
-  leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
+  leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫), trim clips afterward, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Final
   Cut FCPXML · OpenTimelineIO (Resolve, Avid and other editors). QuickTime and WAV keep a PCM source's own sample format
   (16-, 24- or 32-bit, float included), so a float recording's peaks above full scale survive; other audio becomes

@@ -290,47 +290,40 @@ How it works:
 - `TimelineCanvas` divides the band under the ruler into one lane per entry in `lanePeaks`, labeled L and R for
   stereo; regions, the ruler and the playhead span all lanes unchanged.
 
-## 11. Ripple or leave gaps
+## 11. Ripple delete
 
-**Ripple delete** removes every region marked "remove" and closes the gaps: later material moves earlier. A toggle
-next to it, **Leave gaps**, keeps everything at its original time instead, with empty space where the silences were.
-Ripple is the default.
+**Ripple delete** removes every region marked "remove" and closes the gaps: later material moves earlier. Every cut
+closes up the same way, in the timeline, in playback and in every export (DECISIONS #145).
 
-- **Timeline view:** after ripple the timeline shows the condensed sequence; with gaps it shows the kept clips at
-  their original times.
-- **Editor timeline exports** (Premiere Pro, DaVinci Resolve and others): ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
-- **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
-  length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
+- **Timeline view:** after a cut the timeline shows the condensed sequence.
+- **Editor timeline exports** (Premiere Pro, Final Cut Pro and others): clips back to back.
+- **Media exports:** the removed parts are cut from video and audio.
 - **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the silences as if
-  Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
-  After a cut, exports use the cut sequence as it is.
+  Ripple delete had run, so an export never comes back unchanged because Cut wasn't pressed. After a cut, exports use
+  the cut sequence as it is.
 
-After a cut, clip edges can be dragged and clips deleted, with ripple or gaps (§11a).
+After a cut, clip edges can be dragged and clips deleted (§11a).
 
 ### 11a. After a cut: the sequence model
 
 A cut turns the document's `cuts` (kept source ranges, in order) into **clips**. Everything after a cut works in
 **sequence frames**, the timeline's own clock, and maps to **source frames** in the file only when it reads audio.
 
-| | Ripple (default) | Leave gaps |
-|---|---|---|
-| Clip *i* starts at (sequence) | sum of the lengths of clips before it | its source start (unchanged) |
-| Sequence length | sum of clip lengths | the file's length |
-| Between clips | nothing, clips touch | empty space |
+Clip *i* starts in the sequence at the sum of the lengths of the clips before it; the sequence's length is the sum of
+all of them, and the clips touch.
 
-- **One mapping, in `lib/timeline`:** `buildSequence(cuts, mode)` lists each clip as `{ sourceStart, sourceEnd,
+- **One mapping, in `lib/timeline`:** `buildSequence(cuts, sourceFrames)` lists each clip as `{ sourceStart, sourceEnd,
   sequenceStart }`. `sequenceToSource(frame)` and `sourceToSequence(frame)` convert through it with whole-frame
   arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
 - **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame, and on the
-  media's time updates while the tab is hidden, since hidden tabs get no animation frames). With
-  ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
+  media's time updates while the tab is hidden, since hidden tabs get no animation frames). When the file position
+  leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
   and pauses after the last, or with **Loop** on starts again at the first clip. The first check after Play decides
   where playback starts (`findPlayStart`): from the end it starts again at the first clip, from removed material at
   the next clip. It's the same check that stops at the end, so one press of Play is always enough.
   With Loop on, a seek stops at the middle of the last frame: a seek to the very end counts as reaching it, and the
   browser's loop would jump to the start, so a drag held past the end flipped between the two.
-  With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays
-  exact with no timer. "Skip silences" before a cut uses the same module.
+  "Skip silences" before a cut uses the same module.
 - **Skips in a video are seamless** (DECISIONS #132): a seek stalls playback for 50–200 ms, so a second video element
   (`useTwoPlayers`, `useStandby`) does the skip instead. It waits, muted, 0.4 s before the next clip, starts just early
   enough to reach that clip's first frame as the one on screen ends, and swaps places with it. Its speed is nudged
@@ -344,15 +337,13 @@ A cut turns the document's `cuts` (kept source ranges, in order) into **clips**.
 - **Drawing:** the canvas draws each visible clip's slice of the waveform at its sequence position. Columns are found
   per clip with the existing `getWaveformColumns`, so the peak pyramid is untouched.
 - **Clip edges** change a clip's source range, by whole frames. An edge can grow only into material that no other clip
-  uses (the removed silence beside it) and never past the file's ends. With ripple, later clips move with it; with
-  gaps, it stops at the neighboring clip, which is the same rule there.
-- **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it. The last clip can't be deleted (an
-  empty sequence has no length); the bar says why.
+  uses (the removed silence beside it) and never past the file's ends. Later clips move with it.
+- **Delete clip** removes it from `cuts` and closes the space. The last clip can't be deleted (an empty sequence has
+  no length); the bar says why.
 - **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
   the cut brings back exactly the regions you had.
-- **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` icon toggle sit in the timeline toolbar beside the zoom
-  buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard. There's no separate "uncut"
-  button: Undo does that. The toggle can change after a cut, and the view re-lays out at once.
+- **UI:** `Ripple delete` (scissors icon) sits in the timeline toolbar beside the zoom buttons, disabled when nothing
+  would be left. Shift+Delete runs it from the keyboard. There's no separate "uncut" button: Undo does that.
 - **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
   sliders move, `aria-live="polite"`, and `—` before detection finishes.
 

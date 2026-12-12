@@ -14,7 +14,7 @@ issue (`/backlog`) or goes through the normal flow, only after the user says to 
 The first answer, before anything else: **in scope or out of scope**, in one or two sentences with the reason.
 
 - **The app's job** (PLAN §1, DECISIONS #104, #115): find the parts where nobody is speaking, review them, and cut
-  them or leave gaps, then export. Its name is its scope.
+  them, then export. Its name is its scope.
 - **In scope:** anything that does that job better (detection, the timeline, playback, exports, file formats), and
   how the app looks and feels around it (themes, an accent color, shortcuts, layout).
 - **Out of scope:** changing how the kept audio sounds (noise reduction, voice isolation, music removal),

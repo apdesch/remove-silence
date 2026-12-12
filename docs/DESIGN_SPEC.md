@@ -106,8 +106,8 @@ Rules:
   tooltip on desktop (`ButtonTooltip`, also for menu triggers). It opens on hover or on Tab, never when a menu or
   popover hands focus back as it closes.
 - Core set: Settings (gear), Scissors (cut), Download (export), Upload (open), Play/Pause, Repeat (loop), SkipForward
-  (skip silences), Volume2/VolumeX (volume and mute), UnfoldHorizontal (leave gaps), ChevronLeft/ChevronRight (silence
-  stepper), Undo2/Redo2, Trash2 (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
+  (skip silences), Volume2/VolumeX (volume and mute), ChevronLeft/ChevronRight (silence stepper), Undo2/Redo2, Trash2
+  (delete), ZoomIn/ZoomOut, Moon/Sun, Film (empty video).
 
 ## 7. Responsive behavior (mandatory)
 
@@ -261,7 +261,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   badge and, for a file with several audio tracks, the track badge; phones show one badge alone. While something is
   selected, a divider follows, then its name and range (`Silence 5 00:00:19:22 – 00:00:23:13`; the name alone on touch
   screens, neither on phones). On the right, the tools, from what acts on one spot to the whole timeline, then the
-  view: Delete · Split clip · Ripple delete · Leave gaps · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is
+  view: Delete · Split clip · Ripple delete · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is
   always there, disabled until something is selected, and its name says what it removes (`Delete marker`, `Delete
   clip`). No track heading (the timeline only ever has one track) and no mute, which is in the volume popover.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
@@ -300,10 +300,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   pieces touch, each with its own edge and rounded corners (§5). B on a split joins the pieces again; B inside a
   silence, at a region's edge or at either end of the file does nothing. After a cut it splits the clip there the
   same way. It sits before Ripple delete in the toolbar.
-- Ripple delete sits with a **Leave gaps** toggle (off by default): an icon button (lucide `UnfoldHorizontal`,
-  arrows opening a gap) that fills when pressed, like Snap. Copy: `Ripple delete` / `Leave gaps`. Media
-  exports follow it: ripple cuts the removed parts out; with gaps, the video keeps every frame at its original length
-  and only the audio in the removed parts is muted.
+- **Ripple delete** removes the regions and closes the gaps; every export cuts the same way.
 - Keyboard: see §11.
 
 ### Volume meter
@@ -412,7 +409,7 @@ first. The copy is made automatically, with no prompt.
   kept clip is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
   otherwise it starts at zero. Video files keep their own rate, with no choice.
 - **Every export removes the silences.** Playback already skips them, so an export made without pressing Cut
-  applies the silences anyway: cut out, or muted in place with Leave gaps on. After a Cut, the export
+  applies the silences anyway and cuts them out. After a Cut, the export
   is exactly the cut sequence, trims and deleted clips included. Only a file with no silences left exports whole.
 
 **Unreadable formats.** For formats ffmpeg can't open, such as Blackmagic RAW:

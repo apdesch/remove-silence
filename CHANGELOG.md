@@ -18,6 +18,10 @@ notes.
 - Export to editor lists three: Adobe Premiere Pro, Final Cut Pro and Other editors, which DaVinci Resolve and Avid
   open. Avid gets OpenTimelineIO instead of an EDL, so its timelines carry the crossfades too.
 
+### Removed
+
+- Leave gaps: every cut now closes up, in the timeline and every export.
+
 ### Fixed
 
 - A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and
@@ -32,8 +36,8 @@ notes.
 - A variable frame rate MKV, WebM or other video exports in sync, not only MP4 and MOV. Before, its picture could be
   seconds from its sound.
 - WebM recordings that store no length, as some browsers make them, open.
-- The playback copy of a video whose frame rate varies shows each frame at its exact time, and so does a Leave gaps
-  export. Before, frames could be up to a tenth of a second off.
+- The playback copy of a video whose frame rate varies shows each frame at its exact time. Before, frames could be up
+  to a tenth of a second off.
 - Long files open with far less memory: a 3-hour stereo file peaked at about 4 GB in the browser tab while it
   opened, and now stays near 500 MB.
 - In Chrome, a video with several audio tracks plays the one on the timeline. Before, when the file marked another

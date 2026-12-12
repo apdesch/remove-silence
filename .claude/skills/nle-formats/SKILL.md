@@ -23,8 +23,7 @@ Inputs to every writer:
 - the kept clips, in source frames, sorted and non-overlapping, each with its record position
 
 Rules:
-- With ripple, clips sit back to back: record in = the sum of the earlier clips' lengths. With Leave gaps, each clip
-  keeps its source position and the space between becomes a gap. **[verified]**
+- Clips sit back to back: record in = the sum of the earlier clips' lengths. **[verified]**
 - Source timecode = source start timecode + source frame. Use `lib/timecode` for every conversion; never hand-roll
   timecode math in a writer. **[spec]**
 - The timeline starts at the file's own start timecode (a Broadcast Wave time reference for audio, else zero).

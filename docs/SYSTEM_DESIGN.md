@@ -265,8 +265,7 @@ flowchart LR
 
 ffmpeg encodes on a clock of the rate a file claims, so passthrough alone moved each frame of a variable rate to its
 nearest tick, up to 18 ms on a phone's video and 100 ms on a 5 fps recording. The copy's clock is 1/120000 s instead
-(`-enc_time_base`), which holds the standard rates and WebM's milliseconds exactly. Leave gaps exports do the same at
-1/60000.
+(`-enc_time_base`), which holds the standard rates and WebM's milliseconds exactly.
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
 over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes
@@ -644,7 +643,7 @@ frames of the rate used.
 Frame $n$ is at $n / \mathit{fps}_{\text{average}}$ only when the rate is steady: one minute at 30 fps and then 24 puts
 frames up to 3.3 s from there. So a video export of a variable-rate file evens the picture out to the average first
 (`fps=numerator/denominator` before `segment`), repeating or dropping frames, and its cuts fall where the sound's do
-(DECISIONS #135). Leave gaps makes no cuts, so it needs none of this.
+(DECISIONS #135).
 
 Editor timelines can't use the average: editors play only the standard rates, and Resolve plays a 27.01 fps timeline at
 24, slowing the speech. `toSteadyEdit` counts the edit again at a standard rate, each edge on the nearest frame:
@@ -706,18 +705,13 @@ flowchart LR
   Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate),<br/>or the sample rate past 2³¹ − 1"]
 ```
 
-With **Leave gaps** the export keeps the original's length instead: the picture passes through untouched
-(`[0:v:0]null[v]`) and the audio is split at the same sample edges, with each removed piece run through `volume=0`
-and every piece joined back in order, so silence starts and ends on the exact sample.
-
-With **Fade audio at cuts** (#4, on by default) each ripple join becomes a 4-frame constant-gain crossfade centered on
+With **Fade audio at cuts** (#4, on by default) each join becomes a 4-frame constant-gain crossfade centered on
 the cut: the two frames before the cut's incoming side and the two after its outgoing side are borrowed from the removed
 audio, both sides cover the same samples, and each edge is still a frame's first sample, so the export keeps exactly
 the same length (`planCrossfades`). The audio is split three ways, into the bodies between blends, the outgoing ends
 and the incoming starts, so each copy is still cut in order by one `asegment`; each blend is `afade` out plus `afade`
 in, summed by `amix=normalize=0` and stamped again by sample count (`asetpts=N/SR/TB`), and one `concat` joins bodies
-and blends. With Leave gaps the removed audio fades out over the gap's first 2 frames and in over its last 2
-(`planGapFades`); kept audio is untouched. Off, the graph is exactly the one above.
+and blends. Off, the graph is exactly the one above.
 
 Four traps, each pinned by a test: one `concat` for both streams pads audio to its guess of each video piece's
 length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
@@ -743,33 +737,32 @@ file when it's done, and Cancel drops the stream.
 
 ### Editor exports
 
-Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the
-edit once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in,
-source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
-starts at the file's own start timecode. An audio file has no frame rate, so it goes on the editor rate chosen in the
-menu (29.97 by default; `toAudioFrames`): each kept clip's hundredths become frames rounded outward,
-$f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at the start and rounded up at the end, so
-no word is clipped. A Broadcast Wave file's time reference (samples since midnight) sets the start, on the nearest
-frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. With Fade audio at cuts
-on, it also lists a 4-frame crossfade centered on each cut where two clips of 5 frames or more meet over a removed
-part; gaps and splits keep hard edges. Final Cut writes each as its own Audio Crossfade transition in a lane holding
-only the sound, under the picture's plain cuts, since a transition in the main spine would dissolve the picture too;
-an audio file's crossfades sit in the main spine. OpenTimelineIO puts a `Transition.1` between two audio clips, as
-Resolve writes its own, its two offsets each half the length; the clips and the picture are unchanged. Premiere's XML
-puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`, their in or out reaches half
-the fade under it, and each link's `clipindex` counts the transitions before the clip. Each writer is a pure function
-from that description to a file: `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml` serializes and
-escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a spine of clips, the stretches
-between them as `<gap>`s, every time an exact fraction such as `50050/30000s`) and `writeOtio` (Other editors, which
-Resolve and Avid open, as JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds only order).
-The browser never sees the original's folder, so XML, FCPXML and OTIO point at the bare file name (percent-encoded,
-except in OTIO, where Resolve would look for the encoded name on disk): a timeline saved beside the original links on
-import (checked in Premiere, Final Cut and, for OTIO, Resolve). Resolve needs an absolute path in XML and FCPXML, so it
-gets OTIO (DECISIONS #137, #144). OTIO can't say drop-frame, so Resolve reads a start frame as non-drop; `writeOtio`
-writes the frame it reads as the file's own start timecode (108,000 for 107,892, which is `01:00:00;00`). A rate within
-0.001 fps of a standard one (2997/100) is written as that rate (30000/1001) by `toEditorRate`, without changing any
-frame count. Final Cut also gets a named format (`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML always
-has a video section and links each clip's pieces.
+Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the edit
+once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in, source
+out and record position in frames, back to back. The timeline starts at the file's own start timecode. An audio file has
+no frame rate, so it goes on the editor rate chosen in the menu (29.97 by default; `toAudioFrames`): each kept clip's
+hundredths become frames rounded outward, $f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at
+the start and rounded up at the end, so no word is clipped. A Broadcast Wave file's time reference (samples since
+midnight) sets the start, on the nearest frame, so recorder audio lines up with camera footage; otherwise the timeline
+starts at zero. With Fade audio at cuts on, it also lists a 4-frame crossfade centered on each cut where two clips of 5
+frames or more meet over a removed part; splits keep hard edges. Final Cut writes each as its own Audio Crossfade
+transition in a lane holding only the sound, under the picture's plain cuts, since a transition in the main spine would
+dissolve the picture too; an audio file's crossfades sit in the main spine. OpenTimelineIO puts a `Transition.1` between
+two audio clips, as Resolve writes its own, its two offsets each half the length; the clips and the picture are
+unchanged. Premiere's XML puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`,
+their in or out reaches half the fade under it, and each link's `clipindex` counts the transitions before the clip. Each
+writer is a pure function from that description to a file: `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree
+that `toXml` serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a
+spine of clips, every time an exact fraction such as `50050/30000s`) and `writeOtio` (Other editors, which Resolve and
+Avid open, as JSON, a track of clips in order). The browser never sees the original's folder, so XML, FCPXML and OTIO
+point at the bare file name (percent-encoded, except in OTIO, where Resolve would look for the encoded name on disk): a
+timeline saved beside the original links on import (checked in Premiere, Final Cut and, for OTIO, Resolve). Resolve
+needs an absolute path in XML and FCPXML, so it gets OTIO (DECISIONS #137, #144). OTIO can't say drop-frame, so Resolve
+reads a start frame as non-drop; `writeOtio` writes the frame it reads as the file's own start timecode (108,000 for
+107,892, which is `01:00:00;00`). A rate within 0.001 fps of a standard one (2997/100) is written as that rate
+(30000/1001) by `toEditorRate`, without changing any frame count. Final Cut also gets a named format
+(`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML always has a video section and links each clip's
+pieces.
 
 ### Seeking with byte ranges
 
