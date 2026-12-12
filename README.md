@@ -71,14 +71,16 @@ To install them by hand instead:
 ## Supported editors
 
 Each editor gets the format it imports best. Save the timeline next to the original file and it links on import.
+An EDL holds only clip names, so import the original into your editor first. With Fade audio at cuts on, every
+timeline but the EDL gets the same 4-frame crossfades as exported files.
 
-| Editor | Format | Import checked |
+| Editor | Format | Crossfades |
 |---|---|---|
 | DaVinci Resolve | OpenTimelineIO | Yes |
 | Adobe Premiere Pro | FCP7 XML | Yes |
 | Final Cut Pro | FCPXML 1.11 | Yes |
-| Avid Media Composer | CMX3600 EDL | Yes (Avid and Premiere) |
-| Other editors | OpenTimelineIO | Yes (Resolve) |
+| Avid Media Composer | CMX3600 EDL | No, hard cuts |
+| Other editors | OpenTimelineIO | Yes |
 
 ## Supported files
 
