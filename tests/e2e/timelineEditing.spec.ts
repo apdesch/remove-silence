@@ -36,13 +36,8 @@ test("trimming with the keyboard is one undoable step", async ({ page }) => {
   await expect.poll(endOf).toBe(endBefore);
 });
 
-test("a dragged edge stops at the next silence", async ({ page }) => {
-  await openFixture(page, { width: 1280, silenceCount: 3 });
-  const [first, second] = [silences(page).nth(0), silences(page).nth(1)];
-  const [secondStart = 0] = await framesIn(second);
-  await first.click();
-  const handleName = "Trim the end of silence 1";
-  const handle = page.getByRole("slider", { name: handleName });
+// Drags a handle to the timeline's far end, past anything in its way.
+const dragToEnd = async (page: Page, handle: Locator) => {
   const box = await handle.boundingBox();
   const timeline = page.getByRole("region", { name: "Timeline" });
   const track = await timeline.boundingBox();
@@ -51,9 +46,56 @@ test("a dragged edge stops at the next silence", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(track.x + track.width - 5, box.y + box.height / 2);
   await page.mouse.up();
-  await expect(silences(page)).toHaveCount(3);
+};
+
+test("a dragged edge stops at the next silence and joins it", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const [first, second] = [silences(page).nth(0), silences(page).nth(1)];
+  const [, secondEnd = 0] = await framesIn(second);
+  await first.click();
+  const handleName = "Trim the end of silence 1";
+  await dragToEnd(page, page.getByRole("slider", { name: handleName }));
+  await expect(silences(page)).toHaveCount(2);
   const endOf = async () => (await framesIn(first))[1];
-  await expect.poll(endOf).toBe(secondStart);
+  await expect.poll(endOf).toBe(secondEnd);
+});
+
+test("a sound's handle moves the silence beside it", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const first = silences(page).first();
+  const [, endBefore = 0] = await framesIn(first);
+  await page.getByRole("button", { name: /^Sound 2,/ }).click();
+  const handleName = "Trim the start of sound 2";
+  const handle = page.getByRole("slider", { name: handleName });
+  await handle.press("ArrowRight");
+  const endOf = async () => (await framesIn(first))[1];
+  await expect.poll(endOf).toBe(endBefore + 1);
+  await header(page).getByRole("button", { name: "Undo" }).click();
+  await expect.poll(endOf).toBe(endBefore);
+});
+
+test("a sound dragged across a silence joins the next sound", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.getByRole("button", { name: /^Sound 2,/ }).click();
+  const handleName = "Trim the end of sound 2";
+  await dragToEnd(page, page.getByRole("slider", { name: handleName }));
+  await expect(silences(page)).toHaveCount(2);
+  const selected = page.locator("[aria-pressed='true'][data-overlay-key]");
+  await expect(selected).toHaveAttribute("aria-label", /^Sound 2,/);
+});
+
+test("a sound narrowed to nothing joins its silences", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await page.getByRole("button", { name: /^Sound 2,/ }).click();
+  const handleName = "Trim the start of sound 2";
+  await dragToEnd(page, page.getByRole("slider", { name: handleName }));
+  await expect(silences(page)).toHaveCount(2);
+  const selected = page.locator("[aria-pressed='true'][data-overlay-key]");
+  await expect(selected).toHaveAttribute("aria-label", /^Silence 1,/);
 });
 
 test("delete marker, undo and redo", async ({ page }) => {

@@ -195,6 +195,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
 - `components/timeline/SoundOverlay.tsx` — The sound between silences, selectable so it can be marked silent.
+- `components/timeline/SoundHandles.tsx` — The selected sound's two trim handles, which move the silences beside it.
 - `components/timeline/SelectionLabel.tsx` — What's selected, its name and range, after the heading.
 - `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
 - `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it, a gap included; scrubbing keeps it.
@@ -202,7 +203,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/HoverPlayhead.tsx` — The optional line that follows the mouse with its timecode; visual only.
 - `components/timeline/useTimelineSelection.ts` — What's selected on the track; a press outside clears it.
 - `components/timeline/useSelectionActions.ts` — Keep, Delete and the timeline's own keys for the selection.
-- `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
+- `components/timeline/useRegionTrimDraft.ts` — Trimming a silence or a sound: a clamped draft while dragging, one undo step on release.
 - `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
 - `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
 - `components/timeline/readContentWidth.ts` — The track's own width, leaving out a trim handle that bleeds past its edge.
@@ -339,8 +340,11 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/createTimelineDocument.ts` — The edit document: the regions, and the ranges you added or marked silent.
 - `lib/timeline/timelineReducer.ts` — Every edit as a pure action; dispatches to the edits below.
 - `lib/timeline/edits/createRegion.ts` — A detected silence as a region marked for removal.
+- `lib/timeline/edits/createUniqueRegion.ts` — A new region with an id no other region holds (a trimmed one keeps its old id).
 - `lib/timeline/edits/replaceRegions.ts` — New detection results as fresh regions, joined with the regions you added or marked silent.
-- `lib/timeline/edits/editRegion.ts` — Delete or trim one silence; the ranges you added follow it.
+- `lib/timeline/edits/editRegion.ts` — Delete or trim one silence, joining a neighbor its edge reaches; the ranges you added follow it.
+- `lib/timeline/edits/moveSoundEdge.ts` — A sound's edge moved: reshapes the silence beside it, or creates one at the file's edge.
+- `lib/timeline/edits/trimSound.ts` — Commits a sound's trim: drops emptied silences, joins what an emptied sound leaves touching.
 - `lib/timeline/edits/markSilent.ts` — Mark as silent: an exact sound between silences becomes a region, joined with the silences it touches.
 - `lib/timeline/edits/addRegion.ts` — Add silent region: half a second from a frame, joined to any region it reaches.
 - `lib/timeline/edits/bladeAtFrame.ts` — B: splits on a silence, adds a silent region over sound.
@@ -348,6 +352,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/splitAtFrame.ts` — Split region: splits the silence at a frame in two, or joins the halves at a split.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
 - `lib/timeline/findSounds.ts` — The sound between silences: every stretch no region covers.
+- `lib/timeline/findSoundTrimSelection.ts` — What stays selected after a sound's trim: the sound at its new size, or the silence it joined.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.

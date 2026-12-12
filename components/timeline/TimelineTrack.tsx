@@ -116,7 +116,11 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     onEdit,
   });
   const { shownRegions } = regionTrim;
-  const selection = useTimelineSelection(shownRegions);
+  const selection = useTimelineSelection({
+    shownRegions,
+    regions,
+    totalFrames,
+  });
   const actions = useSelectionActions(selection, onEdit);
   const playheadEdits = usePlayheadEdits({
     mediaRef,
@@ -127,6 +131,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   });
   useTimelineShortcuts({
     selection,
+    regions: shownRegions,
+    totalFrames,
     onEdit,
     deleteSelected: actions.deleteSelected,
     split: playheadEdits.blade,
@@ -212,7 +218,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           <TimelineCanvas
             mediaId={mediaId}
             lanes={lanes}
-            silences={silences}
+            silences={silences && shownRegions}
             timebase={timebase}
             sequence={sequence}
             view={zoom.view}

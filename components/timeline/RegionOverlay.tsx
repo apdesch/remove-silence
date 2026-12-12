@@ -23,7 +23,7 @@ type RegionOverlayProps = {
   onTrim: (request: TrimRequest) => void;
 };
 
-const boxClassName = "absolute top-[32px] bottom-0";
+const boxClassName = "@container absolute top-[32px] bottom-0";
 const regionClassName = "absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const removeClassName = "border border-silence bg-silence-background hover:bg-silence/25";
 

@@ -5,6 +5,7 @@ import type { BladeAction } from "./edits/bladeAtFrame";
 import type { RegionAction } from "./edits/editRegion";
 import type { MarkSilentAction } from "./edits/markSilent";
 import type { SplitAction } from "./edits/splitAtFrame";
+import type { TrimSoundAction } from "./edits/trimSound";
 
 import addRegion from "./edits/addRegion";
 import bladeAtFrame from "./edits/bladeAtFrame";
@@ -12,6 +13,7 @@ import editRegion from "./edits/editRegion";
 import markSilent from "./edits/markSilent";
 import replaceRegions from "./edits/replaceRegions";
 import splitAtFrame from "./edits/splitAtFrame";
+import trimSound from "./edits/trimSound";
 
 type TimelineAction =
   | RegionAction
@@ -19,6 +21,7 @@ type TimelineAction =
   | BladeAction
   | MarkSilentAction
   | SplitAction
+  | TrimSoundAction
   | Readonly<{ type: "replaceRegions"; ranges: readonly FrameRange[] }>;
 
 // Every edit to the timeline document as a pure action. Each edit lives in
@@ -39,6 +42,8 @@ const timelineReducer = (
       return bladeAtFrame(document, action);
     case "split":
       return splitAtFrame(document, action);
+    case "trimSound":
+      return trimSound(document, action);
     default:
       return editRegion(document, action);
   }

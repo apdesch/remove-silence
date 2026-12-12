@@ -1,13 +1,17 @@
 import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
+import type { SoundEdgeMove } from "@/lib/timeline/edits/moveSoundEdge";
+import type { TrimSoundAction } from "@/lib/timeline/edits/trimSound";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { RegionTrimState } from "./useRegionTrimDraft";
 import type { TimelineSelection } from "./useTimelineSelection";
 
 import formatFrameRange from "@/lib/format/formatFrameRange";
+import findSoundTrimSelection from "@/lib/timeline/findSoundTrimSelection";
 
 import RegionOverlay from "./RegionOverlay";
+import SoundHandles from "./SoundHandles";
 import SoundOverlay from "./SoundOverlay";
 
 type TrackOverlaysProps = {
@@ -40,7 +44,18 @@ const TrackOverlays: FC<TrackOverlaysProps> = ({
   const isDrawn = (range: FrameRange, key: string) => {
     return key === selection.key || isNear(range, overlayWindow);
   };
-  const { shownRegions, draft: trimDraft } = regionTrim;
+  const { shownRegions, draft: trimDraft, soundDraft } = regionTrim;
+  const selectedSound = selection.sound;
+  const shownSound = selectedSound && regionTrim.showSound(selectedSound);
+  const soundIndex = sounds.findIndex((sound) => {
+    return selectedSound?.start === sound.start;
+  });
+  const trimSound = (request: SoundEdgeMove) => {
+    const action: TrimSoundAction = { type: "trimSound", ...request };
+    onEdit(action);
+    const picked = findSoundTrimSelection(shownRegions, action, totalFrames);
+    if (picked) selection.select(picked);
+  };
   return (
     <>
       {sounds.map((sound, index) => {
@@ -52,7 +67,7 @@ const TrackOverlays: FC<TrackOverlaysProps> = ({
             index={index}
             totalFrames={totalFrames}
             label={formatFrameRange(sound, timebase)}
-            isSelected={selection.sound?.start === sound.start}
+            isSelected={shownSound?.start === sound.start}
             isTabStop={tabStopKey === `sound-${sound.start}`}
             onSelect={(picked) => {
               selection.select({ kind: "sound", ...picked });
@@ -79,6 +94,19 @@ const TrackOverlays: FC<TrackOverlaysProps> = ({
           />
         );
       })}
+      {selectedSound && shownSound && (
+        <SoundHandles
+          sound={selectedSound}
+          shown={shownSound}
+          index={Math.max(soundIndex, 0)}
+          totalFrames={totalFrames}
+          timebase={timebase}
+          draggingEdge={soundDraft ? soundDraft.edge : null}
+          onTrimPreview={regionTrim.previewSound}
+          onTrimRelease={() => regionTrim.commitSound(selection.select)}
+          onTrim={trimSound}
+        />
+      )}
     </>
   );
 };
