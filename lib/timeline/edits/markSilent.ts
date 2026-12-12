@@ -1,39 +1,14 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { Region, TimelineDocument } from "../createTimelineDocument";
+import type { TimelineDocument } from "../createTimelineDocument";
 
 import findSounds from "../findSounds";
-import createRegion from "./createRegion";
-import mergeRanges from "./mergeRanges";
+import joinSilence from "./joinSilence";
 
 type MarkSilentAction = Readonly<{
   type: "markSilent";
   start: number;
   end: number;
 }>;
-
-const byStart = (first: { start: number }, second: { start: number }) => {
-  return first.start - second.start;
-};
-
-const isTouchingSound = (region: Region, range: FrameRange) => {
-  return region.end === range.start || region.start === range.end;
-};
-
-// Silences on either side join the marked sound, so three regions in a
-// row become one, as trimming an edge into a neighbor does. The leftmost
-// keeps its id.
-const mergeMarked = (
-  range: FrameRange,
-  touching: readonly Region[],
-): Region => {
-  const parts = [...touching, createRegion(range)].toSorted(byStart);
-  const [first] = parts;
-  return {
-    id: first?.id ?? createRegion(range).id,
-    start: Math.min(...parts.map((part) => part.start)),
-    end: Math.max(...parts.map((part) => part.end)),
-  };
-};
 
 const isExactSound = (document: TimelineDocument, range: FrameRange) => {
   const sounds = findSounds(document.regions, document.totalFrames);
@@ -50,19 +25,7 @@ const markSilent = (
   action: MarkSilentAction,
 ): TimelineDocument => {
   if (!isExactSound(document, action)) return document;
-  const touching = document.regions.filter((region) => {
-    return isTouchingSound(region, action);
-  });
-  const others = document.regions.filter((region) => {
-    return !touching.includes(region);
-  });
-  const merged = mergeMarked(action, touching);
-  const range = { start: action.start, end: action.end };
-  return {
-    ...document,
-    regions: [...others, merged].toSorted(byStart),
-    added: mergeRanges([...document.added, range]),
-  };
+  return joinSilence(document, { start: action.start, end: action.end });
 };
 
 export type { MarkSilentAction };

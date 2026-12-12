@@ -8,11 +8,17 @@ import type { RegionTrimState } from "./useRegionTrimDraft";
 import type { TimelineSelection } from "./useTimelineSelection";
 
 import formatFrameRange from "@/lib/format/formatFrameRange";
+import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import findSoundTrimSelection from "@/lib/timeline/findSoundTrimSelection";
 
 import RegionOverlay from "./RegionOverlay";
 import SoundHandles from "./SoundHandles";
 import SoundOverlay from "./SoundOverlay";
+
+// While drawing, a cover over the track keeps the pointer from hovering
+// the silence whose edge it drags, which would flash its tint.
+const drawCoverClassName = "absolute inset-x-0 top-[32px] bottom-0 z-30 cursor-ew-resize";
+const drawTimecodeClassName = "pointer-events-none absolute -top-6 -translate-x-1/2 rounded bg-foreground px-1 font-mono text-[10px] whitespace-nowrap text-background tabular-nums";
 
 type TrackOverlaysProps = {
   totalFrames: number;
@@ -44,7 +50,10 @@ const TrackOverlays: FC<TrackOverlaysProps> = ({
   const isDrawn = (range: FrameRange, key: string) => {
     return key === selection.key || isNear(range, overlayWindow);
   };
-  const { shownRegions, draft: trimDraft, soundDraft } = regionTrim;
+  const { shownRegions, draft: trimDraft, soundDraft, drawDraft } = regionTrim;
+  const drawnEdge = drawDraft?.edge === "start"
+    ? drawDraft.range.start
+    : drawDraft?.range.end ?? 0;
   const selectedSound = selection.sound;
   const shownSound = selectedSound && regionTrim.showSound(selectedSound);
   const soundIndex = sounds.findIndex((sound) => {
@@ -94,7 +103,17 @@ const TrackOverlays: FC<TrackOverlaysProps> = ({
           />
         );
       })}
-      {selectedSound && shownSound && (
+      {drawDraft && (
+        <div className={drawCoverClassName}>
+          <span
+            className={drawTimecodeClassName}
+            style={{ left: `${(drawnEdge / totalFrames) * 100}%` }}
+          >
+            {formatTimelineFrame(drawnEdge, timebase)}
+          </span>
+        </div>
+      )}
+      {selectedSound && shownSound && !regionTrim.drawDraft && (
         <SoundHandles
           sound={selectedSound}
           shown={shownSound}

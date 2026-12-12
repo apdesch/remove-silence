@@ -88,6 +88,73 @@ test("a sound dragged across a silence joins the next sound", async ({
   await expect(selected).toHaveAttribute("aria-label", /^Sound 2,/);
 });
 
+type TouchType = "touchStart" | "touchMove" | "touchEnd";
+
+// Presses on Sound 2 at one fraction of its width and drags to another.
+const drawOnSound = async (page: Page, from: number, to: number) => {
+  const sound = await page.getByRole("button", { name: /^Sound 2,/ })
+    .boundingBox();
+  if (!sound) throw new Error("sound 2 is not visible");
+  const y = sound.y + sound.height / 2;
+  await page.mouse.move(sound.x + sound.width * from, y);
+  await page.mouse.down();
+  await page.mouse.move(sound.x + sound.width * to, y, { steps: 10 });
+  return sound;
+};
+
+test("dragging on a sound draws a silence, undone in one step", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await drawOnSound(page, 0.3, 0.7);
+  await page.mouse.up();
+  await expect(silences(page)).toHaveCount(4);
+  const selected = page.locator("[aria-pressed='true'][data-overlay-key]");
+  await expect(selected).toHaveAttribute("aria-label", /^Silence 2,/);
+  await page.keyboard.press(`${commandKey()}+z`);
+  await expect(silences(page)).toHaveCount(3);
+});
+
+test("Esc cancels a drawing drag", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await drawOnSound(page, 0.3, 0.7);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(silences(page)).toHaveCount(3);
+  const selected = page.locator("[aria-pressed='true'][data-overlay-key]");
+  await expect(selected).toHaveCount(0);
+});
+
+test("on touch, holding then dragging draws; a plain drag doesn't", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "touch is sent through Chromium");
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const box = await page.getByRole("button", { name: /^Sound 2,/ })
+    .boundingBox();
+  if (!box) throw new Error("sound 2 is not visible");
+  const session = await page.context().newCDPSession(page);
+  const y = box.y + box.height / 2;
+  const touch = async (type: TouchType, x = 0) => {
+    const touchPoints = type === "touchEnd" ? [] : [{ x, y }];
+    await session.send("Input.dispatchTouchEvent", { type, touchPoints });
+  };
+  const swipe = async (holdMilliseconds: number) => {
+    await touch("touchStart", box.x + box.width * 0.3);
+    await page.waitForTimeout(holdMilliseconds);
+    const steps = [0.4, 0.5, 0.6, 0.7].map((step) => box.x + box.width * step);
+    for (const x of steps) await touch("touchMove", x);
+
+
+    await touch("touchEnd");
+  };
+  await swipe(0);
+  await expect(silences(page)).toHaveCount(3);
+  await swipe(600);
+  await expect(silences(page)).toHaveCount(4);
+});
+
 test("a sound narrowed to nothing joins its silences", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   await page.getByRole("button", { name: /^Sound 2,/ }).click();

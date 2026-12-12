@@ -35,6 +35,7 @@ import TimelineHeading from "./TimelineHeading";
 import TimelinePlayhead from "./TimelinePlayhead";
 import TimelineToolbar from "./TimelineToolbar";
 import TrackOverlays from "./TrackOverlays";
+import useDrawRegion from "./useDrawRegion";
 import usePlayheadEdits from "./usePlayheadEdits";
 import useRegionTrimDraft from "./useRegionTrimDraft";
 import useRulerScrub from "./useRulerScrub";
@@ -122,6 +123,15 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     totalFrames,
   });
   const actions = useSelectionActions(selection, onEdit);
+  useDrawRegion({
+    scrollRef,
+    regions,
+    totalFrames,
+    snap: regionTrim.snap,
+    previewDraw: regionTrim.previewDraw,
+    onEdit,
+    onSelect: selection.select,
+  });
   const playheadEdits = usePlayheadEdits({
     mediaRef,
     rate,
@@ -138,7 +148,10 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     split: playheadEdits.blade,
     zoom,
   });
-  const sounds = findSounds(shownRegions, totalFrames);
+  // While drawing, the sound stays whole under the drawn silence, so its
+  // button isn't rebuilt on every move.
+  const soundRegions = regionTrim.drawDraft ? regions : shownRegions;
+  const sounds = findSounds(soundRegions, totalFrames);
   const summary = describeSelection({
     selection,
     regions: shownRegions,

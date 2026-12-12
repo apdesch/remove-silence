@@ -203,7 +203,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/HoverPlayhead.tsx` — The optional line that follows the mouse with its timecode; visual only.
 - `components/timeline/useTimelineSelection.ts` — What's selected on the track; a press outside clears it.
 - `components/timeline/useSelectionActions.ts` — Keep, Delete and the timeline's own keys for the selection.
-- `components/timeline/useRegionTrimDraft.ts` — Trimming a silence or a sound: a clamped draft while dragging, one undo step on release.
+- `components/timeline/useRegionTrimDraft.ts` — Trimming a silence or a sound, or drawing one: a clamped draft while dragging, one undo step on release.
+- `components/timeline/useDrawRegion.ts` — Drag on a sound to draw a silence: 3 px with a mouse, a 400 ms hold on touch; Esc cancels.
 - `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
 - `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
 - `components/timeline/readContentWidth.ts` — The track's own width, leaving out a trim handle that bleeds past its edge.
@@ -346,6 +347,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/moveSoundEdge.ts` — A sound's edge moved: reshapes the silence beside it, or creates one at the file's edge.
 - `lib/timeline/edits/trimSound.ts` — Commits a sound's trim: drops emptied silences, joins what an emptied sound leaves touching.
 - `lib/timeline/edits/markSilent.ts` — Mark as silent: an exact sound between silences becomes a region, joined with the silences it touches.
+- `lib/timeline/edits/drawRegion.ts` — A silence drawn on a sound: rounded, kept off other silences, joined to those it touches.
+- `lib/timeline/edits/joinSilence.ts` — A range of sound made silent, joined to the silences it touches; the left one keeps its id.
 - `lib/timeline/edits/addRegion.ts` — Add silent region: half a second from a frame, joined to any region it reaches.
 - `lib/timeline/edits/bladeAtFrame.ts` — B: splits on a silence, adds a silent region over sound.
 - `lib/timeline/edits/mergeRanges.ts` — Joins ranges that overlap or touch, in order.
