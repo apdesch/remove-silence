@@ -268,6 +268,9 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   view: Delete · Split or add · Snapping · Zoom out · Zoom in · Zoom to fit. Delete is
   always there, disabled until something is selected, and its name says what it does (`Delete marker`, `Mark as
   silent`). No track heading (the timeline only ever has one track) and no mute, which is in the volume popover.
+- **Zoom in and out** (the buttons, `=` and `−`) keep the playhead on the same pixel while it's in view. Scrolled away
+  from it, they zoom around the middle of the view instead, so the part being looked at stays put and the view never
+  jumps back to the playhead. Ctrl+scroll and pinch zoom around the pointer or the fingers.
 - Follow while playing (zoomed in): **Scroll at ¾** (default) moves the playhead to ¾ of the view, then scrolls the
   timeline under it; **Fixed playhead** keeps it centered from the start; **Off** never scrolls. Scrolling by hand
   during playback pauses following until the next play.
@@ -480,7 +483,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | Edit | B | Split the silence under the playhead, or add a half-second silent region over sound (on a split, join the halves) |
 | | Ctrl+Z | Undo |
 | | Ctrl+Shift+Z / Ctrl+Y | Redo |
-| View | = / − | Zoom timeline in / out (also Ctrl+scroll, pinch on touch) |
+| View | = / − | Zoom timeline in / out at the playhead, or the middle when it's out of view (also Ctrl+scroll, pinch on touch) |
 | | Shift+Z | Zoom to fit the whole file |
 | Help | ? | Open the shortcut editor |
 

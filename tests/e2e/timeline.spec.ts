@@ -102,15 +102,78 @@ test("the timeline zooms with buttons and Ctrl+wheel", async ({
   await expect.poll(isZoomed).toBe(true);
 });
 
+// Moves the playhead to a share of the track's width by clicking the ruler.
+const clickRuler = async (page: Page, share: number) => {
+  const ruler = page.getByRole("slider", { name: "Playhead position" });
+  const box = await ruler.boundingBox();
+  if (!box) throw new Error("the ruler is not visible");
+  await page.mouse.click(box.x + box.width * share, box.y + 10);
+};
+
+const playheadX = async (page: Page) => {
+  const box = await page.getByTestId("timeline-playhead").boundingBox();
+  return box ? box.x + box.width / 2 : Number.NaN;
+};
+
+// The point in the middle of the view, as a share of the whole track.
+const viewMiddle = (page: Page) => {
+  return page.evaluate(() => {
+    const scroller = document.querySelector("[data-timeline-scroller]");
+    if (!(scroller instanceof HTMLElement)) return Number.NaN;
+    const middle = scroller.scrollLeft + scroller.clientWidth / 2;
+    return middle / scroller.scrollWidth;
+  });
+};
+
+test("zoom keys and buttons keep the playhead in place", async ({ page }) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await clickRuler(page, 0.4);
+  const start = await playheadX(page);
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  const steps = [
+    () => page.keyboard.press("Equal"),
+    () => zoomIn.click(),
+    () => page.keyboard.press("Minus"),
+    () => page.keyboard.press("Equal"),
+  ];
+  for (const step of steps) {
+    await step();
+    // Within a pixel: the line is rounded to whole pixels.
+    const drift = async () => Math.abs((await playheadX(page)) - start);
+    await expect.poll(drift).toBeLessThanOrEqual(1);
+  }
+});
+
+test("scrolled away from the playhead, zoom keeps the middle", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  await clickRuler(page, 0.8);
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  await zoomIn.click();
+  await zoomIn.click();
+  const scroller = page.locator("[data-timeline-scroller]");
+  await scroller.evaluate((element) => element.scrollTo({ left: 0 }));
+  const box = await scroller.boundingBox();
+  const right = (box?.x ?? 0) + (box?.width ?? 0);
+  await expect.poll(() => playheadX(page)).toBeGreaterThan(right);
+  const before = await viewMiddle(page);
+  await zoomIn.click();
+  await expect.poll(() => viewMiddle(page)).toBeCloseTo(before, 3);
+  expect(await playheadX(page)).toBeGreaterThan(right);
+});
+
 test("zoomed in, Tab walks sounds and silences drawn or not", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
+  await clickRuler(page, 0.5);
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
   while (await zoomIn.isEnabled()) await zoomIn.click();
   const silences = timeline(page).getByRole("button", { name: /^Silence \d/ });
   await expect(silences).toHaveCount(0);
-  // Zooming keeps the center still, so only the middle sound is drawn.
+  // Zooming keeps the playhead still, so with it in the middle only the
+  // middle sound is drawn.
   await timeline(page).getByRole("button", { name: /^Sound 2,/ }).click();
   const focused = () => {
     return page.evaluate(() => document.activeElement?.ariaLabel ?? "");

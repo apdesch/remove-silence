@@ -22,6 +22,8 @@ notes.
 
 ### Changed
 
+- Zoom in and out (the buttons, = and −) keep the playhead in place, or the middle of the view when the playhead
+  is scrolled out of sight.
 - Fade audio at cuts blends over 4 frames instead of 2, the same in every export: Final Cut takes nothing shorter.
 - Export to editor lists three: Adobe Premiere Pro, Final Cut Pro and Other editors, which DaVinci Resolve and Avid
   open. Avid gets OpenTimelineIO instead of an EDL, so its timelines carry the crossfades too.

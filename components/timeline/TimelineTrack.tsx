@@ -10,6 +10,7 @@ import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
+import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
 import buildSequence from "@/lib/timeline/buildSequence";
@@ -110,7 +111,18 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const sequence = useMemo(() => {
     return buildSequence(null, totalFrames);
   }, [totalFrames]);
-  const zoom = useTimelineZoom(scrollRef, sequence.totalFrames);
+  // Where the frame on screen starts, as a share of the file, for zooming
+  // from the keys around the playhead.
+  const readPlayheadFraction = () => {
+    const media = mediaRef.current;
+    if (!media || totalFrames <= 0) return null;
+    return frameAtSeconds(media.currentTime, rate) / totalFrames;
+  };
+  const zoom = useTimelineZoom(
+    scrollRef,
+    sequence.totalFrames,
+    readPlayheadFraction,
+  );
   const snapTo = useSnapping(scrollRef, sequence.totalFrames);
   const regionTrim = useRegionTrimDraft({
     regions,
