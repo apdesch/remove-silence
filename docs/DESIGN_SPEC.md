@@ -250,7 +250,9 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   always reaches the center line: zoomed in to single waves it stays filled rather than becoming a thin line, and it
   thins gradually as you zoom, never switching style. The audio-only stage draws the same shape.
 - Playhead: 2 px `--playhead` line with a downward triangle on the ruler, the same marker as on the audio-only stage.
-  It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. With **Scrub audio**
+  It stays inside the track at the last frame (no scrollbar). Click or drag the ruler to scrub. On touch, a drag on
+  the ruler or on the line (a 32 px strip, under trim handles) always moves the playhead, never scrolls the zoomed
+  timeline; a drag elsewhere on the track scrolls it. With **Scrub audio**
   on (the default), dragging plays the audio under the playhead at the drag's speed and direction, at normal pitch,
   landing on the playhead whenever the hand stops (DECISIONS #129), and each frame step (← →, ⇧← ⇧→) plays the frame it
   lands on, forward at normal speed, or 40 ms in an audio file. Audio never plays on hover.

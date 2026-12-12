@@ -1,4 +1,4 @@
-import type { FC, RefObject } from "react";
+import type { FC, PointerEventHandler, RefObject } from "react";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
@@ -20,9 +20,21 @@ type TimelinePlayheadProps = {
   scrollRef: RefObject<HTMLDivElement | null>;
   contentWidth: number;
   followMode: FollowMode;
+  grabHandlers: GrabHandlers;
+};
+
+type GrabHandlers = {
+  onPointerDown: PointerEventHandler<HTMLDivElement>;
+  onPointerMove: PointerEventHandler<HTMLDivElement>;
+  onPointerUp: PointerEventHandler<HTMLDivElement>;
+  onPointerCancel: PointerEventHandler<HTMLDivElement>;
 };
 
 const lineClassName = "pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-playhead";
+
+// On touch, a strip around the line grabs the playhead before the track can
+// scroll, 32 px wide like the trim handles, which stay on top of it.
+const grabClassName = "pointer-events-auto absolute top-[32px] bottom-0 left-1/2 hidden w-8 -translate-x-1/2 touch-none pointer-coarse:block";
 
 // Only this line re-renders each frame while playing.
 const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
@@ -33,6 +45,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   scrollRef,
   contentWidth,
   followMode,
+  grabHandlers,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
   const isTapeRunning = useIsTapeRunning();
@@ -61,6 +74,12 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
       style={{ left: isMeasured ? `${playheadX}px` : `${fraction * 100}%` }}
     >
       <PlayheadMarker />
+      <div
+        aria-hidden
+        data-keeps-selection
+        className={grabClassName}
+        {...grabHandlers}
+      />
     </div>
   );
 };
