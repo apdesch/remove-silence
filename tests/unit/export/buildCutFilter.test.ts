@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
-
 import buildCutFilter from "@/lib/export/buildCutFilter";
 
 const pal = { numerator: 25, denominator: 1 };
-const ripple: SequenceMode = "ripple";
-const gaps: SequenceMode = "gaps";
 
 const video = {
   rate: pal,
@@ -14,7 +10,6 @@ const video = {
   sampleRate: 48_000,
   audioOffset: 0,
   hasVideo: true,
-  mode: ripple,
   fades: false,
 };
 
@@ -57,16 +52,12 @@ describe("buildCutFilter", () => {
       .toContain("[0:a:0]atrim=start_sample=805,asetpts=N/SR/TB,asegment");
   });
 
-  it("lines it up with gaps and with fades too", () => {
+  it("lines it up with fades too", () => {
     const kept = [{ start: 10, end: 40 }, { start: 60, end: 90 }];
     const late = { ...video, audioOffset: 24_000 };
     const lined = "[0:a:0]adelay=delays=24000S:all=1,asetpts=N/SR/TB,";
     const faded = buildCutFilter(kept, { ...late, fades: true });
     expect(faded).toContain(`${lined}asplit=3`);
-    const muted = { ...late, mode: gaps };
-    expect(buildCutFilter(kept, muted)).toContain(`${lined}asegment`);
-    const fadedGaps = { ...muted, fades: true };
-    expect(buildCutFilter(kept, fadedGaps)).toContain(`${lined}asegment`);
   });
 
   it("keeps the first piece when the edit starts at frame 0", () => {
@@ -79,21 +70,6 @@ describe("buildCutFilter", () => {
       "[a0]asetpts=PTS-STARTPTS[a0k]",
       "[a2]asetpts=PTS-STARTPTS[a2k]",
       "[a0k][a2k]concat=n=2:v=0:a=1[a]",
-    ]);
-  });
-
-  it("with gaps keeps the picture and mutes the removed audio", () => {
-    const filter = buildCutFilter([{ start: 10, end: 40 }], {
-      ...video,
-      mode: gaps,
-    });
-    expect(filter.split(";")).toEqual([
-      "[0:v:0]setpts=PTS-STARTPTS[v]",
-      "[0:a:0]asegment=samples=19200|76800[a0][a1][a2]",
-      "[a0]volume=0,asetpts=PTS-STARTPTS[a0k]",
-      "[a1]asetpts=PTS-STARTPTS[a1k]",
-      "[a2]volume=0,asetpts=PTS-STARTPTS[a2k]",
-      "[a0k][a1k][a2k]concat=n=3:v=0:a=1[a]",
     ]);
   });
   it("with fades blends each join from its own copies of the audio", () => {
@@ -131,23 +107,5 @@ describe("buildCutFilter", () => {
     const kept = [{ start: 10, end: 40 }];
     expect(buildCutFilter(kept, { ...video, fades: true }))
       .toBe(buildCutFilter(kept, video));
-  });
-
-  it("with gaps and fades fades the removed audio out and in", () => {
-    const filter = buildCutFilter([{ start: 10, end: 40 }], {
-      ...video,
-      mode: gaps,
-      fades: true,
-    });
-    expect(filter.split(";")).toEqual([
-      "[0:v:0]setpts=PTS-STARTPTS[v]",
-      "[0:a:0]asegment=samples=15360|19200|76800|80640[a0][a1][a2][a3][a4]",
-      "[a0]volume=0,asetpts=PTS-STARTPTS[a0k]",
-      "[a1]asetpts=PTS-STARTPTS,afade=t=in:ns=3840[a1k]",
-      "[a2]asetpts=PTS-STARTPTS[a2k]",
-      "[a3]asetpts=PTS-STARTPTS,afade=t=out:ns=3840[a3k]",
-      "[a4]volume=0,asetpts=PTS-STARTPTS[a4k]",
-      "[a0k][a1k][a2k][a3k][a4k]concat=n=5:v=0:a=1[a]",
-    ]);
   });
 });

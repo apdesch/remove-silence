@@ -23,7 +23,7 @@ test.describe("/api/media/:id/exports", () => {
     const exportsUrl = `/api/media/${media.id}/exports`;
     const kept = [{ start: 0, end: 100 }, { start: 150, end: 250 }];
     const started = await request.post(exportsUrl, {
-      data: { format: "mp4", mode: "ripple", kept },
+      data: { format: "mp4", kept },
     });
     expect(started.status()).toBe(202);
     const { exportId }: Started = await started.json();
@@ -45,7 +45,7 @@ test.describe("/api/media/:id/exports", () => {
   test("turns away a request that isn't an export", async ({ request }) => {
     const media = await uploadFixture(request, "tone-silence.wav");
     const response = await request.post(`/api/media/${media.id}/exports`, {
-      data: { format: "avi", mode: "ripple", kept: [] },
+      data: { format: "avi", kept: [] },
     });
     expect(response.status()).toBe(400);
   });

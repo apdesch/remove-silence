@@ -16,7 +16,7 @@ const hasPageScroll = (page: Page) => {
 test.describe("on a phone", () => {
   test.skip(({ isMobile }) => !isMobile);
 
-  test("open, step, cut, export and undo by touch", async ({ page }) => {
+  test("open, step, add, export and undo by touch", async ({ page }) => {
     await openFixture(page, { silenceCount: 3 });
     expect(await hasPageScroll(page)).toBe(false);
     await page.getByRole("button", { name: "Next silence" }).tap();
@@ -29,16 +29,18 @@ test.describe("on a phone", () => {
     await expect(threshold).toBeVisible();
     await page.getByRole("button", { name: "Hide detection settings" }).tap();
     await expect(threshold).toBeHidden();
-    await page.getByRole("button", { name: "Ripple delete" }).tap();
-    const clips = timeline(page).getByRole("button", { name: /^Clip \d/ });
-    await expect(clips).toHaveCount(3);
+    // The stepper parks on a silence's first frame, where nothing splits; a
+    // tap on a sound moves the playhead there, and the tool adds a silence.
+    await timeline(page).getByRole("button", { name: /^Sound 2,/ }).tap();
+    await page.getByRole("button", { name: "Add silent region" }).tap();
+    const silences = timeline(page).getByRole("button", { name: /^Silence/ });
+    await expect(silences).toHaveCount(4);
     await page.getByRole("button", { name: "Export", exact: true }).tap();
     const download = page.waitForEvent("download");
     const sheet = page.getByRole("dialog", { name: "Export" });
     await sheet.getByRole("button", { name: /^WAV/ }).tap();
     expect((await download).suggestedFilename()).toBe("tone-silence-cut.wav");
     await page.getByRole("button", { name: "Undo" }).tap();
-    const silences = timeline(page).getByRole("button", { name: /^Silence/ });
     await expect(silences).toHaveCount(3);
     expect(await hasPageScroll(page)).toBe(false);
   });

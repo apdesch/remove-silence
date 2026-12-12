@@ -70,7 +70,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
 - `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
-- `components/editor/useSequencePlayback.ts` — The sequence (ripple or gaps) and what playback plays: clips, skips, loop.
+- `components/editor/useSequencePlayback.ts` — The timeline's sequence (the whole file) and what playback plays: skips, loop.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
 **Media and analysis**
@@ -146,7 +146,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/useSampleWindow.ts` — The scrub audio's samples behind a zoomed-in view, fetched in 2 s chunks.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
-- `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
+- `components/player/usePlaybackJumps.ts` — Plays only the kept clips, jumping over removed parts.
 - `components/player/standby/useTwoPlayers.ts` — The video on screen and the one standing by for the next skip, and the swap.
 - `components/player/standby/useStandby.ts` — Checks each frame of playback for a skip the standby player can take over.
 - `components/player/standby/createStandby.ts` — The standby player's steps: wait before the next clip, roll muted, take over.
@@ -177,17 +177,15 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/TimelineToolbar.tsx` — The one row above the track: heading and selection left, tools right.
 - `components/timeline/describeSelection.ts` — Names what's selected and what Delete would remove, or null.
 - `components/timeline/DeleteButton.tsx` — The first tool: always there, disabled with nothing selected.
-- `components/timeline/EditControls.tsx` — Split clip (the blade), Ripple delete and the Leave gaps toggle.
-- `components/timeline/useSplitAtPlayhead.ts` — B and the blade button: a split at the frame on screen.
+- `components/timeline/EditControls.tsx` — One button that follows the playhead: Split region on a silence, Add silent region over sound.
+- `components/timeline/usePlayheadEdits.ts` — Split region, Add silent region and B at the frame on screen; a split selects the half after it.
 - `components/timeline/SnappingToggle.tsx` — The magnet toggle.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
 - `components/timeline/TrackLabel.tsx` — The audio track badge's words, shorter on smaller screens.
-- `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and clips, or the cut sequence's clips.
+- `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and the sounds between them.
 - `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
 - `components/timeline/RulerCanvas.tsx` — The ruler's own small canvas, repainted every frame of a resize or zoom.
 - `components/timeline/LaneLabels.tsx` — L and R at the top of each stereo lane, as text.
-- `components/timeline/CutClipOverlay.tsx` — One clip after a cut, at its sequence position, with trim handles.
-- `components/timeline/useCutEditing.ts` — Trimming clips after a cut: a draft while dragging, one undo step on release.
 - `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colors.
 - `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
 - `components/timeline/painting/toCanvasFont.ts` — A canvas font in device pixels, without var(), which canvas rejects.
@@ -196,7 +194,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/painting/rulerHeight.ts` — The ruler band's height (32 px); overlays start below it.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
-- `components/timeline/ClipOverlay.tsx` — The audio between silences, selectable so it can be deleted.
+- `components/timeline/SoundOverlay.tsx` — The sound between silences, selectable so it can be marked silent.
 - `components/timeline/SelectionLabel.tsx` — What's selected, its name and range, after the heading.
 - `components/timeline/TimelinePlayhead.tsx` — The playhead line; follows the clock.
 - `components/timeline/useClearOnOutsidePress.ts` — Clears the selection on a press outside it, a gap included; scrubbing keeps it.
@@ -207,7 +205,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/useRegionTrimDraft.ts` — Trimming a silence: a clamped draft while dragging, one undo step on release.
 - `components/timeline/useRulerScrub.ts` — Clicking or dragging the ruler to move the playhead, with snapping.
 - `components/timeline/useSnapping.ts` — Snaps a frame to targets within 8 px unless snapping is off or ⇧ is held.
-- `components/timeline/useTrackTabbing.ts` — Tab and ⇧Tab walk every silence and clip in time order, drawn or not.
+- `components/timeline/readContentWidth.ts` — The track's own width, leaving out a trim handle that bleeds past its edge.
+- `components/timeline/useTrackTabbing.ts` — Tab and ⇧Tab walk every silence and sound in time order, drawn or not.
 - `components/timeline/useTimelineZoom.ts` — Zoom and scroll for the timeline, and the frames in view; wires the hooks below.
 - `components/timeline/useZoomLevel.ts` — The zoom level; keeps the anchor point still once the wider content is laid out.
 - `components/timeline/useScrollTracking.ts` — Follows scrolling and resizing, so the canvas knows what's in view.
@@ -236,7 +235,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shortcuts/isFocusKey.ts` — Space or Enter on a button, or Tab, outside a popup: a bound shortcut takes it.
 - `components/shortcuts/isTypingTarget.ts` — Keys that belong to what has focus: typing in a field, a slider, a button.
 - `components/editor/useWorkspacePlayback.ts` — The workspace's sound and shuttle: speed, mute, volume, reverse and scrub audio.
-- `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, ripple, open.
+- `components/editor/useWorkspaceShortcuts.ts` — Playback and edit keys: play, steps, silences, skip, undo, open.
 - `components/editor/createShuttle.ts` — J, K, L, Shift+J, Shift+L and Space: reverse on the tape, forward on the element, speeds and stop.
 - `components/timeline/useTimelineShortcuts.ts` — Timeline keys: keep, delete, split, nudge edges (Alt for ten frames), zoom.
 
@@ -317,17 +316,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/analysis/splitStereo.ts` — Interleaved stereo into left, right and their mix.
 
 **Timeline and history** (`lib/timeline`, `lib/history`)
-- `lib/timeline/buildExportSequence.ts` — What exports use: the cut sequence, or before a cut, the regions marked remove applied as if cut.
-- `lib/timeline/buildSequence.ts` — The timeline's clock: the file before a cut, clips back to back (ripple) or in place (gaps) after.
+- `lib/timeline/buildExportSequence.ts` — What exports use: the kept ranges back to back, every region cut out.
+- `lib/timeline/buildSequence.ts` — A sequence: the whole file, or kept ranges back to back (what exports use).
 - `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
 - `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
-- `lib/timeline/trimCut.ts` — Moves a clip edge after a cut, only into removed material beside it, never into another clip.
-- `lib/timeline/sequenceRange.ts` — Where a clip sits on the timeline, in sequence frames.
-- `lib/timeline/findEdges.ts` — Where ↑ and ↓ stop: every clip and silence edge, and each split.
-- `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges, or clip edges after a cut.
-- `lib/timeline/getRippleState.ts` — Whether Ripple delete can run, and its label.
+- `lib/timeline/findEdges.ts` — Where ↑ and ↓ stop: every sound and silence edge.
+- `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges.
 - `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
-- `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: clips and silences, or cut clips.
+- `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: sounds and silences.
 - `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.
 - `lib/skip/findNextCut.ts` — The skip ahead: when this clip ends and the next starts, from exact frames.
@@ -336,24 +332,22 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/skip/estimateStartup.ts` — How long a player takes to start, averaged over skips.
 - `lib/timeline/findReverseAction.ts` — What reverse playback does at a frame: stay, jump back, stop, or mute.
 - `lib/timeline/findReverseJump.ts` — The same rule played backward: stay, jump to the previous range's end, or the start.
-- `lib/timeline/findPlayStart.ts` — Where Play starts after a cut: here, the next clip, or the first clip from the end.
-- `lib/timeline/findPlayedRanges.ts` — What playback plays: the clips after a cut, or all but marked silences with Skip silences.
+- `lib/timeline/findPlayStart.ts` — Where Play starts with Skip silences on: here, the next kept range, or the first from the end.
+- `lib/timeline/findPlayedRanges.ts` — What playback plays: all but the silences with Skip silences on.
 - `lib/timeline/findSilenceStep.ts` — The stepper's number and where its arrows go.
 - `lib/timeline/describeRemoval.ts` — The stats line: "Removes 0:12 of 1:40 (12%) · 9 cuts".
-- `lib/timeline/createTimelineDocument.ts` — The edit document: regions and, after a cut, the kept ranges.
+- `lib/timeline/createTimelineDocument.ts` — The edit document: the regions, and the ranges you added or marked silent.
 - `lib/timeline/timelineReducer.ts` — Every edit as a pure action; dispatches to the edits below.
 - `lib/timeline/edits/createRegion.ts` — A detected silence as a region marked for removal.
-- `lib/timeline/edits/replaceRegions.ts` — New detection results: fresh regions, and any cut is dropped.
-- `lib/timeline/edits/rippleDelete.ts` — Cuts out every region marked for removal, when something is left.
-- `lib/timeline/edits/editRegion.ts` — Delete or trim one silence; locked after a cut.
-- `lib/timeline/edits/removeClip.ts` — Marks an exact clip between silences for removal, joined with the silences it touches.
-- `lib/timeline/edits/splitAtFrame.ts` — The blade: splits the clip at a frame, or joins the pieces at a split; before and after a cut.
-- `lib/timeline/edits/pruneSplits.ts` — Drops splits an edit covered or put on a region's edge.
-- `lib/timeline/edits/isOnRegion.ts` — Whether a frame is inside a region or on its edge.
-- `lib/timeline/edits/editCut.ts` — Trim or delete one clip after a cut; never the last one.
+- `lib/timeline/edits/replaceRegions.ts` — New detection results as fresh regions, joined with the regions you added or marked silent.
+- `lib/timeline/edits/editRegion.ts` — Delete or trim one silence; the ranges you added follow it.
+- `lib/timeline/edits/markSilent.ts` — Mark as silent: an exact sound between silences becomes a region, joined with the silences it touches.
+- `lib/timeline/edits/addRegion.ts` — Add silent region: half a second from a frame, joined to any region it reaches.
+- `lib/timeline/edits/bladeAtFrame.ts` — B: splits on a silence, adds a silent region over sound.
+- `lib/timeline/edits/mergeRanges.ts` — Joins ranges that overlap or touch, in order.
+- `lib/timeline/edits/splitAtFrame.ts` — Split region: splits the silence at a frame in two, or joins the halves at a split.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.
-- `lib/timeline/findClips.ts` — The audio between regions, cut again at blade splits.
-- `lib/timeline/splitRange.ts` — Cuts a range into touching pieces at the splits inside it.
+- `lib/timeline/findSounds.ts` — The sound between silences: every stretch no region covers.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
@@ -424,9 +418,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 
 **Export** (`lib/export`)
 - `lib/export/buildExportArgs.ts` — The cut file's ffmpeg arguments: maps, encoders, start timecode and an exact movie clock.
-- `lib/export/buildCutFilter.ts` — The filter graph for an export: ripple cuts video at frames and audio at samples; gaps keeps the picture and mutes removed audio; either can fade the audio at cuts.
-- `lib/export/planCrossfades.ts` — Where each ripple join's 2-frame crossfade borrows and blends its samples, so the length never changes.
-- `lib/export/planGapFades.ts` — Leave gaps with fades: the audio's stretches in order, kept, muted, or fading out of and into each gap.
+- `lib/export/buildCutFilter.ts` — The filter graph for an export: video cut at frames and audio at samples, the kept parts back to back.
+- `lib/export/planCrossfades.ts` — Where each join's 4-frame crossfade borrows and blends its samples, so the length never changes.
 - `lib/export/tidyKeptRanges.ts` — Sorts kept ranges and merges touching ones, so cut pieces alternate kept and removed.
 - `lib/export/sampleAtFrameStart.ts` — The first audio sample of a frame, in whole numbers.
 - `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.

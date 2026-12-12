@@ -1,13 +1,9 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { Sequence } from "./buildSequence";
 import type { Region } from "./createTimelineDocument";
-
-import sequenceRange from "./sequenceRange";
 
 type TrackSelection =
   | { kind: "silence"; id: string }
-  | { kind: "clip"; start: number; end: number }
-  | { kind: "cut"; index: number };
+  | { kind: "sound"; start: number; end: number };
 
 type TrackItem = Readonly<{
   key: string;
@@ -20,14 +16,16 @@ const byStart = (first: TrackItem, second: TrackItem) => {
   return first.start - second.start;
 };
 
-const listUncut = (
+// Everything selectable on the track in time order: the sounds (from
+// findSounds) and the silences.
+const listTrackItems = (
   regions: readonly Region[],
-  clips: readonly FrameRange[],
-) => {
-  const clipItems = clips.map((clip): TrackItem => ({
-    key: `clip-${clip.start}`,
-    ...clip,
-    selection: { kind: "clip", ...clip },
+  sounds: readonly FrameRange[],
+): readonly TrackItem[] => {
+  const soundItems = sounds.map((sound): TrackItem => ({
+    key: `sound-${sound.start}`,
+    ...sound,
+    selection: { kind: "sound", ...sound },
   }));
   const silences = regions.map((region): TrackItem => ({
     key: region.id,
@@ -35,23 +33,7 @@ const listUncut = (
     end: region.end,
     selection: { kind: "silence", id: region.id },
   }));
-  return [...clipItems, ...silences].toSorted(byStart);
-};
-
-// Everything selectable on the track in time order, in sequence frames:
-// clips (from findClips) and silences before a cut, the cut sequence's
-// clips after one.
-const listTrackItems = (
-  sequence: Sequence,
-  regions: readonly Region[],
-  clips: readonly FrameRange[],
-): readonly TrackItem[] => {
-  if (!sequence.isCut) return listUncut(regions, clips);
-  return sequence.clips.map((clip, index) => ({
-    key: `cut-${index}`,
-    ...sequenceRange(clip),
-    selection: { kind: "cut", index },
-  }));
+  return [...soundItems, ...silences].toSorted(byStart);
 };
 
 export type { TrackItem, TrackSelection };

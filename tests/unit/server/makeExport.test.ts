@@ -4,8 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
-
 import makeExport from "@/lib/server/makeExport";
 import runTool from "@/lib/server/runTool";
 
@@ -31,7 +29,6 @@ const record = {
 };
 
 const kept = [{ start: 25, end: 75 }, { start: 150, end: 200 }];
-const ripple: SequenceMode = "ripple";
 
 const recordWith = (offsetSamples: number) => {
   const audio = { ...record.info.audio, offsetSamples };
@@ -50,7 +47,6 @@ const exportAs = (
     exportsDirectory,
     request: {
       format,
-      mode: ripple,
       kept,
       fades: false,
     },
@@ -116,7 +112,6 @@ const exportWebm = async (codec: string, encoder: string) => {
     exportsDirectory,
     request: {
       format: "source",
-      mode: ripple,
       kept,
       fades: true,
     },
@@ -166,7 +161,6 @@ describe("makeExport", () => {
         exportsDirectory,
         request: {
           format: "wav",
-          mode: ripple,
           kept,
           fades: false,
         },

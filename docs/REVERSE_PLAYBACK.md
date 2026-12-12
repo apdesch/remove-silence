@@ -172,8 +172,8 @@ timecode, the playheads, the silence stepper and Skip silences all read the cloc
 
 The tape respects what playback plays (§11a of `TIMELINE.md`), checked each time the tape clock moves
 (`findReverseAction`, `useReverseJumps`): playing backward into removed material jumps to the last frame of the
-previous kept range (the worklet fades out and back in), mirroring the forward rule; with gaps left it mutes outside
-the clips instead; reaching the start stops (or, with Loop, jumps to the last range's end).
+previous kept range (the worklet fades out and back in), mirroring the forward rule; reaching the start stops (or,
+with Loop, jumps to the last range's end).
 
 Seeking or stepping while the tape plays stops it first (`withTapeStops`), and a zoomed timeline follows the
 playhead back, keeping it a quarter of the way in from the left.

@@ -113,13 +113,10 @@ flowchart TD
   Analyze --> Marked[Silences marked on the timeline]
   Marked --> Adjust[Adjust threshold, pre head,<br/>post tail, minimum to strip]
   Adjust -- "updates live" --> Marked
-  Marked --> Review[Review regions:<br/>delete marker, trim edges]
+  Marked --> Review[Review regions:<br/>delete marker, trim, split or add,<br/>mark a sound silent]
   Review --> Preview[Skip silences preview]
   Preview --> Review
-  Review --> Cut[Ripple delete]
-  Cut -- "undo" --> Review
-  Cut --> ExportChoice{Export as}
-  Review -- "export without Cut:<br/>marked silences removed" --> ExportChoice
+  Review -- "every region cut out" --> ExportChoice{Export as}
   Marked -- "Open another file" --> Uploading
   Marked -- "Close file" --> Empty
   ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, MP3, Ogg]
@@ -214,14 +211,14 @@ flowchart LR
   Original & Wav --> Element["video element"]
   Element -- "seeking, seeked, timeupdate,<br/>every frame while playing" --> Clock["useCurrentTime"]
   TapeClock["tape clock (J)<br/>TapeClockContext"] -- "while the tape plays" --> Clock
-  Clock --> Format["floor to frame, then sourceToSequence,<br/>add start TC"]
+  Clock --> Format["floor to frame,<br/>add start TC"]
   Timebase --> Format
-  Format --> Display["TimecodeDisplay<br/>sequence time"]
-  Element -- "every frame while playing,<br/>after a cut or with Skip silences" --> Jumps["usePlaybackJumps<br/>ripple: seek over removed<br/>gaps: mute outside clips"]
+  Format --> Display["TimecodeDisplay<br/>file time"]
+  Element -- "every frame while playing,<br/>with Skip silences" --> Jumps["usePlaybackJumps<br/>seek over silences"]
   Jumps --> Element
   Jumps -- "before a skip in a video" --> Standby["useStandby<br/>a second video element starts early,<br/>muted, then becomes the one on screen"]
   Standby --> Element
-  Clock --> Scrubber["WaveformScrubber<br/>played clip + playhead"]
+  Clock --> Scrubber["WaveformScrubber<br/>waveform + playhead"]
   Scrubber -- "click, drag, ←/→, Home/End" --> Seek["seekTo"]
   Seek --> Element
 ```
@@ -265,8 +262,7 @@ flowchart LR
 
 ffmpeg encodes on a clock of the rate a file claims, so passthrough alone moved each frame of a variable rate to its
 nearest tick, up to 18 ms on a phone's video and 100 ms on a 5 fps recording. The copy's clock is 1/120000 s instead
-(`-enc_time_base`), which holds the standard rates and WebM's milliseconds exactly. Leave gaps exports do the same at
-1/60000.
+(`-enc_time_base`), which holds the standard rates and WebM's milliseconds exactly.
 
 The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffmpeg carries the start timecode
 over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes
@@ -317,8 +313,8 @@ The tape clock anchors on each position report (about 30 a second) and moves at 
 showing the middle of the tape's current frame. At a handback it holds the stopped frame until the element's seek
 lands, so the time never flashes back.
 
-Only the timecode and the scrubber re-render each frame. Seeks aim at the middle of a frame, and after a cut every
-display shows sequence time (`TIMELINE.md` §15 and §11a).
+Only the timecode and the scrubber re-render each frame. Seeks aim at the middle of a frame (`TIMELINE.md` §15 and
+§11).
 
 ## Timeline rendering
 
@@ -356,7 +352,7 @@ The DOM is the single source: the script, the menu and the toggle can't disagree
 
 ## Undo and redo
 
-History holds whole snapshots: the edit document (regions, cuts), the detection settings, and the settings those
+History holds whole snapshots: the edit document (regions, added ranges), the detection settings, and the settings those
 regions were detected with. Detection runs only when the last two differ, so undo (which restores both) never
 re-detects over edited regions. Settings changes less than 600 ms apart are one gesture and one step; a detection
 result updates the present step instead of adding one. Unchanged parts are shared between snapshots. Playhead, zoom
@@ -364,7 +360,7 @@ and selection are view state and never enter history.
 
 ```mermaid
 flowchart TD
-  Action([User edits: delete marker, trim,<br/>ripple delete, slider change]) --> Gesture{Still dragging?}
+  Action([User edits: delete marker, trim,<br/>split or add, mark silent, slider change]) --> Gesture{Still dragging?}
   Gesture -- Yes --> Draft[Render a live draft.<br/>Nothing is recorded.]
   Draft --> Gesture
   Gesture -- "No: pointer up, Enter or blur" --> Reduce["timelineReducer(present, action)"]
@@ -406,20 +402,20 @@ flowchart LR
 
 ## Region lifecycle
 
-Every region is a silence to remove. Ripple delete records the parts to keep but leaves the regions untouched, which is
-what lets one undo bring the marked timeline back.
+Every region is a silence to remove. Nothing is cut on the timeline: every export cuts every region out (DECISIONS
+#146).
 
 ```mermaid
 stateDiagram-v2
   [*] --> Remove: detected
-  Remove --> Remove: trim edge (merges into neighbors it touches)
+  [*] --> Remove: added (B over sound) or marked silent
+  Remove --> Remove: trim edge (stops at neighbors)
+  Remove --> Remove: split (B), join at a split (B)
   Remove --> [*]: delete marker (audio stays)
-  Remove --> Cut: ripple delete
-  Cut --> Remove: undo
-  note right of Cut
-    Region edits are ignored while cut.
-    Refused with no regions or if it
-    would remove the whole file.
+  note right of Remove
+    Added and marked regions survive
+    a slider change; detected ones
+    are found again.
   end note
 ```
 
@@ -452,8 +448,8 @@ flowchart LR
   Typing -- No --> Editor{"Shortcut editor open?"}
   Editor -- Yes --> Leave
   Editor -- No --> Find["comboFromPress → findAction on readKeymap()<br/>(saved changes over the defaults;<br/>Alt + a binding = same action ×10)"]
-  Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, ripple, open"]
-  Find --> TimelineKeys["useTimelineShortcuts<br/>keep, delete, nudges, zoom"]
+  Find --> Workspace["useWorkspaceShortcuts<br/>play, step, seek, silences, skip, undo, open"]
+  Find --> TimelineKeys["useTimelineShortcuts<br/>delete, split or add, nudges, zoom"]
   Find --> EditorKey["useShortcutEditor<br/>? opens the shortcut editor"]
   Workspace & TimelineKeys & EditorKey -- handled --> Prevent[preventDefault]
 ```
@@ -644,13 +640,13 @@ frames of the rate used.
 Frame $n$ is at $n / \mathit{fps}_{\text{average}}$ only when the rate is steady: one minute at 30 fps and then 24 puts
 frames up to 3.3 s from there. So a video export of a variable-rate file evens the picture out to the average first
 (`fps=numerator/denominator` before `segment`), repeating or dropping frames, and its cuts fall where the sound's do
-(DECISIONS #135). Leave gaps makes no cuts, so it needs none of this.
+(DECISIONS #135).
 
 Editor timelines can't use the average: editors play only the standard rates, and Resolve plays a 27.01 fps timeline at
 24, slowing the speech. `toSteadyEdit` counts the edit again at a standard rate, each edge on the nearest frame:
 `toSteadyRate` picks the rate the file claims, or the standard one closest to the average when that isn't standard.
 
-### Kept ranges after ripple delete
+### Kept ranges
 
 `lib/timeline/computeKeptRanges.ts` · `computeKeptRanges`
 
@@ -691,7 +687,7 @@ rate})$ samples: silence is added in front, or with $d < 0$ that many samples ar
 
 ### Cutting a media export
 
-A media export keeps the ripple's kept ranges $[s_i, e_i)$ in frames. Video is cut at those frames; audio at each
+A media export keeps the kept ranges $[s_i, e_i)$ in frames. Video is cut at those frames; audio at each
 edge's first sample, $\text{sample}(f) = \left\lceil \dfrac{f \times \text{sample rate} \times
 \text{denominator}}{\text{numerator}} \right\rceil$, in whole numbers. At 29.97 fps and 48 kHz a frame is 1,601.6
 samples, so frame 163 starts at sample 261,061. Every edge is placed from the file's start, so rounding never adds
@@ -706,18 +702,13 @@ flowchart LR
   Concat --> Encode["encoders for the format,<br/>-fps_mode passthrough, -timecode,<br/>-movie_timescale = lcm(numerator, sample rate),<br/>or the sample rate past 2³¹ − 1"]
 ```
 
-With **Leave gaps** the export keeps the original's length instead: the picture passes through untouched
-(`[0:v:0]null[v]`) and the audio is split at the same sample edges, with each removed piece run through `volume=0`
-and every piece joined back in order, so silence starts and ends on the exact sample.
-
-With **Fade audio at cuts** (#4, on by default) each ripple join becomes a 4-frame constant-gain crossfade centered on
+With **Fade audio at cuts** (#4, on by default) each join becomes a 4-frame constant-gain crossfade centered on
 the cut: the two frames before the cut's incoming side and the two after its outgoing side are borrowed from the removed
 audio, both sides cover the same samples, and each edge is still a frame's first sample, so the export keeps exactly
 the same length (`planCrossfades`). The audio is split three ways, into the bodies between blends, the outgoing ends
 and the incoming starts, so each copy is still cut in order by one `asegment`; each blend is `afade` out plus `afade`
 in, summed by `amix=normalize=0` and stamped again by sample count (`asetpts=N/SR/TB`), and one `concat` joins bodies
-and blends. With Leave gaps the removed audio fades out over the gap's first 2 frames and in over its last 2
-(`planGapFades`); kept audio is untouched. Off, the graph is exactly the one above.
+and blends. Off, the graph is exactly the one above.
 
 Four traps, each pinned by a test: one `concat` for both streams pads audio to its guess of each video piece's
 length; pieces that keep their timestamps leave the removed time as a gap; MP4 states AAC's trimmed length on a
@@ -738,38 +729,37 @@ argument (`-filter_complex_script` on ffmpeg 6, `-/filter_complex` from 7). A fi
 streams it as an attachment, and deleting the upload or the stale-file sweep removes it. Every job id starts with its
 upload's id, so deleting the upload also cancels its copy and exports and frees their queue entries, and an export
 can only be canceled through its own upload's URL. In the page, `ExportMenu`
-sends the ripple's kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
+sends the kept source ranges; `useMediaExport` shows the progress in the Export button's place, saves the
 file when it's done, and Cancel drops the stream.
 
 ### Editor exports
 
-Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the
-edit once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in,
-source out and record position in frames, back to back for ripple or at its source place with gaps. The timeline
-starts at the file's own start timecode. An audio file has no frame rate, so it goes on the editor rate chosen in the
-menu (29.97 by default; `toAudioFrames`): each kept clip's hundredths become frames rounded outward,
-$f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at the start and rounded up at the end, so
-no word is clipped. A Broadcast Wave file's time reference (samples since midnight) sets the start, on the nearest
-frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. With Fade audio at cuts
-on, it also lists a 4-frame crossfade centered on each cut where two clips of 5 frames or more meet over a removed
-part; gaps and splits keep hard edges. Final Cut writes each as its own Audio Crossfade transition in a lane holding
-only the sound, under the picture's plain cuts, since a transition in the main spine would dissolve the picture too;
-an audio file's crossfades sit in the main spine. OpenTimelineIO puts a `Transition.1` between two audio clips, as
-Resolve writes its own, its two offsets each half the length; the clips and the picture are unchanged. Premiere's XML
-puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`, their in or out reaches half
-the fade under it, and each link's `clipindex` counts the transitions before the clip. Each writer is a pure function
-from that description to a file: `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml` serializes and
-escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a spine of clips, the stretches
-between them as `<gap>`s, every time an exact fraction such as `50050/30000s`) and `writeOtio` (Other editors, which
-Resolve and Avid open, as JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds only order).
-The browser never sees the original's folder, so XML, FCPXML and OTIO point at the bare file name (percent-encoded,
-except in OTIO, where Resolve would look for the encoded name on disk): a timeline saved beside the original links on
-import (checked in Premiere, Final Cut and, for OTIO, Resolve). Resolve needs an absolute path in XML and FCPXML, so it
-gets OTIO (DECISIONS #137, #144). OTIO can't say drop-frame, so Resolve reads a start frame as non-drop; `writeOtio`
-writes the frame it reads as the file's own start timecode (108,000 for 107,892, which is `01:00:00;00`). A rate within
-0.001 fps of a standard one (2997/100) is written as that rate (30000/1001) by `toEditorRate`, without changing any
-frame count. Final Cut also gets a named format (`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML always
-has a video section and links each clip's pieces.
+Editor exports are text, so the page writes them itself; nothing goes to the server. `toNleTimeline` describes the edit
+once: the original file's name, frame rate, drop-frame flag and start timecode, and each kept clip's source in, source
+out and record position in frames, back to back. The timeline starts at the file's own start timecode. An audio file has
+no frame rate, so it goes on the editor rate chosen in the menu (29.97 by default; `toAudioFrames`): each kept clip's
+hundredths become frames rounded outward, $f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at
+the start and rounded up at the end, so no word is clipped. A Broadcast Wave file's time reference (samples since
+midnight) sets the start, on the nearest frame, so recorder audio lines up with camera footage; otherwise the timeline
+starts at zero. With Fade audio at cuts on, it also lists a 4-frame crossfade centered on each cut where two clips of 5
+frames or more meet over a removed part; splits keep hard edges. Final Cut writes each as its own Audio Crossfade
+transition in a lane holding only the sound, under the picture's plain cuts, since a transition in the main spine would
+dissolve the picture too; an audio file's crossfades sit in the main spine. OpenTimelineIO puts a `Transition.1` between
+two audio clips, as Resolve writes its own, its two offsets each half the length; the clips and the picture are
+unchanged. Premiere's XML puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`,
+their in or out reaches half the fade under it, and each link's `clipindex` counts the transitions before the clip. Each
+writer is a pure function from that description to a file: `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree
+that `toXml` serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a
+spine of clips, every time an exact fraction such as `50050/30000s`) and `writeOtio` (Other editors, which Resolve and
+Avid open, as JSON, a track of clips in order). The browser never sees the original's folder, so XML, FCPXML and OTIO
+point at the bare file name (percent-encoded, except in OTIO, where Resolve would look for the encoded name on disk): a
+timeline saved beside the original links on import (checked in Premiere, Final Cut and, for OTIO, Resolve). Resolve
+needs an absolute path in XML and FCPXML, so it gets OTIO (DECISIONS #137, #144). OTIO can't say drop-frame, so Resolve
+reads a start frame as non-drop; `writeOtio` writes the frame it reads as the file's own start timecode (108,000 for
+107,892, which is `01:00:00;00`). A rate within 0.001 fps of a standard one (2997/100) is written as that rate
+(30000/1001) by `toEditorRate`, without changing any frame count. Final Cut also gets a named format
+(`FFVideoFormat1080p2997`, `findFormatName`), and Premiere's XML always has a video section and links each clip's
+pieces.
 
 ### Seeking with byte ranges
 

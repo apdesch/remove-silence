@@ -19,16 +19,11 @@ const silences = (page: Page) => {
   return page.getByRole("button", { name: /^Silence \d/ });
 };
 
-const rippleDelete = (page: Page) => {
-  return page.getByRole("button", { name: "Ripple delete" });
-};
-
 test("a file shorter than one frame shows its defaults", async ({ page }) => {
   await open(page, "tiny.wav", false);
   await expect(page.getByText("/ 0:00:00.01")).toBeVisible();
   await expect(page.getByText("No silence found.")).toBeVisible();
   await expect(silences(page)).toHaveCount(0);
-  await expect(rippleDelete(page)).toBeDisabled();
   await expectNoBrokenValues(page);
 });
 
@@ -41,7 +36,6 @@ test("a file with no pauses says no silence was found", async ({ page }) => {
   await expect(page.getByRole("button", exportName)).toBeDisabled();
   await expect(page.getByTitle("No silence to remove")).toBeVisible();
   await expect(silences(page)).toHaveCount(0);
-  await expect(rippleDelete(page)).toBeDisabled();
   await expectNoBrokenValues(page);
 });
 
@@ -52,7 +46,6 @@ test("an all-silent file says nothing would be left", async ({ page }) => {
     page.getByText("Removes everything: nothing would be left"),
   ).toBeVisible();
   await expect(silences(page)).toHaveCount(1);
-  await expect(rippleDelete(page)).toBeDisabled();
   await expectNoBrokenValues(page);
 });
 

@@ -1,7 +1,5 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 
-type SequenceMode = "ripple" | "gaps";
-
 type SequenceClip = Readonly<{
   sourceStart: number;
   sourceEnd: number;
@@ -9,47 +7,34 @@ type SequenceClip = Readonly<{
 }>;
 
 type Sequence = Readonly<{
-  mode: SequenceMode;
   clips: readonly SequenceClip[];
   totalFrames: number;
-  isCut: boolean;
 }>;
 
-const placeClips = (cuts: readonly FrameRange[], mode: SequenceMode) => {
+// Clips sit back to back: each starts where the one before ends.
+const placeClips = (cuts: readonly FrameRange[]) => {
   const clips: SequenceClip[] = [];
   let position = 0;
   for (const cut of cuts) {
-    const sequenceStart = mode === "gaps" ? cut.start : position;
+    const sequenceStart = position;
     clips.push({ sourceStart: cut.start, sourceEnd: cut.end, sequenceStart });
     position = sequenceStart + cut.end - cut.start;
   }
-  return { clips, rippledFrames: position };
+  return { clips, totalFrames: position };
 };
 
-const wholeFile = (sourceFrames: number, mode: SequenceMode): Sequence => {
+const wholeFile = (sourceFrames: number): Sequence => {
   const clip = { sourceStart: 0, sourceEnd: sourceFrames, sequenceStart: 0 };
-  return {
-    mode,
-    clips: [clip],
-    totalFrames: sourceFrames,
-    isCut: false,
-  };
+  return { clips: [clip], totalFrames: sourceFrames };
 };
 
 const buildSequence = (
   cuts: readonly FrameRange[] | null,
   sourceFrames: number,
-  mode: SequenceMode,
 ): Sequence => {
-  if (!cuts) return wholeFile(sourceFrames, mode);
-  const { clips, rippledFrames } = placeClips(cuts, mode);
-  return {
-    mode,
-    clips,
-    totalFrames: mode === "gaps" ? sourceFrames : rippledFrames,
-    isCut: true,
-  };
+  if (!cuts) return wholeFile(sourceFrames);
+  return placeClips(cuts);
 };
 
-export type { Sequence, SequenceClip, SequenceMode };
+export type { Sequence, SequenceClip };
 export default buildSequence;

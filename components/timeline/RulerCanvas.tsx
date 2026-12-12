@@ -12,6 +12,7 @@ import useTheme from "@/components/theme/useTheme";
 
 import createPainter from "./painting/createPainter";
 import paintRuler from "./painting/paintRuler";
+import readContentWidth from "./readContentWidth";
 
 type ScrollRef = RefObject<HTMLDivElement | null>;
 
@@ -32,7 +33,8 @@ const canvasClassName = "pointer-events-none absolute inset-x-0 top-0 h-8 w-full
 // The view straight from the scroller, so a paint from a resize, a scroll or
 // a render always matches the screen, with no React state in between.
 const readView = (scroller: HTMLDivElement, totalFrames: number) => {
-  const pixelsPerFrame = scroller.scrollWidth / Math.max(1, totalFrames);
+  const width = readContentWidth(scroller);
+  const pixelsPerFrame = width / Math.max(1, totalFrames);
   const firstFrame = scroller.scrollLeft / pixelsPerFrame;
   const lastFrame = firstFrame + scroller.clientWidth / pixelsPerFrame;
   return { pixelsPerFrame, view: { firstFrame, lastFrame } };
@@ -45,7 +47,7 @@ const paintInto = (
 ) => {
   const { canvas, scroller, stepRef } = targets;
   const context = canvas.getContext("2d");
-  if (!context || scroller.scrollWidth === 0) return;
+  if (!context || readContentWidth(scroller) === 0) return;
   const ratio = window.devicePixelRatio || 1;
   const width = Math.round(canvas.clientWidth * ratio);
   const height = Math.round(canvas.clientHeight * ratio);

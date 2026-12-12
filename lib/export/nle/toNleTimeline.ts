@@ -58,11 +58,10 @@ const toNleClips = (sequence: Sequence): readonly NleClip[] => {
 // crossfades, which reach two frames into it.
 const isBlendable = (clip: NleClip) => clip.sourceOut - clip.sourceIn >= 5;
 
-// Two clips meet over a removed part: not at a gap, and not at a split,
-// where the sound runs on unbroken.
+// Two clips meet over a removed part, not at a split, where the sound
+// runs on unbroken.
 const isCut = (before: NleClip, after: NleClip) => {
-  const end = before.recordIn + before.sourceOut - before.sourceIn;
-  return end === after.recordIn && before.sourceOut !== after.sourceIn;
+  return before.sourceOut !== after.sourceIn;
 };
 
 // A 4-frame crossfade centered on each cut: Final Cut takes nothing
@@ -92,10 +91,9 @@ const toVideoFrames = (edit: VideoEdit) => {
 };
 
 // What every editor export describes: the original file, its timebase and
-// start timecode, and the clips in frames. Record positions come from the
-// sequence: back to back for ripple, at their source place with gaps. A
-// video keeps its own rate and start timecode; audio, which has neither,
-// goes on the chosen editor rate from its Broadcast Wave start or zero.
+// start timecode, and the clips in frames, back to back. A video keeps its
+// own rate and start timecode; audio, which has neither, goes on the
+// chosen editor rate from its Broadcast Wave start or zero.
 const toNleTimeline = (
   media: UploadedMedia,
   sequence: Sequence,

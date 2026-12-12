@@ -107,7 +107,7 @@ moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.
 | P1 | 1.2.0 · Hear it (done) | Audio fades at cuts and a volume meter |
 | P0 | 1.2.1 · Exact scrubbing (done) | Scrubbing and the waveform match what's heard, plus fixes found in real use |
 | P0 | 1.2.2 · Fixes, part two (done) | Playback glides past silences, frame steps play their audio, variable frame rates stay in sync |
-| P0 | 1.2.3 · The larger fixes | No ripple delete (Mute instead of cut), exact MP4 audio offsets, steady tests, long files |
+| P0 | 1.2.3 · The larger fixes | No ripple delete or Leave gaps, exact MP4 audio offsets, steady tests, long files |
 | P1 | 1.3.0 · Quality of life | Trim handles on clips, a sliding theme list, an export progress fill |
 | P1 | 1.4.0 · Keyboard and selection | Shortcuts in tooltips, type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
 | P1 | 1.5.0 · Make it yours | An accent color, high contrast, workspaces and their files |

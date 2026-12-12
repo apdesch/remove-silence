@@ -7,8 +7,8 @@ first (with approval), then the code. How it's built lives in [SYSTEM_DESIGN.md]
 ## 1. Goal
 
 A local, single-user browser app, like DaVinci Resolve's *Remove Silence* as a standalone tool. Open an audio or
-video file with speech; it marks every silence on a one-track timeline; adjust, ripple-delete, then export media or
-an editor timeline.
+video file with speech; it marks every silence on a one-track timeline; adjust, then export media or an editor
+timeline.
 
 **Scope: silence only.** The app removes the parts where nobody is speaking, by cutting them or leaving gaps, and
 never changes how the kept audio sounds: no noise reduction, voice isolation, music removal or transcription
@@ -58,12 +58,12 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 
 ### Undo and redo (pure, unit-tested)
 - `History<T> = { past, present, future }` with pure `commit`, `undo` and `redo`; `past` holds at most 200 entries.
-- `T` is the edit document `{ settings, regions, cuts }`, snapshotted with structural sharing, so each entry costs
-  only what changed.
+- `T` is the edit document `{ settings, regions, added }` (`added`: the regions you added or marked silent),
+  snapshotted with structural sharing, so each entry costs only what changed.
 - View state (playhead, selection, zoom, scroll, play state) stays out of history.
 - One gesture is one entry: drags and typed values render as a draft and commit once on release, Enter or blur.
-- Slider changes are undoable, so re-detection never loses manual edits. A ripple delete is one entry and never
-  changes the source file.
+- Slider changes are undoable, so re-detection never loses manual edits, and regions you added or marked silent
+  stay through it.
 - History is per session and cleared when a new file opens.
 
 ## 5. Features
@@ -76,16 +76,15 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - Sliders with number inputs: Threshold (dB), Pre head, Post tail, Minimum to strip (frames); results update live.
 - **Fade audio at cuts** (a checkbox, on by default): every export blends each join with a 4-frame constant-gain
   crossfade centered on the cut, the shortest Final Cut accepts (#135). Media exports make it of the frames on either
-  side of the cut, so the length and every timecode stay exactly the same; with Leave gaps, each clip fades out into
-  its gap over 2 frames and back in over 2. Audio-only files count their own timebase, hundredths, as frames, so their
-  fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would leave none of its own audio.
-  Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines carry the same crossfade as an
-  audio transition (#135).
+  side of the cut, so the length and every timecode stay exactly the same. Audio-only files count their own timebase,
+  hundredths, as frames, so their fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would
+  leave none of its own audio. Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines
+  carry the same crossfade as an audio transition (#135).
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.
 - Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
-  leave that pause in (⌫), delete a clip, Ripple delete all (⇧⌫) or Leave gaps, trim clips afterward, undo/redo.
+  leave that pause in (⌫), split a region or add a half-second one (B), mark a stray sound silent, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Final
   Cut FCPXML · OpenTimelineIO (Resolve, Avid and other editors). QuickTime and WAV keep a PCM source's own sample format
   (16-, 24- or 32-bit, float included), so a float recording's peaks above full scale survive; other audio becomes
@@ -132,7 +131,6 @@ processing (#12).
   uploads get short messages, and the folder is removed.
 - Files shorter than a frame, with no pauses, or all silence: each view shows its default state.
 - Export when nothing would change or nothing would be left: Export is disabled, with the reason on hover.
-- Ripple delete that would leave nothing, or deleting the last clip: disabled, with the reason.
 - Silence at the very start or end; pre head and post tail larger than a silence (the region drops out); trims that
   would overlap or invert (clamped to at least one frame).
 - Several audio tracks: the first is used, and a badge on the timeline says so. Picking another is for Phase 2. A video
@@ -152,7 +150,7 @@ processing (#12).
 - A file deleted while streaming, and requests the browser abandons, end cleanly.
 - Closing the tab mid-export stops ffmpeg; temp files are swept at startup.
 - Thousands of silences: only items near the view are drawn, with one tab stop for the track.
-- Background tabs with Skip silences or after a cut; blocked storage; settings changed in another tab.
+- Background tabs with Skip silences; blocked storage; settings changed in another tab.
 - Phones: the server is on the computer, so phones connect through opt-in `pnpm dev:lan` (HTTPS with the user's
   mkcert, a per-run token), since the default stays local-only.
 

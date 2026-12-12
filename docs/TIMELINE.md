@@ -86,7 +86,7 @@ flowchart TD
   TrackC --> Hooks["hooks: useTimelineSelection, useSelectionActions,<br/>useRegionTrimDraft, useCutEditing, useRulerScrub,<br/>useSnapping, useTimelineZoom"]
   TrackC --> ToolbarC["TimelineToolbar<br/>TrackSelectionBar · EditControls ·<br/>SnappingToggle · ZoomControls"]
   TrackC --> CanvasC["TimelineCanvas<br/>paints the view"]
-  TrackC --> OverlaysC["TrackOverlays<br/>RegionOverlay, ClipOverlay or CutClipOverlay × n"]
+  TrackC --> OverlaysC["TrackOverlays<br/>RegionOverlay and SoundOverlay × n"]
   TrackC --> PlayheadC["TimelinePlayhead<br/>reads the clock (useCurrentTime)"]
 ```
 
@@ -96,7 +96,7 @@ flowchart TD
 | Detection runs | `useDetectionRuns` | Asks the worker when settings change; records each reply |
 | Detection result | `useAnalysis` | Comes from the worker; becomes regions via `replaceRegions` |
 | Media element + playback | `MediaWorkspace` (`usePlayback`) | The stage and the timeline share one clock |
-| Selection (a silence, a clip, or a clip after a cut) | `useTimelineSelection` in `TimelineTrack` | Only the timeline cares |
+| Selection (a silence or a sound) | `useTimelineSelection` in `TimelineTrack` | Only the timeline cares |
 | Trim drafts | `useRegionTrimDraft`, `useCutEditing` | Drawn through the same clamp the commit uses |
 | Scrubbing and snapping | `useRulerScrub`, `useSnapping` | Only the timeline cares |
 | Zoom and scroll | `useTimelineZoom` inside `TimelineTrack` | Only the timeline cares |
@@ -130,7 +130,7 @@ sequenceDiagram
 - **Why only the playhead re-renders:** `useCurrentTime` is called inside `TimelinePlayhead` (and the timecode
   display), not in the track. The track, canvas and regions don't re-render during playback.
 - **On the frame, not between frames:** the line is drawn at the start of the frame on screen (`frameAtSeconds`),
-  the same frame B splits at, so zoomed in it sits on a cut instead of partway into the frame. Playing, it steps a
+  the same frame B splits at, so zoomed in it sits on a split instead of partway into the frame. Playing, it steps a
   frame at a time, which only shows when a frame is wider than a pixel.
 - **Clipped at the ends:** the playhead sits in an `overflow-hidden` layer the size of the content. At the last frame
   its line and triangle would otherwise poke past the content and give the scroll box a scrollbar.
@@ -166,9 +166,9 @@ under its silences when a video's sound is longer or shorter than its picture. T
 the same way.
 
 Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames
-*n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a clip draws only the whole
+*n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a slice draws only the whole
 columns inside it. Scrolling or trimming moves the columns but never changes what one shows, so the waveform doesn't
-"boil". Each clip's offset is rounded to a device pixel once, so all its columns move together. Columns are gathered
+"boil". Each slice's offset is rounded to a device pixel once, so all its columns move together. Columns are gathered
 into one path per color and filled twice, and the canvas is
 resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
 once and the canvas paints in a layout effect), so it never lags the overlays.
@@ -219,8 +219,9 @@ type Region = Readonly<{ id: string; start: number; end: number }>;
 
 - `start` and `end` are frames; `end` is exclusive. Ids come from the start frame, so a silence keeps its id across
   re-detection as long as its start doesn't move.
-- Each detection result becomes the document's regions through `replaceRegions`. The document, not the detection
-  result, is what the timeline draws and what exports will read.
+- Each detection result becomes the document's regions through `replaceRegions`, joined (`mergeRanges`) with the
+  document's `added` ranges: the regions you added or marked silent, which survive a slider change (DECISIONS #146).
+  The document, not the detection result, is what the timeline draws and what exports read.
 - A region is drawn at `start ÷ totalFrames` of the content width and is a real `<button>` labeled like
   "Silence 2, 00:00:01:50 to 00:00:03:00, will be removed", so Tab reaches it and screen readers announce it.
 
@@ -232,9 +233,10 @@ Every edit is an action on the pure reducer, and every committed action is one s
 flowchart LR
   Handle["Trim handle drag<br/>(pointer → frame)"] -- "on release" --> Reducer
   Delete["Delete marker"] --> Reducer
-  DeleteClip["Delete clip<br/>(range becomes a remove region)"] --> Reducer
+  Mark["Mark as silent<br/>(a sound becomes a region)"] --> Reducer
+  Blade["Split or add (B)<br/>at the playhead"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
-  Reducer["timelineReducer → edits/<br/>editRegion · removeClip · replaceRegions ·<br/>rippleDelete · editCut"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
+  Reducer["timelineReducer → edits/<br/>editRegion · markSilent · bladeAtFrame ·<br/>splitAtFrame · addRegion · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
   Commit --> Undo["Undo / Redo<br/>move between snapshots"]
 ```
 
@@ -243,27 +245,28 @@ flowchart LR
   neighbors: a start can't go before the previous region's end, an end can't pass the next region's start, and
   neither can leave the file or cross its own other edge. Dragging into a neighbor stops at its edge; it never
   trims, merges or swallows it. Regions may touch, never overlap.
-- **Deleting a clip.** The audio between two regions is a clip (for example a pop or burst of noise detection kept).
-  Selecting it and pressing Delete marks its whole range for removal. Silences that it touches join
-  it, so silence, clip and silence become one region (the leftmost keeps its id), as trimming an edge into a neighbor
-  already does. It's one undo step.
-- **Splitting a clip (B, the blade).** `splitAtFrame` adds a split at the start of the frame under the playhead, so
-  a pop inside speech becomes its own clip to select and delete. Before a cut, splits live in the document's
-  `splits` (source frames) and `findClips` cuts clips at them; after a cut, the clip's kept range in `cuts` becomes
-  two touching ranges. Either way the pieces draw as touching clips, the same as at a removed silence. B on a split
-  joins the pieces again (before a cut, the split goes; after, two ranges that
-  touch in the file become one). A split only sits strictly inside a clip: B in a silence, on a region's edge or at
-  either end of the file does nothing, and the reducer drops any split an edit has covered or put on a region's edge
-  (deleting a piece, trimming a silence over it, re-detecting), so none is ever left invisible. A cut carries splits
-  into `cuts` as boundaries. Splits are whole frames, so cuts and exports stay frame-exact; a split that's never
-  used to delete anything changes no export but an editor timeline's clip count after a cut.
+- **Marking a sound silent.** The stretch between two regions is a sound (for example a pop or burst of noise
+  detection kept). Selecting it and pressing Delete (`markSilent`) marks its whole range for removal. Silences that
+  it touches join it, so silence, sound and silence become one region (the leftmost keeps its id), as trimming an
+  edge into a neighbor already does. It's one undo step, and the range goes into `added`.
+- **Split or add (B).** `bladeAtFrame` acts on the frame under the playhead. On a silence, `splitAtFrame` splits it
+  in two at the start of that frame: the left half keeps the id, the right half's id comes from the split frame, and
+  the two touch. Where two halves meet (a region ending at the frame and one starting there), it joins them. On a
+  silence's first frame there's nothing to split, and B does nothing. Over sound, `addRegion` adds half a second,
+  floor(round(fps) ÷ 2) frames (12 at 23.976, 24 and 25; 15 at 29.97 and 30), stopped at the file's end and joined to
+  any region it reaches; the range goes into `added`. `usePlayheadEdits` then selects the half after a split, or the
+  whole after a join.
+- **Added ranges follow edits.** Trimming or deleting a region trims or drops the `added` ranges under it
+  (`editRegion`), so a deleted marker never comes back on the next slider change.
+- **Clicks move the playhead.** A click on a silence or a sound selects it and moves the playhead to the click,
+  snapped like the ruler, so Split or add acts there. Trim handles and keyboard selection leave the playhead alone.
 - Undo restores the regions, the settings and the settings those regions were detected with. Detection runs only
   when the settings differ from the detected ones (`useDetectionRuns`), so undo never re-detects and discards edits.
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
 - **The toolbar** shows what's selected (its name and range) and the toolbar's Delete removes it: **Delete marker** for
-  a silence, which leaves that pause in, or **Delete clip** for a clip. Delete and Backspace work while the timeline has
+  a silence, which leaves that pause in, or **Mark as silent** for a sound. Delete and Backspace work while the timeline has
   focus; Esc clears the selection, and so does a press anywhere outside the timeline's own controls
-  (`useClearOnOutsidePress`), a gap between clips included. The ruler, the clip and silence boxes (with their trim
+  (`useClearOnOutsidePress`). The ruler, the sound and silence boxes (with their trim
   handles), the toolbar's Delete, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing
   never drops what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or
   replacing a file with edits asks first.
@@ -290,69 +293,29 @@ How it works:
 - `TimelineCanvas` divides the band under the ruler into one lane per entry in `lanePeaks`, labeled L and R for
   stereo; regions, the ruler and the playhead span all lanes unchanged.
 
-## 11. Ripple or leave gaps
+## 11. Removing silence
 
-**Ripple delete** removes every region marked "remove" and closes the gaps: later material moves earlier. A toggle
-next to it, **Leave gaps**, keeps everything at its original time instead, with empty space where the silences were.
-Ripple is the default.
+There's one way to remove silence: every region is cut out and the rest closes up (DECISIONS #145, #146). The
+timeline always shows the whole file; nothing is cut on it.
 
-- **Timeline view:** after ripple the timeline shows the condensed sequence; with gaps it shows the kept clips at
-  their original times.
-- **Editor timeline exports** (Premiere Pro, DaVinci Resolve and others): ripple writes clips back to back; with gaps, each clip keeps its original record time, so editors can tighten by hand.
-- **Media exports:** ripple cuts the removed parts from video and audio; with gaps, the file keeps the original's
-  length, frames and timecode, and the audio inside each removed part is replaced by silence, sample-exact.
-- **Exporting before a cut** (`buildExportSequence`): media and NLE exports apply the silences as if
-  Ripple delete had run, in the chosen mode, so an export never comes back unchanged because Cut wasn't pressed.
-  After a cut, exports use the cut sequence as it is.
-
-After a cut, clip edges can be dragged and clips deleted, with ripple or gaps (§11a).
-
-### 11a. After a cut: the sequence model
-
-A cut turns the document's `cuts` (kept source ranges, in order) into **clips**. Everything after a cut works in
-**sequence frames**, the timeline's own clock, and maps to **source frames** in the file only when it reads audio.
-
-| | Ripple (default) | Leave gaps |
-|---|---|---|
-| Clip *i* starts at (sequence) | sum of the lengths of clips before it | its source start (unchanged) |
-| Sequence length | sum of clip lengths | the file's length |
-| Between clips | nothing, clips touch | empty space |
-
-- **One mapping, in `lib/timeline`:** `buildSequence(cuts, mode)` lists each clip as `{ sourceStart, sourceEnd,
-  sequenceStart }`. `sequenceToSource(frame)` and `sourceToSequence(frame)` convert through it with whole-frame
-  arithmetic only, so a cut never drifts. Unit tests pin exact frames at every clip boundary.
+- **Exports** (`buildExportSequence`): the kept ranges, the parts no region covers, back to back. Media exports cut
+  them from video and audio; editor timelines place the clips back to back. With no region, or nothing left, Export
+  is disabled (`findExportBlock`).
 - **Playback** keeps the media element as the clock (`usePlaybackJumps`, checked every animation frame, and on the
-  media's time updates while the tab is hidden, since hidden tabs get no animation frames). With
-  ripple, when the file position leaves a clip it seeks to the next clip's start (the frame-middle seek from §15),
-  and pauses after the last, or with **Loop** on starts again at the first clip. The first check after Play decides
-  where playback starts (`findPlayStart`): from the end it starts again at the first clip, from removed material at
-  the next clip. It's the same check that stops at the end, so one press of Play is always enough.
-  With Loop on, a seek stops at the middle of the last frame: a seek to the very end counts as reaching it, and the
-  browser's loop would jump to the start, so a drag held past the end flipped between the two.
-  With gaps, sequence time *is* file time, so it plays straight through and mutes outside the clips: the clock stays
-  exact with no timer. "Skip silences" before a cut uses the same module.
+  media's time updates while the tab is hidden, since hidden tabs get no animation frames). With **Skip silences** on,
+  when the file position enters a region it seeks to the end of it (the frame-middle seek from §15), and stops after
+  the last kept range, or with **Loop** on starts again at the first. The first check after Play decides where
+  playback starts (`findPlayStart`): from the end it starts again at the first kept range, from inside a region at
+  the next one. It's the same check that stops at the end, so one press of Play is always enough. With Loop on, a
+  seek stops at the middle of the last frame: a seek to the very end counts as reaching it, and the browser's loop
+  would jump to the start, so a drag held past the end flipped between the two.
 - **Skips in a video are seamless** (DECISIONS #132): a seek stalls playback for 50–200 ms, so a second video element
-  (`useTwoPlayers`, `useStandby`) does the skip instead. It waits, muted, 0.4 s before the next clip, starts just early
-  enough to reach that clip's first frame as the one on screen ends, and swaps places with it. Its speed is nudged
-  while it's muted so the two meet (`steerSpeed`), and it never takes over before the next clip's first frame
+  (`useTwoPlayers`, `useStandby`) does the skip instead. It waits, muted, 0.4 s before the next kept range, starts
+  just early enough to reach its first frame as the one on screen ends, and swaps places with it. Its speed is nudged
+  while it's muted so the two meet (`steerSpeed`), and it never takes over before the next range's first frame
   (`judgeHandover`); the player going out may run up to 0.25 s past its end. When the standby player isn't ready, the
-  seek above happens instead: clips too short to get ready in (about half a second), shuttle speeds (L), hidden tabs
+  seek above happens instead: ranges too short to get ready in (about half a second), shuttle speeds (L), hidden tabs
   and audio-only files.
-- **The main timecode** shows sequence time too (`TimecodeDisplay` maps through `sourceToSequence`).
-- **Detection after a cut:** moving a slider starts over from freshly detected silences (the cut is dropped), and the
-  panel says so; Undo brings the cut back.
-- **Drawing:** the canvas draws each visible clip's slice of the waveform at its sequence position. Columns are found
-  per clip with the existing `getWaveformColumns`, so the peak pyramid is untouched.
-- **Clip edges** change a clip's source range, by whole frames. An edge can grow only into material that no other clip
-  uses (the removed silence beside it) and never past the file's ends. With ripple, later clips move with it; with
-  gaps, it stops at the neighboring clip, which is the same rule there.
-- **Delete clip** removes it from `cuts`. Ripple closes the space; gaps leave it. The last clip can't be deleted (an
-  empty sequence has no length); the bar says why.
-- **Undo** covers all of it: `cuts` live in the document snapshot. The silence regions are kept underneath, so undoing
-  the cut brings back exactly the regions you had.
-- **UI:** `Ripple delete` (scissors icon) and a `Leave gaps` icon toggle sit in the timeline toolbar beside the zoom
-  buttons, disabled when nothing would be left. Shift+Delete runs it from the keyboard. There's no separate "uncut"
-  button: Undo does that. The toggle can change after a cut, and the view re-lays out at once.
 - **Stats line** under the Detection result: `Removes 0:12 of 1:40 (12%) · 9 cuts`, from frame counts, live as the
   sliders move, `aria-live="polite"`, and `—` before detection finishes.
 
@@ -398,19 +361,20 @@ In this order; each file is short.
    "zoom, then scroll in a layout effect" order.
 6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
 7. **`components/timeline/TimelineCanvas.tsx`**: the effect that resizes and repaints; then `painting/`:
-   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one clip's waveform).
+   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one slice of the waveform).
 8. **`components/timeline/TimelineTrack.tsx`**: wires the hooks above to the layer stack of §3; then read its parts
    (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with
    its handles (dragging previews through `trimRegion`, committing on release), and the only per-frame render.
-10. **`lib/timeline/findClips.ts`**, **`ClipOverlay.tsx`** and **`SelectionBar.tsx`**: clips and the actions bar.
+10. **`lib/timeline/findSounds.ts`**, **`SoundOverlay.tsx`** and **`EditControls.tsx`**: sounds and the Split or add
+    button.
 11. **`components/editor/useEditorHistory.ts`** and **`useDetectionRuns.ts`**: undo snapshots, gesture steps, and
     when detection runs.
 12. **`lib/analysis/splitStereo.ts`**: the stereo split behind the two lanes.
 
-**Tests:** `tests/unit/timeline/*` pin the arithmetic (ticks, view, zoom anchor, max zoom, clamped trims, clips, the
+**Tests:** `tests/unit/timeline/*` pin the arithmetic (ticks, view, zoom anchor, max zoom, clamped trims, sounds, the
 reducer); e2e specs check regions, selection, scrubbing and zoom (`timeline.spec.ts`), editing and undo
-(`timelineEditing.spec.ts`) and channel badges (`channels.spec.ts`) in a real browser.
+(`timelineEditing.spec.ts`, `splitOrAdd.spec.ts`) and channel badges (`channels.spec.ts`) in a real browser.
 
 ## 15. Following, hover playhead, snapping and scrub
 

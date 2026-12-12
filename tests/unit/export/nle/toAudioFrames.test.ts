@@ -13,7 +13,7 @@ const target = {
   sampleRate: 48_000,
 };
 
-const ripple = buildSequence(kept, 1000, "ripple");
+const ripple = buildSequence(kept, 1000);
 
 describe("toAudioFrames", () => {
   it("defaults to a 29.97 timeline from zero", () => {
@@ -36,16 +36,9 @@ describe("toAudioFrames", () => {
     expect(placed.recordFrames).toBe(106);
   });
 
-  it("keeps each clip at its source place with gaps", () => {
-    const gaps = buildSequence(kept, 1000, "gaps");
-    const placed = toAudioFrames(gaps, 1000, target);
-    expect(placed.clips.map((clip) => clip.recordIn)).toEqual([0, 89]);
-    expect(placed.recordFrames).toBe(300);
-  });
-
   it("merges clips that touch once rounded", () => {
     const close = [{ start: 0, end: 150 }, { start: 151, end: 200 }];
-    const sequence = buildSequence(close, 1000, "ripple");
+    const sequence = buildSequence(close, 1000);
     expect(toAudioFrames(sequence, 1000, target).clips)
       .toEqual([{ sourceIn: 0, sourceOut: 60, recordIn: 0 }]);
   });

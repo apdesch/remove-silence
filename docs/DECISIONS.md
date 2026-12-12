@@ -163,9 +163,10 @@ is its own packet count. **Considered:** the container's duration; the browser's
 three different lengths on three uploads; NLE exports need exact frames.
 
 ## 34. Edits never overlap; ripple by default; stereo in two lanes
-**Chose:** edges clamp to neighbors and file ends; ripple delete with a Leave gaps toggle; two lanes for stereo,
-one mixed lane for 3+. **Considered:** merging on drag; showing every channel. **Why:** one edge silently changing
-another is a surprise; more than two lanes get too thin.
+**Partly superseded by #145 and #146** (no Leave gaps toggle, no ripple delete). **Chose:** edges clamp to neighbors and
+file ends; ripple delete with a Leave gaps toggle; two lanes for stereo, one mixed lane for 3+. **Considered:** merging
+on drag; showing every channel. **Why:** one edge silently changing another is a surprise; more than two lanes get too
+thin.
 
 ## 35. A code map instead of doc comments
 **Chose:** no JSDoc; `docs/CODE_MAP.md` gives every file one line, kept current by a unit test. **Considered:**
@@ -312,8 +313,8 @@ edge. **Why:** iPhone lanes were a squiggle, and a minimum fixes it with no new 
 **Why:** closing the tab must stop ffmpeg, and background tabs slow timers to about once a minute.
 
 ## 66. Leave gaps in an export mutes instead of cutting
-**Chose:** a gapped export keeps every frame and silences removed audio at exact samples. **Considered:** always
-rippling; `volume`'s time switch. **Why:** the file stays in sync with other cameras.
+**Superseded by #145.** **Chose:** a gapped export keeps every frame and silences removed audio at exact samples.
+**Considered:** always rippling; `volume`'s time switch. **Why:** the file stays in sync with other cameras.
 
 ## 67. Shuttle keeps the pitch; tape pitch is a setting
 **Chose:** faster J/L play at normal pitch (`preservesPitch` forward, overlap-added grains in reverse); Tape-style
@@ -616,17 +617,17 @@ running sprint's work into Up next and reports what's left from earlier ones. Mi
 startup team works.
 
 ## 122. Toolbars that never wrap, and no Keep
-**Partly supersedes #77** (mute on the track header). **Chose:** the transport and the timeline toolbar are one row
-from tablet up, and the timeline's on phones too, so resizing the window never moves a row. Skip silences is an
-icon toggle, the stepper reads `‹ 2/3 ›` at every width, and volume is a speaker button opening a vertical slider
-with the mute under it. The timeline's left side is a `Timeline` heading and the channel badge (the badge alone on
-phones), with the selection's name after a divider; the track name and its mute are gone. Keep is gone too: a kept
-silence played and exported exactly like a deleted marker. Delete is the first tool, always there and disabled with
-nothing selected, then Split clip, Ripple delete, Leave gaps, Snapping and zoom, from one spot to the whole timeline
-to the view. Phones drop the zoom buttons; pinch zooms. **Considered:** a ⋯ menu for the rarer tools, which hides
-Snapping's and Leave gaps' state; swapping the tools for the selection's actions, which changes the row under the
-finger; the track name on the waveform, which covers it. **Why:** rows that wrapped and labels that changed length
-made the app wobble while resizing (#122), and two buttons with one result confused people (#124).
+**Partly superseded by #145** (no Leave gaps button). **Partly supersedes #77** (mute on the track header). **Chose:**
+the transport and the timeline toolbar are one row from tablet up, and the timeline's on phones too, so resizing the
+window never moves a row. Skip silences is an icon toggle, the stepper reads `‹ 2/3 ›` at every width, and volume is a
+speaker button opening a vertical slider with the mute under it. The timeline's left side is a `Timeline` heading and
+the channel badge (the badge alone on phones), with the selection's name after a divider; the track name and its mute
+are gone. Keep is gone too: a kept silence played and exported exactly like a deleted marker. Delete is the first tool,
+always there and disabled with nothing selected, then Split clip, Ripple delete, Leave gaps, Snapping and zoom, from one
+spot to the whole timeline to the view. Phones drop the zoom buttons; pinch zooms. **Considered:** a ⋯ menu for the
+rarer tools, which hides Snapping's and Leave gaps' state; swapping the tools for the selection's actions, which changes
+the row under the finger; the track name on the waveform, which covers it. **Why:** rows that wrapped and labels that
+changed length made the app wobble while resizing (#122), and two buttons with one result confused people (#124).
 
 ## 123. Canvas sized by its cost, HTML for anything you touch
 **Chose:** the timeline paints what's dense and takes no input on canvases, sized by their cost: the waveform's
@@ -738,11 +739,12 @@ Premiere, Resolve and Final Cut have it. **Why:** checking a cut means looking a
 up to move forward; the shortcut editor can swap them.
 
 ## 135. Exports even out a frame rate that varies
-**Chose:** a video export of a variable frame rate file first evens the picture out to its average rate, repeating or
-dropping frames, then cuts it. Steady files, and Leave gaps, keep every frame as it is. **Considered:** cutting at frame
-numbers as before (right only at a steady rate: a phone clip's picture ended up 3.3 s from its sound); cutting at each
-frame's own time (keeps every frame, but the timeline and the editor exports count frames at the average rate, so the
-export would no longer match them). **Why:** sound in sync matters more than a repeated frame nobody sees.
+**Partly superseded by #145** (Leave gaps is gone). **Chose:** a video export of a variable frame rate file first evens
+the picture out to its average rate, repeating or dropping frames, then cuts it. Steady files, and Leave gaps, keep
+every frame as it is. **Considered:** cutting at frame numbers as before (right only at a steady rate: a phone clip's
+picture ended up 3.3 s from its sound); cutting at each frame's own time (keeps every frame, but the timeline and the
+editor exports count frames at the average rate, so the export would no longer match them). **Why:** sound in sync
+matters more than a repeated frame nobody sees.
 
 ## 136. A frame rate that varies goes to editors at a standard one
 **Chose:** an editor timeline of a variable frame rate video uses the standard rate its file claims (a phone's 30), or
@@ -797,9 +799,9 @@ opens as fast as before.
 
 ## 143. Every export cross-fades over 4 frames
 **Chose:** a 4-frame crossfade centered on each cut, between clips of 5 frames or more, in media exports and every
-editor timeline alike; with Leave gaps, 2-frame fades into and out of each gap. **Considered:** 2 frames as before
-(#4) and Resolve's default, which Final Cut rejects (it takes nothing under 4); 4 frames for Final Cut alone. **Why:**
-Final Cut's limit sets the length, and every export uses it, so an edit sounds the same wherever it's opened.
+editor timeline alike. **Considered:** 2 frames as before (#4) and Resolve's default, which Final Cut rejects (it takes
+nothing under 4); 4 frames for Final Cut alone. **Why:** Final Cut's limit sets the length, and every export uses it, so
+an edit sounds the same wherever it's opened.
 
 ## 144. Three editor exports: Premiere, Final Cut and Other editors
 **Chose:** one entry per format: Premiere's FCP7 XML, Final Cut's FCPXML, and one OpenTimelineIO for every other
@@ -808,3 +810,24 @@ editor, Resolve and Avid included, with Resolve's drop-frame start correction. T
 them, and it links by hand); separate Resolve and Avid entries for the same file. **Why:** every timeline carries
 the same crossfades, the menu names three formats instead of five entries, and Media Composer imports OTIO from
 2025.6.
+
+## 145. No Leave gaps: every cut closes up
+**Supersedes #66.** **Chose:** one way to remove silence: cuts close up, in the timeline, in playback and in every
+export. The Leave gaps toggle, gap exports (media files and editor timelines) and their fades are removed.
+**Considered:** keeping it; the Mute instead of cut checkbox planned for #172. Both keep the silence in, its gaps are
+hard edges in editor timelines, and fading them needs another round of tests in every editor. **Why:** the app
+removes silence, other silence removers don't offer it, and it halves the export paths.
+
+## 146. Only silent regions are edited; nothing is cut on the timeline
+**Partly supersedes #34.** **Chose:** the timeline always shows the whole file, and only its silent regions are edited:
+select, trim, delete, split one at the playhead (Split region), or add a half second at the playhead (Add silent
+region). Split and Add share one button and one key, B, which follows the playhead: Split on a silence, Add over sound.
+Clicking the track moves the playhead there, so the button acts where you clicked. Selecting the sound between two
+regions and pressing Delete marks it silent, joined to the regions beside it. Regions added or marked this way are
+yours: they stay when a slider changes, while detected silences are found again and merge with them where they overlap.
+Clips, Ripple delete, Shift+Delete and the condensed view are gone; every export cuts every region out (#145).
+**Considered:** keeping Ripple delete as a step (after one, a slider change put the regions back, and the condensed view
+hid the skip and stepper); editing clips (a full editor's job, out of scope, #104, #115); two buttons, each greyed where
+it can't act (two keys to learn, and B did nothing over sound); keeping trims and deleted markers through a slider
+change too (hand edits mixed with fresh detection get confusing fast). **Why:** the app removes silence; it doesn't
+edit. The timeline shows what will be removed, and the export does the cutting.

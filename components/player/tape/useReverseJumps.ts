@@ -31,7 +31,6 @@ type ReverseRules = Readonly<{
 // A jump while the tape sounds fades out and back in (the worklet queues
 // it), at the speed J has reached.
 const perform = (tape: Tape, action: ReverseAction, rate: FrameRate) => {
-  if (action.type === "mute") return tape.setMuted(action.isMuted);
   if (action.type === "stop") return void tape.stop();
   if (action.type !== "jump") return;
   void tape.play(sampleAtFrameMiddle(action.frame, rate), tape.rate());

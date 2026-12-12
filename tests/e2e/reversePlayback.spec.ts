@@ -154,17 +154,16 @@ test("the picture steps backward with the tape", async ({ page }) => {
   await page.keyboard.press("k");
 });
 
-test("J skips silences removed by a ripple cut", async ({ page }) => {
+test("J skips silences with Skip silences on", async ({ page }) => {
   const readTapeMessages = await recordTapeMessages(page);
   await openFixture(page, { width: 1280, silenceCount: 3 });
-  await page.getByRole("button", { name: "Ripple delete" }).click();
-  const secondClip = page.getByRole("button", { name: /^Clip 2/ });
-  const box = await secondClip.boundingBox();
-  if (!box) throw new Error("clip is not visible");
+  const secondSound = page.getByRole("button", { name: /^Sound 2/ });
+  const box = await secondSound.boundingBox();
+  if (!box) throw new Error("sound is not visible");
   const timeline = page.getByRole("region", { name: "Timeline" });
   const canvas = await timeline.locator("canvas").first().boundingBox();
   if (!canvas) throw new Error("timeline is not visible");
-  // A little way into the second clip, so J soon reaches the cut.
+  // A little way into the second sound, so J soon reaches a silence.
   await page.mouse.click(box.x + 12, canvas.y + 10);
   await page.keyboard.press("j");
   const reversePlays = async () => {

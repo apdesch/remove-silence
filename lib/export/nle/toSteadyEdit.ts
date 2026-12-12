@@ -35,7 +35,7 @@ const toSteadyEdit = (edit: VideoEdit): VideoEdit => {
   const info = { ...media.info, video: { ...video, frameRate: rate } };
   return {
     media: { ...media, info },
-    sequence: buildSequence(kept, sourceFrames, sequence.mode),
+    sequence: buildSequence(kept, sourceFrames),
     sourceFrames,
   };
 };

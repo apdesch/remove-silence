@@ -14,8 +14,7 @@ import useStandby from "./standby/useStandby";
 import useAnimationLoop from "./useAnimationLoop";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
-type JumpMode = "jump" | "mute";
-type Jumps = Readonly<{ ranges: readonly FrameRange[]; mode: JumpMode }>;
+type Jumps = Readonly<{ ranges: readonly FrameRange[] }>;
 type PlaybackJumps = Jumps | null;
 
 type JumpPlayback = Readonly<{
@@ -25,13 +24,6 @@ type JumpPlayback = Readonly<{
   rate: FrameRate;
   isLooping: boolean;
 }>;
-
-const useUnmuteWhenDone = (mediaRef: MediaRef, isMuting: boolean) => {
-  useEffect(() => {
-    const media = mediaRef.current;
-    if (media && !isMuting) media.muted = false;
-  }, [mediaRef, isMuting]);
-};
 
 // Where to go from this frame. The first check after Play, and every check
 // while looping, may start over (from the end, back to the first range);
@@ -60,8 +52,7 @@ const createCheck = (playback: JumpPlayback, isInHand: SkipCheck) => {
     if (isInHand(media, frame)) return;
     const target = findTarget(jumps, frame, isFirst || isLooping);
     const seconds = (to: number) => frameMiddleSeconds(to, rate);
-    if (jumps.mode === "mute") media.muted = target !== null;
-    else if (target === "end") media.pause();
+    if (target === "end") media.pause();
     else if (target !== null) media.currentTime = seconds(target);
   };
 };
@@ -92,7 +83,6 @@ const usePlaybackJumps = (playback: JumpPlayback) => {
   const isActive = isPlaying && jumps !== null;
   useAnimationLoop(isActive, check);
   useHiddenTabCheck(mediaRef, isActive, () => check(false));
-  useUnmuteWhenDone(mediaRef, isPlaying && jumps?.mode === "mute");
 };
 
 export default usePlaybackJumps;

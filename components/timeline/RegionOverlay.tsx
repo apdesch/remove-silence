@@ -25,7 +25,7 @@ type RegionOverlayProps = {
 
 const boxClassName = "absolute top-[32px] bottom-0";
 const regionClassName = "absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const removeClassName = "border-x border-silence bg-silence-background hover:bg-silence/25";
+const removeClassName = "border border-silence bg-silence-background hover:bg-silence/25";
 
 const describeRegion = (
   region: Region,
@@ -52,7 +52,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
 }) => {
   const left = (region.start / totalFrames) * 100;
   const width = ((region.end - region.start) / totalFrames) * 100;
-  const selectedClassName = isSelected ? "ring-2 ring-ring" : "";
+  const selectedClassName = isSelected ? "ring-2 ring-inset ring-ring" : "";
   const buttonClassName = [
     regionClassName,
     removeClassName,
@@ -85,7 +85,7 @@ const RegionOverlay: FC<RegionOverlayProps> = ({
   return (
     <div
       data-keeps-selection
-      className={boxClassName}
+      className={isSelected ? `${boxClassName} z-10` : boxClassName}
       style={{ left: `${left}%`, width: `${width}%` }}
     >
       <button

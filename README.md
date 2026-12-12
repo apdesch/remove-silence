@@ -11,7 +11,7 @@
 [![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e-brightgreen)](https://github.com/apdesch/remove-silence/actions/workflows/verify.yml)
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with eleven silences marked on the timeline below and the volume meter at its edge">
+  <img src="docs/images/hero.png" alt="Remove Silence in the default dark theme: an astronaut interview paused mid-sentence, with twelve silences marked on the timeline below and the volume meter at its edge">
 </p>
 
 <p align="center">
@@ -19,7 +19,8 @@
 </p>
 
 Remove Silence finds every silence in an interview, podcast or voice-over and marks it on a timeline. Adjust the
-regions, cut them in one step, then export a finished file or a timeline your editor opens with every cut in place.
+regions, then export a finished file with the silences cut out, or a timeline your editor opens with every cut in
+place.
 
 ## What it doesn't do
 
@@ -30,8 +31,8 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
 ## Features
 
 - **Live detection:** threshold, pre head, post tail and minimum to strip, with results as you drag; saved presets.
-- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, delete a marker to leave a pause in, split a
-  clip, delete a stray clip, ripple delete or leave gaps, a timeline you can drag taller, and undo for everything.
+- **An editor's timeline:** real waveforms, zoom, snapping, trim handles, delete a marker to leave a pause in, split or
+  add a silent region, mark a stray sound as silent, a timeline you can drag taller, and undo for everything.
 - **Playback like a pro video editor:** J/K/L shuttle with real reversed audio, audio scrubbing (drag the playhead to
   hear the speech under it), Skip silences to hear the result before cutting, and a silence stepper.
 - **A volume meter:** left and right levels at the playhead, beside the timeline, with the silence threshold marked on

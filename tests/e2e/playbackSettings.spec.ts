@@ -76,7 +76,7 @@ test("the playhead snaps to a silence edge unless ⇧ is held", async ({
 
 test("a phone's timeline tools fit one row; pinch zooms", async ({ page }) => {
   await openFixture(page, { width: 375, height: 667, silenceCount: 3 });
-  const labels = ["Delete", "Split clip", "Ripple delete", "Snapping"];
+  const labels = ["Delete", "Add silent region", "Snapping"];
   const button = (name: string) => {
     return page.getByRole("button", { name, exact: true });
   };

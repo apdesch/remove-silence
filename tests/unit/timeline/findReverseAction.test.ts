@@ -9,8 +9,7 @@ const ranges = [
   { start: 30, end: 40 },
 ];
 
-const jumping: PlayedRanges = { ranges, mode: "jump" };
-const muting: PlayedRanges = { ranges, mode: "mute" };
+const jumping: PlayedRanges = { ranges };
 
 describe("findReverseAction", () => {
   it("stays inside a kept range or with nothing removed", () => {
@@ -30,17 +29,6 @@ describe("findReverseAction", () => {
     expect(findReverseAction(jumping, 10, true)).toEqual({
       type: "jump",
       frame: 39,
-    });
-  });
-
-  it("mutes in a gap and unmutes in a clip when gaps are left", () => {
-    expect(findReverseAction(muting, 25, false)).toEqual({
-      type: "mute",
-      isMuted: true,
-    });
-    expect(findReverseAction(muting, 15, false)).toEqual({
-      type: "mute",
-      isMuted: false,
     });
   });
 });

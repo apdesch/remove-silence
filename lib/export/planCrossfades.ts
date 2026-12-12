@@ -65,5 +65,5 @@ const planCrossfades = (
   return { bodies, blends };
 };
 
-export type { AudioTiming, Crossfades, SampleRange };
+export type { Crossfades, SampleRange };
 export default planCrossfades;

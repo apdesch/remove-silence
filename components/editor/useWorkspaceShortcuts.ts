@@ -22,10 +22,8 @@ type WorkspaceShortcuts = Readonly<{
   rate: FrameRate;
   totalFrames: number;
   edges: readonly number[];
-  isCut: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  onRippleDelete: () => void;
   onToggleMute: () => void;
   // From Settings; filled in here, so callers leave it out.
   isTapePitch?: boolean;
@@ -102,7 +100,6 @@ const createEditActions = (
   ["toggleSkipPreview", toggleSkip],
   ["undo", shortcuts.onUndo],
   ["redo", shortcuts.onRedo],
-  ["rippleDelete", shortcuts.onRippleDelete],
   ["toggleMute", shortcuts.onToggleMute],
 ]);
 
@@ -111,7 +108,6 @@ const createEditActions = (
 const useWorkspaceShortcuts = (shortcuts: WorkspaceShortcuts) => {
   const { settings, saveSettings } = usePlaybackSettings();
   const toggleSkip = () => {
-    if (shortcuts.isCut) return;
     saveSettings({ ...settings, skipSilences: !settings.skipSilences });
   };
   const playbackActions = createPlaybackActions({

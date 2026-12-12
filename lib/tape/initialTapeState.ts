@@ -12,7 +12,6 @@ const initialTapeState: TapeState = {
   totalSamples: 0,
   chunks: new Map(),
   jump: null,
-  isMuted: false,
   isTapePitch: false,
   grains: freshGrains(0, 0),
   chase: null,

@@ -75,17 +75,11 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     record: editor.recordDetection,
   });
 
-  const { regions, cuts, splits } = editor.document;
-  const {
-    sequence,
-    sequenceMode,
-    setSequenceMode,
-    jumps,
-  } = useSequencePlayback({
+  const { regions } = editor.document;
+  const { sequence, jumps } = useSequencePlayback({
     players,
     isPlaying: playback.isPlaying,
     regions,
-    cuts,
     totalFrames,
     rate,
   });
@@ -115,11 +109,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     reversePlayback,
     rate,
     totalFrames,
-    edges: findEdges(sequence, regions, splits),
-    isCut: sequence.isCut,
+    edges: findEdges(regions, totalFrames),
     onUndo: editor.undo,
     onRedo: editor.redo,
-    onRippleDelete: () => editor.edit({ type: "rippleDelete" }),
     onToggleMute: toggleMute,
   });
 
@@ -130,12 +122,10 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       silences={silences}
       totalFrames={totalFrames}
       removal={describeRemoval(silences, totalFrames, framesPerSecond)}
-      isCut={sequence.isCut}
     />
   );
-  // The kept source ranges, in order; the sequence's mode says whether the
-  // export closes the gaps or mutes them.
-  const exportSequence = buildExportSequence(editor.document, sequenceMode);
+  // The kept source ranges, in order.
+  const exportSequence = buildExportSequence(editor.document);
   const keptRanges = exportSequence.clips.map((clip) => {
     return { start: clip.sourceStart, end: clip.sourceEnd };
   });
@@ -177,7 +167,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               <ExportMenu
                 mediaId={media.id}
                 hasVideo={media.info.video !== null}
-                mode={exportSequence.mode}
                 kept={keptRanges}
                 block={findExportBlock(editor.document)}
                 readTimeline={(editorRate, fades) => {
@@ -208,10 +197,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
                 analysis={analysis}
                 silences={silences}
                 regions={regions}
-                cuts={cuts}
-                splits={splits}
-                sequenceMode={sequenceMode}
-                onSequenceModeChange={setSequenceMode}
                 timebase={timebase}
                 totalFrames={totalFrames}
                 mediaRef={mediaRef}

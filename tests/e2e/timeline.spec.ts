@@ -85,7 +85,7 @@ test("the timeline zooms with buttons and Ctrl+wheel", async ({
     "Playwright can't send wheel events to mobile WebKit",
   );
   await openFixture(page, { width: 1280 });
-  const track = timeline(page).locator(".overflow-x-auto");
+  const track = timeline(page).locator("[data-timeline-scroller]");
   const isZoomed = () => {
     return track.evaluate((element) => {
       return element.scrollWidth > element.clientWidth + 1;
@@ -102,7 +102,7 @@ test("the timeline zooms with buttons and Ctrl+wheel", async ({
   await expect.poll(isZoomed).toBe(true);
 });
 
-test("zoomed in, Tab walks clips and silences drawn or not", async ({
+test("zoomed in, Tab walks sounds and silences drawn or not", async ({
   page,
 }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
@@ -110,16 +110,16 @@ test("zoomed in, Tab walks clips and silences drawn or not", async ({
   while (await zoomIn.isEnabled()) await zoomIn.click();
   const silences = timeline(page).getByRole("button", { name: /^Silence \d/ });
   await expect(silences).toHaveCount(0);
-  // Zooming keeps the center still, so only the middle clip is drawn.
-  await timeline(page).getByRole("button", { name: /^Clip 2,/ }).click();
+  // Zooming keeps the center still, so only the middle sound is drawn.
+  await timeline(page).getByRole("button", { name: /^Sound 2,/ }).click();
   const focused = () => {
     return page.evaluate(() => document.activeElement?.ariaLabel ?? "");
   };
-  for (const expected of [/^Silence 2,/, /^Clip 3,/]) {
+  for (const expected of [/^Silence 2,/, /^Sound 3,/]) {
     await page.keyboard.press("Tab");
     await expect.poll(focused).toMatch(expected);
   }
-  for (const expected of [/^Silence 2,/, /^Clip 2,/, /^Silence 1,/]) {
+  for (const expected of [/^Silence 2,/, /^Sound 2,/, /^Silence 1,/]) {
     await page.keyboard.press("Shift+Tab");
     await expect.poll(focused).toMatch(expected);
   }
@@ -135,7 +135,7 @@ for (const width of [375, 768, 1280]) {
     await expect(page.getByRole("button", { name: "Delete marker" }))
       .toBeVisible();
     expect(await top()).toBe(before);
-    await timeline(page).getByRole("button", { name: /^Clip 2/ }).click();
+    await timeline(page).getByRole("button", { name: /^Sound 2/ }).click();
     expect(await top()).toBe(before);
     await page.keyboard.press("Escape");
     expect(await top()).toBe(before);

@@ -12,10 +12,9 @@ const createDelete = (
   onEdit: (action: TimelineAction) => void,
 ) => {
   return () => {
-    const { region, clip, cutIndex } = selection;
+    const { region, sound } = selection;
     if (region) onEdit({ type: "deleteRegion", id: region.id });
-    if (clip) onEdit({ type: "removeClip", ...clip });
-    if (cutIndex !== null) onEdit({ type: "removeCut", index: cutIndex });
+    if (sound) onEdit({ type: "markSilent", ...sound });
     selection.select(null);
   };
 };

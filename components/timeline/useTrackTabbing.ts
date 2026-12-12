@@ -7,6 +7,8 @@ import type { KeyboardEvent, RefObject } from "react";
 import type { TrackItem } from "@/lib/timeline/listTrackItems";
 import type { TimelineSelection } from "./useTimelineSelection";
 
+import readContentWidth from "./readContentWidth";
+
 type TrackTabbing = Readonly<{
   items: readonly TrackItem[];
   selection: TimelineSelection;
@@ -19,7 +21,7 @@ const scrollToItem = (
   item: TrackItem,
   total: number,
 ) => {
-  const x = (item.start / total) * scroller.scrollWidth;
+  const x = (item.start / total) * readContentWidth(scroller);
   const right = scroller.scrollLeft + scroller.clientWidth;
   const isInView = x >= scroller.scrollLeft && x < right;
   if (!isInView) scroller.scrollTo({ left: x - scroller.clientWidth / 4 });

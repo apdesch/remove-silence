@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import type { TimelineDocument } from "@/lib/timeline/createTimelineDocument";
-import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 
 import createTimelineDocument from "@/lib/timeline/createTimelineDocument";
 import timelineReducer from "@/lib/timeline/timelineReducer";
@@ -19,11 +18,6 @@ const detected = timelineReducer(createTimelineDocument(1000), {
     },
   ],
 });
-
-const cutDocument: TimelineDocument = {
-  ...detected,
-  cuts: [{ start: 0, end: 100 }],
-};
 
 const deleteRegion = (document: TimelineDocument, id: string) => {
   return timelineReducer(document, { type: "deleteRegion", id });
@@ -44,11 +38,6 @@ describe("replaceRegions", () => {
       },
     ]);
   });
-
-  it("clears any previous cut", () => {
-    const action: TimelineAction = { type: "replaceRegions", ranges: [] };
-    expect(timelineReducer(cutDocument, action).cuts).toBeNull();
-  });
 });
 
 describe("deleteRegion", () => {
@@ -67,9 +56,5 @@ describe("deleteRegion", () => {
 describe("no-op actions keep the same document", () => {
   it("ignores unknown ids", () => {
     expect(deleteRegion(detected, "missing")).toBe(detected);
-  });
-
-  it("ignores region edits after a ripple delete", () => {
-    expect(deleteRegion(cutDocument, "region-100")).toBe(cutDocument);
   });
 });

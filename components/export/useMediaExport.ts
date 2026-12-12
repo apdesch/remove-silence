@@ -4,14 +4,12 @@ import { z } from "zod";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { MediaFormat } from "@/lib/export/chooseEncoding";
 import type { JobStatus } from "@/lib/export/readStatusLines";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 
 import readStatusLines from "@/lib/export/readStatusLines";
 
 type ExportRequest = Readonly<{
   format: MediaFormat;
   label: string;
-  mode: SequenceMode;
   kept: readonly FrameRange[];
   fades: boolean;
 }>;
@@ -32,7 +30,6 @@ const startExport = async (url: string, request: ExportRequest) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       format: request.format,
-      mode: request.mode,
       kept: request.kept,
       fades: request.fades,
     }),

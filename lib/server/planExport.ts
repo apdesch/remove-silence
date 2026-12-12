@@ -45,18 +45,12 @@ const toFiles = (input: ExportInput, extension: string): ExportFiles => {
   };
 };
 
-// With gaps the file keeps the original's length.
 const sumKeptSeconds = (input: ExportInput, source: ExportSource) => {
-  if (input.request.mode === "gaps") return source.durationSeconds;
   const { numerator, denominator } = source.rate;
   const frames = input.request.kept.reduce((total, range) => {
     return total + range.end - range.start;
   }, 0);
   return (frames * denominator) / numerator;
-};
-
-const keepsFrameTimes = (input: ExportInput, source: ExportSource) => {
-  return input.request.mode === "gaps" && source.isVariableFrameRate;
 };
 
 const writeFilter = async (
@@ -70,7 +64,6 @@ const writeFilter = async (
     sampleRate: source.sampleRate,
     audioOffset: source.audioOffset,
     hasVideo: encoding.video !== null,
-    mode: input.request.mode,
     fades: input.request.fades,
   });
   const files = toFiles(input, encoding.extension);
@@ -92,7 +85,6 @@ const planExport = async (input: ExportInput): Promise<ExportPlan | null> => {
     sourcePath: input.sourcePath,
     outputPath: files.partial,
     encoding,
-    keepsFrameTimes: keepsFrameTimes(input, source),
     filterArgs: await readFilterArgs(files.filter),
   });
   return {

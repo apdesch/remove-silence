@@ -60,20 +60,22 @@ test("Up and Down stop at every edge and split", async ({ page }) => {
   await open(page);
   const edges = await readEdges(page);
   expect(edges).toHaveLength(6);
-  await page.keyboard.press("Shift+ArrowRight");
+  // Three seconds in is inside the first silence: B splits it there.
+  const second = () => page.keyboard.press("Shift+ArrowRight");
+  for (let step = 0; step < 3; step += 1) await second();
+
   await page.keyboard.press("b");
-  await expect(page.getByRole("button", { name: /^Clip \d+,/ }))
-    .toHaveCount(4);
+  await expect(silences(page)).toHaveCount(4);
   await page.keyboard.press("Home");
   // The last silence runs to the end of the file, so the playhead stops on
   // the last frame.
-  const stops = ["0:00:01.00", ...edges.slice(0, -1)];
+  const stops = [...edges.slice(0, -1), "0:00:03.00"].toSorted();
   await expectStops(page, "ArrowUp", [...stops, "0:00:10.89"]);
   await expectStops(page, "ArrowDown", stops.toReversed());
   await expectStops(page, "ArrowDown", ["0:00:00.00"]);
 });
 
-test("edit and view keys: skip, zoom, ripple, undo", async ({ page }) => {
+test("edit and view keys: skip, zoom, add, undo", async ({ page }) => {
   await open(page);
   const skip = page.getByRole("button", { name: "Skip silences" });
   await page.keyboard.press("s");
@@ -82,8 +84,9 @@ test("edit and view keys: skip, zoom, ripple, undo", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Zoom out" })).toBeEnabled();
   await page.keyboard.press("Shift+Z");
   await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
-  await page.keyboard.press("Shift+Delete");
-  await expect(silences(page)).toHaveCount(0);
+  // The playhead is at the start, on sound: B adds a silence there.
+  await page.keyboard.press("b");
+  await expect(silences(page)).toHaveCount(4);
   await page.keyboard.press(`${commandKey()}+z`);
   await expect(silences(page)).toHaveCount(3);
 });

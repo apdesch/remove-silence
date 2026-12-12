@@ -24,7 +24,7 @@ const timeline: NleTimeline = {
 
 const clipLines = (xml: string) => {
   const lines = xml.split("\n").map((line) => line.trim());
-  return lines.filter((line) => /^<(asset-clip|gap) /.test(line));
+  return lines.filter((line) => /^<asset-clip /.test(line));
 };
 
 describe("writeFcpxml", () => {
@@ -61,21 +61,6 @@ describe("writeFcpxml", () => {
       "<asset-clip name=\"interview\" offset=\"90050/25s\" "
         + "start=\"90100/25s\" duration=\"75/25s\" ref=\"r2\"/>",
     ]);
-  });
-
-  it("fills the stretches between clips with gaps", () => {
-    const gapped = {
-      ...timeline,
-      recordFrames: 250,
-      clips: [
-        { sourceIn: 0, sourceOut: 50, recordIn: 0 },
-        { sourceIn: 100, sourceOut: 175, recordIn: 100 },
-      ],
-    };
-    const lines = clipLines(writeFcpxml(gapped));
-    expect(lines).toHaveLength(3);
-    expect(lines[1]).toContain("<gap name=\"Gap\" offset=\"90050/25s\"");
-    expect(lines[1]).toContain("duration=\"50/25s\"");
   });
 
   it("writes 29.97 times as exact fractions", () => {

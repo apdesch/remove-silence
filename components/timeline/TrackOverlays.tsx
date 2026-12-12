@@ -1,36 +1,24 @@
 import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import type { SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
-import type { CutEditingState } from "./useCutEditing";
 import type { RegionTrimState } from "./useRegionTrimDraft";
 import type { TimelineSelection } from "./useTimelineSelection";
 
 import formatFrameRange from "@/lib/format/formatFrameRange";
-import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
-import sequenceRange from "@/lib/timeline/sequenceRange";
 
-import ClipOverlay from "./ClipOverlay";
-import CutClipOverlay from "./CutClipOverlay";
 import RegionOverlay from "./RegionOverlay";
+import SoundOverlay from "./SoundOverlay";
 
 type TrackOverlaysProps = {
   totalFrames: number;
-  clips: readonly FrameRange[];
+  sounds: readonly FrameRange[];
   timebase: PlaybackTimebase;
   selection: TimelineSelection;
   regionTrim: RegionTrimState;
-  cutEditing: CutEditingState;
   onEdit: (action: TimelineAction) => void;
   overlayWindow: FrameRange;
   tabStopKey: string | null;
-};
-
-const edgeTimecodes = (clip: SequenceClip, timebase: PlaybackTimebase) => {
-  const { start, end } = sequenceRange(clip);
-  const format = (frame: number) => formatTimelineFrame(frame, timebase);
-  return { start: format(start), end: format(end) };
 };
 
 // Only buttons near the view are drawn (and the selected one, which may be
@@ -41,56 +29,34 @@ const isNear = (range: FrameRange, window: FrameRange) => {
 
 const TrackOverlays: FC<TrackOverlaysProps> = ({
   totalFrames,
-  clips,
+  sounds,
   timebase,
   selection,
   regionTrim,
-  cutEditing,
   onEdit,
   overlayWindow,
   tabStopKey,
 }) => {
-  const { sequence, draft: cutDraft } = cutEditing;
   const isDrawn = (range: FrameRange, key: string) => {
     return key === selection.key || isNear(range, overlayWindow);
   };
   const { shownRegions, draft: trimDraft } = regionTrim;
-  if (sequence.isCut) {
-    return sequence.clips.map((clip, index) => {
-      if (!isDrawn(sequenceRange(clip), `cut-${index}`)) return null;
-      return (
-        <CutClipOverlay
-          key={index}
-          clip={clip}
-          index={index}
-          timelineFrames={sequence.totalFrames}
-          label={formatFrameRange(sequenceRange(clip), timebase)}
-          edgeTimecodes={edgeTimecodes(clip, timebase)}
-          isSelected={selection.cutIndex === index}
-          isTabStop={tabStopKey === `cut-${index}`}
-          draggingEdge={cutDraft?.index === index ? cutDraft.edge : null}
-          onSelect={(index) => selection.select({ kind: "cut", index })}
-          onTrimPreview={cutEditing.preview}
-          onTrimRelease={cutEditing.commit}
-          onTrimStep={cutEditing.step}
-        />
-      );
-    });
-  }
   return (
     <>
-      {clips.map((clip, index) => {
-        if (!isDrawn(clip, `clip-${clip.start}`)) return null;
+      {sounds.map((sound, index) => {
+        if (!isDrawn(sound, `sound-${sound.start}`)) return null;
         return (
-          <ClipOverlay
-            key={clip.start}
-            clip={clip}
+          <SoundOverlay
+            key={sound.start}
+            sound={sound}
             index={index}
             totalFrames={totalFrames}
-            label={formatFrameRange(clip, timebase)}
-            isSelected={selection.clip?.start === clip.start}
-            isTabStop={tabStopKey === `clip-${clip.start}`}
-            onSelect={(picked) => selection.select({ kind: "clip", ...picked })}
+            label={formatFrameRange(sound, timebase)}
+            isSelected={selection.sound?.start === sound.start}
+            isTabStop={tabStopKey === `sound-${sound.start}`}
+            onSelect={(picked) => {
+              selection.select({ kind: "sound", ...picked });
+            }}
           />
         );
       })}

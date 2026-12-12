@@ -30,15 +30,37 @@ const applyRegionAction = (
   return trimRegion(regions, action, totalFrames);
 };
 
+// Your added ranges follow the region: gone with it, or cut to its new
+// edges after a trim, so a slider change never brings back what you undid.
+const followAdded = (
+  document: TimelineDocument,
+  before: Region,
+  after: Region | undefined,
+) => {
+  return document.added.flatMap((range) => {
+    const isInside = range.start < before.end && range.end > before.start;
+    if (!isInside) return [range];
+    if (!after) return [];
+    const start = Math.max(range.start, after.start);
+    const end = Math.min(range.end, after.end);
+    return end > start ? [{ start, end }] : [];
+  });
+};
+
 const editRegion = (
   document: TimelineDocument,
   action: RegionAction,
 ): TimelineDocument => {
   const { regions, totalFrames } = document;
-  const isLocked = document.cuts !== null;
-  const exists = regions.some((region) => region.id === action.id);
-  if (isLocked || !exists) return document;
-  return mapRegions(document, applyRegionAction(regions, action, totalFrames));
+  const before = regions.find((region) => region.id === action.id);
+  if (!before) return document;
+  const edited = mapRegions(
+    document,
+    applyRegionAction(regions, action, totalFrames),
+  );
+  if (edited === document) return document;
+  const after = edited.regions.find((region) => region.id === action.id);
+  return { ...edited, added: followAdded(document, before, after) };
 };
 
 export type { RegionAction };

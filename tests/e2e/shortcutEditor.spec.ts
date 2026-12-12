@@ -14,10 +14,10 @@ test("? opens the shortcut editor, and search filters it", async ({
     await page.keyboard.press("Shift+Slash");
     await expect(editor).toBeVisible({ timeout: 500 });
   }).toPass();
-  await expect(editor.getByText("Split clip")).toBeVisible();
+  await expect(editor.getByText("Split or add silent region")).toBeVisible();
   await editor.getByLabel("Search shortcuts").fill("zoom");
   await expect(editor.getByText("Zoom to fit")).toBeVisible();
-  await expect(editor.getByText("Split clip")).toHaveCount(0);
+  await expect(editor.getByText("Split or add silent region")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(editor).toBeHidden();
 });
@@ -78,13 +78,14 @@ test.describe("recording new keys", () => {
   test("a taken key asks, and Replace moves it", async ({ page }) => {
     await page.goto("/");
     const editor = await openEditor(page);
-    await editor.getByRole("button", { name: "Split clip: B" }).click();
+    const split = { name: "Split or add silent region: B" };
+    await editor.getByRole("button", split).click();
     await page.keyboard.press("s");
     const alert = editor.getByRole("alert");
     await expect(alert).toHaveText(/S is already used by “Skip silences”/);
     await alert.getByRole("button", { name: "Replace" }).click();
     await expect(editor.getByRole("button", {
-      name: "Split clip: S",
+      name: "Split or add silent region: S",
     })).toBeVisible();
     const unset = editor.getByRole("button", {
       name: "Set Skip silences",

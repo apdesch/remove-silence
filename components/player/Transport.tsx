@@ -31,8 +31,8 @@ const rowClassName = "@container flex items-center gap-2 max-sm:flex-wrap";
 const groupClassName = "flex items-center gap-2";
 const editGroupClassName = "flex items-center gap-2 max-sm:order-last max-sm:basis-full";
 const dividerClassName = "h-5 w-px bg-border max-sm:hidden";
+
 // After a cut the second row holds only this, at its right end.
-const phoneMuteRowClassName = "flex basis-full justify-end sm:hidden max-sm:order-last";
 
 const SkipSilencesToggle: FC = () => {
   const { settings, saveSettings } = usePlaybackSettings();
@@ -87,27 +87,18 @@ const Transport: FC<TransportProps> = ({
       </IconButton>
       <LoopToggle />
     </div>
-    {!sequence.isCut && (
-      <>
-        <span aria-hidden className={dividerClassName} />
-        <div className={editGroupClassName}>
-          <SkipSilencesToggle />
-          <SilenceStepper
-            silences={silences}
-            mediaRef={mediaRef}
-            isPlaying={isPlaying}
-            rate={timebase.rate}
-            onSeek={onSeek}
-          />
-          <PhoneMute />
-        </div>
-      </>
-    )}
-    {sequence.isCut && (
-      <div className={phoneMuteRowClassName}>
-        <PhoneMute />
-      </div>
-    )}
+    <span aria-hidden className={dividerClassName} />
+    <div className={editGroupClassName}>
+      <SkipSilencesToggle />
+      <SilenceStepper
+        silences={silences}
+        mediaRef={mediaRef}
+        isPlaying={isPlaying}
+        rate={timebase.rate}
+        onSeek={onSeek}
+      />
+      <PhoneMute />
+    </div>
     <span aria-hidden className={dividerClassName} />
     <div className={groupClassName}>
       <SpeedMenu />
