@@ -83,8 +83,9 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.
-- Editing: select a region, trim edges (they clamp; nothing overlaps), delete a marker to
-  leave that pause in (⌫), split a region or add a half-second one (B), mark a stray sound silent, undo/redo.
+- Editing: select a region or the sound between, trim either's edges (they clamp, and an edge dragged into a
+  neighbor joins it; nothing overlaps), delete a marker to leave that pause in (⌫), split a region or add a
+  half-second one (B), mark a stray sound silent, undo/redo.
 - Exports: Same as source · MP4 (H.264/AAC) · QuickTime (ProRes 422/PCM) · WAV · MP3 · Ogg · Premiere XML · Final
   Cut FCPXML · OpenTimelineIO (Resolve, Avid and other editors). QuickTime and WAV keep a PCM source's own sample format
   (16-, 24- or 32-bit, float included), so a float recording's peaks above full scale survive; other audio becomes

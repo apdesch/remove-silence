@@ -831,3 +831,12 @@ hid the skip and stepper); editing clips (a full editor's job, out of scope, #10
 it can't act (two keys to learn, and B did nothing over sound); keeping trims and deleted markers through a slider
 change too (hand edits mixed with fresh detection get confusing fast). **Why:** the app removes silence; it doesn't
 edit. The timeline shows what will be removed, and the export does the cutting.
+
+## 147. Sounds trim like silences, mirrored
+**Chose:** a selected sound gets trim handles that move the silence beside it: widening the sound trims the silence,
+narrowing it grows the silence. A drag stops where either reaches nothing, and on release an emptied one goes and its
+neighbors join; an edge of a silence dragged into the next silence joins it too. At the file's edge, a sound's outer
+edge dragged inward creates a silence, kept like an added one. **Considered:** keeping trims to silences (reaching a
+boundary from the sound's side meant selecting the silence first); stopping at the neighbor without joining (left
+two touching regions to delete or mark by hand). **Why:** silence and sound are the same boundary seen from either
+side, so both edit the same way, and joining on release ends a drag with the timeline as it looks.
