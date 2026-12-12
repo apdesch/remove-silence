@@ -40,6 +40,29 @@ describe("advanceTape", () => {
     expect(state.position).toBe(0);
   });
 
+  it("holds a scrub at either end of the file, still playing", () => {
+    const chase = {
+      from: 0,
+      to: 0,
+      length: 0.004,
+      age: 1,
+    };
+    const atStart = { ...playing, position: 50, chase };
+    const start = advanceTape(atStart, 128, 48_000);
+    expect(start.isDone).toBe(false);
+    expect(start.state.position).toBe(0);
+    expect(start.state.isPlaying).toBe(true);
+    const atEnd = {
+      ...atStart,
+      position: 47_950,
+      rate: 1,
+      targetRate: 1,
+    };
+    const end = advanceTape(atEnd, 128, 48_000);
+    expect(end.isDone).toBe(false);
+    expect(end.state.position).toBe(48_000);
+  });
+
   it("picks up at a queued jump once faded out, silent", () => {
     const jumping = {
       ...playing,

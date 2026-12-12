@@ -33,6 +33,8 @@ notes.
 
 ### Fixed
 
+- Scrubbing with Tape-style pitch no longer goes silent after holding the playhead at the very start or end of the
+  file.
 - On a very short silence, a press near either edge grabs that edge's handle, not the other one.
 - The waveform dims under a silence while its edge is dragged, not only once it's let go.
 - A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and
