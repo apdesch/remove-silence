@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+### Added
+
+- Final Cut timelines carry a short audio crossfade at each cut when Fade audio at cuts is on, so the cuts never click.
+
 ### Fixed
 
 - A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and

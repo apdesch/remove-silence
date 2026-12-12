@@ -433,14 +433,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/chooseEncoding.ts` — The container and encoders for each media export format.
 - `lib/export/chooseContainer.ts` — Same as source's container: the original's, or MKV when it can't hold the codecs.
 - `lib/export/sourceEncoding.ts` — Same as source: the encoders matching the original's codecs.
-- `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, and the clips in frames.
+- `lib/export/nle/toNleTimeline.ts` — What every editor export describes: the file, its timebase and start timecode, the clips in frames, and a crossfade at each cut.
 - `lib/export/nle/toSteadyEdit.ts` — A variable-rate video's edit, counted again at a standard rate for editors.
 - `lib/export/nle/toSteadyRate.ts` — The standard rate for a video whose own varies.
 - `lib/export/nle/findFormatName.ts` — Final Cut's name for a standard project format (FFVideoFormat1080p2997), or null.
 - `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
 - `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked.
-- `lib/export/nle/writeFcpxml.ts` — FCPXML for Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats.
+- `lib/export/nle/writeFcpxml.ts` — FCPXML for Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats; with crossfades, the sound in a lane of its own.
 - `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate.
 - `lib/export/nle/writeResolveOtio.ts` — OpenTimelineIO for DaVinci Resolve, starting where Resolve reads a drop-frame start.
 - `lib/export/nle/toAudioFrames.ts` — An audio-only edit on the chosen editor rate, from its Broadcast Wave start, clips rounded outward.

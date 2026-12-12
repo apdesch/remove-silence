@@ -792,3 +792,9 @@ page has started, before anyone can pick a file. **Considered:** lazy-loading th
 from the start, so it would load at once anyway); waiting for an idle moment (Safari has no `requestIdleCallback`).
 **Why:** measured at a 6x slower processor, the start screen was ready in 616–723 ms instead of 905 ms, and a file
 opens as fast as before.
+
+## 143. Editor timelines cross-fade over 4 frames
+**Chose:** a 4-frame audio crossfade centered on each cut in every editor timeline, between clips of 5 frames or more.
+**Considered:** 2 frames like media exports and Resolve's default (Final Cut rejects anything shorter than 4); 4 frames
+for Final Cut alone. **Why:** Final Cut's limit sets the length, and every editor gets the same one, so a timeline
+sounds the same wherever it's opened.

@@ -1,4 +1,4 @@
-import type { NleClip, NleTimeline } from "./toNleTimeline";
+import type { NleClip, NleCrossfade, NleTimeline } from "./toNleTimeline";
 import type { XmlNode } from "./toXml";
 
 import findFormatName from "./findFormatName";
@@ -131,10 +131,101 @@ const toSpineNode = (timeline: NleTimeline, item: SpineItem): XmlNode => {
   return { name: "asset-clip", attributes: { ...attributes, ref: "r2" } };
 };
 
-const toSequence = (timeline: NleTimeline, format: string): XmlNode => {
-  const spine = toSpineItems(timeline).map((item) => {
-    return toSpineNode(timeline, item);
+// Final Cut's own crossfade, as its export writes it (#135). It holds a
+// video effect too, so it goes in a lane of sound alone.
+const crossfadeEffects: XmlNode[] = [
+  {
+    name: "effect",
+    attributes: {
+      id: "r4",
+      name: "Cross Dissolve",
+      uid: "FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265",
+    },
+  },
+  {
+    name: "effect",
+    attributes: { id: "r5", name: "Audio Crossfade", uid: "FFAudioTransition" },
+  },
+];
+
+const toTransition = (
+  timeline: NleTimeline,
+  crossfade: NleCrossfade,
+  shift: number,
+): XmlNode => ({
+  name: "transition",
+  attributes: {
+    name: "Cross Dissolve",
+    offset: toTime(timeline, shift + crossfade.start),
+    duration: toTime(timeline, crossfade.frames),
+  },
+  children: [
+    {
+      name: "filter-video",
+      attributes: { ref: "r4", name: "Cross Dissolve" },
+    },
+    {
+      name: "filter-audio",
+      attributes: { ref: "r5", name: "Audio Crossfade" },
+    },
+  ],
+});
+
+// Shifted from the record place: by the start timecode in the main spine,
+// and back to zero inside a lane, which counts from its own start.
+const toClipTimes = (timeline: NleTimeline, clip: NleClip, shift: number) => ({
+  ref: "r2",
+  offset: toTime(timeline, shift + clip.recordIn),
+  start: toTime(timeline, timeline.startFrame + clip.sourceIn),
+  duration: toTime(timeline, clip.sourceOut - clip.sourceIn),
+});
+
+const toSoundItems = (timeline: NleTimeline, shift: number): XmlNode[] => {
+  return timeline.clips.flatMap((clip) => {
+    const times = toClipTimes(timeline, clip, shift);
+    const audio = { name: "audio", attributes: { ...times, role: "dialogue" } };
+    const crossfade = timeline.crossfades.find((fade) => {
+      return fade.start + fade.frames / 2 === clip.recordIn;
+    });
+    if (!crossfade) return [audio];
+    return [toTransition(timeline, crossfade, shift), audio];
   });
+};
+
+// The picture as plain cuts; the first clip holds the sound in a lane
+// below it. The lane needs the project's format, or Final Cut drops every
+// transition in it.
+const toLanedItems = (timeline: NleTimeline, format: string): XmlNode[] => {
+  const [first, ...rest] = timeline.clips;
+  if (!first) return [];
+  const video = (clip: NleClip): XmlNode => ({
+    name: "video",
+    attributes: toClipTimes(timeline, clip, timeline.startFrame),
+  });
+  const lane = {
+    name: "spine",
+    attributes: {
+      lane: -1,
+      offset: toTime(timeline, timeline.startFrame + first.sourceIn),
+      format,
+    },
+    children: toSoundItems(timeline, -first.recordIn),
+  };
+  return [{ ...video(first), children: [lane] }, ...rest.map(video)];
+};
+
+const toSpine = (timeline: NleTimeline, format: string): XmlNode[] => {
+  if (timeline.crossfades.length === 0) {
+    return toSpineItems(timeline).map((item) => {
+      return toSpineNode(timeline, item);
+    });
+  }
+  if (!timeline.video) return toSoundItems(timeline, timeline.startFrame);
+  return toLanedItems(timeline, format);
+};
+
+const toSequence = (timeline: NleTimeline, format: string): XmlNode => {
+  const spine = toSpine(timeline, format);
   return {
     name: "sequence",
     attributes: {
@@ -168,7 +259,8 @@ const toLibrary = (timeline: NleTimeline, format: string): XmlNode => {
 // spine holds each kept clip at its record place.
 const writeFcpxml = (timeline: NleTimeline) => {
   const formats = toFormats(timeline);
-  const resources = [...formats.nodes, toAsset(timeline)];
+  const effects = timeline.crossfades.length > 0 ? crossfadeEffects : [];
+  const resources = [...formats.nodes, toAsset(timeline), ...effects];
   return toXml({
     name: "fcpxml",
     attributes: { version: "1.11" },

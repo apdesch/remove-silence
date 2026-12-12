@@ -54,7 +54,9 @@ Rules:
 - Write the full `<file id="file-1">` (with `pathurl`, `rate`, `duration`, `timecode`, `media`) on the first clipitem
   only; later clipitems use `<file id="file-1"/>`. **[spec]**
 - `pathurl` is the file name as a relative URL, percent-encoded (spaces, `#`, unicode): the browser never sees the
-  original's folder, and a relative path resolves against the XML's folder. **[verified: Premiere, 2026-12-01]**
+  original's folder, and a relative path resolves against the XML's folder. **[verified: Premiere, 2026-12-01 and
+  2026-12-11; Resolve 21.2.1, 2026-12-11]** A `file:///name` URL made Premiere ask for the file. **[verified:
+  Premiere, 2026-12-11]**
 - Link each video clipitem to its audio clipitems with `<link>` entries (`linkclipref`, `mediatype`, `trackindex`,
   `clipindex`), every piece listing all of them, so they move together. **[spec]**
 - An audio-only sequence still writes `media > video > format` with a frame size: without a video section Premiere
@@ -89,7 +91,15 @@ Rules:
 - `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
   `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="…"`). **[spec]**
 - `src` is the file name as a relative URL, percent-encoded, so the timeline links when it's saved beside the
-  original. **[verified: Final Cut Pro]**
+  original. A `file:///name` URL left the clips offline with no prompt to relink. **[verified: Final Cut Pro,
+  2026-12-11]**
+- **Crossfades:** the picture in the main spine as bare `<video ref offset start duration/>` elements; the first
+  holds `<spine lane="-1" offset="{its start}" format="{the project's format}">` of `<audio … role="dialogue"/>`
+  elements, offsets counted from the lane's start. Between two of them, a `<transition name="Cross Dissolve">`
+  centered on the cut, holding `<filter-video ref="r4" name="Cross Dissolve"/>` and `<filter-audio ref="r5"
+  name="Audio Crossfade"/>` (resources `FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265` and `FFAudioTransition`).
+  Without the lane's `format`, every transition is dropped. Nothing shorter than 4 frames imports: a 2-frame one
+  fails with "Encountered an unexpected value (…/transition[n])". **[verified: Final Cut Pro, 2026-12-11]**
 - Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
@@ -119,10 +129,11 @@ Rules:
   ```
   Columns: event number (3 digits), reel (8 characters max), track (`V`, `A`, `A2`, `AA` for stereo pair,
   `B` for video plus audio), transition (`C` for cut), source in, source out, record in, record out. **[spec]**
-- Use reel `AX` (auxiliary source) with a `* FROM CLIP NAME:` comment, because file names rarely fit 8 characters.
-  **[spec: confirm Avid relinks by clip name]**
+- The reel is the file's name, up to 8 letters, digits or `_` (`AX` if none is left), with `* FROM CLIP NAME:` and
+  `* SOURCE FILE:` comments. An EDL holds no path, so the clip must be in the media pool before the import; Resolve
+  then links every event. **[verified: Resolve 21.2.1, 2026-12-11]** Avid itself is unchecked.
 - Out points are exclusive: an event covering frames 0–47 at 24 fps has source out `00:00:02:00`. **[spec]**
-- Lines end with CRLF for the widest compatibility. **[spec: verify]**
+- Lines end with LF; Resolve reads them. **[verified: Resolve 21.2.1, 2026-12-11]**
 - Event numbers run 001–999; more than 999 events needs a decision (split files or EDL variants). **[spec]**
 
 ## Testing checklist

@@ -78,8 +78,9 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
   crossfade centered on the cut, like Resolve's, made of the frames on either side of it, so the length and every
   timecode stay exactly the same. With Leave gaps, each clip fades out into its gap over 1 frame and back in over
   1 frame. Audio-only files count their own timebase, hundredths, as frames, so their fades are 2 hundredths. A clip
-  under 3 frames keeps hard cuts, since its blends would leave none of its own audio. Video stays a hard cut; the
-  preview keeps its hard skip (#137) and editor exports their hard cuts (#135).
+  under 3 frames keeps hard cuts, since its blends would leave none of its own audio. Video stays a hard cut, and the
+  preview keeps its hard skip (#137). Editor timelines carry a 4-frame crossfade at each cut as an audio transition,
+  the shortest Final Cut accepts, between clips of 5 frames or more (#135): Final Cut so far.
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.

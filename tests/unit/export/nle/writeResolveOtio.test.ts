@@ -13,6 +13,7 @@ const timeline: NleTimeline = {
   sourceFrames: 300,
   recordFrames: 50,
   clips: [{ sourceIn: 10, sourceOut: 60, recordIn: 0 }],
+  crossfades: [],
   video: { width: 1920, height: 1080 },
   channels: 2,
   sampleRate: 48_000,

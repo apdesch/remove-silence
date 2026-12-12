@@ -114,7 +114,7 @@ moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.
 | P2 | 1.6.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse, and a faster timeline if it measures slow |
 | P2 | 2.0.0 · AI speech detection | Silero VAD, to tell speech from room tone, noise and music |
 | P2 | 3.0.0 · CLI and MCP | Find and remove silences from a terminal, scripts or a chatbot, locally; batch processing comes with it |
-| P3 | Later | Pro Tools AAF, crossfades in the preview and editor timelines, audio on hover, a landing page, BRAW and R3D as 4.0.0; order decided after 3.0.0 |
+| P3 | Later | Pro Tools AAF, audio on hover, a landing page, BRAW and R3D as 4.0.0; order decided after 3.0.0 |
 
 **Not planned** (closed with a reason, can be reopened): syncing several sources, a standalone audio engine, an
 in-browser PWA, transcription of any kind and audio cleanup or voice isolation (out of scope: the app finds and

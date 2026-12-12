@@ -750,7 +750,11 @@ starts at the file's own start timecode. An audio file has no frame rate, so it 
 menu (29.97 by default; `toAudioFrames`): each kept clip's hundredths become frames rounded outward,
 $f = h \times \text{numerator} / (100 \times \text{denominator})$, floored at the start and rounded up at the end, so
 no word is clipped. A Broadcast Wave file's time reference (samples since midnight) sets the start, on the nearest
-frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. Each writer is a pure function from that description to a file:
+frame, so recorder audio lines up with camera footage; otherwise the timeline starts at zero. With Fade audio at cuts
+on, it also lists a 4-frame crossfade centered on each cut where two clips of 5 frames or more meet over a removed
+part; gaps and splits keep hard edges. Final Cut writes each as its own Audio Crossfade transition in a lane holding
+only the sound, under the picture's plain cuts, since a transition in the main spine would dissolve the picture too;
+an audio file's crossfades sit in the main spine. Each writer is a pure function from that description to a file:
 `writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
 serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a spine of
 clips, the stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`) and `writeOtio`
