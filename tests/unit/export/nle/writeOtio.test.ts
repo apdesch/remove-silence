@@ -11,10 +11,10 @@ const timeline: NleTimeline = {
   isDropFrame: true,
   startFrame: 107_892,
   sourceFrames: 300,
-  recordFrames: 300,
+  recordFrames: 125,
   clips: [
     { sourceIn: 0, sourceOut: 50, recordIn: 0 },
-    { sourceIn: 100, sourceOut: 175, recordIn: 100 },
+    { sourceIn: 100, sourceOut: 175, recordIn: 50 },
   ],
   crossfades: [],
   video: { width: 1920, height: 1080 },
@@ -45,14 +45,13 @@ describe("writeOtio", () => {
     expect(kinds).toEqual(["Video", "Audio"]);
   });
 
-  it("orders clips with a gap where Leave gaps keeps space", () => {
+  it("orders the clips back to back", () => {
     const [video] = parse(writeOtio(timeline)).tracks.children;
     const items: Item[] = video.children;
     expect(items.map((item) => item.OTIO_SCHEMA))
-      .toEqual(["Clip.1", "Gap.1", "Clip.1"]);
-    expect(items[1]?.source_range.duration.value).toBe(50);
-    expect(items[2]?.source_range.start_time.value).toBe(107_992);
-    expect(items[2]?.source_range.duration.value).toBe(75);
+      .toEqual(["Clip.1", "Clip.1"]);
+    expect(items[1]?.source_range.start_time.value).toBe(107_992);
+    expect(items[1]?.source_range.duration.value).toBe(75);
   });
 
   it("points the clip at the file by name", () => {

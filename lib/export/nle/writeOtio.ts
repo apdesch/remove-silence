@@ -63,15 +63,6 @@ const toClip = (timeline: NleTimeline, clip: NleClip) => ({
   metadata: {},
 });
 
-const toGap = (timeline: NleTimeline, frames: number) => ({
-  OTIO_SCHEMA: "Gap.1",
-  name: "",
-  source_range: toRange(timeline, 0, frames),
-  effects: [],
-  markers: [],
-  metadata: {},
-});
-
 // Written as Resolve writes its own crossfade (#135): constant gain,
 // reaching half its length into the removed media on each side, with the
 // clips' ranges unchanged.
@@ -90,22 +81,13 @@ const findCrossfade = (timeline: NleTimeline, clip: NleClip) => {
   });
 };
 
-const recordEnd = (clip: NleClip) => {
-  return clip.recordIn + clip.sourceOut - clip.sourceIn;
-};
-
-// A track has no positions, only order: with gaps, a Gap fills each
-// stretch before a clip. Crossfades go on the sound only, so the picture
-// keeps its cuts.
+// A track has no positions, only order, and the clips sit back to back.
+// Crossfades go on the sound only, so the picture keeps its cuts.
 const toItems = (timeline: NleTimeline, kind: string) => {
-  return timeline.clips.flatMap((clip, index) => {
-    const previous = timeline.clips[index - 1];
-    const at = previous ? recordEnd(previous) : 0;
-    const gapFrames = clip.recordIn - at;
-    const gaps = gapFrames > 0 ? [toGap(timeline, gapFrames)] : [];
+  return timeline.clips.flatMap((clip) => {
     const crossfade = kind === "Audio" && findCrossfade(timeline, clip);
     const fades = crossfade ? [toTransition(timeline, crossfade)] : [];
-    return [...gaps, ...fades, toClip(timeline, clip)];
+    return [...fades, toClip(timeline, clip)];
   });
 };
 

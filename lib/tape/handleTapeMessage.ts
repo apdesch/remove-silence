@@ -23,7 +23,6 @@ type TapeState = Readonly<{
   totalSamples: number;
   chunks: ReadonlyMap<number, TapeChunk>;
   jump: TapeJump | null;
-  isMuted: boolean;
   isTapePitch: boolean;
   grains: TapeGrains;
   // The target gliding toward the pointer while scrubbing, else null.
@@ -48,7 +47,6 @@ type TapeRequest =
   | TapePlay
   | Readonly<{ type: "rate"; rate: number }>
   | Readonly<{ type: "chase"; target: number }>
-  | Readonly<{ type: "mute"; isMuted: boolean }>
   | Readonly<{ type: "stop" }>;
 
 type TapeReply =
@@ -94,7 +92,6 @@ const queueJump = (state: TapeState, request: TapePlay) => {
 const startedPlaying = {
   isPlaying: true,
   isStopping: false,
-  isMuted: false,
   gain: 0,
 };
 
@@ -127,10 +124,6 @@ const setChase = (state: TapeState, target: number) => {
   return quiet({ ...state, chase });
 };
 
-const setMuted = (state: TapeState, isMuted: boolean) => {
-  return quiet({ ...state, isMuted });
-};
-
 const startStopping = (state: TapeState) => {
   return quiet({ ...state, isStopping: state.isPlaying, jump: null });
 };
@@ -143,7 +136,6 @@ const handleTapeMessage = (
   if (request.type === "rate") return setRate(state, request.rate);
   if (request.type === "chase") return setChase(state, request.target);
   if (request.type === "stop") return startStopping(state);
-  if (request.type === "mute") return setMuted(state, request.isMuted);
   return changeChunks(state, request);
 };
 

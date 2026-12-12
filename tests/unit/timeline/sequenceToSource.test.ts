@@ -11,11 +11,10 @@ const cuts = [
   { start: 700, end: 1000 },
 ];
 
-const ripple = buildSequence(cuts, 1000, "ripple");
-const gaps = buildSequence(cuts, 1000, "gaps");
+const ripple = buildSequence(cuts, 1000);
 
 describe("sequence and file frames", () => {
-  it("map exactly at every clip boundary with ripple", () => {
+  it("map exactly at every clip boundary", () => {
     expect(sequenceToSource(ripple, 199)).toBe(199);
     expect(sequenceToSource(ripple, 200)).toBe(350);
     expect(sequenceToSource(ripple, 449)).toBe(599);
@@ -27,14 +26,6 @@ describe("sequence and file frames", () => {
 
   it("maps removed material to where playback resumes", () => {
     expect(sourceToSequence(ripple, 250)).toBe(200);
-    expect(sourceToSequence(gaps, 250)).toBe(250);
-  });
-
-  it("is the identity with gaps", () => {
-    for (const frame of [0, 199, 200, 349, 350, 650, 999]) {
-      expect(sequenceToSource(gaps, frame)).toBe(frame);
-      expect(sourceToSequence(gaps, frame)).toBe(frame);
-    }
   });
 });
 

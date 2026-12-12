@@ -6,7 +6,6 @@ import type { FC, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedAudio } from "@/lib/media/uploadMedia";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
@@ -53,8 +52,6 @@ type TimelineTrackProps = {
   regions: readonly Region[];
   cuts: readonly FrameRange[] | null;
   splits: readonly number[];
-  sequenceMode: SequenceMode;
-  onSequenceModeChange: (mode: SequenceMode) => void;
   timebase: PlaybackTimebase;
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
@@ -84,8 +81,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   regions,
   cuts,
   splits,
-  sequenceMode,
-  onSequenceModeChange,
   timebase,
   totalFrames,
   mediaRef,
@@ -102,7 +97,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
 
   const cutEditing = useCutEditing({
     cuts,
-    mode: sequenceMode,
     totalFrames,
     onEdit,
   });
@@ -167,8 +161,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               onSplit={split}
               ripple={getRippleState(regions, totalFrames, sequence.isCut)}
               onRipple={() => onEdit({ type: "rippleDelete" })}
-              sequenceMode={sequenceMode}
-              onSequenceModeChange={onSequenceModeChange}
             />
             <SnappingToggle />
             <ZoomControls

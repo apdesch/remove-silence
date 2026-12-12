@@ -5,7 +5,6 @@ import type { Sequence } from "@/lib/timeline/buildSequence";
 import visibleSampleRange from "@/lib/waveform/visibleSampleRange";
 
 const whole = (totalFrames: number): Sequence => ({
-  mode: "gaps",
   clips: [{ sourceStart: 0, sourceEnd: totalFrames, sequenceStart: 0 }],
   totalFrames,
   isCut: false,

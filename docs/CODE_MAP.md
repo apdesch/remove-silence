@@ -146,7 +146,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/useSampleWindow.ts` — The scrub audio's samples behind a zoomed-in view, fetched in 2 s chunks.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
-- `components/player/usePlaybackJumps.ts` — Plays only the kept clips: jumps over removed parts, or mutes them with gaps.
+- `components/player/usePlaybackJumps.ts` — Plays only the kept clips, jumping over removed parts.
 - `components/player/standby/useTwoPlayers.ts` — The video on screen and the one standing by for the next skip, and the swap.
 - `components/player/standby/useStandby.ts` — Checks each frame of playback for a skip the standby player can take over.
 - `components/player/standby/createStandby.ts` — The standby player's steps: wait before the next clip, roll muted, take over.
@@ -177,7 +177,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/TimelineToolbar.tsx` — The one row above the track: heading and selection left, tools right.
 - `components/timeline/describeSelection.ts` — Names what's selected and what Delete would remove, or null.
 - `components/timeline/DeleteButton.tsx` — The first tool: always there, disabled with nothing selected.
-- `components/timeline/EditControls.tsx` — Split clip (the blade), Ripple delete and the Leave gaps toggle.
+- `components/timeline/EditControls.tsx` — Split clip (the blade) and Ripple delete.
 - `components/timeline/useSplitAtPlayhead.ts` — B and the blade button: a split at the frame on screen.
 - `components/timeline/SnappingToggle.tsx` — The magnet toggle.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
@@ -426,7 +426,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/buildExportArgs.ts` — The cut file's ffmpeg arguments: maps, encoders, start timecode and an exact movie clock.
 - `lib/export/buildCutFilter.ts` — The filter graph for an export: ripple cuts video at frames and audio at samples; gaps keeps the picture and mutes removed audio; either can fade the audio at cuts.
 - `lib/export/planCrossfades.ts` — Where each ripple join's 2-frame crossfade borrows and blends its samples, so the length never changes.
-- `lib/export/planGapFades.ts` — Leave gaps with fades: the audio's stretches in order, kept, muted, or fading out of and into each gap.
 - `lib/export/tidyKeptRanges.ts` — Sorts kept ranges and merges touching ones, so cut pieces alternate kept and removed.
 - `lib/export/sampleAtFrameStart.ts` — The first audio sample of a frame, in whole numbers.
 - `lib/export/movieTimescale.ts` — A clock both the frame rate and sample rate divide into, for exact MP4 track lengths.

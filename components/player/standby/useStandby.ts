@@ -21,7 +21,7 @@ const useStandby = (playback: StandbyPlayback) => {
   const { players, isPlaying, jumps, rate } = playback;
   const { standbyRef, swap } = players;
   const [standby] = useState(createStandby);
-  const isJumping = isPlaying && jumps?.mode === "jump";
+  const isJumping = isPlaying && jumps !== null;
   // After a swap, or when skipping stops, the player off screen stops too.
   useEffect(() => {
     standbyRef.current?.pause();

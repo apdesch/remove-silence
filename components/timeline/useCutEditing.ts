@@ -1,11 +1,7 @@
 import { useState } from "react";
 
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type {
-  Sequence,
-  SequenceClip,
-  SequenceMode,
-} from "@/lib/timeline/buildSequence";
+import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
 
@@ -66,22 +62,21 @@ const createStep = (committed: Sequence, onEdit: Edit) => {
 
 type CutEditing = {
   cuts: Cuts;
-  mode: SequenceMode;
   totalFrames: number;
   onEdit: Edit;
 };
 
 const useCutEditing = (editing: CutEditing): CutEditingState => {
-  const { cuts, mode, totalFrames, onEdit } = editing;
+  const { cuts, totalFrames, onEdit } = editing;
   const [draft, setDraft] = useState<CutDraft>(null);
-  const committed = buildSequence(cuts, totalFrames, mode);
+  const committed = buildSequence(cuts, totalFrames);
   const commit = () => {
     if (draft) onEdit({ type: "trimCut", ...draft });
     setDraft(null);
   };
   const shown = applyDraft(cuts, draft, totalFrames);
   return {
-    sequence: buildSequence(shown, totalFrames, mode),
+    sequence: buildSequence(shown, totalFrames),
     draft,
     preview: createPreview(committed, setDraft),
     commit,

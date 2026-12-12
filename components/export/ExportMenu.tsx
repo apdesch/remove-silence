@@ -8,7 +8,6 @@ import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { EditorFrameRate } from "@/lib/export/nle/editorFrameRates";
 import type { NleTimeline } from "@/lib/export/nle/toNleTimeline";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { ExportBlock } from "@/lib/timeline/findExportBlock";
 import type { EditorOption, FormatOption } from "./exportOptions";
 
@@ -48,7 +47,6 @@ const blockReasons: Readonly<Record<ExportBlock, string>> = {
 type ExportMenuProps = {
   mediaId: string;
   hasVideo: boolean;
-  mode: SequenceMode;
   kept: readonly FrameRange[];
   // Why exporting is pointless right now; null when it isn't.
   block: ExportBlock | null;
@@ -97,7 +95,6 @@ const LastChoiceButton: FC<LastChoiceProps> = ({
 const ExportMenu: FC<ExportMenuProps> = ({
   mediaId,
   hasVideo,
-  mode,
   kept,
   block,
   readTimeline,
@@ -133,7 +130,6 @@ const ExportMenu: FC<ExportMenuProps> = ({
     start({
       format: option.format,
       label: option.label,
-      mode,
       kept,
       fades: fadeAudio,
     });

@@ -18,7 +18,6 @@ type Tape = Readonly<{
   rate: () => number;
   setRate: (rate: number) => void;
   chase: (target: number) => void;
-  setMuted: (isMuted: boolean) => void;
   setLevel: (level: number) => void;
   close: () => void;
 }>;
@@ -215,9 +214,6 @@ const createTape = (setup: TapeSetup): Tape => {
     rate: () => playing.rate() ?? parts.starting.peek() ?? 0,
     setRate: (rate) => changeRate(parts, rate),
     chase: (target) => chasePointer(parts, target),
-    setMuted: (isMuted) => {
-      connection.port()?.postMessage({ type: "mute", isMuted });
-    },
     setLevel: (level) => connection.setLevel(level),
     close: () => {
       requests.next();

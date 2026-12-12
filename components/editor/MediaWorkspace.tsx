@@ -76,12 +76,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
 
   const { regions, cuts, splits } = editor.document;
-  const {
-    sequence,
-    sequenceMode,
-    setSequenceMode,
-    jumps,
-  } = useSequencePlayback({
+  const { sequence, jumps } = useSequencePlayback({
     players,
     isPlaying: playback.isPlaying,
     regions,
@@ -133,9 +128,8 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       isCut={sequence.isCut}
     />
   );
-  // The kept source ranges, in order; the sequence's mode says whether the
-  // export closes the gaps or mutes them.
-  const exportSequence = buildExportSequence(editor.document, sequenceMode);
+  // The kept source ranges, in order.
+  const exportSequence = buildExportSequence(editor.document);
   const keptRanges = exportSequence.clips.map((clip) => {
     return { start: clip.sourceStart, end: clip.sourceEnd };
   });
@@ -177,7 +171,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
               <ExportMenu
                 mediaId={media.id}
                 hasVideo={media.info.video !== null}
-                mode={exportSequence.mode}
                 kept={keptRanges}
                 block={findExportBlock(editor.document)}
                 readTimeline={(editorRate, fades) => {
@@ -210,8 +203,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
                 regions={regions}
                 cuts={cuts}
                 splits={splits}
-                sequenceMode={sequenceMode}
-                onSequenceModeChange={setSequenceMode}
                 timebase={timebase}
                 totalFrames={totalFrames}
                 mediaRef={mediaRef}

@@ -101,13 +101,4 @@ describe("handleTapeMessage", () => {
     });
     expect(state.chase).toBeNull();
   });
-
-  it("mutes and unmutes", () => {
-    const muted = handleTapeMessage(initialTapeState, {
-      type: "mute",
-      isMuted: true,
-    });
-    expect(muted.state.isMuted).toBe(true);
-    expect(muted.reply).toBeNull();
-  });
 });

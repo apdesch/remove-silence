@@ -14,13 +14,13 @@ const region = (start: number, end: number): Region => ({
 describe("findSnapEdges", () => {
   it("uses silence edges before a cut and clip edges after", () => {
     const regions = [region(200, 350)];
-    expect(findSnapEdges(buildSequence(null, 1000, "ripple"), regions))
+    expect(findSnapEdges(buildSequence(null, 1000), regions))
       .toEqual([200, 350]);
     const cuts = [
       { start: 0, end: 200 },
       { start: 350, end: 1000 },
     ];
-    expect(findSnapEdges(buildSequence(cuts, 1000, "ripple"), regions))
+    expect(findSnapEdges(buildSequence(cuts, 1000), regions))
       .toEqual([0, 200, 200, 850]);
   });
 });

@@ -23,8 +23,8 @@ const toFrames = (
 };
 
 // Kept clips round outward to whole frames, so no word is clipped;
-// clips that now touch merge. Record places are counted again in frames:
-// back to back for ripple, at the source place with gaps.
+// clips that now touch merge. Record places are counted again in frames,
+// back to back.
 const placeClips = (sequence: Sequence, target: AudioTarget): NleClip[] => {
   const ranges = tidyKeptRanges(sequence.clips.map((clip) => ({
     start: toFrames(clip.sourceStart, target, Math.floor),
@@ -32,7 +32,7 @@ const placeClips = (sequence: Sequence, target: AudioTarget): NleClip[] => {
   })));
   let at = 0;
   return ranges.map(({ start, end }) => {
-    const recordIn = sequence.mode === "gaps" ? start : at;
+    const recordIn = at;
     at += end - start;
     return { sourceIn: start, sourceOut: end, recordIn };
   });
@@ -57,7 +57,7 @@ const toAudioFrames = (
 ) => {
   const clips = placeClips(sequence, target);
   const sourceFrames = toFrames(sourceHundredths, target, Math.ceil);
-  const rippled = clips.reduce((total, clip) => {
+  const recordFrames = clips.reduce((total, clip) => {
     return total + clip.sourceOut - clip.sourceIn;
   }, 0);
   return {
@@ -65,7 +65,7 @@ const toAudioFrames = (
     isDropFrame: target.editorRate.isDropFrame,
     startFrame: toStartFrame(target),
     sourceFrames,
-    recordFrames: sequence.mode === "gaps" ? sourceFrames : rippled,
+    recordFrames,
     clips,
   };
 };

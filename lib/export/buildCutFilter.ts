@@ -1,13 +1,10 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Crossfades, SampleRange } from "./planCrossfades";
-import type { GapRole, GapSegment } from "./planGapFades";
 
 import alignAudioFilter from "@/lib/media/alignAudioFilter";
 
 import planCrossfades from "./planCrossfades";
-import planGapFades from "./planGapFades";
 import sampleAtFrameStart from "./sampleAtFrameStart";
 
 type CutSource = Readonly<{
@@ -17,7 +14,6 @@ type CutSource = Readonly<{
   // Samples the audio starts after the first frame.
   audioOffset: number;
   hasVideo: boolean;
-  mode: SequenceMode;
   // Fade audio at cuts (#4); off writes exactly the graph from before it.
   fades: boolean;
 }>;
@@ -103,68 +99,6 @@ const toSound = ({ audioOffset }: CutSource): StreamKind => {
   return align ? { ...audio, input: `${audio.input}${align},` } : audio;
 };
 
-// With gaps the audio keeps every piece, in order, and the removed ones
-// are silenced: muting by sample edges, not by timestamps, stays exact
-// (a volume filter's time switch acts on whole audio frames).
-const muteStream = (
-  sound: StreamKind,
-  points: readonly number[],
-  kept: readonly FrameRange[],
-) => {
-  const pieces = [...points, null].map((_, index) => `[a${index}]`);
-  const split = `${sound.input}${audio.splitter}=${points.join("|")}`;
-  const quieted = pieces.map((piece, index) => {
-    const mute = isKeptPiece(index, kept) ? "" : "volume=0,";
-    return `${piece}${mute}${audio.restart}${piece.replace("]", "k]")}`;
-  });
-  const restarted = pieces.map((piece) => piece.replace("]", "k]")).join("");
-  const join = `concat=n=${pieces.length}:${audio.concat}[a]`;
-  return [`${split}${pieces.join("")}`, ...quieted, `${restarted}${join}`];
-};
-
-// A fade counts samples from its piece's start, so it follows the restart.
-const shapeGapPiece = (role: GapRole, length: number) => {
-  if (role === "mute") return `volume=0,${audio.restart}`;
-  if (role === "kept") return audio.restart;
-  const direction = role === "fadeOut" ? "out" : "in";
-  return `${audio.restart},afade=t=${direction}:ns=${length}`;
-};
-
-// Leave gaps with fades: the same pieces in order, the removed ones muted
-// or fading, so the length never changes.
-const fadeGapStream = (
-  sound: StreamKind,
-  segments: readonly GapSegment[],
-) => {
-  const ends = segments.flatMap(({ end }) => (end === null ? [] : [end]));
-  const pieces = segments.map((_, index) => `[a${index}]`);
-  const split = `${sound.input}${audio.splitter}=${ends.join("|")}`;
-  const shaped = segments.map((segment, index) => {
-    const start = ends[index - 1] ?? 0;
-    const length = (segment.end ?? start) - start;
-    const shape = shapeGapPiece(segment.role, length);
-    return `[a${index}]${shape}[a${index}k]`;
-  });
-  const restarted = pieces.map((piece) => piece.replace("]", "k]")).join("");
-  const join = `concat=n=${pieces.length}:${audio.concat}[a]`;
-  return [`${split}${pieces.join("")}`, ...shaped, `${restarted}${join}`];
-};
-
-// Leave gaps: every frame of the picture, untouched in length, with the
-// removed parts' audio muted, or faded out and in with fades on.
-const buildGapFilter = (
-  samples: readonly number[],
-  kept: readonly FrameRange[],
-  source: CutSource,
-) => {
-  const sound = toSound(source);
-  const audioPart = source.fades
-    ? fadeGapStream(sound, planGapFades(kept, source))
-    : muteStream(sound, samples, kept);
-  if (!source.hasVideo) return audioPart.join(";");
-  return ["[0:v:0]setpts=PTS-STARTPTS[v]", ...audioPart].join(";");
-};
-
 // Picks these ranges (in order, apart) out of one copy of the audio, the
 // way cutStream picks kept pieces: [<name>0], [<name>1]…, each from 0.
 const pickRanges = (name: string, ranges: readonly SampleRange[]) => {
@@ -242,8 +176,6 @@ const buildCutFilter = (kept: readonly FrameRange[], source: CutSource) => {
   const samples = edges.map((edge) => {
     return sampleAtFrameStart(edge, source.rate, source.sampleRate);
   });
-  const { mode } = source;
-  if (mode === "gaps") return buildGapFilter(samples, kept, source);
   const audioPart = rippleAudio(samples, kept, source);
   if (!source.hasVideo) return audioPart.join(";");
   const videoPart = cutStream(toPicture(source), edges, kept);

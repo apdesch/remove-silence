@@ -3,10 +3,10 @@ import type { Region } from "./createTimelineDocument";
 
 import findClips from "./findClips";
 
-const sourceEdges = ({ mode, clips }: Sequence) => {
+const sourceEdges = ({ clips }: Sequence) => {
   return clips.flatMap((clip, index) => {
-    // Rippled clips touch: one's end and the next's start are one place.
-    const isJoin = mode === "ripple" && index < clips.length - 1;
+    // Clips touch: one's end and the next's start are one place.
+    const isJoin = index < clips.length - 1;
     return isJoin ? [clip.sourceStart] : [clip.sourceStart, clip.sourceEnd];
   });
 };

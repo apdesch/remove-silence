@@ -9,29 +9,21 @@ const cuts = [
   { start: 700, end: 1000 },
 ];
 
-const ripple = buildSequence(cuts, 1000, "ripple");
-const gaps = buildSequence(cuts, 1000, "gaps");
+const ripple = buildSequence(cuts, 1000);
 
 describe("buildSequence", () => {
   it("is the whole file before a cut", () => {
-    const uncut = buildSequence(null, 1000, "ripple");
+    const uncut = buildSequence(null, 1000);
     expect(uncut.clips).toEqual([
       { sourceStart: 0, sourceEnd: 1000, sequenceStart: 0 },
     ]);
     expect(uncut.isCut).toBe(false);
   });
 
-  it("places clips back to back with ripple", () => {
+  it("places clips back to back", () => {
     expect(ripple.clips.map((clip) => clip.sequenceStart)).toEqual([
       0, 200, 450,
     ]);
     expect(ripple.totalFrames).toBe(750);
-  });
-
-  it("keeps clip times with gaps", () => {
-    expect(gaps.clips.map((clip) => clip.sequenceStart)).toEqual([
-      0, 350, 700,
-    ]);
-    expect(gaps.totalFrames).toBe(1000);
   });
 });

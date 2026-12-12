@@ -12,7 +12,7 @@ const isInsideKeeper = (target: EventTarget | null) => {
 };
 
 // Scrubbing, the clips and silences, and the selection's own controls are
-// marked as keepers, so a press anywhere else (a gap included) clears it.
+// marked as keepers, so a press anywhere else clears it.
 const useClearOnOutsidePress = (isActive: boolean, onClear: () => void) => {
   useEffect(() => {
     if (!isActive) return;

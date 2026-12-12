@@ -16,7 +16,7 @@ const regions = [region(200, 350), region(600, 700)];
 
 describe("listTrackItems", () => {
   it("interleaves clips and silences in time order before a cut", () => {
-    const uncut = buildSequence(null, 1000, "ripple");
+    const uncut = buildSequence(null, 1000);
     const clips = findClips(regions, 1000);
     const items = listTrackItems(uncut, regions, clips);
     const keys = items.map((item) => item.key);
@@ -34,7 +34,7 @@ describe("listTrackItems", () => {
       { start: 0, end: 200 },
       { start: 350, end: 600 },
     ];
-    const items = listTrackItems(buildSequence(cuts, 1000, "ripple"), [], []);
+    const items = listTrackItems(buildSequence(cuts, 1000), [], []);
     expect(items.map((item) => [item.key, item.start])).toEqual([
       ["cut-0", 0],
       ["cut-1", 200],

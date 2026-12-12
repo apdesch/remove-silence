@@ -122,15 +122,8 @@ test("an export without Cut still removes the silences", async ({ page }) => {
     await page.getByRole("menuitem", { name: /^WAV/ }).click();
     return (await sent).postDataJSON();
   };
-  const ripple = await exportWav();
-  expect(ripple.mode).toBe("ripple");
-  expect(ripple.kept.length).toBeGreaterThan(1);
-  await expect(page.getByRole("button", { name: /^Export/ }).first())
-    .toBeVisible();
-  await page.getByRole("button", { name: "Leave gaps" }).click();
-  const gaps = await exportWav();
-  expect(gaps.mode).toBe("gaps");
-  expect(gaps.kept).toEqual(ripple.kept);
+  const request = await exportWav();
+  expect(request.kept.length).toBeGreaterThan(1);
 });
 
 test("after an export the split button repeats it", async ({ page }) => {

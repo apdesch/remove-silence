@@ -10,12 +10,9 @@ type Advance = Readonly<{ state: TapeState; isDone: boolean }>;
 
 const fadeSeconds = 0.005;
 
-// Muting (a gap in a cut left with gaps) fades like stopping, but the
-// tape keeps moving.
 const nextGain = (state: TapeState, frames: number, contextRate: number) => {
   const change = frames / (fadeSeconds * contextRate);
-  const isFadingOut = state.isStopping || state.isMuted;
-  if (isFadingOut) return Math.max(state.gain - change, 0);
+  if (state.isStopping) return Math.max(state.gain - change, 0);
   return Math.min(state.gain + change, 1);
 };
 

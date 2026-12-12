@@ -4,7 +4,6 @@ import type { XmlNode } from "./toXml";
 import findFormatName from "./findFormatName";
 import toXml from "./toXml";
 
-type SpineItem = Readonly<{ clip: NleClip | null; from: number; to: number }>;
 type FrameSize = Readonly<{ width: number; height: number }>;
 
 type FormatSpec = Readonly<{
@@ -102,33 +101,17 @@ const toAsset = (timeline: NleTimeline): XmlNode => {
   };
 };
 
-// A spine has no holes: with gaps, the stretches between clips are <gap>s.
-const recordEnd = (clip: NleClip) => {
-  return clip.recordIn + clip.sourceOut - clip.sourceIn;
-};
-
-const toSpineItems = (timeline: NleTimeline): SpineItem[] => {
-  return timeline.clips.flatMap((clip, index) => {
-    const previous = timeline.clips[index - 1];
-    const at = previous ? recordEnd(previous) : 0;
-    const item = { clip, from: clip.recordIn, to: recordEnd(clip) };
-    const gap = { clip: null, from: at, to: clip.recordIn };
-    return clip.recordIn > at ? [gap, item] : [item];
-  });
-};
-
-const toSpineNode = (timeline: NleTimeline, item: SpineItem): XmlNode => {
+// A clip on the spine, back to back with the one before.
+const toSpineNode = (timeline: NleTimeline, clip: NleClip): XmlNode => {
   const time = (frames: number) => toTime(timeline, frames);
-  const sourceIn = item.clip?.sourceIn ?? 0;
   const attributes = {
     name: timeline.name,
-    offset: time(timeline.startFrame + item.from),
-    start: time(timeline.startFrame + sourceIn),
-    duration: time(item.to - item.from),
+    offset: time(timeline.startFrame + clip.recordIn),
+    start: time(timeline.startFrame + clip.sourceIn),
+    duration: time(clip.sourceOut - clip.sourceIn),
+    ref: "r2",
   };
-  const gap = { name: "gap", attributes: { ...attributes, name: "Gap" } };
-  if (!item.clip) return gap;
-  return { name: "asset-clip", attributes: { ...attributes, ref: "r2" } };
+  return { name: "asset-clip", attributes };
 };
 
 // Final Cut's own crossfade, as its export writes it (#135). It holds a
@@ -214,12 +197,12 @@ const toLanedItems = (timeline: NleTimeline, format: string): XmlNode[] => {
   return [{ ...video(first), children: [lane] }, ...rest.map(video)];
 };
 
+const toPlainSpine = (timeline: NleTimeline) => {
+  return timeline.clips.map((clip) => toSpineNode(timeline, clip));
+};
+
 const toSpine = (timeline: NleTimeline, format: string): XmlNode[] => {
-  if (timeline.crossfades.length === 0) {
-    return toSpineItems(timeline).map((item) => {
-      return toSpineNode(timeline, item);
-    });
-  }
+  if (timeline.crossfades.length === 0) return toPlainSpine(timeline);
   if (!timeline.video) return toSoundItems(timeline, timeline.startFrame);
   return toLanedItems(timeline, format);
 };

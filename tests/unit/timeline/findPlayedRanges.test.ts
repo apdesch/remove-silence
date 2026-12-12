@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { SequenceMode } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
 
 import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
@@ -18,10 +17,8 @@ describe("findPlayedRanges", () => {
     start,
     end,
   });
-  const ripple: SequenceMode = "ripple";
   const base = {
     cuts: null,
-    sequenceMode: ripple,
     isSkipping: false,
     regions: [region(200, 350)],
     totalFrames: 1000,
@@ -37,7 +34,6 @@ describe("findPlayedRanges", () => {
         { start: 0, end: 200 },
         { start: 350, end: 1000 },
       ],
-      mode: "jump",
     });
   });
 
@@ -46,9 +42,7 @@ describe("findPlayedRanges", () => {
     expect(findPlayedRanges(allSilent)).toBeNull();
   });
 
-  it("plays the clips after a cut, muting gaps", () => {
-    const gaps: SequenceMode = "gaps";
-    const cut = { ...base, cuts, sequenceMode: gaps };
-    expect(findPlayedRanges(cut)).toEqual({ ranges: cuts, mode: "mute" });
+  it("plays the clips after a cut", () => {
+    expect(findPlayedRanges({ ...base, cuts })).toEqual({ ranges: cuts });
   });
 });

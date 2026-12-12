@@ -57,8 +57,8 @@ const options = {
 };
 
 describe("toNleTimeline", () => {
-  it("places ripple clips back to back from the file's start", () => {
-    const sequence = buildSequence(kept, 250, "ripple");
+  it("places clips back to back from the file's start", () => {
+    const sequence = buildSequence(kept, 250);
     const timeline = toNleTimeline(media, sequence, options);
     expect(timeline).toMatchObject({
       name: "interview",
@@ -74,18 +74,11 @@ describe("toNleTimeline", () => {
     ]);
   });
 
-  it("keeps each clip at its own place with gaps", () => {
-    const sequence = buildSequence(kept, 250, "gaps");
-    const timeline = toNleTimeline(media, sequence, options);
-    expect(timeline.recordFrames).toBe(250);
-    expect(timeline.clips.map((clip) => clip.recordIn)).toEqual([0, 100]);
-  });
-
   it("writes a near-NTSC rate as 30000/1001 and keeps every frame", () => {
     const frameRate = { numerator: 2997, denominator: 100 };
     const video = media.info.video && { ...media.info.video, frameRate };
     const info = { ...media.info, video, startTimecode: null };
-    const sequence = buildSequence(kept, 250, "ripple");
+    const sequence = buildSequence(kept, 250);
     const timeline = toNleTimeline({ ...media, info }, sequence, options);
     expect(timeline.rate).toEqual({ numerator: 30000, denominator: 1001 });
     expect(timeline).toMatchObject({ sourceFrames: 250, recordFrames: 125 });
@@ -96,7 +89,7 @@ describe("toNleTimeline", () => {
   });
 
   it("counts a varying rate's edit at its standard rate", () => {
-    const ripple = buildSequence(kept, 250, "ripple");
+    const ripple = buildSequence(kept, 250);
     const timeline = toNleTimeline(varied, ripple, options);
     // 50 frames at 27.01 fps are 1.851 s, 55.52 frames at 30.
     expect(timeline).toMatchObject({
@@ -109,16 +102,11 @@ describe("toNleTimeline", () => {
         { sourceIn: 111, sourceOut: 194, recordIn: 56 },
       ],
     });
-    const gaps = buildSequence(kept, 250, "gaps");
-    expect(toNleTimeline(varied, gaps, options)).toMatchObject({
-      recordFrames: 278,
-      clips: [{ recordIn: 0 }, { recordIn: 111 }],
-    });
   });
 
   it("keeps a split in a varying rate's edit", () => {
     const split = [{ start: 0, end: 50 }, { start: 50, end: 100 }];
-    const sequence = buildSequence(split, 250, "ripple");
+    const sequence = buildSequence(split, 250);
     expect(toNleTimeline(varied, sequence, options).clips).toEqual([
       { sourceIn: 0, sourceOut: 56, recordIn: 0 },
       { sourceIn: 56, sourceOut: 111, recordIn: 56 },
@@ -127,7 +115,7 @@ describe("toNleTimeline", () => {
 
   it("centers a 4-frame crossfade on each cut when fades are on", () => {
     const three = [...kept, { start: 200, end: 250 }];
-    const sequence = buildSequence(three, 250, "ripple");
+    const sequence = buildSequence(three, 250);
     const fading = { ...options, fades: true };
     expect(toNleTimeline(media, sequence, fading).crossfades).toEqual([
       { start: 48, frames: 4 },
@@ -136,18 +124,15 @@ describe("toNleTimeline", () => {
     expect(toNleTimeline(media, sequence, options).crossfades).toEqual([]);
   });
 
-  it("leaves gaps, splits and clips under 5 frames as hard cuts", () => {
+  it("leaves splits and clips under 5 frames as hard cuts", () => {
     const fading = { ...options, fades: true };
-    const read = (ranges: FrameRange[], mode: "ripple" | "gaps") => {
-      const sequence = buildSequence(ranges, 250, mode);
+    const read = (ranges: FrameRange[]) => {
+      const sequence = buildSequence(ranges, 250);
       return toNleTimeline(media, sequence, fading).crossfades;
     };
-    expect(read(kept, "gaps")).toEqual([]);
-    expect(read([{ start: 0, end: 50 }, { start: 50, end: 100 }], "ripple"))
-      .toEqual([]);
-    expect(read([{ start: 0, end: 4 }, { start: 100, end: 175 }], "ripple"))
-      .toEqual([]);
-    expect(read([{ start: 0, end: 5 }, { start: 100, end: 175 }], "ripple"))
+    expect(read([{ start: 0, end: 50 }, { start: 50, end: 100 }])).toEqual([]);
+    expect(read([{ start: 0, end: 4 }, { start: 100, end: 175 }])).toEqual([]);
+    expect(read([{ start: 0, end: 5 }, { start: 100, end: 175 }]))
       .toEqual([{ start: 3, frames: 4 }]);
   });
 });
