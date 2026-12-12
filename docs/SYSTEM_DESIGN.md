@@ -59,18 +59,19 @@ flowchart TB
     Scrub["POST, GET /api/media/:id/scrub<br/>prepare, stream; 48 kHz s16 stereo"]
     ScrubStatus["GET /api/media/:id/scrub/status<br/>state + progress, polled"]
     VideoIndex["GET /api/media/:id/video-index<br/>packet index, built on first use"]
+    Poster["GET /api/media/:id/poster<br/>first frame as JPEG, made on first use"]
     Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
     CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/media/:id/exports<br/>GET …/exports/:exportId/progress (stream)<br/>GET, DELETE …/exports/:exportId"]
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & Copy & CopyStatus & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & Poster & Copy & CopyStatus & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (made while loading),<br/>video-index.bin (after first reverse),<br/>playback.mp4 (browser can't play it)")]
+    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (made while loading),<br/>video-index.bin (after first reverse),<br/>poster.jpg (video, on first open),<br/>playback.mp4 (browser can't play it)")]
   end
 
   UI -- "fetch" --> Guard
