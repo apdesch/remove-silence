@@ -149,3 +149,36 @@ test("the ruler repaints in the frame the window resizes", async ({ page }) => {
   expect(sizes).toHaveLength(2);
   expect(sizes[0], "the ruler's pixels match its new width").toBe(sizes[1]);
 });
+
+test("the playhead stretches with the track while resizing", async ({
+  page,
+}) => {
+  await openFixture(page, { width: 1280, silenceCount: 3 });
+  const content = page.locator("[data-track-content]");
+  const box = await content.boundingBox();
+  if (!box) throw new Error("the track is not visible");
+  await page.mouse.click(box.x + box.width * 0.6, box.y + 10);
+  const worstDrift = await page.evaluate(async () => {
+    const track = document.querySelector("[data-track-content]");
+    const line = document.querySelector("[data-testid='timeline-playhead']");
+    const main = document.querySelector("main");
+    if (!track || !line || !main) return Number.POSITIVE_INFINITY;
+    const nextFrame = () => new Promise(requestAnimationFrame);
+    const share = () => {
+      const area = track.getBoundingClientRect();
+      const mark = line.getBoundingClientRect();
+      return (mark.left + mark.width / 2 - area.left) / area.width;
+    };
+    const start = share();
+    let worst = 0;
+    // A resize that never pauses long enough for the track to re-measure.
+    for (let step = 0; step < 20; step += 1) {
+      main.style.setProperty("width", `${1200 - step * 15}px`);
+      await nextFrame();
+      const drift = Math.abs(share() - start);
+      worst = Math.max(worst, drift * track.getBoundingClientRect().width);
+    }
+    return worst;
+  });
+  expect(worstDrift).toBeLessThanOrEqual(1);
+});

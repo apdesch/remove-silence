@@ -57,7 +57,9 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   const share = isPlaceable ? frame / sequence.totalFrames : 0;
   const fraction = Math.min(Math.max(share, 0), 1);
   // A whole pixel, shared with the follow scroll: a fixed playhead then
-  // stays on the same pixel instead of wobbling by rounding.
+  // stays on the same pixel instead of wobbling by rounding. The line is
+  // placed in percent, rounded by CSS, so while the window is resized it
+  // stretches with the silences; contentWidth only updates once it stops.
   const playheadX = Math.round(fraction * contentWidth);
   const isMeasured = contentWidth > 0;
   useFollowPlayhead({
@@ -71,7 +73,7 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
     <div
       data-testid="timeline-playhead"
       className={lineClassName}
-      style={{ left: isMeasured ? `${playheadX}px` : `${fraction * 100}%` }}
+      style={{ left: `round(${fraction * 100}%, 1px)` }}
     >
       <PlayheadMarker />
       <div
