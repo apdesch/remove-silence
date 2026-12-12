@@ -854,3 +854,10 @@ first seek; the page's first tap or key calls `load()` on the video; and a seek 
 directly. **Considered:** `#t=0.001` on the source (current iPhones ignore it); starting the video muted and pausing
 it (the app follows play and pause closely, so it could set off playback by mistake). **Why:** iPhone Safari loads
 nothing for a video until a gesture asks, so it stayed black and ignored seeks for 10 seconds or more.
+
+## 150. The waveform's canvas scrolls with the track
+**Chose:** the canvas sits inside the scrolled content, placed in percent like the regions, a view plus an eighth each
+side; the samples already fetched are joined in the same render the view changes, and a chunk past each side is
+fetched ahead. **Considered:** redrawing faster outside the track (the page hears of a scroll after the browser has
+moved the content); half a screen each side (twice the drawing, dropped frames). **Why:** the waveform drifted from
+the silences while scrolling and drew coarsely for a frame after each zoom step.

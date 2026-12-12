@@ -18,6 +18,7 @@ import findSounds from "@/lib/timeline/findSounds";
 import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
 import listTrackItems from "@/lib/timeline/listTrackItems";
 import sequenceToSource from "@/lib/timeline/sequenceToSource";
+import widenView from "@/lib/timeline/widenView";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
@@ -231,14 +232,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           className="relative min-w-0 flex-1"
           style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
         >
-          <TimelineCanvas
-            mediaId={mediaId}
-            lanes={lanes}
-            silences={silences && shownRegions}
-            timebase={timebase}
-            sequence={sequence}
-            view={zoom.view}
-          />
           <RulerCanvas
             scrollRef={scrollRef}
             totalFrames={sequence.totalFrames}
@@ -257,6 +250,14 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               style={{ width: `${zoom.zoom * 100}%` }}
               onClick={seekToClick}
             >
+              <TimelineCanvas
+                mediaId={mediaId}
+                lanes={lanes}
+                silences={silences && shownRegions}
+                timebase={timebase}
+                sequence={sequence}
+                view={widenView(zoom.view, sequence.totalFrames)}
+              />
               <TrackOverlays
                 totalFrames={totalFrames}
                 sounds={sounds}

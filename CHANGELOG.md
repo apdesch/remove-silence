@@ -34,6 +34,8 @@ notes.
 
 ### Fixed
 
+- The waveform stays in step with the silences while scrolling a zoomed-in timeline, and stays sharp through every
+  zoom step.
 - On an iPhone, a video shows its first frame at once and follows the playhead from the first touch, instead
   of staying black.
 - On a phone, dragging the playhead of a zoomed-in timeline moves it instead of scrolling the timeline.

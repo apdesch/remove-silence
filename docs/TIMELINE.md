@@ -45,11 +45,11 @@ flowchart TB
     direction TB
     Toolbar["Zoom toolbar<br/>zoom out · zoom in · fit"]
     subgraph Area["Track area"]
-      Canvas["1 · TimelineCanvas<br/>waveform<br/>(viewport-sized, no input)"]
       RulerCanvas["RulerCanvas<br/>ticks and timecodes, 32 px<br/>(repainted every frame)"]
       Lanes["LaneLabels<br/>L and R as text"]
       subgraph Scroll["2 · Scroll layer (overflow-x)"]
         Content["Content box: zoom × 100% wide"]
+        Canvas["1 · TimelineCanvas<br/>waveform<br/>(view plus ⅛ each side, no input)"]
         Regions["3 · RegionOverlay buttons<br/>select, Tab, Esc"]
         Ruler["4 · Ruler hit area<br/>click or drag to scrub"]
         Playhead["5 · TimelinePlayhead<br/>line + head marker"]
@@ -58,8 +58,13 @@ flowchart TB
   end
 ```
 
-- **Why a canvas under everything:** thousands of bars as DOM elements would be slow. One canvas, the size of the
-  screen, draws only the frames in view.
+- **Why a canvas under everything:** thousands of bars as DOM elements would be slow. One canvas, a little wider
+  than the screen, draws only the frames in view plus an eighth of a screen each side.
+- **Why it sits in the scrolled content:** the browser scrolls the content on its own thread straight away, but a
+  canvas can only be redrawn once the page hears about the scroll, a frame or more later. Placed in percent inside
+  the content like the regions, the canvas moves with them in the same frame and the redraw only refreshes it; the
+  eighth of a screen each side covers what a fast scroll brings into view first. Half a screen doubled the drawing and
+  dropped frames (DECISIONS #150).
 - **Why DOM for regions and the playhead:** regions are interactive and must be focusable and announced; the playhead
   moves every frame and a single positioned element is cheaper to move than repainting the canvas.
 - **Why the ruler has a canvas of its own:** while the window is resized the waveform's canvas isn't redrawn (§6):

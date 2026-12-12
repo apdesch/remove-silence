@@ -28,8 +28,14 @@ type TimelineCanvasProps = {
   view: TimelineView;
 };
 
-// One canvas the size of the visible area, redrawn for the current view, so
-// a long file never needs a huge canvas. The painters live in ./painting.
+const canvasClassName = "pointer-events-none absolute top-0 h-full";
+
+// One canvas a little wider than the visible area, redrawn for the current
+// view, so a long file never needs a huge canvas. It sits in the scrolled
+// track, placed in percent like the silences above it, so the browser moves
+// both together in the same frame; outside the track, the browser scrolled
+// the silences a frame or more before the waveform caught up. The painters
+// live in ./painting.
 const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { themeId, isDark } = useTheme();
@@ -37,12 +43,17 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
   const framesPerSecond = toFramesPerSecond(props.timebase.rate);
   const samplesPerFrame = tapeSampleRate / framesPerSecond;
   const range = visibleSampleRange(sequence, view, samplesPerFrame);
+  const total = Math.max(1, sequence.totalFrames);
+  const placement = {
+    left: `${(view.firstFrame / total) * 100}%`,
+    width: `${((view.lastFrame - view.firstFrame) / total) * 100}%`,
+  };
   const samples = useSampleWindow(props.mediaId, range, props.lanes.length);
 
   // Before the browser paints, so the waveform and the overlays above it
-  // always show the same scroll position. The scroller over the canvas has
-  // the same box and re-renders the track when it's resized
-  // (useScrollTracking), so a resize repaints here too, once it settles.
+  // always show the same scroll position. The scroller re-renders the track
+  // when it's resized (useScrollTracking), so a resize repaints here too,
+  // once it settles.
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
@@ -79,7 +90,8 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="absolute inset-0 size-full"
+      className={canvasClassName}
+      style={placement}
     />
   );
 };
