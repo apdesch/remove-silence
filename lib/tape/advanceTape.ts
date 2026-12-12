@@ -16,11 +16,13 @@ const nextGain = (state: TapeState, frames: number, contextRate: number) => {
   return Math.min(state.gain + change, 1);
 };
 
+// A scrub held at the file's start or end stays there, silent, ready to
+// follow the hand back: only playback ends by running off the file.
 const nextPosition = (state: TapeState, frames: number, rate: number) => {
   const position = state.position + tapeStep(state.rate, rate) * frames;
-  const isOffFile = position < 0 || position >= state.totalSamples;
+  const isPastEdge = position < 0 || position >= state.totalSamples;
   const clamped = Math.min(Math.max(position, 0), state.totalSamples);
-  return { position: clamped, isOffFile };
+  return { position: clamped, isOffFile: isPastEdge && state.chase === null };
 };
 
 // The faded-out tape picks up silent at the new place and fades back in.

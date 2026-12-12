@@ -31,6 +31,8 @@ notes.
 
 ### Fixed
 
+- Scrubbing with Tape-style pitch no longer goes silent after holding the playhead at the very start or end of the
+  file.
 - A VP8 WebM exports as Same as source. Before, every one failed. It also plays directly in browsers that can, and
   opens at its exact length.
 - Every other file that opens exports as Same as source too: a container that can't hold the file's codecs comes out
