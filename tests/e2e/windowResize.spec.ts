@@ -84,8 +84,8 @@ test("the waveform is redrawn once a resize stops", async ({ page }) => {
   await openFixture(page, { width: 1280, silenceCount: 3 });
   const widths = await page.evaluate(async () => {
     const scroller = document.querySelector("[data-timeline-scroller]");
-    const canvas = scroller?.parentElement?.querySelector("canvas");
-    if (!scroller || !canvas) return [];
+    const canvas = scroller?.querySelector("[data-track-content] canvas");
+    if (!scroller || !(canvas instanceof HTMLCanvasElement)) return [];
     const nextFrame = () => new Promise(requestAnimationFrame);
     const before = canvas.width;
     const resized = new Promise<number>((resolve) => {
@@ -108,7 +108,7 @@ test("the waveform is redrawn once a resize stops", async ({ page }) => {
   expect(widths).toHaveLength(2);
   expect(widths[1], "no redraw while resizing").toBe(widths[0]);
   const timeline = page.getByRole("region", { name: "Timeline" });
-  const canvas = timeline.locator("canvas").first();
+  const canvas = timeline.locator("[data-track-content] canvas");
   const isRedrawn = () => {
     return canvas.evaluate((element) => {
       if (!(element instanceof HTMLCanvasElement)) return false;

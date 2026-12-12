@@ -148,7 +148,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/tape/createChunkLoader.ts` — Keeps the worklet holding the scrub audio around the tape.
 - `components/player/tape/createChunkFetcher.ts` — Fetches chunks into the worklet, pending until held, and learns the file's length.
 - `components/player/tape/fetchScrubChunk.ts` — One byte-range request for a chunk of scrub audio, decoded.
-- `components/player/useSampleWindow.ts` — The scrub audio's samples behind a zoomed-in view, fetched in 2 s chunks.
+- `components/player/useSampleWindow.ts` — The scrub audio's samples behind a zoomed-in view, fetched in 2 s chunks plus one each side, joined in the same render once in.
 - `components/player/ReverseCanvas.tsx` — The canvas over the video that shows WebCodecs pictures while reversing.
 - `components/player/usePlayback.ts` — Playing state plus play/pause, frame step and seek commands for the media element.
 - `components/player/usePlaybackJumps.ts` — Plays only the kept clips, jumping over removed parts.
@@ -188,7 +188,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/ZoomControls.tsx` — Zoom out, zoom in and zoom to fit; hidden on touch phones, where pinch zooms.
 - `components/timeline/TrackLabel.tsx` — The audio track badge's words, shorter on smaller screens.
 - `components/timeline/TrackOverlays.tsx` — The focusable layer: silences and the sounds between them.
-- `components/timeline/TimelineCanvas.tsx` — Sizes the canvas to the view and runs the painters on every change.
+- `components/timeline/TimelineCanvas.tsx` — Places the canvas in the scrolled track over the view it draws and runs the painters on every change.
 - `components/timeline/RulerCanvas.tsx` — The ruler's own small canvas, repainted every frame of a resize or zoom.
 - `components/timeline/LaneLabels.tsx` — L and R at the top of each stereo lane, as text.
 - `components/timeline/painting/createPainter.ts` — What every painter needs: context, pixel ratio, size and theme colors.
@@ -364,6 +364,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/computeKeptRanges.ts` — What remains after removing every region marked remove.
 - `lib/timeline/findExportBlock.ts` — Why Export is disabled: no silence to remove, or nothing would be left.
 - `lib/timeline/getTimelineView.ts` — The first and last frame in view, from scroll and zoom.
+- `lib/timeline/widenView.ts` — The view plus an eighth of it each side: what the waveform's canvas draws.
 - `lib/timeline/getZoomedScroll.ts` — The scroll position that keeps the pointer's spot still when zooming.
 - `lib/timeline/getMaxZoom.ts` — How far the timeline can zoom: 24 px per frame, or less on a long file so its width stays under 16 million px.
 - `lib/timeline/getFollowScroll.ts` — Where to scroll so the playhead stays in view: Scroll at ¾, Fixed, Off.

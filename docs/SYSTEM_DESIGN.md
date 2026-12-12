@@ -319,8 +319,8 @@ Only the timecode and the scrubber re-render each frame. Seeks aim at the middle
 
 ## Timeline rendering
 
-A screen-sized canvas draws only the frames in view, under a zoomed scroll layer that holds the regions, ruler and
-playhead. The walkthrough (units, layers, clock, zoom math, editing, reading order) is in `TIMELINE.md`.
+A canvas a little wider than the screen draws only the frames in view, inside the zoomed scroll layer under the regions,
+ruler and playhead. The walkthrough (units, layers, clock, zoom math, editing, reading order) is in `TIMELINE.md`.
 
 ```mermaid
 flowchart LR
