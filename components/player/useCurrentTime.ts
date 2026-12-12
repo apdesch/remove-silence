@@ -7,6 +7,7 @@ import {
 
 import type { RefObject } from "react";
 
+import seekRequestEvent from "./seekRequestEvent";
 import TapeClockContext from "./tape/TapeClockContext";
 
 type MediaRef = RefObject<HTMLMediaElement | null>;
@@ -26,9 +27,16 @@ const useTimeEvents = (mediaRef: MediaRef, setCurrentTime: TimeSetter) => {
     const media = mediaRef.current;
     if (!media) return;
     const readTime = () => setCurrentTime(media.currentTime);
+    const showRequest = (event: Event) => {
+      if (!(event instanceof CustomEvent)) return;
+      const seconds: unknown = event.detail;
+      if (typeof seconds === "number") setCurrentTime(seconds);
+    };
     for (const name of timeEvents) media.addEventListener(name, readTime);
+    media.addEventListener(seekRequestEvent, showRequest);
     return () => {
       for (const name of timeEvents) media.removeEventListener(name, readTime);
+      media.removeEventListener(seekRequestEvent, showRequest);
     };
   }, [mediaRef, setCurrentTime]);
 };

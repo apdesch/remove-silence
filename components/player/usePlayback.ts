@@ -6,7 +6,13 @@ import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 
+import seekRequestEvent from "./seekRequestEvent";
+
 type MediaRef = RefObject<HTMLMediaElement | null>;
+
+const announceSeek = (media: HTMLMediaElement, seconds: number) => {
+  media.dispatchEvent(new CustomEvent(seekRequestEvent, { detail: seconds }));
+};
 
 type OnStepped = (frame: number) => void;
 
@@ -82,12 +88,16 @@ const createPlaybackCommands = (mediaRef: MediaRef, rate: FrameRate) => {
     media.pause();
     const target = getFrameStepTarget(media, rate, count);
     media.currentTime = target;
+    announceSeek(media, target);
     onStepped?.(frameAtSeconds(target, rate));
   };
 
   const seekTo = (seconds: number) => {
     const media = mediaRef.current;
-    if (media) media.currentTime = clampToMedia(media, seconds, rate);
+    if (!media) return;
+    const target = clampToMedia(media, seconds, rate);
+    media.currentTime = target;
+    announceSeek(media, target);
   };
 
   return { togglePlay, stepFrames, seekTo };

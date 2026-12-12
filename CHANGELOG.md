@@ -34,6 +34,8 @@ notes.
 
 ### Fixed
 
+- On an iPhone, a video shows its first frame at once and follows the playhead from the first touch, instead
+  of staying black.
 - Zoom to fit after zooming all the way in no longer leaves the waveform and silences empty or out of place.
 - Scrubbing with Tape-style pitch no longer goes silent after holding the playhead at the very start or end of the
   file.

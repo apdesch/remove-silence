@@ -104,6 +104,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePreparedAudio.ts` — Prepares the scrub audio as the last loading step, and follows its progress.
 - `components/player/followJob.ts` — Starts a server job and polls its status until it ends.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
+- `components/player/usePosterUntilSeek.ts` — The video's first frame as its placeholder, until the first seek.
+- `components/player/useLoadOnFirstGesture.ts` — Starts loading a video on the page's first tap or key (iPhone Safari waits).
+- `components/player/seekRequestEvent.ts` — The event a seek sends with its time, so the playhead moves before the video loads.
 - `components/player/PlaybackCopyMessage.tsx` — In the viewer, after a copy failed: Try again, then the new copy's progress and Cancel.
 - `components/player/Transport.tsx` — Play, Loop, Skip silences, the stepper, speed and volume: one row from tablet up.
 - `components/player/SilenceStepper.tsx` — `‹ 2/3 ›` at a fixed width: jumps to the previous or next silence's start.

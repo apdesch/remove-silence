@@ -847,3 +847,10 @@ joined to a silence it touches; on touch it starts after holding still for 400 m
 timeline. Release selects it; Esc cancels. **Considered:** Add silent region then two trims (three steps for one
 cough); drawing anywhere, across silences (a drag from a silence already trims or selects it). **Why:** marking a
 stray sound is the commonest edit after detection, and a drag is what people try first.
+
+## 149. A video shows its first frame and loads on the first tap
+**Chose:** the server saves the first frame as a JPEG (ffmpeg, once per upload) and the video shows it until the
+first seek; the page's first tap or key calls `load()` on the video; and a seek tells the playhead its time
+directly. **Considered:** `#t=0.001` on the source (current iPhones ignore it); starting the video muted and pausing
+it (the app follows play and pause closely, so it could set off playback by mistake). **Why:** iPhone Safari loads
+nothing for a video until a gesture asks, so it stayed black and ignored seeks for 10 seconds or more.
