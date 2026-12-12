@@ -65,7 +65,8 @@ type TimelineTrackProps = {
 // Tall enough that a waveform reads as a waveform on a phone, two lanes
 // for stereo, not a squiggly line.
 const laneMinHeight = 64;
-const rulerClassName = "absolute inset-x-0 top-0 h-[32px] cursor-pointer";
+// A one-finger drag on the ruler moves the playhead; the track scrolls.
+const rulerClassName = "absolute inset-x-0 top-0 h-[32px] cursor-pointer touch-none";
 // Fitted, nothing scrolls, so a trim handle on the file's first or last
 // frame bleeds past the track's edge. Zoomed in, the track scrolls, so the
 // content clips it instead: a handle sticking out must never widen the
@@ -74,7 +75,9 @@ const fittedClassName = "absolute inset-0 touch-pan-x overflow-visible";
 const zoomedClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
 // Clips the playhead's line and marker at the ends, so at the last frame
 // they can't widen the scroll area and add a scrollbar.
-const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
+// Above a selected silence or sound (z-10), so the playhead's grab strip
+// wins there, and below trim handles (z-20), which win at a shared edge.
+const playheadClipClassName = "pointer-events-none absolute inset-0 z-[15] overflow-hidden";
 // Beside the ruler and lanes; its bars start where the lanes do, below the
 // ruler, with the peak numbers in the ruler's band.
 // The meter's edge sits as far from the track as the panel's own edge: the
@@ -249,6 +252,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
             {...zoom.pinchHandlers}
           >
             <div
+              data-track-content
               className={`relative h-full ${isZoomed ? "overflow-x-clip" : ""}`}
               style={{ width: `${zoom.zoom * 100}%` }}
               onClick={seekToClick}
@@ -285,6 +289,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                   scrollRef={scrollRef}
                   contentWidth={zoom.contentWidth}
                   followMode={settings.follow}
+                  grabHandlers={rulerHandlers}
                 />
               </div>
             </div>

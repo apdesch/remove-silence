@@ -140,7 +140,8 @@ reverse audio only on a secure page. Trust mkcert's `rootCA.pem` on the phone on
   General → About → Certificate Trust Settings.
 - **Android:** Settings → Security → Encryption & credentials → Install a certificate → CA certificate.
 
-Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger for screen recordings of touch bugs.
+Never share `rootCA-key.pem`. `pnpm dev:lan --touch-debug` draws each finger and logs each video's loading, for screen
+recordings of touch and playback bugs.
 
 ## Development
 

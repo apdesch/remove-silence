@@ -46,8 +46,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/shell/FfmpegNotice.tsx` — The full-page notice when the server has no ffmpeg, with `pnpm setup:system`.
 - `components/shell/useFfmpegMissing.ts` — Asks `/api/health` once on load whether ffmpeg is missing.
 - `components/shell/AppShell.tsx` — Top level: the empty screen with the drop zone, or the open file's workspace; a file dropped anywhere opens.
-- `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom and the last touch events.
+- `components/dev/TouchDebug.tsx` — With `pnpm dev:lan --touch-debug`: a circle under each finger, the timeline's zoom, the last touch events and each video's media events.
 - `components/dev/useTouchLog.ts` — Tracks every finger on the screen and logs pointer and touch events for `TouchDebug`.
+- `components/dev/useMediaLog.ts` — Logs every video's loading events, ready state and loaded ranges for `TouchDebug`.
 - `components/shell/EmptyWorkspace.tsx` — The screen before a file is ready: the header, the page heading and one fixed-size panel for the drop zone and the loading steps.
 - `components/shell/AppHeader.tsx` — The header: file name and actions, undo/redo, theme toggle, settings, export; only the theme and settings before a file is open.
 - `components/shell/WorkspaceLayout.tsx` — Lays out video, detection and timeline: Detection a column on large screens, a drawer below.

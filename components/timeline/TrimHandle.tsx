@@ -12,7 +12,7 @@ type TrimHandleProps = {
   onStep: (frames: number) => void;
 };
 
-const handleClassName = "absolute inset-y-0 z-10 flex w-3 -translate-x-1/2 cursor-ew-resize touch-none items-center justify-center outline-none [--half:6px] focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:w-8 pointer-coarse:[--half:16px]";
+const handleClassName = "absolute inset-y-0 z-20 flex w-3 -translate-x-1/2 cursor-ew-resize touch-none items-center justify-center outline-none [--half:6px] focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:w-8 pointer-coarse:[--half:16px]";
 
 // On a box narrower than two handles, each handle's inner half stops at the
 // box's middle (50cqw), so a press goes to the nearer edge. Not while

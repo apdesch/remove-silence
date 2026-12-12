@@ -273,3 +273,58 @@ test("putting two fingers down doesn't change the zoom", async ({ page }) => {
   await page.waitForTimeout(100);
   expect(await readZoom()).toBeCloseTo(1.5, 1);
 });
+
+type TouchType = "touchStart" | "touchMove" | "touchEnd";
+
+test.describe("on touch, zoomed in", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("dragging the playhead moves it; the track still scrolls", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "touch is sent through Chromium");
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    const zoomIn = timeline(page).getByRole("button", { name: "Zoom in" });
+    for (let step = 0; step < 3; step++) await zoomIn.click();
+    const scroller = page.locator("[data-timeline-scroller]");
+    const scrollLeft = () => scroller.evaluate((element) => element.scrollLeft);
+    const timecode = page.getByLabel("Current timecode");
+    const track = await scroller.boundingBox();
+    if (!track) throw new Error("the timeline is not visible");
+    await page.touchscreen.tap(track.x + track.width / 2, track.y + 80);
+    const session = await page.context().newCDPSession(page);
+    const touch = async (type: TouchType, x = 0, y = 0) => {
+      const touchPoints = type === "touchEnd" ? [] : [{ x, y }];
+      await session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    };
+    const drag = async (x: number, y: number, distance: number) => {
+      await touch("touchStart", x, y);
+      const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const xs = steps.map((step) => x + (distance * step) / 10);
+      for (const moveX of xs) await touch("touchMove", moveX, y);
+      await touch("touchEnd");
+      await page.waitForTimeout(300);
+    };
+    const playheadX = async () => {
+      const box = await page.getByTestId("timeline-playhead").boundingBox();
+      if (!box) throw new Error("the playhead is not visible");
+      return box.x + box.width / 2;
+    };
+
+    const scrolledAt = await scrollLeft();
+    const timeAtStart = await timecode.textContent();
+    await drag(await playheadX(), track.y + 16, 60);
+    expect(await scrollLeft()).toBe(scrolledAt);
+    const timeAfterRuler = await timecode.textContent();
+    expect(timeAfterRuler).not.toBe(timeAtStart);
+
+    const lineX = await playheadX();
+    await drag(lineX, track.y + 80, 60);
+    expect(await scrollLeft()).toBe(scrolledAt);
+    expect(await timecode.textContent()).not.toBe(timeAfterRuler);
+
+    await drag(track.x + 60, track.y + track.height - 20, -100);
+    expect(await scrollLeft()).toBeGreaterThan(scrolledAt);
+  });
+});
