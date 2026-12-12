@@ -125,34 +125,37 @@ test("Esc cancels a drawing drag", async ({ page }) => {
   await expect(selected).toHaveCount(0);
 });
 
-test("on touch, holding then dragging draws; a plain drag doesn't", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== "chromium", "touch is sent through Chromium");
-  await openFixture(page, { width: 1280, silenceCount: 3 });
-  const box = await page.getByRole("button", { name: /^Sound 2,/ })
-    .boundingBox();
-  if (!box) throw new Error("sound 2 is not visible");
-  const session = await page.context().newCDPSession(page);
-  const y = box.y + box.height / 2;
-  const touch = async (type: TouchType, x = 0) => {
-    const touchPoints = type === "touchEnd" ? [] : [{ x, y }];
-    await session.send("Input.dispatchTouchEvent", { type, touchPoints });
-  };
-  const swipe = async (holdMilliseconds: number) => {
-    await touch("touchStart", box.x + box.width * 0.3);
-    await page.waitForTimeout(holdMilliseconds);
-    const steps = [0.4, 0.5, 0.6, 0.7].map((step) => box.x + box.width * step);
-    for (const x of steps) await touch("touchMove", x);
+test.describe("on touch", () => {
+  test.use({ hasTouch: true });
 
-
-    await touch("touchEnd");
-  };
-  await swipe(0);
-  await expect(silences(page)).toHaveCount(3);
-  await swipe(600);
-  await expect(silences(page)).toHaveCount(4);
+  test("holding then dragging draws; a plain drag doesn't", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "touch is sent through Chromium");
+    await openFixture(page, { width: 1280, silenceCount: 3 });
+    const box = await page.getByRole("button", { name: /^Sound 2,/ })
+      .boundingBox();
+    if (!box) throw new Error("sound 2 is not visible");
+    const session = await page.context().newCDPSession(page);
+    const y = box.y + box.height / 2;
+    const touch = async (type: TouchType, x = 0) => {
+      const touchPoints = type === "touchEnd" ? [] : [{ x, y }];
+      await session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    };
+    const xs = [0.3, 0.4, 0.5, 0.6, 0.7].map((at) => box.x + box.width * at);
+    const swipe = async (holdMilliseconds: number) => {
+      await touch("touchStart", xs[0]);
+      await page.waitForTimeout(holdMilliseconds);
+      for (const x of xs.slice(1)) await touch("touchMove", x);
+      await touch("touchEnd");
+    };
+    await swipe(0);
+    await page.waitForTimeout(300);
+    await expect(silences(page)).toHaveCount(3);
+    await swipe(1000);
+    await expect(silences(page)).toHaveCount(4);
+  });
 });
 
 test("a sound narrowed to nothing joins its silences", async ({ page }) => {
