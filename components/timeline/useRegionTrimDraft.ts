@@ -8,6 +8,7 @@ import type { TrimSoundAction } from "@/lib/timeline/edits/trimSound";
 import type { TrackSelection } from "@/lib/timeline/listTrackItems";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { TrimRequest } from "./RegionOverlay";
+import type { DrawDraft } from "./useDrawRegion";
 import type { SnapTo } from "./useSnapping";
 
 import moveSoundEdge from "@/lib/timeline/edits/moveSoundEdge";
@@ -17,12 +18,15 @@ import trimRegion from "@/lib/timeline/trimRegion";
 type RegionTrimState = {
   draft: TrimRequest | null;
   soundDraft: SoundEdgeMove | null;
+  drawDraft: DrawDraft | null;
   shownRegions: readonly Region[];
   showSound: (sound: FrameRange) => FrameRange;
   preview: (request: TrimRequest, isSnapOff: boolean) => void;
   previewSound: (request: SoundEdgeMove, isSnapOff: boolean) => void;
   commit: () => void;
   commitSound: (onSelect: (selection: TrackSelection) => void) => void;
+  previewDraw: (draft: DrawDraft | null) => void;
+  snap: (frame: number, isSnapOff: boolean) => number;
 };
 
 type RegionTrimDraft = {
@@ -37,6 +41,15 @@ type RegionTrimDraft = {
 type Drafts = {
   draft: TrimRequest | null;
   soundDraft: SoundEdgeMove | null;
+  drawDraft: DrawDraft | null;
+};
+
+// A silence being drawn, shown as a region of its own until release.
+const addDrawn = (regions: readonly Region[], range: FrameRange) => {
+  const drawn = { id: "region-drawing", ...range };
+  return [...regions, drawn].toSorted((first, second) => {
+    return first.start - second.start;
+  });
 };
 
 const applyDrafts = (
@@ -44,7 +57,8 @@ const applyDrafts = (
   drafts: Drafts,
   totalFrames: number,
 ) => {
-  const { draft, soundDraft } = drafts;
+  const { draft, soundDraft, drawDraft } = drafts;
+  if (drawDraft) return addDrawn(regions, drawDraft.range);
   const moved = soundDraft && moveSoundEdge(regions, soundDraft, totalFrames);
   if (moved) return moved.regions;
   if (!draft) return regions;
@@ -95,10 +109,11 @@ const commitSoundDraft = (
 // the preview never overlaps; release commits one undo step. The handle
 // snaps to the playhead; neighbors are hard stops.
 const useRegionTrimDraft = (trim: RegionTrimDraft): RegionTrimState => {
-  const { regions, totalFrames } = trim;
   const [draft, setDraft] = useState<TrimRequest | null>(null);
   const [soundDraft, setSoundDraft] = useState<SoundEdgeMove | null>(null);
+  const [drawDraft, setDrawDraft] = useState<DrawDraft | null>(null);
   const snap = createSnap(trim);
+  const drafts = { draft, soundDraft, drawDraft };
   const commit = () => {
     if (draft) trim.onEdit({ type: "trimRegion", ...draft });
     setDraft(null);
@@ -108,9 +123,8 @@ const useRegionTrimDraft = (trim: RegionTrimDraft): RegionTrimState => {
     commitSoundDraft(trim, soundDraft, onSelect);
   };
   return {
-    draft,
-    soundDraft,
-    shownRegions: applyDrafts(regions, { draft, soundDraft }, totalFrames),
+    ...drafts,
+    shownRegions: applyDrafts(trim.regions, drafts, trim.totalFrames),
     showSound: createShowSound(trim, soundDraft),
     preview: (request, isSnapOff) => {
       setDraft({ ...request, frame: snap(request.frame, isSnapOff) });
@@ -120,6 +134,8 @@ const useRegionTrimDraft = (trim: RegionTrimDraft): RegionTrimState => {
     },
     commit,
     commitSound,
+    previewDraw: setDrawDraft,
+    snap,
   };
 };
 

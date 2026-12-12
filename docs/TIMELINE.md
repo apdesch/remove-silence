@@ -236,7 +236,7 @@ flowchart LR
   Mark["Mark as silent<br/>(a sound becomes a region)"] --> Reducer
   Blade["Split or add (B)<br/>at the playhead"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
-  Reducer["timelineReducer → edits/<br/>editRegion · markSilent · bladeAtFrame ·<br/>splitAtFrame · addRegion · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
+  Reducer["timelineReducer → edits/<br/>editRegion · markSilent · drawRegion ·<br/>bladeAtFrame · splitAtFrame · addRegion · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
   Commit --> Undo["Undo / Redo<br/>move between snapshots"]
 ```
 
@@ -256,6 +256,12 @@ flowchart LR
   detection kept). Selecting it and pressing Delete (`markSilent`) marks its whole range for removal. Silences that
   it touches join it, so silence, sound and silence become one region (the leftmost keeps its id), as trimming an
   edge into a neighbor already does. It's one undo step, and the range goes into `added`.
+- **Drawing a silence.** `useDrawRegion` listens on the track: a press on a sound that moves 3 px (mouse or pen), or
+  holds still for 400 ms (touch, where a plain drag pans), draws from the press to the pointer, snapped and clamped to
+  that sound. The draft is shown as a region of its own through `useRegionTrimDraft`, so the waveform dims as it
+  grows; the sound stays whole underneath and a cover over the track stops hover tints from flashing at the moving
+  edge. Release commits `drawRegion` (the same join as Mark as silent, `joinSilence`) and selects the result; Esc
+  drops the draft but keeps the press until release, so its click is still swallowed.
 - **Split or add (B).** `bladeAtFrame` acts on the frame under the playhead. On a silence, `splitAtFrame` splits it
   in two at the start of that frame: the left half keeps the id, the right half's id comes from the split frame, and
   the two touch. Where two halves meet (a region ending at the frame and one starting there), it joins them. On a

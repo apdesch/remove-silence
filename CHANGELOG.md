@@ -16,6 +16,7 @@ notes.
 - Mark as silent: select the sound between two silences and press Delete to join the three into one.
 - Silences you add or mark stay when you move a slider.
 - Clicking a silence or a sound moves the playhead there.
+- Drag on a sound to draw a silence over just the part you want removed. On touch, hold for a moment, then drag.
 - Select a sound to trim it from either side: its handles move the silences beside it. A silence or sound dragged to
   nothing goes, and what was on either side joins, as does a silence's edge dragged into the next silence.
 
