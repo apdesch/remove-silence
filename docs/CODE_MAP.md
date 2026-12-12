@@ -28,6 +28,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (canceling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
+- `app/api/media/[id]/poster/route.ts` — Serves the video's first frame as a JPEG, making it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
 - `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the loading bar to poll.
 - `app/api/media/[id]/exports/route.ts` — Queues a media export of the kept ranges and answers its id.
@@ -104,6 +105,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/usePreparedAudio.ts` — Prepares the scrub audio as the last loading step, and follows its progress.
 - `components/player/followJob.ts` — Starts a server job and polls its status until it ends.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
+- `components/player/usePosterUntilSeek.ts` — The video's first frame as its placeholder, until the first seek.
+- `components/player/useLoadOnFirstGesture.ts` — Starts loading a video on the page's first tap or key (iPhone Safari waits).
+- `components/player/seekRequestEvent.ts` — The event a seek sends with its time, so the playhead moves before the video loads.
 - `components/player/PlaybackCopyMessage.tsx` — In the viewer, after a copy failed: Try again, then the new copy's progress and Cancel.
 - `components/player/Transport.tsx` — Play, Loop, Skip silences, the stepper, speed and volume: one row from tablet up.
 - `components/player/SilenceStepper.tsx` — `‹ 2/3 ›` at a fixed width: jumps to the previous or next silence's start.
@@ -520,6 +524,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
+- `lib/server/cachePoster.ts` — Saves a video's first frame as a JPEG next to the upload; nothing for audio.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
 - `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies, scrub audio and exports) one at a time, tracking each one's state, progress and cancel signal.

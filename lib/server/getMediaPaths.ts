@@ -13,6 +13,7 @@ const getMediaPaths = (id: string) => {
     playbackAudio: join(directory, "playback.wav"),
     scrubAudio: join(directory, "scrub.pcm"),
     videoIndex: join(directory, "video-index.bin"),
+    poster: join(directory, "poster.jpg"),
     playbackCopy: join(directory, "playback.mp4"),
     exports: join(directory, "exports"),
   };

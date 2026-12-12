@@ -20,6 +20,8 @@ import PlaybackCopyMessage from "./PlaybackCopyMessage";
 import ReverseCanvas from "./ReverseCanvas";
 import Transport from "./Transport";
 import useCopySource from "./useCopySource";
+import useLoadOnFirstGesture from "./useLoadOnFirstGesture";
+import usePosterUntilSeek from "./usePosterUntilSeek";
 
 type VideoStageProps = {
   media: UploadedMedia;
@@ -76,6 +78,8 @@ const VideoStage: FC<VideoStageProps> = ({
   const copyUrl = `/api/media/${media.id}/playback-copy`;
   useCopySource(firstRef, isCopyReady ? copyUrl : null);
   useCopySource(secondRef, isCopyReady ? copyUrl : null);
+  useLoadOnFirstGesture(firstRef);
+  useLoadOnFirstGesture(secondRef);
   const handleError = () => {
     if (isAudioOnly) setHasPlaybackError(true);
     else markUnplayable();
@@ -87,6 +91,12 @@ const VideoStage: FC<VideoStageProps> = ({
   };
   const isAwaitingCopy = isUnplayable && !isCopyReady;
   const stageColor = pickStageColor(isAudioOnly, isAwaitingCopy);
+  const poster = usePosterUntilSeek({
+    mediaId: media.id,
+    isVideo: !isAudioOnly,
+    firstRef,
+    secondRef,
+  });
   const playbackSource = isAudioOnly
     ? `/api/media/${media.id}/audio`
     : `/api/media/${media.id}`;
@@ -98,6 +108,7 @@ const VideoStage: FC<VideoStageProps> = ({
           ref={firstRef}
           src={playbackSource}
           preload="metadata"
+          poster={poster}
           playsInline
           onError={handleError}
           onLoadedMetadata={(event) => handleMetadata(event.currentTarget)}
@@ -109,6 +120,7 @@ const VideoStage: FC<VideoStageProps> = ({
             ref={secondRef}
             src={playbackSource}
             preload="auto"
+            poster={poster}
             playsInline
             onError={isSecond ? handleError : undefined}
             aria-hidden={!isSecond}
