@@ -439,7 +439,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/export/nle/findFormatName.ts` — Final Cut's name for a standard project format (FFVideoFormat1080p2997), or null.
 - `lib/export/nle/toEditorRate.ts` — Writes a rate a hair off a standard one (2997/100) as that standard (30000/1001) for editors.
 - `lib/export/nle/toXml.ts` — Serializes an element tree as indented XML, escaping &, <, > and quotes.
-- `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked.
+- `lib/export/nle/writeFcp7Xml.ts` — Premiere's FCP7 XML: a sequence with a video track and an audio track per channel, each clip's pieces linked; crossfades as transitions on the audio.
 - `lib/export/nle/writeFcpxml.ts` — FCPXML for Final Cut Pro: an asset and a spine of clips, gaps as <gap>, exact fractional times, named project formats; with crossfades, the sound in a lane of its own.
 - `lib/export/nle/writeOtio.ts` — OpenTimelineIO JSON: video and audio tracks of clips and gaps, in frames at the file's rate; crossfades as transitions on the audio.
 - `lib/export/nle/writeResolveOtio.ts` — OpenTimelineIO for DaVinci Resolve, starting where Resolve reads a drop-frame start.

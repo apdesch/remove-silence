@@ -1,4 +1,4 @@
-import type { NleClip, NleTimeline } from "./toNleTimeline";
+import type { NleClip, NleCrossfade, NleTimeline } from "./toNleTimeline";
 import type { XmlNode } from "./toXml";
 
 import framesToTimecode from "@/lib/timecode/framesToTimecode";
@@ -96,7 +96,19 @@ const toTracks = (timeline: NleTimeline) => {
   return timeline.video ? ["video", ...audio] : audio;
 };
 
-const toLink = (track: string, index: number): XmlNode => {
+// Premiere counts a track's transitions as items too, so a clip's place
+// on the sound is its own number plus the crossfades before it.
+const toClipIndex = (timeline: NleTimeline, place: ClipPlace) => {
+  const { clip, index, track } = place;
+  if (track === "video") return index + 1;
+  const before = timeline.crossfades.filter((fade) => {
+    return fade.start + fade.frames / 2 <= clip.recordIn;
+  });
+  return index + 1 + before.length;
+};
+
+const toLink = (timeline: NleTimeline, place: ClipPlace): XmlNode => {
+  const { index, track } = place;
   const isVideo = track === "video";
   return {
     name: "link",
@@ -104,31 +116,46 @@ const toLink = (track: string, index: number): XmlNode => {
       { name: "linkclipref", children: `${track}-${index + 1}` },
       { name: "mediatype", children: isVideo ? "video" : "audio" },
       { name: "trackindex", children: isVideo ? 1 : track.slice(-1) },
-      { name: "clipindex", children: index + 1 },
+      { name: "clipindex", children: toClipIndex(timeline, place) },
     ],
   };
 };
 
 // Every piece of one clip names all its pieces, so the video and its
 // audio move together in Premiere.
-const toLinks = (timeline: NleTimeline, index: number): XmlNode[] => {
+const toLinks = (timeline: NleTimeline, place: ClipPlace): XmlNode[] => {
   if (!timeline.video) return [];
-  return toTracks(timeline).map((track) => toLink(track, index));
+  return toTracks(timeline).map((track) => {
+    return toLink(timeline, { ...place, track });
+  });
 };
 
-// Record start and end, then source in and out.
-const toClipTimes = (clip: NleClip): XmlNode[] => {
+const findCrossfade = (timeline: NleTimeline, cut: number) => {
+  return timeline.crossfades.find((fade) => {
+    return fade.start + fade.frames / 2 === cut;
+  });
+};
+
+// Record start and end, then source in and out. On the sound, an edge at
+// a crossfade is -1, set by the transition, and in or out reaches under
+// it by half its length: Premiere placed each clip 2 frames late without.
+const toClipTimes = (timeline: NleTimeline, place: ClipPlace): XmlNode[] => {
+  const { clip, track } = place;
   const end = clip.recordIn + clip.sourceOut - clip.sourceIn;
+  const isSound = track !== "video";
+  const fadeIn = isSound ? findCrossfade(timeline, clip.recordIn) : undefined;
+  const fadeOut = isSound ? findCrossfade(timeline, end) : undefined;
+  const under = (fade: NleCrossfade | undefined) => (fade?.frames ?? 0) / 2;
   return [
-    { name: "start", children: clip.recordIn },
-    { name: "end", children: end },
-    { name: "in", children: clip.sourceIn },
-    { name: "out", children: clip.sourceOut },
+    { name: "start", children: fadeIn ? -1 : clip.recordIn },
+    { name: "end", children: fadeOut ? -1 : end },
+    { name: "in", children: clip.sourceIn - under(fadeIn) },
+    { name: "out", children: clip.sourceOut + under(fadeOut) },
   ];
 };
 
 const toClipItem = (timeline: NleTimeline, place: ClipPlace): XmlNode => {
-  const { clip, index, track } = place;
+  const { index, track } = place;
   return {
     name: "clipitem",
     attributes: { id: `${track}-${index + 1}` },
@@ -137,18 +164,46 @@ const toClipItem = (timeline: NleTimeline, place: ClipPlace): XmlNode => {
       { name: "enabled", children: "TRUE" },
       { name: "duration", children: timeline.sourceFrames },
       toRate(timeline),
-      ...toClipTimes(clip),
+      ...toClipTimes(timeline, place),
       toFile(timeline, index === 0 && track === toTracks(timeline)[0]),
       ...toSourceTrack(track),
-      ...toLinks(timeline, index),
+      ...toLinks(timeline, place),
     ],
   };
 };
 
+// Premiere's constant-gain crossfade, the same blend as media exports,
+// centered on the cut.
+const toTransition = (
+  timeline: NleTimeline,
+  crossfade: NleCrossfade,
+): XmlNode => ({
+  name: "transitionitem",
+  children: [
+    toRate(timeline),
+    { name: "start", children: crossfade.start },
+    { name: "end", children: crossfade.start + crossfade.frames },
+    { name: "alignment", children: "center" },
+    {
+      name: "effect",
+      children: [
+        { name: "name", children: "Cross Fade (0dB)" },
+        { name: "effectid", children: "KGAudioTransCrossFade0dB" },
+        { name: "effectcategory", children: "crossfade" },
+        { name: "effecttype", children: "transition" },
+        { name: "mediatype", children: "audio" },
+      ],
+    },
+  ],
+});
+
+// Crossfades go on the sound only, so the picture keeps its cuts.
 const toTrack = (timeline: NleTimeline, track: string): XmlNode => ({
   name: "track",
-  children: timeline.clips.map((clip, index) => {
-    return toClipItem(timeline, { clip, index, track });
+  children: timeline.clips.flatMap((clip, index) => {
+    const item = toClipItem(timeline, { clip, index, track });
+    const fade = track !== "video" && findCrossfade(timeline, clip.recordIn);
+    return fade ? [toTransition(timeline, fade), item] : [item];
   }),
 });
 

@@ -755,8 +755,10 @@ on, it also lists a 4-frame crossfade centered on each cut where two clips of 5 
 part; gaps and splits keep hard edges. Final Cut writes each as its own Audio Crossfade transition in a lane holding
 only the sound, under the picture's plain cuts, since a transition in the main spine would dissolve the picture too;
 an audio file's crossfades sit in the main spine. OpenTimelineIO puts a `Transition.1` between two audio clips, as
-Resolve writes its own, its two offsets each half the length; the clips and the picture are unchanged. Each writer is a pure function from that description to a file:
-`writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
+Resolve writes its own, its two offsets each half the length; the clips and the picture are unchanged. Premiere's XML
+puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`, their in or out reaches half
+the fade under it, and each link's `clipindex` counts the transitions before the clip. Each writer is a pure function
+from that description to a file: `writeEdl` (Avid Media Composer) and `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree that `toXml`
 serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a spine of
 clips, the stretches between them as `<gap>`s, every time an exact fraction such as `50050/30000s`) and `writeOtio`
 (DaVinci Resolve and OpenTimelineIO, as JSON, with `Gap.1` items where Leave gaps keeps space, since a track holds

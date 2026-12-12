@@ -61,6 +61,17 @@ Rules:
   `clipindex`), every piece listing all of them, so they move together. **[spec]**
 - An audio-only sequence still writes `media > video > format` with a frame size: without a video section Premiere
   reported "no sequences found". **[spec: confirm the import works]**
+- **Crossfades:** a `transitionitem` between two clipitems on each audio track (never video): `rate`, `start` and
+  `end` (record frames, centered on the cut), `alignment` `center`, and an `effect` named `Cross Fade (0dB)`,
+  `effectid` `KGAudioTransCrossFade0dB`, `effectcategory` `crossfade`, `effecttype` `transition`, `mediatype`
+  `audio`. **[verified: Premiere, 2026-12-11]**
+  - A clip's `start` or `end` at a transition is `-1`, and its `in` or `out` reaches half the fade under it (in 2
+    frames earlier, out 2 later, for 4 frames). At the cut itself, Premiere put every audio clip 2 frames late.
+    **[verified: Premiere, 2026-12-11]**
+  - `clipindex` in a `<link>` counts every item in the track, transitions too. Counting only clips linked each picture
+    to another clip's sound. **[verified: Premiere, 2026-12-11]**
+  - Resolve reads it in sync with its crossfades, but asks to locate the media, while the same XML without
+    transitions links by itself. **[verified: Resolve 21.2.1, 2026-12-11]** Resolve users get OTIO anyway.
 - Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
   <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
 
