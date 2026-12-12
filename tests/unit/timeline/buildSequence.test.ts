@@ -12,12 +12,11 @@ const cuts = [
 const ripple = buildSequence(cuts, 1000);
 
 describe("buildSequence", () => {
-  it("is the whole file before a cut", () => {
+  it("is the whole file without ranges", () => {
     const uncut = buildSequence(null, 1000);
     expect(uncut.clips).toEqual([
       { sourceStart: 0, sourceEnd: 1000, sequenceStart: 0 },
     ]);
-    expect(uncut.isCut).toBe(false);
   });
 
   it("places clips back to back", () => {

@@ -1,14 +1,12 @@
 import type { ActionId } from "@/lib/shortcuts/defaultKeymap";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { RegionEdge } from "@/lib/timeline/trimRegion";
-import type { CutEditingState } from "./useCutEditing";
 import type { TimelineSelection } from "./useTimelineSelection";
 
 import useShortcuts from "@/components/shortcuts/useShortcuts";
 
 type TimelineShortcuts = Readonly<{
   selection: TimelineSelection;
-  cutEditing: CutEditingState;
   onEdit: (action: TimelineAction) => void;
   deleteSelected: () => void;
   split: () => void;
@@ -28,16 +26,15 @@ const nudges = new Map<ActionId, Nudge>([
   ["nudgeEndForward", { edge: "end", direction: 1 }],
 ]);
 
-// Moves the selected silence's or clip's edge by a frame (ten with Alt).
+// Moves the selected silence's edge by a frame (ten with Alt).
 const nudgeSelected = (
   shortcuts: TimelineShortcuts,
   nudge: Nudge,
   isLarge: boolean,
 ) => {
   const frames = nudge.direction * (isLarge ? 10 : 1);
-  const { region, cutIndex } = shortcuts.selection;
+  const { region } = shortcuts.selection;
   const { edge } = nudge;
-  if (cutIndex !== null) shortcuts.cutEditing.step(cutIndex, edge, frames);
   if (!region) return;
   shortcuts.onEdit({
     type: "trimRegion",

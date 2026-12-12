@@ -13,8 +13,6 @@ type TimelineProps = {
   analysis: Analysis;
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
-  cuts: readonly FrameRange[] | null;
-  splits: readonly number[];
   timebase: PlaybackTimebase;
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;

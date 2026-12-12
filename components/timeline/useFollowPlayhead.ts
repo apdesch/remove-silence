@@ -10,6 +10,8 @@ import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 
 import getFollowScroll from "@/lib/timeline/getFollowScroll";
 
+import readContentWidth from "./readContentWidth";
+
 type ScrollRef = RefObject<HTMLDivElement | null>;
 
 const manualEvents = ["wheel", "touchmove"];
@@ -94,7 +96,7 @@ const nextScroll = (element: HTMLDivElement, place: Place) => {
     ...place,
     scrollLeft: element.scrollLeft,
     viewWidth: element.clientWidth,
-    contentWidth: element.scrollWidth,
+    contentWidth: readContentWidth(element),
   });
 };
 
@@ -116,11 +118,11 @@ const useApplyModeChange = (
 
 // Where to scroll to center a playhead that's out of view, or null.
 const findRevealScroll = (element: HTMLDivElement, playheadX: number) => {
-  const { scrollLeft, clientWidth, scrollWidth } = element;
+  const { scrollLeft, clientWidth } = element;
   const isBefore = playheadX < scrollLeft;
   const isAfter = playheadX > scrollLeft + clientWidth;
   if (!isBefore && !isAfter) return null;
-  const maxScroll = Math.max(scrollWidth - clientWidth, 0);
+  const maxScroll = Math.max(readContentWidth(element) - clientWidth, 0);
   const centered = playheadX - clientWidth / 2;
   return Math.round(Math.min(Math.max(centered, 0), maxScroll));
 };

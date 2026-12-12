@@ -24,7 +24,7 @@ describe("filterShortcuts", () => {
   });
 
   it("drops sections with nothing left", () => {
-    const sections = filterShortcuts(shortcutCatalog, keymap, "ripple");
+    const sections = filterShortcuts(shortcutCatalog, keymap, "silent region");
     expect(sections.map((section) => section.group)).toEqual(["Edit"]);
   });
 });

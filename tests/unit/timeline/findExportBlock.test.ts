@@ -6,22 +6,12 @@ import findExportBlock from "@/lib/timeline/findExportBlock";
 
 const withRegion = (end = 100): TimelineDocument => {
   const region = { id: "a", start: 0, end };
-  return {
-    totalFrames: 100,
-    regions: [region],
-    cuts: null,
-    splits: [],
-  };
+  return { totalFrames: 100, regions: [region], added: [] };
 };
 
 describe("findExportBlock", () => {
   it("blocks when no silence was found", () => {
-    const document = {
-      totalFrames: 100,
-      regions: [],
-      cuts: null,
-      splits: [],
-    };
+    const document = { totalFrames: 100, regions: [], added: [] };
     expect(findExportBlock(document)).toBe("nothing-removed");
   });
 
@@ -35,10 +25,5 @@ describe("findExportBlock", () => {
 
   it("allows a removed silence that leaves one frame", () => {
     expect(findExportBlock(withRegion(99))).toBeNull();
-  });
-
-  it("allows any export once cut", () => {
-    const cut = { ...withRegion(10), cuts: [{ start: 0, end: 50 }] };
-    expect(findExportBlock(cut)).toBeNull();
   });
 });

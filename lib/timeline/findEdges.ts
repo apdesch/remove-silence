@@ -1,26 +1,15 @@
-import type { Sequence } from "./buildSequence";
 import type { Region } from "./createTimelineDocument";
 
-import findClips from "./findClips";
+import findSounds from "./findSounds";
 
-const sourceEdges = ({ clips }: Sequence) => {
-  return clips.flatMap((clip, index) => {
-    // Clips touch: one's end and the next's start are one place.
-    const isJoin = index < clips.length - 1;
-    return isJoin ? [clip.sourceStart] : [clip.sourceStart, clip.sourceEnd];
-  });
-};
-
-// Where the playhead stops on its way from edge to edge, in source frames:
-// the ends of every clip and silence, and each split.
+// Where the playhead stops on its way from edge to edge: the ends of every
+// sound and silence.
 const findEdges = (
-  sequence: Sequence,
   regions: readonly Region[],
-  splits: readonly number[],
+  totalFrames: number,
 ): readonly number[] => {
-  if (sequence.isCut) return sourceEdges(sequence);
-  const clips = findClips(regions, sequence.totalFrames, splits);
-  const edges = [...clips, ...regions].flatMap(({ start, end }) => {
+  const sounds = findSounds(regions, totalFrames);
+  const edges = [...sounds, ...regions].flatMap(({ start, end }) => {
     return [start, end];
   });
   return [...new Set(edges)].toSorted((first, second) => first - second);

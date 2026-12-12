@@ -1,47 +1,41 @@
-import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { TimelineDocument } from "../createTimelineDocument";
 
-import isOnRegion from "./isOnRegion";
+import createRegion from "./createRegion";
 
 type SplitAction = Readonly<{ type: "split"; frame: number }>;
 
-const toggleSplit = (document: TimelineDocument, frame: number) => {
-  const { splits, regions, totalFrames } = document;
-  const others = splits.filter((split) => split !== frame);
-  if (others.length < splits.length) return { ...document, splits: others };
-  const isEnd = frame <= 0 || frame >= totalFrames;
-  if (isEnd || isOnRegion(regions, frame)) return document;
-  const sorted = [...splits, frame].toSorted((first, second) => first - second);
-  return { ...document, splits: sorted };
-};
-
-// After a cut: the kept range under the frame becomes two touching ranges,
-// and two ranges that touch in the file at the frame become one again.
-const splitCuts = (cuts: readonly FrameRange[], frame: number) => {
-  const index = cuts.findIndex((cut) => cut.start < frame && frame < cut.end);
-  const cut = cuts[index];
-  if (cut) {
-    const left = { start: cut.start, end: frame };
-    return cuts.toSpliced(index, 1, left, { start: frame, end: cut.end });
-  }
-  const join = cuts.findIndex((range, at) => {
-    return range.end === frame && cuts[at + 1]?.start === frame;
+// Two regions that touch at the frame become one again.
+const joinAt = (document: TimelineDocument, frame: number) => {
+  const { regions } = document;
+  const left = regions.find((region) => region.end === frame);
+  const right = regions.find((region) => region.start === frame);
+  if (!left || !right) return document;
+  const joined = { ...left, end: right.end };
+  const others = regions.filter((region) => {
+    return region !== left && region !== right;
   });
-  const [left, right] = [cuts[join], cuts[join + 1]];
-  if (!left || !right) return cuts;
-  return cuts.toSpliced(join, 2, { start: left.start, end: right.end });
+  const sorted = [...others, joined].toSorted((first, second) => {
+    return first.start - second.start;
+  });
+  return { ...document, regions: sorted };
 };
 
-// B, the blade: splits the clip at the start of the frame (a source frame),
-// or joins the two pieces when a split is already there.
+// B, the blade: splits the region under the playhead in two at the start
+// of the frame, or joins the halves when a split is already there.
 const splitAtFrame = (
   document: TimelineDocument,
   action: SplitAction,
 ): TimelineDocument => {
   const frame = Math.round(action.frame);
-  if (document.cuts === null) return toggleSplit(document, frame);
-  const cuts = splitCuts(document.cuts, frame);
-  return cuts === document.cuts ? document : { ...document, cuts };
+  const index = document.regions.findIndex((region) => {
+    return region.start < frame && frame < region.end;
+  });
+  const region = document.regions[index];
+  if (!region) return joinAt(document, frame);
+  const left = { ...region, end: frame };
+  const right = createRegion({ start: frame, end: region.end });
+  const regions = document.regions.toSpliced(index, 1, left, right);
+  return { ...document, regions };
 };
 
 export type { SplitAction };

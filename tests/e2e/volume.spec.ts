@@ -84,9 +84,6 @@ test("a phone mutes from the second row", async ({ page }) => {
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => isMuted(page)).toBe(true);
-  await page.getByRole("button", { name: "Ripple delete" }).click();
-  await expect(mute).toBeVisible();
-  expect(await rowOf(mute)).toBeGreaterThan(await rowOf(play));
   await mute.click();
   await expect.poll(() => isMuted(page)).toBe(false);
 });

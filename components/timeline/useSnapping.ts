@@ -4,6 +4,8 @@ import snapFrame from "@/lib/timeline/snapFrame";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
+import readContentWidth from "./readContentWidth";
+
 type SnapTo = (frame: number, targets: number[], isSnapOff: boolean) => number;
 
 const snapPixels = 8;
@@ -20,7 +22,8 @@ const useSnapping = (
   const { settings } = usePlaybackSettings();
   return (frame, targets, isSnapOff) => {
     if (!settings.snapping || isSnapOff) return frame;
-    const contentWidth = scrollRef.current?.scrollWidth ?? 0;
+    const scroller = scrollRef.current;
+    const contentWidth = scroller ? readContentWidth(scroller) : 0;
     const tolerance = toleranceFor(contentWidth, timelineFrames);
     return snapFrame(frame, targets, tolerance);
   };

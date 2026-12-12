@@ -7,7 +7,6 @@ import visibleSampleRange from "@/lib/waveform/visibleSampleRange";
 const whole = (totalFrames: number): Sequence => ({
   clips: [{ sourceStart: 0, sourceEnd: totalFrames, sequenceStart: 0 }],
   totalFrames,
-  isCut: false,
 });
 
 // 25 fps: 1,920 samples a frame.

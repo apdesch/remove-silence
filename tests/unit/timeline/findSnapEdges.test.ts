@@ -1,26 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import type { Region } from "@/lib/timeline/createTimelineDocument";
-
-import buildSequence from "@/lib/timeline/buildSequence";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
 
-const region = (start: number, end: number): Region => ({
-  id: `region-${start}`,
-  start,
-  end,
-});
-
 describe("findSnapEdges", () => {
-  it("uses silence edges before a cut and clip edges after", () => {
-    const regions = [region(200, 350)];
-    expect(findSnapEdges(buildSequence(null, 1000), regions))
-      .toEqual([200, 350]);
-    const cuts = [
-      { start: 0, end: 200 },
-      { start: 350, end: 1000 },
+  it("snaps to both ends of every silence", () => {
+    const regions = [
+      { id: "region-100", start: 100, end: 200 },
+      { id: "region-400", start: 400, end: 450 },
     ];
-    expect(findSnapEdges(buildSequence(cuts, 1000), regions))
-      .toEqual([0, 200, 200, 850]);
+    expect(findSnapEdges(regions)).toEqual([100, 200, 400, 450]);
+  });
+
+  it("has nothing to snap to with no silence", () => {
+    expect(findSnapEdges([])).toEqual([]);
   });
 });

@@ -9,7 +9,6 @@ type SequenceClip = Readonly<{
 type Sequence = Readonly<{
   clips: readonly SequenceClip[];
   totalFrames: number;
-  isCut: boolean;
 }>;
 
 // Clips sit back to back: each starts where the one before ends.
@@ -26,7 +25,7 @@ const placeClips = (cuts: readonly FrameRange[]) => {
 
 const wholeFile = (sourceFrames: number): Sequence => {
   const clip = { sourceStart: 0, sourceEnd: sourceFrames, sequenceStart: 0 };
-  return { clips: [clip], totalFrames: sourceFrames, isCut: false };
+  return { clips: [clip], totalFrames: sourceFrames };
 };
 
 const buildSequence = (
@@ -34,7 +33,7 @@ const buildSequence = (
   sourceFrames: number,
 ): Sequence => {
   if (!cuts) return wholeFile(sourceFrames);
-  return { ...placeClips(cuts), isCut: true };
+  return placeClips(cuts);
 };
 
 export type { Sequence, SequenceClip };

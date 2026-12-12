@@ -16,7 +16,6 @@ type DetectionPanelProps = {
   silences: readonly FrameRange[] | null;
   totalFrames: number;
   removal: string;
-  isCut: boolean;
 };
 
 const DetectionPanel: FC<DetectionPanelProps> = ({
@@ -25,7 +24,6 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
   silences,
   totalFrames,
   removal,
-  isCut,
 }) => (
   <div className="grid min-h-full w-full content-start gap-4">
     <h2 className="text-base font-semibold text-foreground">Detection</h2>
@@ -51,12 +49,6 @@ const DetectionPanel: FC<DetectionPanelProps> = ({
       <p aria-live="polite" className="text-sm text-muted-foreground">
         {removal}
       </p>
-      {isCut && (
-        <p className="text-xs text-muted-foreground">
-          Changing these starts over from the detected silences. Undo brings
-          the cut back.
-        </p>
-      )}
     </div>
   </div>
 );

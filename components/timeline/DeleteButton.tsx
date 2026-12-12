@@ -15,7 +15,7 @@ type DeleteButtonProps = {
 const DeleteButton: FC<DeleteButtonProps> = ({ summary, onDelete }) => (
   <IconButton
     label={summary?.deleteLabel ?? "Delete"}
-    disabled={!summary?.canDelete}
+    disabled={!summary}
     onClick={onDelete}
   >
     <Trash2 className="size-4" />

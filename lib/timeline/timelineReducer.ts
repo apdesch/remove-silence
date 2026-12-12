@@ -1,56 +1,47 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { TimelineDocument } from "./createTimelineDocument";
-import type { CutAction } from "./edits/editCut";
+import type { AddRegionAction } from "./edits/addRegion";
+import type { BladeAction } from "./edits/bladeAtFrame";
 import type { RegionAction } from "./edits/editRegion";
-import type { RemoveClipAction } from "./edits/removeClip";
+import type { MarkSilentAction } from "./edits/markSilent";
 import type { SplitAction } from "./edits/splitAtFrame";
 
-import editCut from "./edits/editCut";
+import addRegion from "./edits/addRegion";
+import bladeAtFrame from "./edits/bladeAtFrame";
 import editRegion from "./edits/editRegion";
-import pruneSplits from "./edits/pruneSplits";
-import removeClip from "./edits/removeClip";
+import markSilent from "./edits/markSilent";
 import replaceRegions from "./edits/replaceRegions";
-import rippleDelete from "./edits/rippleDelete";
 import splitAtFrame from "./edits/splitAtFrame";
 
 type TimelineAction =
   | RegionAction
-  | RemoveClipAction
-  | CutAction
+  | AddRegionAction
+  | BladeAction
+  | MarkSilentAction
   | SplitAction
-  | Readonly<{ type: "replaceRegions"; ranges: readonly FrameRange[] }>
-  | Readonly<{ type: "rippleDelete" }>;
+  | Readonly<{ type: "replaceRegions"; ranges: readonly FrameRange[] }>;
 
-const applyEdit = (
+// Every edit to the timeline document as a pure action. Each edit lives in
+// ./edits and returns the same document when nothing changes, so undo
+// records only real changes.
+const timelineReducer = (
   document: TimelineDocument,
   action: TimelineAction,
 ): TimelineDocument => {
   switch (action.type) {
     case "replaceRegions":
       return replaceRegions(document, action.ranges);
-    case "rippleDelete":
-      return rippleDelete(document);
-    case "removeClip":
-      return removeClip(document, action);
+    case "markSilent":
+      return markSilent(document, action);
+    case "addRegion":
+      return addRegion(document, action);
+    case "blade":
+      return bladeAtFrame(document, action);
     case "split":
       return splitAtFrame(document, action);
-    case "trimCut":
-    case "removeCut":
-      return editCut(document, action);
     default:
       return editRegion(document, action);
   }
-};
-
-// Every edit to the timeline document as a pure action. Each edit lives in
-// ./edits and returns the same document when nothing changes, so undo
-// records only real changes; splits an edit made pointless are dropped.
-const timelineReducer = (
-  document: TimelineDocument,
-  action: TimelineAction,
-): TimelineDocument => {
-  const edited = applyEdit(document, action);
-  return edited === document ? document : pruneSplits(edited);
 };
 
 export type { TimelineAction };

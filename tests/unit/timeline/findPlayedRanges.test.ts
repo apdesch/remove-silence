@@ -5,12 +5,6 @@ import type { Region } from "@/lib/timeline/createTimelineDocument";
 import findPlayedRanges from "@/lib/timeline/findPlayedRanges";
 
 // A 1000-frame file with silences at 200–350 and 600–700 removed.
-const cuts = [
-  { start: 0, end: 200 },
-  { start: 350, end: 600 },
-  { start: 700, end: 1000 },
-];
-
 describe("findPlayedRanges", () => {
   const region = (start: number, end: number): Region => ({
     id: `region-${start}`,
@@ -18,7 +12,6 @@ describe("findPlayedRanges", () => {
     end,
   });
   const base = {
-    cuts: null,
     isSkipping: false,
     regions: [region(200, 350)],
     totalFrames: 1000,
@@ -40,9 +33,5 @@ describe("findPlayedRanges", () => {
   it("plays everything when skipping would leave nothing", () => {
     const allSilent = { ...base, isSkipping: true, regions: [region(0, 1000)] };
     expect(findPlayedRanges(allSilent)).toBeNull();
-  });
-
-  it("plays the clips after a cut", () => {
-    expect(findPlayedRanges({ ...base, cuts })).toEqual({ ranges: cuts });
   });
 });

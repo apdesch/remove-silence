@@ -10,16 +10,14 @@ type Region = Readonly<{
 type TimelineDocument = Readonly<{
   totalFrames: number;
   regions: readonly Region[];
-  cuts: readonly FrameRange[] | null;
-  // Blade splits before a cut, as source frames: each is a clip boundary.
-  splits: readonly number[];
+  // Regions you added or marked silent: a slider change keeps them.
+  added: readonly FrameRange[];
 }>;
 
 const createTimelineDocument = (totalFrames: number): TimelineDocument => ({
   totalFrames,
   regions: [],
-  cuts: null,
-  splits: [],
+  added: [],
 });
 
 export type { Region, TimelineDocument };

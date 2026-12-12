@@ -75,12 +75,11 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     record: editor.recordDetection,
   });
 
-  const { regions, cuts, splits } = editor.document;
+  const { regions } = editor.document;
   const { sequence, jumps } = useSequencePlayback({
     players,
     isPlaying: playback.isPlaying,
     regions,
-    cuts,
     totalFrames,
     rate,
   });
@@ -110,11 +109,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
     reversePlayback,
     rate,
     totalFrames,
-    edges: findEdges(sequence, regions, splits),
-    isCut: sequence.isCut,
+    edges: findEdges(regions, totalFrames),
     onUndo: editor.undo,
     onRedo: editor.redo,
-    onRippleDelete: () => editor.edit({ type: "rippleDelete" }),
     onToggleMute: toggleMute,
   });
 
@@ -125,7 +122,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
       silences={silences}
       totalFrames={totalFrames}
       removal={describeRemoval(silences, totalFrames, framesPerSecond)}
-      isCut={sequence.isCut}
     />
   );
   // The kept source ranges, in order.
@@ -201,8 +197,6 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
                 analysis={analysis}
                 silences={silences}
                 regions={regions}
-                cuts={cuts}
-                splits={splits}
                 timebase={timebase}
                 totalFrames={totalFrames}
                 mediaRef={mediaRef}

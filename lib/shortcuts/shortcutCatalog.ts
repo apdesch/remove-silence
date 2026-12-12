@@ -52,8 +52,7 @@ const shortcutCatalog: readonly ShortcutSection[] = [
   {
     group: "Edit",
     shortcuts: [
-      { action: "splitAtPlayhead", name: "Split clip" },
-      { action: "rippleDelete", name: "Ripple delete" },
+      { action: "splitAtPlayhead", name: "Split or add silent region" },
       { action: "undo", name: "Undo" },
       { action: "redo", name: "Redo" },
     ],

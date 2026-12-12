@@ -1,8 +1,8 @@
 "use client";
 
-import {   useRef } from "react";
+import { useMemo, useRef } from "react";
 
-import type { FC, ReactNode, RefObject } from "react";
+import type { FC, MouseEvent, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedAudio } from "@/lib/media/uploadMedia";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
@@ -10,12 +10,14 @@ import type { Region } from "@/lib/timeline/createTimelineDocument";
 import type { TimelineAction } from "@/lib/timeline/timelineReducer";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
+import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
-import findClips from "@/lib/timeline/findClips";
+import buildSequence from "@/lib/timeline/buildSequence";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
+import findSounds from "@/lib/timeline/findSounds";
 import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
-import getRippleState from "@/lib/timeline/getRippleState";
 import listTrackItems from "@/lib/timeline/listTrackItems";
+import sequenceToSource from "@/lib/timeline/sequenceToSource";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 
@@ -33,12 +35,11 @@ import TimelineHeading from "./TimelineHeading";
 import TimelinePlayhead from "./TimelinePlayhead";
 import TimelineToolbar from "./TimelineToolbar";
 import TrackOverlays from "./TrackOverlays";
-import useCutEditing from "./useCutEditing";
+import usePlayheadEdits from "./usePlayheadEdits";
 import useRegionTrimDraft from "./useRegionTrimDraft";
 import useRulerScrub from "./useRulerScrub";
 import useSelectionActions from "./useSelectionActions";
 import useSnapping from "./useSnapping";
-import useSplitAtPlayhead from "./useSplitAtPlayhead";
 import useTimelineSelection from "./useTimelineSelection";
 import useTimelineShortcuts from "./useTimelineShortcuts";
 import useTimelineZoom from "./useTimelineZoom";
@@ -50,8 +51,6 @@ type TimelineTrackProps = {
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
   regions: readonly Region[];
-  cuts: readonly FrameRange[] | null;
-  splits: readonly number[];
   timebase: PlaybackTimebase;
   totalFrames: number;
   mediaRef: RefObject<HTMLMediaElement | null>;
@@ -66,12 +65,20 @@ type TimelineTrackProps = {
 // for stereo, not a squiggly line.
 const laneMinHeight = 64;
 const rulerClassName = "absolute inset-x-0 top-0 h-[32px] cursor-pointer";
-const scrollClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
+// Fitted, nothing scrolls, so a trim handle on the file's first or last
+// frame bleeds past the track's edge. Zoomed in, the track scrolls, so the
+// content clips it instead: a handle sticking out must never widen the
+// scroll or rescale the ruler.
+const fittedClassName = "absolute inset-0 touch-pan-x overflow-visible";
+const zoomedClassName = "absolute inset-0 touch-pan-x overflow-x-auto overflow-y-hidden";
 // Clips the playhead's line and marker at the ends, so at the last frame
 // they can't widen the scroll area and add a scrollbar.
 const playheadClipClassName = "pointer-events-none absolute inset-0 overflow-hidden";
 // Beside the ruler and lanes; its bars start where the lanes do, below the
 // ruler, with the peak numbers in the ruler's band.
+// The meter's edge sits as far from the track as the panel's own edge: the
+// panel's padding, 16 px or 12 px on phones.
+const trackRowClassName = "flex min-h-0 flex-1 gap-4 max-sm:gap-3";
 const meterClassName = "shrink-0 border-l border-border pt-[10px]";
 
 const TimelineTrack: FC<TimelineTrackProps> = ({
@@ -79,8 +86,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   lanes,
   silences,
   regions,
-  cuts,
-  splits,
   timebase,
   totalFrames,
   mediaRef,
@@ -95,12 +100,11 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const { rate } = timebase;
   const framesPerSecond = toFramesPerSecond(rate);
 
-  const cutEditing = useCutEditing({
-    cuts,
-    totalFrames,
-    onEdit,
-  });
-  const { sequence } = cutEditing;
+  // The timeline shows the whole file: its sequence maps every frame to
+  // itself.
+  const sequence = useMemo(() => {
+    return buildSequence(null, totalFrames);
+  }, [totalFrames]);
   const zoom = useTimelineZoom(scrollRef, sequence.totalFrames);
   const snapTo = useSnapping(scrollRef, sequence.totalFrames);
   const regionTrim = useRegionTrimDraft({
@@ -112,25 +116,30 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     onEdit,
   });
   const { shownRegions } = regionTrim;
-  const selection = useTimelineSelection(shownRegions, sequence);
+  const selection = useTimelineSelection(shownRegions);
   const actions = useSelectionActions(selection, onEdit);
-  const split = useSplitAtPlayhead({ mediaRef, rate, onEdit });
+  const playheadEdits = usePlayheadEdits({
+    mediaRef,
+    rate,
+    regions: shownRegions,
+    onEdit,
+    onSelect: selection.select,
+  });
   useTimelineShortcuts({
     selection,
-    cutEditing,
     onEdit,
     deleteSelected: actions.deleteSelected,
-    split,
+    split: playheadEdits.blade,
     zoom,
   });
+  const sounds = findSounds(shownRegions, totalFrames);
   const summary = describeSelection({
     selection,
     regions: shownRegions,
-    sequence,
+    sounds,
     timebase,
   });
-  const clips = findClips(shownRegions, totalFrames, splits);
-  const items = listTrackItems(sequence, shownRegions, clips);
+  const items = listTrackItems(shownRegions, sounds);
   const firstInView = items.find((item) => item.end >= zoom.view.firstFrame);
   const handleTab = useTrackTabbing({
     items,
@@ -140,11 +149,30 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   });
   const rulerHandlers = useRulerScrub({
     sequence,
-    snapEdges: findSnapEdges(sequence, shownRegions),
+    snapEdges: findSnapEdges(shownRegions),
     snapTo,
     rate,
     onSeek,
   });
+
+  // A click on the track moves the playhead there too, snapped like the
+  // ruler, so Split and Add act where you clicked. Keyboard clicks (no
+  // pointer) and trim handles leave it.
+  const seekToClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.detail === 0) return;
+    const { target } = event;
+    if (target instanceof Element && target.closest("[role='slider']")) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (bounds.width <= 0) return;
+    const fraction = (event.clientX - bounds.left) / bounds.width;
+    const clamped = Math.min(Math.max(fraction, 0), 1);
+    const edges = findSnapEdges(shownRegions);
+    const frame = snapTo(clamped * sequence.totalFrames, edges, event.shiftKey);
+    const source = sequenceToSource(sequence, Math.floor(frame));
+    onSeek(frameMiddleSeconds(source, rate));
+  };
+
+  const isZoomed = zoom.zoom > 1;
 
   return (
     <div
@@ -158,9 +186,12 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           <>
             <DeleteButton summary={summary} onDelete={actions.deleteSelected} />
             <EditControls
-              onSplit={split}
-              ripple={getRippleState(regions, totalFrames, sequence.isCut)}
-              onRipple={() => onEdit({ type: "rippleDelete" })}
+              mediaRef={mediaRef}
+              isPlaying={isPlaying}
+              rate={rate}
+              regions={shownRegions}
+              onSplit={playheadEdits.split}
+              onAdd={playheadEdits.add}
             />
             <SnappingToggle />
             <ZoomControls
@@ -173,7 +204,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           </>
         }
       />
-      <div className="flex min-h-0 flex-1 gap-2">
+      <div className={trackRowClassName}>
         <div
           className="relative min-w-0 flex-1"
           style={{ minHeight: rulerHeight + lanes.length * laneMinHeight }}
@@ -195,20 +226,20 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
           <div
             ref={scrollRef}
             data-timeline-scroller
-            className={scrollClassName}
+            className={isZoomed ? zoomedClassName : fittedClassName}
             {...zoom.pinchHandlers}
           >
             <div
-              className="relative h-full"
+              className={`relative h-full ${isZoomed ? "overflow-x-clip" : ""}`}
               style={{ width: `${zoom.zoom * 100}%` }}
+              onClick={seekToClick}
             >
               <TrackOverlays
                 totalFrames={totalFrames}
-                clips={clips}
+                sounds={sounds}
                 timebase={timebase}
                 selection={selection}
                 regionTrim={regionTrim}
-                cutEditing={cutEditing}
                 onEdit={onEdit}
                 overlayWindow={getOverlayWindow(zoom.view)}
                 tabStopKey={selection.key ?? firstInView?.key ?? null}

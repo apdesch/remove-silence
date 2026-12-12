@@ -1,4 +1,3 @@
-import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { Region } from "@/lib/timeline/createTimelineDocument";
@@ -15,7 +14,6 @@ type SequencePlayback = {
   players: Players;
   isPlaying: boolean;
   regions: readonly Region[];
-  cuts: readonly FrameRange[] | null;
   totalFrames: number;
   rate: FrameRate;
 };
@@ -26,17 +24,16 @@ type SequenceState = {
 };
 
 const useSequencePlayback = (playback: SequencePlayback): SequenceState => {
-  const { regions, cuts, totalFrames } = playback;
+  const { regions, totalFrames } = playback;
   const { settings } = usePlaybackSettings();
   const jumps = findPlayedRanges({
-    cuts,
     isSkipping: settings.skipSilences,
     regions,
     totalFrames,
   });
   usePlaybackJumps({ ...playback, jumps, isLooping: settings.loop });
   return {
-    sequence: buildSequence(cuts, totalFrames),
+    sequence: buildSequence(null, totalFrames),
     jumps,
   };
 };
