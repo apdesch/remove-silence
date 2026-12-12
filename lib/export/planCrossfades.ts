@@ -16,11 +16,17 @@ type Crossfades = Readonly<{
   blends: readonly (Blend | null)[];
 }>;
 
-// Each piece keeps at least one frame of its own between its two blends.
-const isBlendable = (range: FrameRange) => range.end - range.start >= 3;
+// Frames each blend reaches either side of the cut: half the 4-frame
+// crossfade every export uses, the shortest Final Cut takes (#135).
+const halfBlend = 2;
 
-// Centered on the cut: the outgoing frame after the cut, and the incoming
-// frame before it, both borrowed from the removed part. Both sides cover
+// Each piece keeps at least one frame of its own between its two blends.
+const isBlendable = (range: FrameRange) => {
+  return range.end - range.start >= 2 * halfBlend + 1;
+};
+
+// Centered on the cut: the outgoing frames after the cut, and the incoming
+// frames before it, all borrowed from the removed part. Both sides cover
 // the same samples, so the blend gives back exactly what it borrows.
 const toBlend = (
   before: FrameRange,
@@ -29,15 +35,15 @@ const toBlend = (
 ): Blend => {
   const cutOut = sample(before.end);
   const cutIn = sample(after.start);
-  const lent = sample(before.end + 1) - cutOut;
-  const borrowed = cutIn - sample(after.start - 1);
+  const lent = sample(before.end + halfBlend) - cutOut;
+  const borrowed = cutIn - sample(after.start - halfBlend);
   return {
     out: { start: cutOut - borrowed, end: cutOut + lent },
     into: { start: cutIn - borrowed, end: cutIn + lent },
   };
 };
 
-// A 2-frame constant-gain crossfade centered on every join (#4), edges at
+// A 4-frame constant-gain crossfade centered on every join (#4), edges at
 // each frame's first sample like every cut, so the export's length and
 // every timecode stay exactly what they are without it.
 const planCrossfades = (

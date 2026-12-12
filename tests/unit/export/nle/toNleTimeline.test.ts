@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 
 import editorFrameRates from "@/lib/export/nle/editorFrameRates";
@@ -48,7 +49,12 @@ const variedVideo = media.info.video && {
 const varied = { ...media, info: { ...media.info, video: variedVideo } };
 
 const kept = [{ start: 0, end: 50 }, { start: 100, end: 175 }];
-const options = { sourceFrames: 250, editorRate: editorFrameRates.fallback };
+
+const options = {
+  sourceFrames: 250,
+  editorRate: editorFrameRates.fallback,
+  fades: false,
+};
 
 describe("toNleTimeline", () => {
   it("places ripple clips back to back from the file's start", () => {
@@ -117,5 +123,31 @@ describe("toNleTimeline", () => {
       { sourceIn: 0, sourceOut: 56, recordIn: 0 },
       { sourceIn: 56, sourceOut: 111, recordIn: 56 },
     ]);
+  });
+
+  it("centers a 4-frame crossfade on each cut when fades are on", () => {
+    const three = [...kept, { start: 200, end: 250 }];
+    const sequence = buildSequence(three, 250, "ripple");
+    const fading = { ...options, fades: true };
+    expect(toNleTimeline(media, sequence, fading).crossfades).toEqual([
+      { start: 48, frames: 4 },
+      { start: 123, frames: 4 },
+    ]);
+    expect(toNleTimeline(media, sequence, options).crossfades).toEqual([]);
+  });
+
+  it("leaves gaps, splits and clips under 5 frames as hard cuts", () => {
+    const fading = { ...options, fades: true };
+    const read = (ranges: FrameRange[], mode: "ripple" | "gaps") => {
+      const sequence = buildSequence(ranges, 250, mode);
+      return toNleTimeline(media, sequence, fading).crossfades;
+    };
+    expect(read(kept, "gaps")).toEqual([]);
+    expect(read([{ start: 0, end: 50 }, { start: 50, end: 100 }], "ripple"))
+      .toEqual([]);
+    expect(read([{ start: 0, end: 4 }, { start: 100, end: 175 }], "ripple"))
+      .toEqual([]);
+    expect(read([{ start: 0, end: 5 }, { start: 100, end: 175 }], "ripple"))
+      .toEqual([{ start: 3, frames: 4 }]);
   });
 });

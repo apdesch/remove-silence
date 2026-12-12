@@ -40,18 +40,24 @@ const listRemoved = (kept: readonly FrameRange[]): Removed[] => {
   return [...between, tail].filter((removed) => removed.end !== removed.start);
 };
 
+// Each fade's length: half the 4-frame crossfade of a ripple export, so
+// every cut fades the same way (#135).
+const fadeFrames = 2;
+
 // A gap too short for its fades keeps today's plain mute.
 const hasRoom = (removed: Removed) => {
   if (removed.end === null) return true;
   const fades = Number(removed.fadesOut) + Number(removed.fadesIn);
-  return removed.end - removed.start >= fades;
+  return removed.end - removed.start >= fades * fadeFrames;
 };
 
 // The silent middle, in frames: after the fade out, before the fade in.
 const findMute = (removed: Removed) => {
-  const start = removed.fadesOut ? removed.start + 1 : removed.start;
+  const out = removed.fadesOut ? fadeFrames : 0;
+  const start = removed.start + out;
   if (removed.end === null) return { start, end: null };
-  return { start, end: removed.fadesIn ? removed.end - 1 : removed.end };
+  const into = removed.fadesIn ? fadeFrames : 0;
+  return { start, end: removed.end - into };
 };
 
 const toGapSegments = (
@@ -75,7 +81,7 @@ const toGapSegments = (
 };
 
 // Leave gaps with fades (#4): the removed audio fades out over the gap's
-// first frame and back in over its last, so the cut never clicks and the
+// first 2 frames and back in over its last 2, so the cut never clicks and the
 // kept audio is untouched. Edges land on each frame's first sample.
 const planGapFades = (
   kept: readonly FrameRange[],

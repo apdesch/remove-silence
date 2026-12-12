@@ -31,21 +31,21 @@ describe("planCrossfades", () => {
     { start: 110, end: 150 },
   ];
 
-  it("blends a frame on each side of every join at 25 fps", () => {
+  it("blends two frames on each side of every join at 25 fps", () => {
     expect(planCrossfades(kept, pal)).toEqual({
       bodies: [
-        { start: 0, end: 94_080 },
-        { start: 117_120, end: 190_080 },
-        { start: 213_120, end: 288_000 },
+        { start: 0, end: 92_160 },
+        { start: 119_040, end: 188_160 },
+        { start: 215_040, end: 288_000 },
       ],
       blends: [
         {
-          out: { start: 94_080, end: 97_920 },
-          into: { start: 113_280, end: 117_120 },
+          out: { start: 92_160, end: 99_840 },
+          into: { start: 111_360, end: 119_040 },
         },
         {
-          out: { start: 190_080, end: 193_920 },
-          into: { start: 209_280, end: 213_120 },
+          out: { start: 188_160, end: 195_840 },
+          into: { start: 207_360, end: 215_040 },
         },
       ],
     });
@@ -55,8 +55,8 @@ describe("planCrossfades", () => {
     expect(playedSamples(planCrossfades(kept, pal))).toBe(130 * 1920);
   });
 
-  // 29.97 frames are 1,601.6 samples: the frame lent after the cut has
-  // 1,602 and the one borrowed before it 1,601, on both sides alike.
+  // 29.97 frames are 1,601.6 samples: the two frames lent after the cut
+  // have 3,204 and the two borrowed before it 3,203, on both sides alike.
   it("lands on each frame's first sample at 29.97", () => {
     const plan = planCrossfades([
       { start: 10, end: 20 },
@@ -64,12 +64,12 @@ describe("planCrossfades", () => {
     ], ntsc);
     expect(plan).toEqual({
       bodies: [
-        { start: 16_016, end: 30_431 },
-        { start: 49_650, end: 64_064 },
+        { start: 16_016, end: 28_829 },
+        { start: 51_252, end: 64_064 },
       ],
       blends: [{
-        out: { start: 30_431, end: 33_634 },
-        into: { start: 46_447, end: 49_650 },
+        out: { start: 28_829, end: 35_236 },
+        into: { start: 44_845, end: 51_252 },
       }],
     });
     expect(playedSamples(plan)).toBe(32_032);
@@ -81,13 +81,13 @@ describe("planCrossfades", () => {
       { start: 150, end: 300 },
     ], hundredths);
     expect(plan.blends).toEqual([{
-      out: { start: 43_659, end: 44_541 },
-      into: { start: 65_709, end: 66_591 },
+      out: { start: 43_218, end: 44_982 },
+      into: { start: 65_268, end: 67_032 },
     }]);
     expect(playedSamples(plan)).toBe(250 * 441);
   });
 
-  it("leaves the joins around a piece under 3 frames as plain cuts", () => {
+  it("leaves the joins around a piece under 5 frames as plain cuts", () => {
     expect(planCrossfades([
       { start: 0, end: 10 },
       { start: 12, end: 14 },

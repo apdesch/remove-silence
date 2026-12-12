@@ -54,11 +54,24 @@ Rules:
 - Write the full `<file id="file-1">` (with `pathurl`, `rate`, `duration`, `timecode`, `media`) on the first clipitem
   only; later clipitems use `<file id="file-1"/>`. **[spec]**
 - `pathurl` is the file name as a relative URL, percent-encoded (spaces, `#`, unicode): the browser never sees the
-  original's folder, and a relative path resolves against the XML's folder. **[verified: Premiere, 2026-12-01]**
+  original's folder, and a relative path resolves against the XML's folder. **[verified: Premiere, 2026-12-01 and
+  2026-12-11; Resolve 21.2.1, 2026-12-11]** A `file:///name` URL made Premiere ask for the file. **[verified:
+  Premiere, 2026-12-11]**
 - Link each video clipitem to its audio clipitems with `<link>` entries (`linkclipref`, `mediatype`, `trackindex`,
   `clipindex`), every piece listing all of them, so they move together. **[spec]**
 - An audio-only sequence still writes `media > video > format` with a frame size: without a video section Premiere
   reported "no sequences found". **[spec: confirm the import works]**
+- **Crossfades:** a `transitionitem` between two clipitems on each audio track (never video): `rate`, `start` and
+  `end` (record frames, centered on the cut), `alignment` `center`, and an `effect` named `Cross Fade (0dB)`,
+  `effectid` `KGAudioTransCrossFade0dB`, `effectcategory` `crossfade`, `effecttype` `transition`, `mediatype`
+  `audio`. **[verified: Premiere, 2026-12-11]**
+  - A clip's `start` or `end` at a transition is `-1`, and its `in` or `out` reaches half the fade under it (in 2
+    frames earlier, out 2 later, for 4 frames). At the cut itself, Premiere put every audio clip 2 frames late.
+    **[verified: Premiere, 2026-12-11]**
+  - `clipindex` in a `<link>` counts every item in the track, transitions too. Counting only clips linked each picture
+    to another clip's sound. **[verified: Premiere, 2026-12-11]**
+  - Resolve reads it in sync with its crossfades, but asks to locate the media, while the same XML without
+    transitions links by itself. **[verified: Resolve 21.2.1, 2026-12-11]** Resolve users get OTIO anyway.
 - Sequence timecode: `<timecode><rate>…</rate><string>01:00:00:00</string><frame>…</frame>
   <displayformat>NDF</displayformat></timecode>`. Use `DF` for drop-frame. **[spec]**
 
@@ -89,7 +102,15 @@ Rules:
 - `resources` holds a `format` (`frameDuration="1001/24000s"`, width, height) and an `asset` (`start`, `duration`,
   `hasVideo`, `hasAudio`, `format`, with a `media-rep kind="original-media" src="…"`). **[spec]**
 - `src` is the file name as a relative URL, percent-encoded, so the timeline links when it's saved beside the
-  original. **[verified: Final Cut Pro]**
+  original. A `file:///name` URL left the clips offline with no prompt to relink. **[verified: Final Cut Pro,
+  2026-12-11]**
+- **Crossfades:** the picture in the main spine as bare `<video ref offset start duration/>` elements; the first
+  holds `<spine lane="-1" offset="{its start}" format="{the project's format}">` of `<audio … role="dialogue"/>`
+  elements, offsets counted from the lane's start. Between two of them, a `<transition name="Cross Dissolve">`
+  centered on the cut, holding `<filter-video ref="r4" name="Cross Dissolve"/>` and `<filter-audio ref="r5"
+  name="Audio Crossfade"/>` (resources `FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265` and `FFAudioTransition`).
+  Without the lane's `format`, every transition is dropped. Nothing shorter than 4 frames imports: a 2-frame one
+  fails with "Encountered an unexpected value (…/transition[n])". **[verified: Final Cut Pro, 2026-12-11]**
 - Timeline: `library > event > project > sequence (format, tcStart, tcFormat="NDF"|"DF") > spine > asset-clip…`.
   Each `asset-clip` has `ref` (the asset id), `offset` (record start), `start` (source start) and `duration`.
   **[spec]**
@@ -106,6 +127,10 @@ Rules:
   whole frames at the file's rate so timecode never drifts. **[spec]**
 - Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
   the bare file name, not percent-encoded (see DaVinci Resolve). **[verified: Resolve 21.2.1, 2026-12-10]**
+- **Crossfades:** a `Transition.1` between two clips on the Audio track only: `name` `Cross Fade 0 dB`,
+  `transition_type` `SMPTE_Dissolve`, `in_offset` and `out_offset` each half the fade, `metadata` `{}`. The clips
+  keep their source ranges; the fade reaches into the removed media. Imported with the crossfades on the audio and
+  none on the picture. **[verified: Resolve 21.2.1, 2026-12-11]**
 - Resolve **[verified: 21.2.1, 2026-12-10]** and recent Premiere Pro import it; Avid's support is a preview; Final Cut
   Pro has none natively. **[spec]**
 
@@ -119,10 +144,18 @@ Rules:
   ```
   Columns: event number (3 digits), reel (8 characters max), track (`V`, `A`, `A2`, `AA` for stereo pair,
   `B` for video plus audio), transition (`C` for cut), source in, source out, record in, record out. **[spec]**
-- Use reel `AX` (auxiliary source) with a `* FROM CLIP NAME:` comment, because file names rarely fit 8 characters.
-  **[spec: confirm Avid relinks by clip name]**
+- The reel is the file's name, up to 8 letters, digits or `_` (`AX` if none is left), with `* FROM CLIP NAME:` and
+  `* SOURCE FILE:` comments. An EDL holds no path, so the clip must be in the media pool before the import; Resolve
+  then links every event. **[verified: Resolve 21.2.1, 2026-12-11]** Avid itself is unchecked.
 - Out points are exclusive: an event covering frames 0–47 at 24 fps has source out `00:00:02:00`. **[spec]**
-- Lines end with CRLF for the widest compatibility. **[spec: verify]**
+- Lines end with LF; Resolve reads them. **[verified: Resolve 21.2.1, 2026-12-11]**
+- **No crossfades:** audio dissolves written as Resolve exports them (a held `C` line, then `D 004`, under one event
+  number) failed everywhere we could test. Premiere skipped each one ("EDL import error at event n - skipped") and
+  Resolve dropped them without a word, on track `A` or `AA` and with reel `AX` or the file's. The EDL keeps hard
+  cuts. **[verified: Premiere and Resolve 21.2.1, 2026-12-11]**
+- **Premiere** imports the hard-cut EDL with every cut in place, as offline clips, one per event, each linked by
+  hand. `AA` becomes two mono channels, so linking a stereo file asks to delete the second channel's pieces. Premiere
+  users get the XML instead. **[verified: Premiere, 2026-12-11]**
 - Event numbers run 001–999; more than 999 events needs a decision (split files or EDL variants). **[spec]**
 
 ## Testing checklist

@@ -16,6 +16,7 @@ const timeline: NleTimeline = {
     { sourceIn: 0, sourceOut: 50, recordIn: 0 },
     { sourceIn: 100, sourceOut: 175, recordIn: 100 },
   ],
+  crossfades: [],
   video: { width: 1920, height: 1080 },
   channels: 2,
   sampleRate: 48_000,
@@ -71,5 +72,51 @@ describe("writeOtio", () => {
     const otio = parse(writeOtio({ ...timeline, video: null }));
     expect(otio.tracks.children).toHaveLength(1);
     expect(otio.tracks.children[0].kind).toBe("Audio");
+  });
+
+  describe("with crossfades", () => {
+    const ripple: NleTimeline = {
+      ...timeline,
+      recordFrames: 125,
+      clips: [
+        { sourceIn: 0, sourceOut: 50, recordIn: 0 },
+        { sourceIn: 100, sourceOut: 175, recordIn: 50 },
+      ],
+      crossfades: [{ start: 48, frames: 4 }],
+    };
+
+    const twoFrames = {
+      OTIO_SCHEMA: "RationalTime.1",
+      rate: 30000 / 1001,
+      value: 2,
+    };
+
+    // As Resolve writes its own crossfade (#135).
+    it("puts a crossfade between the audio clips", () => {
+      const [, audio] = parse(writeOtio(ripple)).tracks.children;
+      const items: Item[] = audio.children;
+      expect(items.map((item) => item.OTIO_SCHEMA))
+        .toEqual(["Clip.1", "Transition.1", "Clip.1"]);
+      expect(audio.children[1]).toEqual({
+        OTIO_SCHEMA: "Transition.1",
+        name: "Cross Fade 0 dB",
+        transition_type: "SMPTE_Dissolve",
+        in_offset: twoFrames,
+        out_offset: twoFrames,
+        metadata: {},
+      });
+    });
+
+    it("keeps the clips' ranges and the picture's cuts", () => {
+      const [video, audio] = parse(writeOtio(ripple)).tracks.children;
+      const ranges = (items: Item[]) => {
+        return items
+          .filter((item) => item.OTIO_SCHEMA === "Clip.1")
+          .map((item) => item.source_range.start_time.value);
+      };
+      expect(ranges(audio.children)).toEqual([107_892, 107_992]);
+      expect(ranges(video.children)).toEqual([107_892, 107_992]);
+      expect(video.children).toHaveLength(2);
+    });
   });
 });

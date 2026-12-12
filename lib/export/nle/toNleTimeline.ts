@@ -16,10 +16,14 @@ type NleClip = Readonly<{
   recordIn: number;
 }>;
 
+// An audio crossfade, from its first record frame, over a cut.
+type NleCrossfade = Readonly<{ start: number; frames: number }>;
+
 type NleOptions = Readonly<{
   sourceFrames: number;
   // The timeline rate for an audio file, which has none of its own.
   editorRate: EditorFrameRate;
+  fades: boolean;
 }>;
 
 type NleTimeline = Readonly<{
@@ -31,6 +35,7 @@ type NleTimeline = Readonly<{
   sourceFrames: number;
   recordFrames: number;
   clips: readonly NleClip[];
+  crossfades: readonly NleCrossfade[];
   video: Readonly<{ width: number; height: number }> | null;
   channels: number;
   // The file's own audio sample rate, stated wherever a format asks.
@@ -47,6 +52,28 @@ const toNleClips = (sequence: Sequence): readonly NleClip[] => {
     sourceOut: clip.sourceEnd,
     recordIn: clip.sequenceStart,
   }));
+};
+
+// Each clip keeps at least one frame of its own between its two
+// crossfades, which reach two frames into it.
+const isBlendable = (clip: NleClip) => clip.sourceOut - clip.sourceIn >= 5;
+
+// Two clips meet over a removed part: not at a gap, and not at a split,
+// where the sound runs on unbroken.
+const isCut = (before: NleClip, after: NleClip) => {
+  const end = before.recordIn + before.sourceOut - before.sourceIn;
+  return end === after.recordIn && before.sourceOut !== after.sourceIn;
+};
+
+// A 4-frame crossfade centered on each cut: Final Cut takes nothing
+// shorter (#135), and every editor gets the same one.
+const toCrossfades = (clips: readonly NleClip[]): NleCrossfade[] => {
+  return clips.slice(1).flatMap((after, index) => {
+    const before = clips[index];
+    if (!before || !isCut(before, after)) return [];
+    if (!isBlendable(before) || !isBlendable(after)) return [];
+    return [{ start: after.recordIn - 2, frames: 4 }];
+  });
 };
 
 // A video's own timebase (as the standard rate editors know) and frames,
@@ -84,11 +111,12 @@ const toNleTimeline = (
     name: toBaseName(media.fileName),
     fileName: media.fileName,
     ...frames,
+    crossfades: options.fades ? toCrossfades(frames.clips) : [],
     video: video && { width: video.width, height: video.height },
     channels: media.info.audio.channels,
     sampleRate: audio.sampleRate,
   };
 };
 
-export type { NleClip, NleTimeline };
+export type { NleClip, NleCrossfade, NleTimeline };
 export default toNleTimeline;

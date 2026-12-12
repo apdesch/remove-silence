@@ -42,6 +42,8 @@ The goal: code that reads as if the user wrote it.
   frames: decoded samples for audio (ffmpeg's decode, MP3 padding removed), the video track's own packet count for
   video. Never use the container's duration or the browser's media clock when an exact count exists. Audio-only
   playback streams ffmpeg's decoded WAV. Any timing change ships with a test pinning exact values.
+- **Exports stay consistent.** A change to timing, fades or how a file is pointed at goes to every export, media files
+  and every editor timeline, in the same branch. A format that can't follow is named, with the reason.
 - Fail gracefully (DESIGN_SPEC §13): never show `NaN`, `undefined`, `Infinity` or raw errors; every view has a
   default state.
 - Performance: no needless re-renders, memoize derived data, keep hot paths lean.

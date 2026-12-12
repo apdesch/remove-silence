@@ -180,8 +180,9 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
                 mode={exportSequence.mode}
                 kept={keptRanges}
                 block={findExportBlock(editor.document)}
-                readTimeline={(editorRate) => {
-                  const options = { sourceFrames: totalFrames, editorRate };
+                readTimeline={(editorRate, fades) => {
+                  const sourceFrames = totalFrames;
+                  const options = { sourceFrames, editorRate, fades };
                   return toNleTimeline(media, exportSequence, options);
                 }}
               />

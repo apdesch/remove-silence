@@ -54,7 +54,7 @@ type ExportMenuProps = {
   block: ExportBlock | null;
   // Built when chosen, from the timeline as it is then; an audio file goes
   // on the chosen editor rate.
-  readTimeline: (editorRate: EditorFrameRate) => NleTimeline;
+  readTimeline: (editorRate: EditorFrameRate, fades: boolean) => NleTimeline;
 };
 
 type LastChoiceProps = {
@@ -140,7 +140,7 @@ const ExportMenu: FC<ExportMenuProps> = ({
   };
   const runEditor = (option: EditorOption) => {
     remember(option.id);
-    saveForEditor(option, readTimeline(editorRate));
+    saveForEditor(option, readTimeline(editorRate, fadeAudio));
   };
   const videoChoices = hasVideo ? videoFormats : [];
   const lastFormat = [...videoChoices, ...audioFormats].find((option) => {

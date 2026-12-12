@@ -74,12 +74,14 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 - One-track timeline: waveform, silences, SMPTE ruler, playhead, zoom and scroll.
 - Large timecode that honors the file's start timecode and drop-frame.
 - Sliders with number inputs: Threshold (dB), Pre head, Post tail, Minimum to strip (frames); results update live.
-- **Fade audio at cuts** (a checkbox, on by default): media exports blend each join with a 2-frame constant-gain
-  crossfade centered on the cut, like Resolve's, made of the frames on either side of it, so the length and every
-  timecode stay exactly the same. With Leave gaps, each clip fades out into its gap over 1 frame and back in over
-  1 frame. Audio-only files count their own timebase, hundredths, as frames, so their fades are 2 hundredths. A clip
-  under 3 frames keeps hard cuts, since its blends would leave none of its own audio. Video stays a hard cut; the
-  preview keeps its hard skip (#137) and editor exports their hard cuts (#135).
+- **Fade audio at cuts** (a checkbox, on by default): every export blends each join with a 4-frame constant-gain
+  crossfade centered on the cut, the shortest Final Cut accepts (#135). Media exports make it of the frames on either
+  side of the cut, so the length and every timecode stay exactly the same; with Leave gaps, each clip fades out into
+  its gap over 2 frames and back in over 2. Audio-only files count their own timebase, hundredths, as frames, so their
+  fades are 4 hundredths. A clip under 5 frames keeps hard cuts, since its blends would leave none of its own audio.
+  Video stays a hard cut, and the preview keeps its hard skip (#137). Editor timelines carry the same crossfade as an
+  audio transition (#135), except Avid's EDL, which keeps hard cuts: Premiere rejects its dissolves, Resolve drops
+  them, and Avid itself couldn't be tested.
 - **Volume meter** at the timeline's right edge (a Settings checkbox, on by default): L and R peak bars read from the
   analysis peaks at the playhead, so they follow play, reverse and scrubbing exactly, with the threshold marked on the
   scale. It shows the file's own level; the volume slider doesn't change it. Phones show a narrower one.

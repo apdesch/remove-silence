@@ -16,6 +16,7 @@ const timeline: NleTimeline = {
     { sourceIn: 0, sourceOut: 50, recordIn: 0 },
     { sourceIn: 100, sourceOut: 175, recordIn: 50 },
   ],
+  crossfades: [],
   video: { width: 1920, height: 1080 },
   channels: 2,
   sampleRate: 48_000,
@@ -105,5 +106,61 @@ describe("writeFcpxml", () => {
     const xml = writeFcpxml(odd);
     expect(xml).not.toContain("name=\"FF");
     expect(xml).toContain("<sequence format=\"r1\"");
+  });
+
+  describe("with crossfades", () => {
+    const fading = { ...timeline, crossfades: [{ start: 48, frames: 4 }] };
+
+    const lines = (xml: string) => {
+      const all = xml.split("\n").map((line) => line.trim());
+      return all.filter((line) => /^<\/?(video|spine|audio|transition)/.test(line));
+    };
+
+    // The layout Final Cut imported with its crossfades (#135).
+    it("puts the sound in a lane under plain picture cuts", () => {
+      expect(lines(writeFcpxml(fading))).toEqual([
+        "<spine>",
+        "<video ref=\"r2\" offset=\"90000/25s\" start=\"90000/25s\" "
+          + "duration=\"50/25s\">",
+        "<spine lane=\"-1\" offset=\"90000/25s\" format=\"r1\">",
+        "<audio ref=\"r2\" offset=\"0s\" start=\"90000/25s\" "
+          + "duration=\"50/25s\" role=\"dialogue\"/>",
+        "<transition name=\"Cross Dissolve\" offset=\"48/25s\" "
+          + "duration=\"4/25s\">",
+        "</transition>",
+        "<audio ref=\"r2\" offset=\"50/25s\" start=\"90100/25s\" "
+          + "duration=\"75/25s\" role=\"dialogue\"/>",
+        "</spine>",
+        "</video>",
+        "<video ref=\"r2\" offset=\"90050/25s\" start=\"90100/25s\" "
+          + "duration=\"75/25s\"/>",
+        "</spine>",
+      ]);
+    });
+
+    it("names both of Final Cut's effects", () => {
+      const xml = writeFcpxml(fading);
+      expect(xml).toContain("<effect id=\"r4\" name=\"Cross Dissolve\" "
+        + "uid=\"FxPlug:4731E73A-8DAC-4113-9A30-AE85B1761265\"/>");
+      expect(xml).toContain("<effect id=\"r5\" name=\"Audio Crossfade\" "
+        + "uid=\"FFAudioTransition\"/>");
+      expect(xml).toContain("<filter-audio ref=\"r5\" "
+        + "name=\"Audio Crossfade\"/>");
+      expect(writeFcpxml(timeline)).not.toContain("<effect");
+    });
+
+    it("puts an audio file's sound in the main spine", () => {
+      expect(lines(writeFcpxml({ ...fading, video: null }))).toEqual([
+        "<spine>",
+        "<audio ref=\"r2\" offset=\"90000/25s\" start=\"90000/25s\" "
+          + "duration=\"50/25s\" role=\"dialogue\"/>",
+        "<transition name=\"Cross Dissolve\" offset=\"90048/25s\" "
+          + "duration=\"4/25s\">",
+        "</transition>",
+        "<audio ref=\"r2\" offset=\"90050/25s\" start=\"90100/25s\" "
+          + "duration=\"75/25s\" role=\"dialogue\"/>",
+        "</spine>",
+      ]);
+    });
   });
 });

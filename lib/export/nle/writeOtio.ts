@@ -1,4 +1,4 @@
-import type { NleClip, NleTimeline } from "./toNleTimeline";
+import type { NleClip, NleCrossfade, NleTimeline } from "./toNleTimeline";
 
 type OtioTime = Readonly<{
   OTIO_SCHEMA: string;
@@ -69,19 +69,40 @@ const toGap = (timeline: NleTimeline, frames: number) => ({
   metadata: {},
 });
 
+// Written as Resolve writes its own crossfade (#135): constant gain,
+// reaching half its length into the removed media on each side, with the
+// clips' ranges unchanged.
+const toTransition = (timeline: NleTimeline, crossfade: NleCrossfade) => ({
+  OTIO_SCHEMA: "Transition.1",
+  name: "Cross Fade 0 dB",
+  transition_type: "SMPTE_Dissolve",
+  in_offset: toTime(timeline, crossfade.frames / 2),
+  out_offset: toTime(timeline, crossfade.frames / 2),
+  metadata: {},
+});
+
+const findCrossfade = (timeline: NleTimeline, clip: NleClip) => {
+  return timeline.crossfades.find((fade) => {
+    return fade.start + fade.frames / 2 === clip.recordIn;
+  });
+};
+
 const recordEnd = (clip: NleClip) => {
   return clip.recordIn + clip.sourceOut - clip.sourceIn;
 };
 
 // A track has no positions, only order: with gaps, a Gap fills each
-// stretch before a clip.
-const toItems = (timeline: NleTimeline) => {
+// stretch before a clip. Crossfades go on the sound only, so the picture
+// keeps its cuts.
+const toItems = (timeline: NleTimeline, kind: string) => {
   return timeline.clips.flatMap((clip, index) => {
     const previous = timeline.clips[index - 1];
     const at = previous ? recordEnd(previous) : 0;
     const gapFrames = clip.recordIn - at;
     const gaps = gapFrames > 0 ? [toGap(timeline, gapFrames)] : [];
-    return [...gaps, toClip(timeline, clip)];
+    const crossfade = kind === "Audio" && findCrossfade(timeline, clip);
+    const fades = crossfade ? [toTransition(timeline, crossfade)] : [];
+    return [...gaps, ...fades, toClip(timeline, clip)];
   });
 };
 
@@ -89,7 +110,7 @@ const toTrack = (timeline: NleTimeline, kind: string, name: string) => ({
   OTIO_SCHEMA: "Track.1",
   name,
   kind,
-  children: toItems(timeline),
+  children: toItems(timeline, kind),
   effects: [],
   markers: [],
   metadata: {},
