@@ -327,7 +327,9 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
     an audio file. It joins any region it reaches and stops at the file's end.
   - **While playing,** the button switches only after the playhead has stayed on the other side for 150 ms, so Skip
     silences' brief landings never flash it, and it never shows as disabled. **When paused,** on a silence's first
-    frame there's nothing to split: `Split region (nothing to split here)`, disabled, and B does nothing.
+    frame there's nothing to split: `Split region (nothing to split here)`, disabled, and B does nothing. The very end
+    of the file counts as the last silence's right edge, the same; after a last sound it's `Add silent region (nothing
+    to add here)`, disabled.
 - Keyboard: see §11.
 
 ### Volume meter
@@ -468,7 +470,7 @@ reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) s
 | | ← / → | Step 1 frame back / forward |
 | | Shift+← / Shift+→ | Step 1 second back / forward |
 | | Home / End | Go to start / end |
-| | ↑ | Jump to next edge (where a silence starts or ends) |
+| | ↑ | Jump to next edge (where a silence starts or ends, and the very end of the file) |
 | | ↓ | Jump to previous edge |
 | | S | Toggle "Skip silences" |
 | Regions | Tab / Shift+Tab | Select and focus the next / previous silence or sound, scrolling it into view (built in; a shortcut bound to Tab wins) |

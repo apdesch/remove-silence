@@ -213,6 +213,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               isPlaying={isPlaying}
               rate={rate}
               regions={shownRegions}
+              totalFrames={sequence.totalFrames}
               onSplit={playheadEdits.split}
               onAdd={playheadEdits.add}
             />

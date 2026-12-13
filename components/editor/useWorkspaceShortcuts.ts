@@ -34,9 +34,11 @@ type Actions = ReadonlyMap<ActionId, () => void>;
 
 const createSeeks = (shortcuts: WorkspaceShortcuts) => {
   const { mediaRef, rate, playback, edges, totalFrames } = shortcuts;
+  // The file's end is an edge too: a seek there lands on it, as a drag to
+  // the end does (the seek itself keeps off the end when Loop is on).
   const seekToFrame = (frame: number | undefined) => {
     if (frame === undefined) return;
-    const shown = Math.min(frame, totalFrames - 1);
+    const shown = Math.min(frame, totalFrames);
     playback.seekTo(frameMiddleSeconds(shown, rate));
   };
   const readFrame = () => {
