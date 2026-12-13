@@ -76,7 +76,7 @@ version. Each release ends with `/release`.
 
 **Sprint 7** (Dec 7–13). **Goal:** fix what's broken: long files stay light, audio stays in sync, messages tell the
 truth, and verify gets faster. 1.2.1 ships when its fixes are done; if only #29 is left at the end of the week, it
-moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.3.0.
+moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.4.0.
 
 1. #158 Mock UI first and try its feel live before finishing it
 2. #160 Faster verify and CI, and a verify-devices skill
@@ -107,14 +107,14 @@ moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.
 | P1 | 1.2.0 · Hear it (done) | Audio fades at cuts and a volume meter |
 | P0 | 1.2.1 · Exact scrubbing (done) | Scrubbing and the waveform match what's heard, plus fixes found in real use |
 | P0 | 1.2.2 · Fixes, part two (done) | Playback glides past silences, frame steps play their audio, variable frame rates stay in sync |
-| P0 | 1.2.3 · The larger fixes | No ripple delete or Leave gaps, exact MP4 audio offsets, steady tests, long files |
-| P1 | 1.3.0 · Quality of life | Trim handles on clips, a sliding theme list, an export progress fill |
-| P1 | 1.4.0 · Keyboard and selection | Shortcuts in tooltips, type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
-| P1 | 1.5.0 · Make it yours | An accent color, high contrast, workspaces and their files |
-| P2 | 1.6.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse, and a faster timeline if it measures slow |
+| P0 | 1.3.0 · Edit the silences (done) | Split, add, draw and trim silences instead of clips; editor crossfades; MP4 audio offsets, long files |
+| P1 | 1.4.0 · Quality of life | A centered fixed playhead, a sliding theme list, an export progress fill, smooth zoom, audio on hover, shortcuts in tooltips |
+| P1 | 1.5.0 · Keyboard and selection | Type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
+| P1 | 1.6.0 · Make it yours | An accent color, high contrast, workspaces and their files |
+| P2 | 1.7.0 · Smooth scrubbing | One frame cache for gliding scrubs and smooth reverse, and a faster timeline if it measures slow |
 | P2 | 2.0.0 · AI speech detection | Silero VAD, to tell speech from room tone, noise and music |
 | P2 | 3.0.0 · CLI and MCP | Find and remove silences from a terminal, scripts or a chatbot, locally; batch processing comes with it |
-| P3 | Later | Pro Tools AAF, audio on hover, a landing page, BRAW and R3D as 4.0.0; order decided after 3.0.0 |
+| P3 | Later | Pro Tools AAF, a landing page, BRAW and R3D as 4.0.0, transparency in exports; order decided after 3.0.0 |
 
 **Not planned** (closed with a reason, can be reopened): syncing several sources, a standalone audio engine, an
 in-browser PWA, transcription of any kind and audio cleanup or voice isolation (out of scope: the app finds and

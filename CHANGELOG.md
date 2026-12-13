@@ -7,6 +7,12 @@ notes.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
+Edit the silences directly: the timeline drops clips, ripple delete and Leave gaps for splitting, adding, drawing and
+trimming silences, editor timelines carry crossfades, and long files, MP4 audio offsets, phones and the zoomed-in
+waveform behave.
+
 ### Added
 
 - Every editor timeline carries a short audio crossfade at each cut when Fade audio at cuts is on, so the cuts never
@@ -73,6 +79,17 @@ notes.
 - The timeline has the same space on both sides of the track; it sat closer to the volume meter.
 - The waveform and the volume meter line up with the silences in a video whose sound is longer or shorter than its
   picture. Before, they drifted further off toward the end.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width
+  (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses its average frame rate for timecode.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
 
 ## [1.2.2] - 2026-12-10
 
@@ -355,7 +372,8 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/apdesch/remove-silence/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/apdesch/remove-silence/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/apdesch/remove-silence/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/apdesch/remove-silence/compare/v1.1.0...v1.2.0
