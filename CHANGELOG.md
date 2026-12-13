@@ -36,6 +36,8 @@ notes.
 
 ### Fixed
 
+- Zoomed in, the waveform keeps its fine drawing at the file's end and at every zoom level, instead of popping to
+  the coarse one, and no longer floods the app's server with requests near the end of the file.
 - At the very end of the file, the edit button no longer offers Add silent region with nothing to add, and Next edge
   (↑) lands on the end instead of one frame short.
 - While the window is resized, the playhead stays in its place on the timeline instead of catching up after.
