@@ -36,6 +36,8 @@ notes.
 
 ### Fixed
 
+- At the very end of the file, the edit button no longer offers Add silent region with nothing to add, and Next edge
+  (↑) lands on the end instead of one frame short.
 - While the window is resized, the playhead stays in its place on the timeline instead of catching up after.
 - The waveform stays in step with the silences while scrolling a zoomed-in timeline, and stays sharp through every
   zoom step.
