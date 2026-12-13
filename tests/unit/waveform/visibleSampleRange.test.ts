@@ -13,12 +13,31 @@ const whole = (totalFrames: number): Sequence => ({
 const perFrame = 1920;
 
 describe("visibleSampleRange", () => {
-  it("covers the frames in view, the last one whole", () => {
+  it("covers the frames in view and a frame before, the last one whole", () => {
     const range = visibleSampleRange(whole(1000), {
       firstFrame: 100,
       lastFrame: 150,
     }, perFrame);
-    expect(range).toEqual({ start: 192_000, end: 289_920 });
+    expect(range).toEqual({ start: 190_080, end: 289_920 });
+  });
+
+  // The first column can start before the first visible frame: a view
+  // starting at 50.0446 frames put it 68 samples before the old range.
+  it("covers a column that starts just before the first frame", () => {
+    const range = visibleSampleRange(whole(1000), {
+      firstFrame: 50.0446,
+      lastFrame: 70,
+    }, perFrame);
+    const columnStart = Math.floor(50.0446 * perFrame) - 68;
+    expect(range?.start).toBeLessThanOrEqual(columnStart);
+  });
+
+  it("never starts before the file", () => {
+    const range = visibleSampleRange(whole(1000), {
+      firstFrame: 0.5,
+      lastFrame: 20,
+    }, perFrame);
+    expect(range?.start).toBe(0);
   });
 
   it("spans every visible clip's file frames", () => {
@@ -31,7 +50,7 @@ describe("visibleSampleRange", () => {
     };
     const view = { firstFrame: 50, lastFrame: 120 };
     expect(visibleSampleRange(sequence, view, perFrame)).toEqual({
-      start: 96_000,
+      start: 94_080,
       end: 424_320,
     });
   });

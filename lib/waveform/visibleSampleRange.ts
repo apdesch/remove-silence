@@ -10,8 +10,12 @@ type SampleRange = Readonly<{ start: number; end: number }>;
 // can show (DECISIONS #130), so no samples are fetched.
 const longestSamples = tapeSampleRate * 30;
 
-// The file's samples (48 kHz) behind the view, from the first visible
-// frame of any clip to the last, or null when there's too much to fetch.
+// The file's samples (48 kHz) behind the view, from a frame before the
+// first visible frame of any clip to a frame after the last, or null when
+// there's too much to fetch. The waveform's edge columns can start before
+// the first visible frame; without the frame before, a column a few samples
+// short of the fetched audio dropped the view to the coarse peak levels.
+// A column drawn from samples is under 5 ms, always less than a frame.
 const visibleSampleRange = (
   sequence: Sequence,
   view: TimelineView,
@@ -26,7 +30,7 @@ const visibleSampleRange = (
     first = Math.min(first, slice.sourceStart);
     last = Math.max(last, slice.sourceStart + length);
   }
-  const start = Math.floor(first * samplesPerFrame);
+  const start = Math.max(Math.floor((first - 1) * samplesPerFrame), 0);
   const end = Math.ceil((last + 1) * samplesPerFrame);
   const isFetchable = end > start && end - start <= longestSamples;
   return isFetchable ? { start, end } : null;

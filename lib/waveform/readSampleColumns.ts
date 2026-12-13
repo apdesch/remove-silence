@@ -1,8 +1,13 @@
 type WaveformColumns = { minimums: Float32Array; maximums: Float32Array };
 
 // Column c covers samples start + c × samplesPerColumn up to the next
-// column, counted in the samples array (fractions allowed).
-type SampleGrid = Readonly<{ start: number; samplesPerColumn: number }>;
+// column, counted in the samples array (fractions allowed). endsFile says
+// the samples run to the file's end, so columns past them are silence.
+type SampleGrid = Readonly<{
+  start: number;
+  samplesPerColumn: number;
+  endsFile?: boolean;
+}>;
 
 // The signal between two samples is the straight line joining them, so a
 // column narrower than a sample still draws its piece of that line.
@@ -26,14 +31,17 @@ const columnExtremes = (samples: Float32Array, from: number, to: number) => {
 
 // Each column's lowest and highest point of the audio itself, for drawing
 // zoomed in past the peak levels (DECISIONS #130). Null when the samples
-// don't cover every column, so the caller falls back to the peaks.
+// don't cover every column, so the caller falls back to the peaks; the
+// file's last columns reach past its last sample, so they're drawn flat
+// instead, or the whole view turned coarse at the end of the file.
 const readSampleColumns = (
   samples: Float32Array,
   grid: SampleGrid,
   count: number,
 ): WaveformColumns | null => {
   const end = grid.start + grid.samplesPerColumn * count;
-  if (grid.start < 0 || end > samples.length - 1) return null;
+  const isShort = end > samples.length - 1 && !grid.endsFile;
+  if (grid.start < 0 || isShort) return null;
   const minimums = new Float32Array(count);
   const maximums = new Float32Array(count);
   for (let column = 0; column < count; column += 1) {

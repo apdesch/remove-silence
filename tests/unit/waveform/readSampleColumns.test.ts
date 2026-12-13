@@ -43,4 +43,11 @@ describe("readSampleColumns", () => {
     expect(readSampleColumns(samples, grid, 2)).toBeNull();
     expect(readSampleColumns(samples, { ...grid, start: -1 }, 1)).toBeNull();
   });
+
+  it("draws past the last sample flat when the samples end the file", () => {
+    const grid = { start: 6, samplesPerColumn: 2, endsFile: true };
+    const columns = readSampleColumns(samples, grid, 2);
+    expect([...(columns?.maximums ?? [])]).toEqual([0.4, 0].map(Math.fround));
+    expect([...(columns?.minimums ?? [])]).toEqual([0, 0]);
+  });
 });

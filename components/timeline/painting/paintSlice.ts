@@ -79,7 +79,11 @@ const readExactColumns = (
   const isFine = samplesPerColumn < finestPeakSeconds * tapeSampleRate;
   if (!samples || !isFine) return null;
   const columnStart = range.first * samplesPerColumn;
-  const grid = { start: columnStart - exact.samples.start, samplesPerColumn };
+  const grid = {
+    start: columnStart - exact.samples.start,
+    samplesPerColumn,
+    endsFile: exact.samples.endsFile,
+  };
   return readSampleColumns(samples, grid, range.count);
 };
 

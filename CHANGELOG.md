@@ -36,6 +36,8 @@ notes.
 
 ### Fixed
 
+- Zoomed in, the waveform keeps its fine drawing at the file's end and at every zoom level, instead of popping to
+  the coarse one, and no longer floods the app's server with requests near the end of the file.
 - While the window is resized, the playhead stays in its place on the timeline instead of catching up after.
 - The waveform stays in step with the silences while scrolling a zoomed-in timeline, and stays sharp through every
   zoom step.
