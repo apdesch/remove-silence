@@ -67,12 +67,27 @@ test("Up and Down stop at every edge and split", async ({ page }) => {
   await page.keyboard.press("b");
   await expect(silences(page)).toHaveCount(4);
   await page.keyboard.press("Home");
-  // The last silence runs to the end of the file, so the playhead stops on
-  // the last frame.
-  const stops = [...edges.slice(0, -1), "0:00:03.00"].toSorted();
-  await expectStops(page, "ArrowUp", [...stops, "0:00:10.89"]);
-  await expectStops(page, "ArrowDown", stops.toReversed());
+  // The last silence runs to the end of the file: the playhead stops on its
+  // edge, the very end, as a drag there does.
+  const stops = [...edges, "0:00:03.00"].toSorted();
+  await expectStops(page, "ArrowUp", stops);
+  await expectStops(page, "ArrowDown", stops.slice(0, -1).toReversed());
   await expectStops(page, "ArrowDown", ["0:00:00.00"]);
+});
+
+test("at the end, on the last silence, nothing to split or add", async ({
+  page,
+}) => {
+  await open(page);
+  await waitForSeek(page);
+  await page.keyboard.press("End");
+  await waitForSeek(page);
+  await page.keyboard.press("ArrowUp");
+  const split = page.getByRole("button", { name: /^Split region/ });
+  await expect(split).toHaveAccessibleName(/nothing to split here/);
+  await expect(split).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Add silent region/ }))
+    .toHaveCount(0);
 });
 
 test("edit and view keys: skip, zoom, add, undo", async ({ page }) => {

@@ -15,6 +15,7 @@ type EditControlsProps = {
   isPlaying: boolean;
   rate: FrameRate;
   regions: readonly Region[];
+  totalFrames: number;
   onSplit: () => void;
   onAdd: () => void;
 };
@@ -22,17 +23,25 @@ type EditControlsProps = {
 // The button shows Split anywhere on a silence and Add over sound, so it
 // changes only at a silence's edges. Its first frame has nothing to split:
 // disabled when paused, but never while playing, where a one-frame dim
-// would look like a glitch (a press there does nothing).
-const findPlayheadState = (regions: readonly Region[], frame: number) => {
+// would look like a glitch (a press there does nothing). The file's end
+// is the last silence's right edge, or past the last sound: nothing to
+// split or add there.
+const findPlayheadState = (
+  regions: readonly Region[],
+  frame: number,
+  totalFrames: number,
+) => {
+  const isAtEnd = frame >= totalFrames;
   const isInside = regions.some((region) => {
     return region.start < frame && frame < region.end;
   });
   const isJoin = regions.some((region) => region.end === frame)
     && regions.some((region) => region.start === frame);
   const isSilent = regions.some((region) => {
-    return region.start <= frame && frame < region.end;
+    const isUnder = region.start <= frame && frame < region.end;
+    return isUnder || (isAtEnd && region.end >= totalFrames);
   });
-  return { isSilent, canSplit: isInside || isJoin };
+  return { isSilent, canSplit: isInside || isJoin, canAdd: !isAtEnd };
 };
 
 // While playing, the icon changes only once the playhead has stayed on
@@ -53,11 +62,20 @@ const useSteadySilent = (isSilent: boolean, isPlaying: boolean) => {
 const EditControls: FC<EditControlsProps> = (props) => {
   const { mediaRef, isPlaying, rate, regions, onSplit, onAdd } = props;
   const frame = frameAtSeconds(useCurrentTime(mediaRef, isPlaying), rate);
-  const { isSilent: isOnSilence, canSplit } = findPlayheadState(regions, frame);
-  const isSilent = useSteadySilent(isOnSilence, isPlaying);
+  const state = findPlayheadState(regions, frame, props.totalFrames);
+  const { canSplit, canAdd } = state;
+  const isSilent = useSteadySilent(state.isSilent, isPlaying);
   if (!isSilent) {
+    const isAddOff = !canAdd && !isPlaying;
+    const addLabel = isAddOff
+      ? "Add silent region (nothing to add here)"
+      : "Add silent region";
     return (
-      <IconButton label="Add silent region" onClick={onAdd}>
+      <IconButton
+        label={addLabel}
+        onClick={onAdd}
+        disabled={isAddOff}
+      >
         <SquarePlus className="size-4" />
       </IconButton>
     );
