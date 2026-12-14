@@ -150,7 +150,14 @@ test("the picture steps backward with the tape", async ({ page }) => {
   await seekToMiddle(page);
   const start = await readMediaTime(page);
   await page.keyboard.press("j");
-  await expect.poll(() => readMediaTime(page)).toBeLessThan(start - 0.3);
+  // Decoded pictures on the canvas when WebCodecs can, else the element
+  // steps back (reverseVideo.spec.ts tests each path on its own).
+  const canvas = page.getByTestId("reverse-canvas");
+  const isGoingBack = async () => {
+    if (await canvas.isVisible()) return true;
+    return (await readMediaTime(page)) < start - 0.3;
+  };
+  await expect.poll(isGoingBack).toBe(true);
   await page.keyboard.press("k");
 });
 
