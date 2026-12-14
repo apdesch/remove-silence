@@ -108,6 +108,7 @@ moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.
 | P0 | 1.2.1 · Exact scrubbing (done) | Scrubbing and the waveform match what's heard, plus fixes found in real use |
 | P0 | 1.2.2 · Fixes, part two (done) | Playback glides past silences, frame steps play their audio, variable frame rates stay in sync |
 | P0 | 1.3.0 · Edit the silences (done) | Split, add, draw and trim silences instead of clips; editor crossfades; MP4 audio offsets, long files |
+| P0 | 1.3.1 · Smooth skips (done) | Skips no longer freeze on videos whose keyframes are far apart |
 | P1 | 1.4.0 · Quality of life | A centered fixed playhead, a sliding theme list, an export progress fill, smooth zoom, audio on hover, shortcuts in tooltips |
 | P1 | 1.5.0 · Keyboard and selection | Type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
 | P1 | 1.6.0 · Make it yours | An accent color, high contrast, workspaces and their files |
