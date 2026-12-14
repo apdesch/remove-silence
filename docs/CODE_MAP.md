@@ -102,7 +102,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
 - `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
 - `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
-- `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
+- `components/player/usePlaybackCopy.ts` — Starts the playback copy, at once or in the background lane, and polls its progress.
+- `components/player/useDistantKeyframes.ts` — Asks the server once whether the video's keyframes are far enough apart to need a copy.
 - `components/player/usePreparedAudio.ts` — Prepares the scrub audio as the last loading step, and follows its progress.
 - `components/player/followJob.ts` — Starts a server job and polls its status until it ends.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
@@ -115,7 +116,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
-- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and which loading step it's on.
+- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy it needs (first, or in the background for distant keyframes), and the loading step.
+- `components/player/useLatch.ts` — True from the first render a value is true, and true after that.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.

@@ -112,6 +112,63 @@ test("an H.264 upload plays with no message", async ({ page }) => {
   expect(source).not.toContain("playback-copy");
 });
 
+const readSources = (page: Page) => {
+  return page.locator("[data-stage-picture] video").evaluateAll((elements) => {
+    return elements.map((element) => {
+      return element instanceof HTMLVideoElement ? element.currentSrc : "";
+    });
+  });
+};
+
+const isOnCopy = async (page: Page) => {
+  const sources = await readSources(page);
+  return sources.every((source) => source.includes("/playback-copy"));
+};
+
+test("distant keyframes move playback to a background copy", async ({
+  page,
+}) => {
+  await openFixture(page, { name: "sparse-keyframes.mp4" });
+  await expect(page.getByText("Making a playback copy")).toHaveCount(0);
+  await expect.poll(() => isOnCopy(page), { timeout: 30_000 }).toBe(true);
+  await expect(page.getByText("Making a playback copy")).toHaveCount(0);
+});
+
+test("keyframes a second apart play the original", async ({ page }) => {
+  const checked = page.waitForResponse(/\/keyframe-gap$/);
+  await openFixture(page, { name: "tone-silence.mp4" });
+  expect(await (await checked).json()).toEqual({ seconds: expect.any(Number) });
+  const sources = await readSources(page);
+  expect(sources.some((source) => source.includes("playback-copy")))
+    .toBe(false);
+});
+
+const readShownSource = (page: Page) => {
+  const shown = page.locator("[data-stage-picture] video[aria-hidden=false]");
+  return shown.evaluate((element) => {
+    return element instanceof HTMLVideoElement ? element.currentSrc : "";
+  });
+};
+
+test("a background copy never interrupts playing", async ({ page }) => {
+  const running = { state: "running", progress: 0.5 };
+  await page.route("**/playback-copy/status", (route) => {
+    return route.fulfill({ json: running });
+  });
+  const started = page.waitForRequest(/playback-copy\?lane=background$/);
+  await openFixture(page, { name: "sparse-keyframes.mp4" });
+  await started;
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.unroute("**/playback-copy/status");
+  const sources = () => readSources(page);
+  await expect.poll(async () => {
+    return (await sources()).filter((source) => source.includes("copy"));
+  }).toHaveLength(1);
+  expect(await readShownSource(page)).not.toContain("playback-copy");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect.poll(() => isOnCopy(page)).toBe(true);
+});
+
 const holdUpload = (page: Page) => {
   return page.route("**/api/media", () => new Promise(() => undefined));
 };

@@ -11,9 +11,10 @@ type JobState =
 type JobStatus = Readonly<{ state: JobState; progress: number }>;
 
 // startUrl starts (or joins) the job by POST; its status is at
-// startUrl/status.
+// startUrl/status unless statusUrl says otherwise.
 type Follow = Readonly<{
   startUrl: string;
+  statusUrl?: string;
   signal: AbortSignal;
   onStatus: (status: JobStatus) => void;
 }>;
@@ -46,13 +47,15 @@ const wait = (milliseconds: number) => {
 
 // Starts a server job, then polls until it's done, failed or canceled, or
 // nobody's waiting any more (the signal).
-const followJob = async ({ startUrl, signal, onStatus }: Follow) => {
+const followJob = async (follow: Follow) => {
+  const { startUrl, signal, onStatus } = follow;
+  const statusUrl = follow.statusUrl ?? `${startUrl}/status`;
   let status = await requestStatus(startUrl, { method: "POST", signal });
   while (!signal.aborted) {
     onStatus(status);
     if (isFinished(status)) return;
     await wait(pollMilliseconds);
-    status = await requestStatus(`${startUrl}/status`, { signal });
+    status = await requestStatus(statusUrl, { signal });
   }
 };
 

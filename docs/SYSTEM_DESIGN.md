@@ -59,13 +59,14 @@ flowchart TB
     Scrub["POST, GET /api/media/:id/scrub<br/>prepare, stream; 48 kHz s16 stereo"]
     ScrubStatus["GET /api/media/:id/scrub/status<br/>state + progress, polled"]
     VideoIndex["GET /api/media/:id/video-index<br/>packet index, built on first use"]
+    KeyframeGap["GET /api/media/:id/keyframe-gap<br/>longest gap between keyframes, kept"]
     Poster["GET /api/media/:id/poster<br/>first frame as JPEG, made on first use"]
-    Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time"]
+    Copy["POST, GET, DELETE /api/media/:id/playback-copy<br/>start, stream, cancel; one at a time,<br/>?lane=background at low priority"]
     CopyStatus["GET /api/media/:id/playback-copy/status<br/>state + progress, polled"]
     Delete["DELETE /api/media/:id"]
     Export["POST /api/media/:id/exports<br/>GET …/exports/:exportId/progress (stream)<br/>GET, DELETE …/exports/:exportId"]
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & Poster & Copy & CopyStatus & Delete & Export
+    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & KeyframeGap & Poster & Copy & CopyStatus & Delete & Export
   end
 
   subgraph System["Operating system"]
@@ -233,6 +234,14 @@ scrub audio is prepared (`usePreparedAudio`), the upload's screen stays with its
 workspace opens all at once when both have ended (done or failed, so Try again, detection and export are reachable).
 Both hooks poll their job with `followJob`. The viewer reads the same result through `MediaPlaybackContext`; an
 element that overrules the check after opening shows the copy notice in the viewer instead.
+
+A video the browser plays can still seek slowly: a seek decodes from the keyframe before it, and some files have one
+every 10 seconds. Once the file is playable, `useDistantKeyframes` asks `/keyframe-gap` (the longest stretch between
+keyframes, from the packet index, kept in `keyframe-gap.json`). Over 1.25 s, the copy starts on the background lane
+(`?lane=background`): a second job queue whose ffmpeg runs at low CPU priority, so it never holds up an export. Nothing
+waits for it and nothing is shown. The copy, with a keyframe each second, loads into the hidden standby player at
+once, which takes over at the next skip; the player on screen switches once it's hidden or paused, so playing never
+stops for it.
 
 ```mermaid
 flowchart LR
