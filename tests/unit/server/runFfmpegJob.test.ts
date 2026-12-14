@@ -1,6 +1,12 @@
+import { setPriority } from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import runFfmpegJob from "@/lib/server/runFfmpegJob";
+
+vi.mock("node:os", async (importOriginal) => {
+  const os: object = await importOriginal();
+  return { ...os, setPriority: vi.fn() };
+});
 
 const spyOnErrors = () => {
   return vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -20,6 +26,19 @@ afterEach(() => {
 });
 
 describe("runFfmpegJob", () => {
+  it("lowers a background job's priority", async () => {
+    const isDone = await runFfmpegJob({
+      job: "Playback copy",
+      args: ["-hide_banner", "-f", "lavfi", "-i", "nullsrc", "-t", "0.1",
+        "-f", "null", "-"],
+      signal: new AbortController().signal,
+      onProgress: () => {},
+      isLowPriority: true,
+    });
+    expect(isDone).toBe(true);
+    expect(setPriority).toHaveBeenCalledWith(expect.any(Number), 10);
+  });
+
   it("logs the end of ffmpeg's errors when it fails", async () => {
     const errors = spyOnErrors();
     const missing = "file:/nonexistent/remove-silence-test.wav";

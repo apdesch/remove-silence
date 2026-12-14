@@ -1,5 +1,6 @@
 import errorResponse from "@/lib/errors/errorResponse";
 import parseByteRange from "@/lib/media/parseByteRange";
+import backgroundQueue from "@/lib/server/backgroundQueue";
 import isMediaId from "@/lib/server/isMediaId";
 import jobQueue from "@/lib/server/jobQueue";
 import rangeNotSatisfiable from "@/lib/server/rangeNotSatisfiable";
@@ -29,6 +30,7 @@ const DELETE = withLocalGuard<Context>(async (_request, context) => {
   if (!isMediaId(id)) return errorResponse("not-found", 404);
 
   jobQueue.removeAll(`${id}:`);
+  backgroundQueue.removeAll(`${id}:`);
   await removeMedia(id);
 
   return new Response(null, { status: 204 });

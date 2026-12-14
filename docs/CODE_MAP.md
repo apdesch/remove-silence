@@ -533,7 +533,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
 - `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies, scrub audio and exports) one at a time, tracking each one's state, progress and cancel signal.
-- `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
+- `lib/server/jobQueue.ts` — The main job queue: encodes someone is waiting for.
+- `lib/server/backgroundQueue.ts` — The background lane: playback copies that only make seeking quicker, at low CPU priority.
+- `lib/server/readSharedQueue.ts` — Keeps one job queue per lane on globalThis so every route shares it.
 - `lib/server/createProcessLimit.ts` — A cap on programs running at once: up to a maximum, the rest wait in order.
 - `lib/server/processLimit.ts` — The server's one process cap (half the cores, at least 2), shared by `runTool` and
   `streamTool`.

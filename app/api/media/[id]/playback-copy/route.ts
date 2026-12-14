@@ -1,5 +1,6 @@
 import errorResponse from "@/lib/errors/errorResponse";
 import parseByteRange from "@/lib/media/parseByteRange";
+import backgroundQueue from "@/lib/server/backgroundQueue";
 import copyJobId from "@/lib/server/copyJobId";
 import jobQueue from "@/lib/server/jobQueue";
 import makePlaybackCopy from "@/lib/server/makePlaybackCopy";
@@ -33,7 +34,9 @@ const GET = withLocalGuard<Context>(async (request, context) => {
 });
 
 // Starts the copy, or joins the one already queued or running.
-const POST = withLocalGuard<Context>(async (_request, context) => {
+// ?lane=background is for a copy that only makes seeking quicker: it runs
+// in its own lane at low priority, so it never holds up an export.
+const POST = withLocalGuard<Context>(async (request, context) => {
   const { id } = await context.params;
 
   const media = await readMedia(id);
@@ -43,13 +46,17 @@ const POST = withLocalGuard<Context>(async (_request, context) => {
   const status = await readJobStatus(copyJobId(id), paths.playbackCopy);
   if (status.state === "done") return Response.json(status);
 
-  const started = jobQueue.start({
+  const lane = new URL(request.url).searchParams.get("lane");
+  const isBackground = lane === "background";
+  const queue = isBackground ? backgroundQueue : jobQueue;
+  const started = queue.start({
     id: copyJobId(id),
     run: (controls) => makePlaybackCopy({
       ...controls,
       sourcePath: paths.source,
       outputPath: paths.playbackCopy,
       audioOffset: record.info.audio.offsetSamples,
+      isBackground,
     }),
   });
   return Response.json(started, { status: 202 });
@@ -58,6 +65,7 @@ const POST = withLocalGuard<Context>(async (_request, context) => {
 const DELETE = withLocalGuard<Context>(async (_request, context) => {
   const { id } = await context.params;
   jobQueue.cancel(copyJobId(id));
+  backgroundQueue.cancel(copyJobId(id));
   return new Response(null, { status: 204 });
 });
 

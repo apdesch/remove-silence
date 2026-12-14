@@ -1,5 +1,6 @@
 import type { JobStatus } from "./createJobQueue";
 
+import backgroundQueue from "./backgroundQueue";
 import jobQueue from "./jobQueue";
 import readFileSize from "./readFileSize";
 
@@ -11,7 +12,8 @@ const finished: JobStatus = { state: "done", progress: 1 };
 const readJobStatus = async (jobId: string, outputPath: string) => {
   const sizeBytes = await readFileSize(outputPath);
   if (sizeBytes !== null) return finished;
-  return jobQueue.status(jobId) ?? notStarted;
+  const queued = jobQueue.status(jobId) ?? backgroundQueue.status(jobId);
+  return queued ?? notStarted;
 };
 
 export default readJobStatus;

@@ -10,6 +10,7 @@ type Encode = Readonly<{
   outputPath: string;
   encoder: string;
   audioOffset: number;
+  isBackground: boolean;
   signal: AbortSignal;
   onFrame: (frame: number) => void;
 }>;
@@ -23,6 +24,7 @@ const encodePlaybackCopy = async (encode: Encode) => {
     job: "Playback copy",
     args: buildCopyArgs(encode),
     signal: encode.signal,
+    isLowPriority: encode.isBackground,
     onProgress: (text) => {
       const frame = readProgressFrame(text);
       if (frame !== null) encode.onFrame(frame);

@@ -8,6 +8,7 @@ type CopyJob = Readonly<{
   sourcePath: string;
   outputPath: string;
   audioOffset: number;
+  isBackground: boolean;
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 }>;
