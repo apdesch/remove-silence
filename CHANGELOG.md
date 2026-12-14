@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Skipping silences no longer freezes for a moment in Firefox on videos whose keyframes are far apart: they play from
+  a playback copy made in the background, which takes over at the next skip or pause.
+
 ## [1.3.0] - 2026-12-12
 
 Edit the silences directly: the timeline drops clips, ripple delete and Leave gaps for splitting, adding, drawing and

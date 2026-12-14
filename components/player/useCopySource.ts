@@ -15,7 +15,9 @@ const swapSource = (mediaRef: MediaRef, url: string) => {
   const wasPlaying = !media.paused;
   const restore = () => {
     media.currentTime = time;
-    if (wasPlaying) void media.play();
+    // A hidden player is often paused again at once for the next skip,
+    // which cancels this play: that's expected, not an error.
+    if (wasPlaying) media.play().catch(() => undefined);
   };
   media.addEventListener("loadedmetadata", restore, { once: true });
   media.src = url;

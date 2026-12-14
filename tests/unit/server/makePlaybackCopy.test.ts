@@ -20,6 +20,7 @@ const copyOf = (
     sourcePath: pathTo(sourceName),
     outputPath: pathTo(`${sourceName}.mp4`),
     audioOffset,
+    isBackground: false,
     signal,
     onProgress: (fraction) => progress.push(fraction),
   });

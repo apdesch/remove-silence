@@ -1,22 +1,13 @@
-import { useState } from "react";
-
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
 import type { JobStatus } from "./followJob";
 import type { Playability } from "./usePlayability";
 import type { PlaybackCopy } from "./usePlaybackCopy";
 
+import useDistantKeyframes from "./useDistantKeyframes";
+import useLatch from "./useLatch";
 import usePlayability from "./usePlayability";
 import usePlaybackCopy from "./usePlaybackCopy";
 import usePreparedAudio from "./usePreparedAudio";
-
-// True from the first render where value is true, and true after that.
-const useLatch = (value: boolean) => {
-  const [isLatched, setIsLatched] = useState(value);
-  // Set during render, React's pattern for state derived from props: the
-  // extra render happens before anything is painted.
-  if (value && !isLatched) setIsLatched(true);
-  return value || isLatched;
-};
 
 // The loading step on screen, or null once the workspace is open.
 type Loading = "upload" | "copy" | "audio" | null;
@@ -62,6 +53,21 @@ const identify = (media: UploadedMedia | null) => {
   return { mediaId: media?.id ?? "", video: media?.info.video ?? null };
 };
 
+// The copy a video plays from: made first when the browser can't play the
+// original, and in the background when its keyframes are far apart.
+const useCopy = (
+  mediaId: string,
+  isVideo: boolean,
+  playability: Playability,
+) => {
+  const isUnplayable = isVideo && playability === "unplayable";
+  const isPlayable = isVideo && playability === "playable";
+  const isSlowToSeek = useDistantKeyframes(mediaId, isPlayable);
+  const isNeeded = isUnplayable || isSlowToSeek;
+  const copy = usePlaybackCopy(mediaId, isNeeded, !isUnplayable);
+  return { isUnplayable, copy };
+};
+
 // Whether the browser plays the file (null until it's uploaded), the
 // playback copy when it can't, and the loading steps before the workspace
 // opens. Once it has opened it stays open: Try again, or a late "can't
@@ -73,8 +79,7 @@ const useMediaPlayback = (
   const isUploaded = media !== null;
   const { mediaId, video } = identify(media);
   const { playability, markUnplayable } = usePlayability(media);
-  const isUnplayable = video !== null && playability === "unplayable";
-  const copy = usePlaybackCopy(mediaId, isUnplayable);
+  const { isUnplayable, copy } = useCopy(mediaId, video !== null, playability);
   const isReady = playability === "playable" || isEnded(copy.status);
   const audio = usePreparedAudio(mediaId, isUploaded && isReady);
   const progress = {

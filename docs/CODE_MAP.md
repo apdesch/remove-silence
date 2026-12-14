@@ -28,6 +28,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (canceling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
+- `app/api/media/[id]/keyframe-gap/route.ts` — Answers the longest stretch of video between keyframes, read once and kept.
 - `app/api/media/[id]/poster/route.ts` — Serves the video's first frame as a JPEG, making it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
 - `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the loading bar to poll.
@@ -101,7 +102,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/VideoStage.tsx` — The video (or audio-only waveform), its playback errors, and the transport.
 - `components/player/usePlayability.ts` — Whether this browser can show the video: checked from the probe, overruled by the element.
 - `components/player/canBrowserPlay.ts` — Asks MediaCapabilities (or canPlayType) about the upload's exact codec.
-- `components/player/usePlaybackCopy.ts` — Starts the playback copy when the browser can't play the original, and polls its progress.
+- `components/player/usePlaybackCopy.ts` — Starts the playback copy, at once or in the background lane, and polls its progress.
+- `components/player/useDistantKeyframes.ts` — Asks the server once whether the video's keyframes are far enough apart to need a copy.
 - `components/player/usePreparedAudio.ts` — Prepares the scrub audio as the last loading step, and follows its progress.
 - `components/player/followJob.ts` — Starts a server job and polls its status until it ends.
 - `components/player/useCopySource.ts` — Swaps the finished copy into the video element, keeping the time and play state.
@@ -114,7 +116,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/SpeedMenu.tsx` — The `1×` button and its Playback speed menu, 0.5× to 2×, remembered.
 - `components/player/usePlaybackSpeed.ts` — Keeps the media on the chosen speed, and puts it back there when shuttling pauses.
 - `components/player/usePlaybackVolume.ts` — Puts the remembered volume and the mute on the media element; playback only.
-- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy if not, and which loading step it's on.
+- `components/player/useMediaPlayback.ts` — Whether the browser plays the file, the playback copy it needs (first, or in the background for distant keyframes), and the loading step.
+- `components/player/useLatch.ts` — True from the first render a value is true, and true after that.
 - `components/player/MediaPlaybackContext.ts` — The open file's playability and copy, shared from the loader to the viewer.
 - `components/player/useCanSetVolume.ts` — False on iPhone, whose Safari ignores a media element's volume.
 - `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.
@@ -385,6 +388,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/videoIndex/parseExtradataHex.ts` — The bytes of ffprobe's extradata hex dump.
 - `lib/media/videoIndex/avcCodecString.ts` — The WebCodecs codec string (avc1.PPCCLL) from an H.264 avcC record.
 - `lib/media/videoIndex/encodeVideoIndex.ts` — The packet index as one binary file: a JSON header, then aligned arrays.
+- `lib/media/videoIndex/findKeyframeGap.ts` — The longest stretch, in seconds, from one keyframe to the next or to the end.
 - `lib/reverse/sortByPresentation.ts` — Maps decode order to display order (they differ with B-frames).
 - `lib/reverse/decodeVideoIndex.ts` — Reads the server's packet index back; null if damaged or not decodable.
 - `lib/reverse/fitPicture.ts` — A picture's letterboxed box inside the canvas, like object-contain.
@@ -526,11 +530,14 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
+- `lib/server/readKeyframeGap.ts` — Reads the video's longest keyframe gap once and keeps it next to the upload.
 - `lib/server/cachePoster.ts` — Saves a video's first frame as a JPEG next to the upload; nothing for audio.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
 - `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies, scrub audio and exports) one at a time, tracking each one's state, progress and cancel signal.
-- `lib/server/jobQueue.ts` — The server's one job queue, kept on globalThis so every route shares it.
+- `lib/server/jobQueue.ts` — The main job queue: encodes someone is waiting for.
+- `lib/server/backgroundQueue.ts` — The background lane: playback copies that only make seeking quicker, at low CPU priority.
+- `lib/server/readSharedQueue.ts` — Keeps one job queue per lane on globalThis so every route shares it.
 - `lib/server/createProcessLimit.ts` — A cap on programs running at once: up to a maximum, the rest wait in order.
 - `lib/server/processLimit.ts` — The server's one process cap (half the cores, at least 2), shared by `runTool` and
   `streamTool`.

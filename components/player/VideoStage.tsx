@@ -20,6 +20,7 @@ import PlaybackCopyMessage from "./PlaybackCopyMessage";
 import ReverseCanvas from "./ReverseCanvas";
 import Transport from "./Transport";
 import useCopySource from "./useCopySource";
+import useLatch from "./useLatch";
 import useLoadOnFirstGesture from "./useLoadOnFirstGesture";
 import usePosterUntilSeek from "./usePosterUntilSeek";
 
@@ -75,9 +76,19 @@ const VideoStage: FC<VideoStageProps> = ({
   const { isUnplayable, markUnplayable, copy, isCopyReady } = useContext(
     MediaPlaybackContext,
   ) ?? noPlayback;
+  // A copy the browser needs takes over at once. One made in the
+  // background loads into the hidden player straight away, which then takes
+  // over at the next skip; the one on screen switches once it's hidden or
+  // paused, so playing never stops for it.
+  const isFirstOnCopy = useLatch(
+    isCopyReady && (isUnplayable || !isPlaying || isSecond),
+  );
+  const isSecondOnCopy = useLatch(
+    isCopyReady && (isUnplayable || !isPlaying || !isSecond),
+  );
   const copyUrl = `/api/media/${media.id}/playback-copy`;
-  useCopySource(firstRef, isCopyReady ? copyUrl : null);
-  useCopySource(secondRef, isCopyReady ? copyUrl : null);
+  useCopySource(firstRef, isFirstOnCopy ? copyUrl : null);
+  useCopySource(secondRef, isSecondOnCopy ? copyUrl : null);
   useLoadOnFirstGesture(firstRef);
   useLoadOnFirstGesture(secondRef);
   const handleError = () => {

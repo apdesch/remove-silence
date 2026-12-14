@@ -85,13 +85,20 @@ const makeFixtures = () => {
   makeAudioFile("tone-silence.mp3", false);
   makeStereoFile("tone-silence-stereo.wav");
   makeTwoTrackFile("two-tracks.m4a");
-  makeVideoFile("tone-silence.mp4", "25", []);
-  // 4:2:0 with a keyframe every second, which browsers' WebCodecs decoders
-  // accept (the default 4:4:4 above usually isn't).
-  const decodable = ["-pix_fmt", "yuv420p", "-g", "25", "-sc_threshold", "0"];
+  // A keyframe every second, as phones and cameras record: ffmpeg's
+  // default of one every 10 s would get a playback copy (keyframes apart).
+  const eachSecond = ["-g", "25", "-sc_threshold", "0"];
+  makeVideoFile("tone-silence.mp4", "25", eachSecond);
+  // 4:2:0, which browsers' WebCodecs decoders accept (the default 4:4:4
+  // above usually isn't).
+  const decodable = ["-pix_fmt", "yuv420p", ...eachSecond];
   makeVideoFile("reverse-420.mp4", "25", decodable);
+  // Keyframes 10 s apart, as some web downloads have: seeking it is slow,
+  // so it plays from a playback copy made in the background.
+  const sparse = ["-pix_fmt", "yuv420p", "-g", "250", "-sc_threshold", "0"];
+  makeVideoFile("sparse-keyframes.mp4", "25", sparse);
   makeLateSoundFile("late-sound.mp4");
-  const dropFrameTimecode = ["-timecode", "01:00:00;00"];
+  const dropFrameTimecode = ["-timecode", "01:00:00;00", "-g", "30"];
   makeVideoFile("dropframe-2997.mov", "30000/1001", dropFrameTimecode);
   // ProRes 422 HQ with PCM, as cameras record it: Chrome loads the file but
   // shows no picture. A coarse quality keeps it under the test upload limit.

@@ -402,7 +402,9 @@ marks.
 
 **Playback copy progress.** Shown when ffmpeg can read a file but this browser can't play it, when its sound and
 picture start a frame or more apart, when a video stores no length, or when it marks another audio track to play
-first. The copy is made automatically, with no prompt.
+first. The copy is made automatically, with no prompt. A video whose keyframes are far apart gets its copy in the
+background instead, with nothing shown: the workspace opens at once and playback moves to the copy at the next skip
+or pause. Once toasts exist (#175), a toast says when it's ready.
 - In the stage, in the upload notice's style: `Making a playback copy…`, the progress bar with its percent, one line
   `This browser can't play ProRes 422 HQ video.` (or `This video's sound and picture start at different times.`, or
   `This video's length is missing.`, or `This video has another audio track set to play first.`) and `Cancel`.
