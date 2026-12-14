@@ -861,3 +861,12 @@ side; the samples already fetched are joined in the same render the view changes
 fetched ahead. **Considered:** redrawing faster outside the track (the page hears of a scroll after the browser has
 moved the content); half a screen each side (twice the drawing, dropped frames). **Why:** the waveform drifted from
 the silences while scrolling and drew coarsely for a frame after each zoom step.
+
+## 151. Videos with distant keyframes play from a background copy
+**Chose:** a video whose keyframes are more than 1.25 s apart gets the playback copy (a keyframe each second) without
+being asked; it runs on a second, low-priority job lane once the file has opened, and loads into the hidden standby
+player, which takes over at the next skip (the other player follows once hidden, or at a pause). **Considered:** parking
+the standby player sooner (still stalls when Play is pressed close to a silence); waiting for the copy before opening (a
+3-hour file waits about 9 minutes); the one shared lane (it would hold up exports). **Why:** a seek decodes from the
+keyframe before it, so a 10-second gap took Firefox up to 550 ms and froze skips; with a keyframe each second it takes
+under 50 ms.

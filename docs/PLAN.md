@@ -145,6 +145,9 @@ processing (#12).
 - Sound and picture that start at different times: the first frame is zero, and the sound shifts to match it by whole
   samples, adding silence or leaving out sound from before the picture. A gap of a frame or more plays from a playback
   copy. Frames hidden by a trim aren't counted.
+- A video whose keyframes are more than about a second apart (some web downloads and screen recordings) plays from a
+  playback copy made in the background, since seeking it is slow enough to stall skips. The workspace opens without
+  waiting, and playback moves to the copy at the next skip or pause.
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
 - File names with spaces, unicode, `&` or `<` are escaped in XML and percent-encoded in file links.
