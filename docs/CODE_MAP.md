@@ -28,6 +28,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `app/api/media/route.ts` — Accepts an upload and stores it (via `storeUpload`).
 - `app/api/media/[id]/route.ts` — Streams the original file with byte ranges, or deletes the upload (canceling its copy).
 - `app/api/media/[id]/video-index/route.ts` — Serves the video's packet index for WebCodecs, building it on first use.
+- `app/api/media/[id]/keyframe-gap/route.ts` — Answers the longest stretch of video between keyframes, read once and kept.
 - `app/api/media/[id]/poster/route.ts` — Serves the video's first frame as a JPEG, making it on first use.
 - `app/api/media/[id]/playback-copy/route.ts` — Starts, streams (by byte range) or cancels the upload's playback copy.
 - `app/api/media/[id]/playback-copy/status/route.ts` — The playback copy's state and progress, for the loading bar to poll.
@@ -385,6 +386,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/videoIndex/parseExtradataHex.ts` — The bytes of ffprobe's extradata hex dump.
 - `lib/media/videoIndex/avcCodecString.ts` — The WebCodecs codec string (avc1.PPCCLL) from an H.264 avcC record.
 - `lib/media/videoIndex/encodeVideoIndex.ts` — The packet index as one binary file: a JSON header, then aligned arrays.
+- `lib/media/videoIndex/findKeyframeGap.ts` — The longest stretch, in seconds, from one keyframe to the next or to the end.
 - `lib/reverse/sortByPresentation.ts` — Maps decode order to display order (they differ with B-frames).
 - `lib/reverse/decodeVideoIndex.ts` — Reads the server's packet index back; null if damaged or not decodable.
 - `lib/reverse/fitPicture.ts` — A picture's letterboxed box inside the canvas, like object-contain.
@@ -526,6 +528,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
+- `lib/server/readKeyframeGap.ts` — Reads the video's longest keyframe gap once and keeps it next to the upload.
 - `lib/server/cachePoster.ts` — Saves a video's first frame as a JPEG next to the upload; nothing for audio.
 - `lib/server/decodeScrubAudio.ts` — Decodes a file's audio to raw 48 kHz 16-bit stereo for the tape.
 - `lib/server/makePlaybackCopy.ts` — Makes the H.264 playback copy, hardware encoder first, kept only if its frame count matches.
