@@ -122,7 +122,7 @@ flowchart TD
   Marked -- "Open another file" --> Uploading
   Marked -- "Close file" --> Empty
   ExportChoice --> Media[Media file:<br/>same as source, MP4, MOV, WAV, MP3, Ogg]
-  ExportChoice --> Nle[Editor timeline:<br/>Premiere XML, Final Cut Pro FCPXML,<br/>OpenTimelineIO for Resolve, Avid and others]
+  ExportChoice --> Nle[Editor timeline:<br/>Premiere XML, Final Cut Pro FCPXML,<br/>OpenTimelineIO for Resolve and others]
   Media --> Done([Done])
   Nle --> Done
 ```
@@ -761,8 +761,8 @@ accepts. Premiere's XML puts a constant-gain `transitionitem` between two audio 
 their in or out reaches half the fade under it, and each link's `clipindex` counts the transitions before the clip. Each
 writer is a pure function from that description to a file: `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree
 that `toXml` serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a
-spine of clips, every time an exact fraction such as `50050/30000s`) and `writeOtio` (Other editors, which Resolve and
-Avid open, as JSON, a track of clips in order). The browser never sees the original's folder, so XML, FCPXML and OTIO
+spine of clips, every time an exact fraction such as `50050/30000s`) and `writeOtio` (Other editors, which Resolve
+opens, as JSON, a track of clips in order). The browser never sees the original's folder, so XML, FCPXML and OTIO
 point at the bare file name (percent-encoded, except in OTIO, where Resolve would look for the encoded name on disk): a
 timeline saved beside the original links on import (checked in Premiere, Final Cut and, for OTIO, Resolve). Resolve
 needs an absolute path in XML and FCPXML, so it gets OTIO (DECISIONS #137, #144). OTIO can't say drop-frame, so Resolve

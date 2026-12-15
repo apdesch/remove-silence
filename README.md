@@ -44,7 +44,7 @@ removal, transcription or filler-word removal; your editor or a dedicated audio 
   automatically.
 - **Exports:** a finished file (same format as the source, MP4, QuickTime ProRes, WAV, MP3 or Ogg) cut to the exact
   frame and sample, with each cut's audio faded over 4 frames so it never clicks, or a timeline for Premiere Pro,
-  Final Cut Pro, DaVinci Resolve, Avid or other editors with the same crossfades.
+  Final Cut Pro, DaVinci Resolve or other editors with the same crossfades.
 - **Yours to shape:** every shortcut rebindable, ten themes in light and dark, and the full app on a phone or tablet.
 
 ## Quick start
@@ -79,7 +79,7 @@ With Fade audio at cuts on, every timeline gets the same 4-frame crossfades as e
 |---|---|---|
 | Adobe Premiere Pro | FCP7 XML | Yes |
 | Final Cut Pro | FCPXML 1.11 | Yes |
-| Other editors: DaVinci Resolve, Avid Media Composer 2025.6 or later, and more | OpenTimelineIO | Yes |
+| DaVinci Resolve and other editors that open OpenTimelineIO | OpenTimelineIO | Yes |
 
 ## Supported files
 

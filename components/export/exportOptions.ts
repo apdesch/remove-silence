@@ -73,8 +73,7 @@ const audioFormats: readonly FormatOption[] = [
 ];
 
 // No file types here: one entry per format, named for its editor. Resolve
-// finds a video beside the timeline only from OpenTimelineIO, and Avid
-// reads it too.
+// finds a video beside the timeline only from OpenTimelineIO.
 const editorFormats: readonly EditorOption[] = [
   {
     id: "premiere",
@@ -93,7 +92,7 @@ const editorFormats: readonly EditorOption[] = [
   {
     id: "otio",
     label: "Other editors",
-    hint: "Resolve, Avid and more",
+    hint: "Resolve and more",
     buttonLabel: "Export to editor",
     extension: "otio",
     write: writeOtio,

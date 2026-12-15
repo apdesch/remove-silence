@@ -1,6 +1,6 @@
 ---
 name: nle-formats
-description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, Final Cut Pro FCPXML, OpenTimelineIO for DaVinci Resolve, Avid and other editors) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Final Cut, Resolve or Avid.
+description: Rules for writing Remove Silence's NLE timeline exports (Premiere FCP7 XML, Final Cut Pro FCPXML, OpenTimelineIO for DaVinci Resolve and other editors) and their tests. Use when creating or changing anything under lib/export, writing export tests, or debugging why an export won't import into Premiere, Final Cut, Resolve or Avid.
 ---
 
 # NLE export formats
@@ -134,9 +134,9 @@ Rules:
   `OperationGroup.Operation`'s `Name`, `Description` and `DataDefinition.Name` **[verified: Media Composer First,
   2026-12-14]**. We write the standard mono audio dissolve (DECISIONS #152). Resolve imports it with no warnings
   **[verified: Resolve 21.2.1, 2026-12-15]**; the timeline in Avid is unchecked **[spec]**.
-- One file for Resolve, Avid and other editors (DECISIONS #144). Resolve imports it **[verified: 21.2.1,
-  2026-12-10]**; Media Composer from 2025.6, unchecked; recent Premiere Pro too, though Premiere gets its XML; Final
-  Cut Pro has none natively. **[spec]**
+- One file for Resolve and other editors (DECISIONS #144). Resolve imports it **[verified: 21.2.1, 2026-12-10]**; Media
+  Composer from 2025.6, unchecked, so the app and README don't list Avid (#152); recent Premiere Pro too, though
+  Premiere gets its XML; Final Cut Pro has none natively. **[spec]**
 - The CMX3600 EDL was removed (#144): Resolve dropped its audio dissolves and Premiere skipped them, so it couldn't
   carry crossfades, and it linked only by hand. **[verified: Premiere and Resolve 21.2.1, 2026-12-11]**
 

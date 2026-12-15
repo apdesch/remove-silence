@@ -134,7 +134,7 @@ const toStartFrame = ({ startFrame, rate, isDropFrame }: NleTimeline) => {
 };
 
 // OpenTimelineIO (the Academy Software Foundation's open JSON format),
-// for Resolve, Avid and other editors: a video track (for video files)
+// for Resolve and other editors: a video track (for video files)
 // and an audio track, starting at the file's own timecode.
 const writeOtio = (timeline: NleTimeline) => {
   const video = timeline.video ? [toTrack(timeline, "Video", "V1")] : [];
