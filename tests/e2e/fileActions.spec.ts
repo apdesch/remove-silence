@@ -16,8 +16,9 @@ const openFirstFile = async (page: Page) => {
 };
 
 test("opening another file replaces the current one", async ({ page }) => {
-  const firstId = await openFirstFile(page);
+  // Playwright needs a moment to start listening, so it starts first.
   const chooser = page.waitForEvent("filechooser");
+  const firstId = await openFirstFile(page);
   await header(page).getByRole("button", { name: "Open another file" }).click();
   await (await chooser).setFiles(fixturePath("tone-silence.mp3"));
   await expect(header(page).getByText("tone-silence.mp3")).toBeVisible();
