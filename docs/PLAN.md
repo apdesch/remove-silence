@@ -46,7 +46,8 @@ ffmpeg for probing, PCM, playback copies, scrub audio and media exports. Routes,
 ### Detection (pure, unit-tested)
 1. Split the PCM into 10 ms windows; compute RMS and convert to dBFS.
 2. A window is silent below **Threshold** (with AI on, also where VAD says non-speech).
-3. Join silent windows into runs; drop runs shorter than **Minimum to strip**.
+3. Join silent windows into runs; drop runs shorter than **Minimum to strip**. Where a video runs on after its audio
+   ends, the rest counts as silent.
 4. Shrink each run by **Pre head** (its end) and **Post tail** (its start).
 5. Snap edges to frames (the video's rate, or 1/100 s for audio).
 6. Output `readonly Region[]` (`{ id, start, end }`, each a silence to remove) in integer frames.
