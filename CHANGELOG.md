@@ -7,6 +7,12 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- The Other editors timeline now describes each crossfade the way Avid Media Composer requires; without it, Avid
+  rejected the file. The result hasn't been checked in Avid
+  ([#257](https://github.com/apdesch/remove-silence/issues/257)).
+
 ## [1.3.1] - 2026-12-14
 
 A fix found in real use: skipping silences no longer freezes on videos whose keyframes are far apart.

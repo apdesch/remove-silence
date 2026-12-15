@@ -90,6 +90,26 @@ describe("writeOtio", () => {
       value: 2,
     };
 
+    const point = (at: string) => ({ Time: at, Value: at });
+
+    // Avid rejects a crossfade without these (#257).
+    const avidDissolve = {
+      CutPoint: 2,
+      PointList: [point("0/1"), point("1/1")],
+      OperationGroup: {
+        Operation: {
+          Name: "Audio Dissolve",
+          Description: "Audio Dissolve",
+          Identification: "0c3bea41-fc05-11d2-8a29-0050040ef7d2",
+          DataDefinition: { Name: "Sound" },
+          IsTimeWarp: false,
+          Bypass: 1,
+          NumberInputs: 2,
+          OperationCategory: "OperationCategory_Effect",
+        },
+      },
+    };
+
     // As Resolve writes its own crossfade (#135).
     it("puts a crossfade between the audio clips", () => {
       const [, audio] = parse(writeOtio(ripple)).tracks.children;
@@ -102,7 +122,7 @@ describe("writeOtio", () => {
         transition_type: "SMPTE_Dissolve",
         in_offset: twoFrames,
         out_offset: twoFrames,
-        metadata: {},
+        metadata: { AAF: avidDissolve },
       });
     });
 

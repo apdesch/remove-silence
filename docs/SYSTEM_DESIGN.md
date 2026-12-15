@@ -756,7 +756,8 @@ frames or more meet over a removed part; splits keep hard edges. Final Cut write
 transition in a lane holding only the sound, under the picture's plain cuts, since a transition in the main spine would
 dissolve the picture too; an audio file's crossfades sit in the main spine. OpenTimelineIO puts a `Transition.1` between
 two audio clips, as Resolve writes its own, its two offsets each half the length; the clips and the picture are
-unchanged. Premiere's XML puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`,
+unchanged. Its `AAF` metadata names the standard mono audio dissolve, which Avid requires (DECISIONS #152) and Resolve
+accepts. Premiere's XML puts a constant-gain `transitionitem` between two audio clips; their edges at it are `-1`,
 their in or out reaches half the fade under it, and each link's `clipindex` counts the transitions before the clip. Each
 writer is a pure function from that description to a file: `writeFcp7Xml` (Premiere, xmeml 4, built as an element tree
 that `toXml` serializes and escapes) and `writeFcpxml` (Final Cut Pro, at version 1.11: an asset for the file and a

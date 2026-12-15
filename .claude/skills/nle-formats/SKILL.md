@@ -127,9 +127,13 @@ Rules:
 - Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
   the bare file name, not percent-encoded (see DaVinci Resolve). **[verified: Resolve 21.2.1, 2026-12-10]**
 - **Crossfades:** a `Transition.1` between two clips on the Audio track only: `name` `Cross Fade 0 dB`,
-  `transition_type` `SMPTE_Dissolve`, `in_offset` and `out_offset` each half the fade, `metadata` `{}`. The clips
+  `transition_type` `SMPTE_Dissolve`, `in_offset` and `out_offset` each half the fade. The clips
   keep their source ranges; the fade reaches into the removed media. Imported with the crossfades on the audio and
   none on the picture. **[verified: Resolve 21.2.1, 2026-12-11]**
+- **Avid's crossfade details:** Avid rejects a transition whose `metadata.AAF` lacks `PointList`, `CutPoint` or
+  `OperationGroup.Operation`'s `Name`, `Description` and `DataDefinition.Name` **[verified: Media Composer First,
+  2026-12-14]**. We write the standard mono audio dissolve (DECISIONS #152). Resolve imports it with no warnings
+  **[verified: Resolve 21.2.1, 2026-12-15]**; the timeline in Avid is unchecked **[spec]**.
 - One file for Resolve, Avid and other editors (DECISIONS #144). Resolve imports it **[verified: 21.2.1,
   2026-12-10]**; Media Composer from 2025.6, unchecked; recent Premiere Pro too, though Premiere gets its XML; Final
   Cut Pro has none natively. **[spec]**
