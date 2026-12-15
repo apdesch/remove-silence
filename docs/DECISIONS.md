@@ -870,3 +870,10 @@ the standby player sooner (still stalls when Play is pressed close to a silence)
 3-hour file waits about 9 minutes); the one shared lane (it would hold up exports). **Why:** a seek decodes from the
 keyframe before it, so a 10-second gap took Firefox up to 550 ms and froze skips; with a keyframe each second it takes
 under 50 ms.
+
+## 152. The timeline carries Avid's crossfade details, but Avid isn't listed
+**Partly supersedes #144.** **Chose:** every crossfade in the Other editors file also carries the AAF details Avid's
+importer requires, as a standard mono audio dissolve; the menu and README name only Resolve. **Considered:** bringing
+back the EDL (#144), which carries no crossfades and links by hand; listing Avid as untested. **Why:** Avid rejected the
+file without them, and Resolve imports it the same with them. Media Composer First can't open the timeline, so it was
+never seen in Avid, and a menu entry is a promise. Avid is listed again once someone confirms the import.

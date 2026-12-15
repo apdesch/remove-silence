@@ -426,9 +426,9 @@ or pause. Once toasts exist (#175), a toast says when it's ready.
 - `Export video`: `Same as source` (`Same format as your file.`), `MP4` (`Smaller file that plays almost anywhere.`),
   `QuickTime` (`Larger file for editing. Opens in every major editor.`).
 - `Export audio`: `WAV` (`Uncompressed audio.`), `MP3` (`Plays almost anywhere.`), `Ogg` (`Smaller audio file.`).
-- `Export to editor`: `Adobe Premiere Pro`, `Final Cut Pro`, `Other editors` (`Resolve, Avid and more`). No file
-  types in the menu (FCP7 XML, FCPXML, .otio); the downloaded file's extension says it. DaVinci Resolve, Avid Media
-  Composer and the rest open Other editors' OpenTimelineIO.
+- `Export to editor`: `Adobe Premiere Pro`, `Final Cut Pro`, `Other editors` (`Resolve and more`). No file
+  types in the menu (FCP7 XML, FCPXML, .otio); the downloaded file's extension says it. DaVinci Resolve
+  and the rest open Other editors' OpenTimelineIO. The hint names only editors whose import we've checked.
 - **Split button.** Before any export the header has one `Export` button that opens the menu. After one, it becomes
   a split button: the main part says what it repeats (`Export MP4`, `Export to Final Cut`) and runs it again; the arrow
   (`More export options`) opens the menu. The choice is remembered per browser; a remembered DaVinci Resolve or Avid

@@ -109,6 +109,7 @@ moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.
 | P0 | 1.2.2 · Fixes, part two (done) | Playback glides past silences, frame steps play their audio, variable frame rates stay in sync |
 | P0 | 1.3.0 · Edit the silences (done) | Split, add, draw and trim silences instead of clips; editor crossfades; MP4 audio offsets, long files |
 | P0 | 1.3.1 · Smooth skips (done) | Skips no longer freeze on videos whose keyframes are far apart |
+| P0 | 1.3.2 · Crossfade details | Other editors timelines describe their crossfades in full, and only tested editors are named |
 | P1 | 1.4.0 · Quality of life | A centered fixed playhead, a sliding theme list, an export progress fill, smooth zoom, audio on hover, shortcuts in tooltips |
 | P1 | 1.5.0 · Keyboard and selection | Type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
 | P1 | 1.6.0 · Make it yours | An accent color, high contrast, workspaces and their files |
