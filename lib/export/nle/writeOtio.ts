@@ -63,6 +63,29 @@ const toClip = (timeline: NleTimeline, clip: NleClip) => ({
   metadata: {},
 });
 
+// Avid rejects a crossfade whose metadata doesn't name its AAF effect
+// (#257): this is the standard mono audio dissolve, by its id.
+const audioDissolve = {
+  Name: "Audio Dissolve",
+  Description: "Audio Dissolve",
+  Identification: "0c3bea41-fc05-11d2-8a29-0050040ef7d2",
+  DataDefinition: { Name: "Sound" },
+  IsTimeWarp: false,
+  Bypass: 1,
+  NumberInputs: 2,
+  OperationCategory: "OperationCategory_Effect",
+};
+
+// The cut sits in the middle of the fade, which runs from 0 to 1.
+const toAafMetadata = (crossfade: NleCrossfade) => ({
+  CutPoint: crossfade.frames / 2,
+  PointList: [
+    { Time: "0/1", Value: "0/1" },
+    { Time: "1/1", Value: "1/1" },
+  ],
+  OperationGroup: { Operation: audioDissolve },
+});
+
 // Written as Resolve writes its own crossfade (#135): constant gain,
 // reaching half its length into the removed media on each side, with the
 // clips' ranges unchanged.
@@ -72,7 +95,7 @@ const toTransition = (timeline: NleTimeline, crossfade: NleCrossfade) => ({
   transition_type: "SMPTE_Dissolve",
   in_offset: toTime(timeline, crossfade.frames / 2),
   out_offset: toTime(timeline, crossfade.frames / 2),
-  metadata: {},
+  metadata: { AAF: toAafMetadata(crossfade) },
 });
 
 const findCrossfade = (timeline: NleTimeline, clip: NleClip) => {
@@ -111,7 +134,7 @@ const toStartFrame = ({ startFrame, rate, isDropFrame }: NleTimeline) => {
 };
 
 // OpenTimelineIO (the Academy Software Foundation's open JSON format),
-// for Resolve, Avid and other editors: a video track (for video files)
+// for Resolve and other editors: a video track (for video files)
 // and an audio track, starting at the file's own timecode.
 const writeOtio = (timeline: NleTimeline) => {
   const video = timeline.video ? [toTrack(timeline, "Video", "V1")] : [];

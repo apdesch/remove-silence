@@ -73,7 +73,7 @@ test("Other editors saves an .otio timeline", async ({ page }) => {
   await openExportMenu(page);
   const downloading = page.waitForEvent("download");
   const other = page.getByRole("menuitem", { name: "Other editors" });
-  await expect(other).toContainText("Resolve, Avid and more");
+  await expect(other).toContainText("Resolve and more");
   await other.click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("tone-silence-cut.otio");

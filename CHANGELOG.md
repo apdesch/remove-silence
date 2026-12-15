@@ -11,6 +11,13 @@ notes.
 
 - When a video runs on after its audio ends, the silent ending is now found and removed like any other silence
   ([#259](https://github.com/apdesch/remove-silence/issues/259)).
+- The Other editors timeline now describes each crossfade the way Avid Media Composer requires; without it, Avid
+  rejected the file. The result hasn't been checked in Avid
+  ([#257](https://github.com/apdesch/remove-silence/issues/257)).
+
+### Changed
+
+- The export menu and the README no longer list Avid, since its import of our timelines was never confirmed.
 
 ## [1.3.1] - 2026-12-14
 
