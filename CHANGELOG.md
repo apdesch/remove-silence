@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- When a video runs on after its audio ends, the silent ending is now found and removed like any other silence
+  ([#259](https://github.com/apdesch/remove-silence/issues/259)).
+
 ## [1.3.1] - 2026-12-14
 
 A fix found in real use: skipping silences no longer freezes on videos whose keyframes are far apart.

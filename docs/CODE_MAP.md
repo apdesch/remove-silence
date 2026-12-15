@@ -296,7 +296,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 ## `lib/` — logic, mostly pure
 
 **Detection** (`lib/detect`)
-- `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: runs `findSilentRuns` then `toFrameRegions`.
+- `lib/detect/detectSilence.ts` — Levels in, frame-accurate silent ranges out: fills in silence where the video outlasts its audio, then runs `findSilentRuns` and `toFrameRegions`.
 - `lib/detect/computeWindowLevels.ts` — Loudness of each 10 ms window in dBFS, from a whole buffer.
 - `lib/detect/createLevelBuilder.ts` — The same levels from samples that arrive in chunks.
 - `lib/detect/filterBelowSpeech.ts` — An 80 Hz high-pass filter on the analysis mix before its levels are measured, so rumble and hum below speech don't count as sound.

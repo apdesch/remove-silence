@@ -178,7 +178,8 @@ generated files with known silences, matching within one frame.
 flowchart LR
   Source[(source file)] -- "ffmpeg -map 0:a:0<br/>-ac 1 -ar 16000 -f f32le" --> Pcm["PCM samples<br/>streamed in chunks"]
   Pcm --> Levels["createLevelBuilder<br/>10 ms windows → RMS → dBFS"]
-  Levels --> Runs["findSilentRuns<br/>level below threshold,<br/>length ≥ minimum to strip"]
+  Levels --> Fill["fillToEnd<br/>silent where the video<br/>outlasts its audio"]
+  Fill --> Runs["findSilentRuns<br/>level below threshold,<br/>length ≥ minimum to strip"]
   Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
   Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
   Pcm --> Peaks["createPeakBuilder<br/>min/max per 80 samples, halved per level"]
@@ -529,6 +530,11 @@ $\varepsilon = 10^{-6}$ stops float error ($0.24 / 0.01 = 23.9999\ldots$) from r
 
 > Minimum to strip 12 frames at 25 fps = 0.48 s → $m_{\min} = 48$ windows. The fixture's 0.4 s pause (40 windows) is
 > ignored.
+
+A video can run on after its audio ends. `detectSilence` fills the levels with silence up to the last frame first
+(`fillToEnd`), so the rest joins a silence that reaches the audio's end, or becomes one of its own.
+
+> 746 frames at 25 fps last 29.84 s → 2,984 windows. Audio of 27.03 s has 2,703, so 281 silent ones are added.
 
 ### Seconds to frames, snapped inward
 
