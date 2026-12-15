@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-15
+
+Two fixes to what gets cut and exported: a video's silent ending is removed, and the Other editors timeline
+describes its crossfades in full.
+
 ### Fixed
 
 - When a video runs on after its audio ends, the silent ending is now found and removed like any other silence
@@ -18,6 +23,17 @@ notes.
 ### Changed
 
 - The export menu and the README no longer list Avid, since its import of our timelines was never confirmed.
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width
+  (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses its average frame rate for timecode.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
 
 ## [1.3.1] - 2026-12-14
 
@@ -404,7 +420,8 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/apdesch/remove-silence/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/apdesch/remove-silence/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/apdesch/remove-silence/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/apdesch/remove-silence/compare/v1.2.1...v1.2.2
