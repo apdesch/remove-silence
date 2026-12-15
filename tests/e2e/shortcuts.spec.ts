@@ -64,9 +64,9 @@ test("Up and Down stop at every edge and split", async ({
   const edges = await readEdges(page);
   expect(edges).toHaveLength(6);
   // Three seconds in is inside the first silence: B splits it there.
-  const second = () => page.keyboard.press("Shift+ArrowRight");
-  for (let step = 0; step < 3; step += 1) await second();
-
+  const seconds = ["0:00:01.00", "0:00:02.00", "0:00:03.00"];
+  await expectStops(page, "Shift+ArrowRight", seconds);
+  await waitForSeek(page);
   await page.keyboard.press("b");
   await expect(silences(page)).toHaveCount(4);
   await page.keyboard.press("Home");
@@ -136,8 +136,9 @@ test("keys typed into a field stay in the field", async ({ page }) => {
 });
 
 test("Ctrl+O (⌘O on Apple) opens the file picker", async ({ page }) => {
-  await open(page);
+  // Playwright needs a moment to start listening, so it starts first.
   const chooser = page.waitForEvent("filechooser");
+  await open(page);
   await page.keyboard.press(`${commandKey()}+o`);
   await chooser;
 });

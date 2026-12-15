@@ -96,13 +96,14 @@ test("a video with no sound opens a dialog with the slow-motion hint", async ({
 test("Choose another file in the no-sound dialog opens the picker", async ({
   page,
 }) => {
+  // Playwright needs a moment to start listening, so it starts first.
+  const chooser = page.waitForEvent("filechooser");
   await answerNoAudio(page);
   await page.goto("/");
   await page.getByLabel("Choose file").setInputFiles(
     fixturePath("tone-silence.mp4"),
   );
   const dialog = page.getByRole("dialog", { name: "This video has no sound" });
-  const chooser = page.waitForEvent("filechooser");
   await dialog.getByText("Choose another file").click();
   await chooser;
 });
