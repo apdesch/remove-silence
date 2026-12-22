@@ -3,7 +3,6 @@ import { Pause, Play, Repeat, SkipForward } from "lucide-react";
 import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import type { Sequence } from "@/lib/timeline/buildSequence";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
 import IconButton from "@/components/ui/IconButton";
@@ -17,7 +16,7 @@ import VolumeControl from "./VolumeControl";
 type TransportProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   timebase: PlaybackTimebase;
-  sequence: Sequence;
+  totalFrames: number;
   silences: readonly FrameRange[];
   onSeek: (seconds: number) => void;
   isPlaying: boolean;
@@ -73,7 +72,7 @@ const PhoneMute: FC = () => (
 const Transport: FC<TransportProps> = ({
   mediaRef,
   timebase,
-  sequence,
+  totalFrames,
   silences,
   onSeek,
   isPlaying,
@@ -109,7 +108,7 @@ const Transport: FC<TransportProps> = ({
         mediaRef={mediaRef}
         isPlaying={isPlaying}
         timebase={timebase}
-        sequence={sequence}
+        totalFrames={totalFrames}
       />
     </div>
   </div>

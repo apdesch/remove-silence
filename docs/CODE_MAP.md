@@ -73,7 +73,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/editor/useEditorHistory.ts` — The edit document and settings with undo/redo; one step per edit or gesture.
 - `components/editor/useDetectionRuns.ts` — Runs detection when settings change and records each result.
 - `components/editor/useDiscardGuard.ts` — Asks before closing or replacing a file with edits; the dialog's text and actions.
-- `components/editor/useSequencePlayback.ts` — The timeline's sequence (the whole file) and what playback plays: skips, loop.
+- `components/editor/useSilenceSkips.ts` — What playback plays: the silences it skips, and the loop.
 - `components/editor/ConfirmDiscardDialog.tsx` — Asks before closing or replacing a file that has edits.
 
 **Media and analysis**
@@ -123,7 +123,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/player/VolumeControl.tsx` — A speaker button opening a vertical volume slider, its level and the mute.
 - `components/player/MuteToggle.tsx` — The one mute toggle: in the volume popover, on phones, and where volume is fixed.
 - `components/player/MuteContext.ts` — Hands the open file's mute to the volume popover; not remembered.
-- `components/player/TimecodeDisplay.tsx` — The current and total timecode in sequence time; re-renders while playing.
+- `components/player/TimecodeDisplay.tsx` — The current and total timecode; re-renders while playing.
 - `components/player/tape/useReversePlayback.ts` — J hands playback to the tape; stopping hands it back at that frame.
 - `components/player/tape/useReverseVideo.ts` — The reverse picture: WebCodecs when this browser can decode the file, else stepping.
 - `components/player/tape/useDecodedVideo.ts` — Draws decoded pictures backward on the canvas as the tape clock moves.
@@ -198,7 +198,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `components/timeline/painting/paintRuler.ts` — The ruler: baseline, ticks at exact frames, timecode labels.
 - `components/timeline/painting/toCanvasFont.ts` — A canvas font in device pixels, without var(), which canvas rejects.
 - `components/timeline/painting/paintWaveform.ts` — One lane per channel shown, each clip's visible slice painted in place.
-- `components/timeline/painting/paintSlice.ts` — The waveform shape for one slice of one lane, one column per device pixel; paler inside silences.
+- `components/timeline/painting/paintLane.ts` — The waveform shape for one lane, one column per device pixel; paler inside silences.
 - `components/timeline/painting/rulerHeight.ts` — The ruler band's height (32 px); overlays start below it.
 - `components/timeline/RegionOverlay.tsx` — One silence: a focusable button, with trim handles when selected.
 - `components/timeline/TrimHandle.tsx` — A draggable, keyboard-steppable grip on a region's edge.
@@ -329,11 +329,9 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 **Timeline and history** (`lib/timeline`, `lib/history`)
 - `lib/timeline/buildExportSequence.ts` — What exports use: the kept ranges back to back, every region cut out.
 - `lib/timeline/buildSequence.ts` — A sequence: the whole file, or kept ranges back to back (what exports use).
-- `lib/timeline/sequenceToSource.ts` — The file frame shown at a sequence frame.
-- `lib/timeline/sourceToSequence.ts` — Where a file frame sits in the sequence; removed material maps to where playback resumes.
 - `lib/timeline/findEdges.ts` — Where ↑ and ↓ stop: every sound and silence edge.
 - `lib/timeline/findSnapEdges.ts` — What the playhead snaps to: silence edges.
-- `lib/timeline/visibleSlice.ts` — The part of a clip inside the view, and the file frame it starts at.
+- `lib/timeline/visibleFrames.ts` — The part of the file inside the view.
 - `lib/timeline/listTrackItems.ts` — Everything selectable on the track, in time order: sounds and silences.
 - `lib/timeline/getOverlayWindow.ts` — The frames whose buttons are drawn: the view plus one view's width each side.
 - `lib/timeline/findPlaybackJump.ts` — While playing kept ranges: stay, jump to the next range, or stop at the end.

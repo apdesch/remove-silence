@@ -381,7 +381,7 @@ In this order; each file is short.
    "zoom, then scroll in a layout effect" order.
 6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
 7. **`components/timeline/TimelineCanvas.tsx`**: the effect that resizes and repaints; then `painting/`:
-   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one slice of the waveform).
+   `createPainter`, `paintRuler`, `paintWaveform` and `paintLane` (one lane of the waveform).
 8. **`components/timeline/TimelineTrack.tsx`**: wires the hooks above to the layer stack of §3; then read its parts
    (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with

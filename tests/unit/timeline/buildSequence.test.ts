@@ -9,7 +9,7 @@ const cuts = [
   { start: 700, end: 1000 },
 ];
 
-const ripple = buildSequence(cuts, 1000);
+const edited = buildSequence(cuts, 1000);
 
 describe("buildSequence", () => {
   it("is the whole file without ranges", () => {
@@ -20,9 +20,9 @@ describe("buildSequence", () => {
   });
 
   it("places clips back to back", () => {
-    expect(ripple.clips.map((clip) => clip.sequenceStart)).toEqual([
+    expect(edited.clips.map((clip) => clip.sequenceStart)).toEqual([
       0, 200, 450,
     ]);
-    expect(ripple.totalFrames).toBe(750);
+    expect(edited.totalFrames).toBe(750);
   });
 });

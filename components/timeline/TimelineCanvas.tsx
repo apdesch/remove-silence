@@ -5,7 +5,6 @@ import { useLayoutEffect, useRef } from "react";
 import type { FC } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 
@@ -24,7 +23,7 @@ type TimelineCanvasProps = {
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
   timebase: PlaybackTimebase;
-  sequence: Sequence;
+  totalFrames: number;
   view: TimelineView;
 };
 
@@ -39,11 +38,11 @@ const canvasClassName = "pointer-events-none absolute top-0 h-full";
 const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { themeId, isDark } = useTheme();
-  const { sequence, view } = props;
+  const { totalFrames, view } = props;
   const framesPerSecond = toFramesPerSecond(props.timebase.rate);
   const samplesPerFrame = tapeSampleRate / framesPerSecond;
-  const range = visibleSampleRange(sequence, view, samplesPerFrame);
-  const total = Math.max(1, sequence.totalFrames);
+  const range = visibleSampleRange(totalFrames, view, samplesPerFrame);
+  const total = Math.max(1, totalFrames);
   const placement = {
     left: `${(view.firstFrame / total) * 100}%`,
     width: `${((view.lastFrame - view.firstFrame) / total) * 100}%`,
@@ -75,7 +74,7 @@ const TimelineCanvas: FC<TimelineCanvasProps> = (props) => {
       paintWaveform(painter, {
         lanes: props.lanes,
         silences: props.silences,
-        sequence: props.sequence,
+        totalFrames: props.totalFrames,
         framesPerSecond,
         view: props.view,
         pixelsPerFrame,

@@ -1,13 +1,8 @@
 import type { Painter } from "./createPainter";
-import type { Lane, WaveformScene } from "./paintSlice";
+import type { WaveformScene } from "./paintLane";
 
-import paintSlice from "./paintSlice";
+import paintLane from "./paintLane";
 import rulerHeight from "./rulerHeight";
-
-const paintLane = (painter: Painter, scene: WaveformScene, lane: Lane) => {
-  const { clips } = scene.sequence;
-  for (const clip of clips) paintSlice(painter, scene, { lane, clip });
-};
 
 const paintWaveform = (painter: Painter, scene: WaveformScene) => {
   const { context, ratio, width, height, colors } = painter;

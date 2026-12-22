@@ -89,8 +89,8 @@ describe("toNleTimeline", () => {
   });
 
   it("counts a varying rate's edit at its standard rate", () => {
-    const ripple = buildSequence(kept, 250);
-    const timeline = toNleTimeline(varied, ripple, options);
+    const edited = buildSequence(kept, 250);
+    const timeline = toNleTimeline(varied, edited, options);
     // 50 frames at 27.01 fps are 1.851 s, 55.52 frames at 30.
     expect(timeline).toMatchObject({
       rate: { numerator: 30, denominator: 1 },

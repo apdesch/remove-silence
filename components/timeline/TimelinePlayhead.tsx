@@ -1,10 +1,8 @@
 import type { FC, PointerEventHandler, RefObject } from "react";
 import type { FollowMode } from "@/lib/settings/defaultPlaybackSettings";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
-import type { Sequence } from "@/lib/timeline/buildSequence";
 
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
-import sourceToSequence from "@/lib/timeline/sourceToSequence";
 
 import PlayheadMarker from "@/components/player/PlayheadMarker";
 import useIsTapeRunning from "@/components/player/tape/useIsTapeRunning";
@@ -15,7 +13,7 @@ import useFollowPlayhead from "./useFollowPlayhead";
 type TimelinePlayheadProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
-  sequence: Sequence;
+  totalFrames: number;
   rate: FrameRate;
   scrollRef: RefObject<HTMLDivElement | null>;
   contentWidth: number;
@@ -40,7 +38,7 @@ const grabClassName = "pointer-events-auto absolute top-[32px] bottom-0 left-1/2
 const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   mediaRef,
   isPlaying,
-  sequence,
+  totalFrames,
   rate,
   scrollRef,
   contentWidth,
@@ -51,10 +49,9 @@ const TimelinePlayhead: FC<TimelinePlayheadProps> = ({
   const isTapeRunning = useIsTapeRunning();
   // The start of the frame on screen, where B splits, so zoomed in the line
   // sits on the cut instead of partway into the frame.
-  const onScreen = frameAtSeconds(currentTime, rate);
-  const frame = sourceToSequence(sequence, onScreen);
-  const isPlaceable = sequence.totalFrames > 0 && Number.isFinite(frame);
-  const share = isPlaceable ? frame / sequence.totalFrames : 0;
+  const frame = Math.min(frameAtSeconds(currentTime, rate), totalFrames);
+  const isPlaceable = totalFrames > 0 && Number.isFinite(frame);
+  const share = isPlaceable ? frame / totalFrames : 0;
   const fraction = Math.min(Math.max(share, 0), 1);
   // A whole pixel, shared with the follow scroll: a fixed playhead then
   // stays on the same pixel instead of wobbling by rounding. The line is

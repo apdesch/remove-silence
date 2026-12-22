@@ -1,29 +1,24 @@
-import type { SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 
-import visibleSlice from "@/lib/timeline/visibleSlice";
+import visibleFrames from "@/lib/timeline/visibleFrames";
 
 type ColumnSpan = Readonly<{ first: number; end: number }>;
 
 // Column n covers source frames n × framesPerColumn up to the next column,
-// counted from the file's start: scrolling or trimming never changes what a
-// column shows. Only whole columns inside the clip are drawn, so none pokes
-// past it.
+// counted from the file's start: scrolling never changes what a column
+// shows. Only whole columns inside the file are drawn, so none pokes past
+// its end.
 const getColumnSpan = (
-  clip: SequenceClip,
+  totalFrames: number,
   view: TimelineView,
   framesPerColumn: number,
 ): ColumnSpan | null => {
-  const slice = visibleSlice(clip, view);
-  if (!slice) return null;
-  const sliceEnd = slice.sourceStart + slice.lastFrame - slice.firstFrame;
-  const first = Math.max(
-    Math.ceil(clip.sourceStart / framesPerColumn),
-    Math.floor(slice.sourceStart / framesPerColumn),
-  );
+  const visible = visibleFrames(totalFrames, view);
+  if (!visible) return null;
+  const first = Math.floor(visible.start / framesPerColumn);
   const end = Math.min(
-    Math.floor(clip.sourceEnd / framesPerColumn),
-    Math.ceil(sliceEnd / framesPerColumn),
+    Math.floor(totalFrames / framesPerColumn),
+    Math.ceil(visible.end / framesPerColumn),
   );
   if (end <= first) return null;
   return { first, end };

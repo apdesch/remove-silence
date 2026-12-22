@@ -1,5 +1,4 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
-import type { Sequence, SequenceClip } from "@/lib/timeline/buildSequence";
 import type { TimelineView } from "@/lib/timeline/getTimelineView";
 import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import type { SampleWindow } from "@/components/player/useSampleWindow";
@@ -23,7 +22,7 @@ type WaveformScene = Readonly<{
   exact: ExactSamples | null;
   lanes: readonly (readonly PeakLevel[])[];
   silences: readonly FrameRange[] | null;
-  sequence: Sequence;
+  totalFrames: number;
   framesPerSecond: number;
   view: TimelineView;
   pixelsPerFrame: number;
@@ -36,25 +35,22 @@ type Lane = Readonly<{
   height: number;
 }>;
 
-type SlicePart = Readonly<{ lane: Lane; clip: SequenceClip }>;
 type ColumnPaths = Readonly<{ wave: Path2D; silent: Path2D }>;
 
-type SliceColumns = Readonly<{
+type LaneColumns = Readonly<{
   first: number;
   minimums: Float32Array;
   maximums: Float32Array;
   silent: Uint8Array;
 }>;
 
-// Where column 0 of the clip's source would sit, in whole device px from the
-// view's left, and the lane's center line and half height. Rounding once
-// for the clip moves every column together, so none shimmers while
-// scrolling.
-const clipLayout = (scene: WaveformScene, part: SlicePart, ratio: number) => {
-  const { lane, clip } = part;
-  const offset = clip.sequenceStart - clip.sourceStart - scene.view.firstFrame;
+// Where the file's column 0 would sit, in whole device px from the view's
+// left, and the lane's center line and half height. Rounding once for the
+// lane moves every column together, so none shimmers while scrolling.
+const laneLayout = (scene: WaveformScene, lane: Lane, ratio: number) => {
+  const { view, pixelsPerFrame } = scene;
   return {
-    origin: Math.round(offset * scene.pixelsPerFrame * ratio),
+    origin: Math.round(-view.firstFrame * pixelsPerFrame * ratio),
     middle: lane.top + lane.height / 2,
     half: lane.height / 2 - 3 * ratio,
   };
@@ -103,16 +99,16 @@ const readColumns = (scene: WaveformScene, lane: Lane, range: ColumnRange) => {
 // One column per device pixel, drawn edge to edge, so each column's minimum
 // and maximum join into one continuous shape, the way editors and DAWs draw
 // audio.
-const readSliceColumns = (
+const readLaneColumns = (
   scene: WaveformScene,
-  part: SlicePart,
+  lane: Lane,
   ratio: number,
-): SliceColumns | null => {
+): LaneColumns | null => {
   const framesPerColumn = 1 / (scene.pixelsPerFrame * ratio);
-  const span = getColumnSpan(part.clip, scene.view, framesPerColumn);
+  const span = getColumnSpan(scene.totalFrames, scene.view, framesPerColumn);
   if (!span) return null;
   const count = span.end - span.first;
-  const { minimums, maximums } = readColumns(scene, part.lane, {
+  const { minimums, maximums } = readColumns(scene, lane, {
     first: span.first,
     count,
     framesPerColumn,
@@ -132,13 +128,13 @@ const readSliceColumns = (
 // a color change and a fill for each of thousands of columns.
 const traceColumns = (
   scene: WaveformScene,
-  part: SlicePart,
+  lane: Lane,
   ratio: number,
 ) => {
   const paths: ColumnPaths = { wave: new Path2D(), silent: new Path2D() };
-  const columns = readSliceColumns(scene, part, ratio);
+  const columns = readLaneColumns(scene, lane, ratio);
   if (!columns) return paths;
-  const { origin, middle, half } = clipLayout(scene, part, ratio);
+  const { origin, middle, half } = laneLayout(scene, lane, ratio);
   // Filled to the center line, so zoomed in to single waves the shape
   // stays filled instead of thinning to a line (DECISIONS #130).
   columns.maximums.forEach((maximum, column) => {
@@ -152,18 +148,18 @@ const traceColumns = (
   return paths;
 };
 
-const paintSlice = (
+const paintLane = (
   painter: Painter,
   scene: WaveformScene,
-  part: SlicePart,
+  lane: Lane,
 ) => {
   const { context, colors } = painter;
-  const paths = traceColumns(scene, part, painter.ratio);
+  const paths = traceColumns(scene, lane, painter.ratio);
   context.fillStyle = colors.wave;
   context.fill(paths.wave);
   context.fillStyle = colors.silent;
   context.fill(paths.silent);
 };
 
-export type { Lane, WaveformScene };
-export default paintSlice;
+export type { WaveformScene };
+export default paintLane;
