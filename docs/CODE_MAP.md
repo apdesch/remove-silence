@@ -357,7 +357,6 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/timeline/edits/drawRegion.ts` — A silence drawn on a sound: rounded, kept off other silences, joined to those it touches.
 - `lib/timeline/edits/joinSilence.ts` — A range of sound made silent, joined to the silences it touches; the left one keeps its id.
 - `lib/timeline/edits/addRegion.ts` — Add silent region: half a second from a frame, joined to any region it reaches.
-- `lib/timeline/edits/bladeAtFrame.ts` — B: splits on a silence, adds a silent region over sound.
 - `lib/timeline/edits/mergeRanges.ts` — Joins ranges that overlap or touch, in order.
 - `lib/timeline/edits/splitAtFrame.ts` — Split region: splits the silence at a frame in two, or joins the halves at a split.
 - `lib/timeline/trimRegion.ts` — Moves one edge, clamped to its neighbors and the file; never overlaps.

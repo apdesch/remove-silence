@@ -105,7 +105,7 @@ const createEditActions = (
   ["toggleMute", shortcuts.onToggleMute],
 ]);
 
-// Playback and edit keys for the open file. Timeline keys (keep, delete,
+// Playback and edit keys for the open file. Timeline keys (delete, split,
 // nudges, zoom) are the timeline's own (useTimelineShortcuts).
 const useWorkspaceShortcuts = (shortcuts: WorkspaceShortcuts) => {
   const { settings, saveSettings } = usePlaybackSettings();

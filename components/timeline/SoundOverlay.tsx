@@ -15,7 +15,7 @@ type SoundOverlayProps = {
 // track's, so the track reads as one waveform.
 // Drawn above the silence edges beside it, and inside its box.
 const selectedRingClassName = "z-10 ring-2 ring-inset ring-ring";
-const soundClassName = "absolute top-[32px] bottom-0 border border-clip-edge bg-clip-fill outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const soundClassName = "absolute top-[32px] bottom-0 border border-sound-edge bg-sound-fill outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const SoundOverlay: FC<SoundOverlayProps> = ({
   sound,

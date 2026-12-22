@@ -3,11 +3,9 @@
 :root {
   --wave-unplayed: var(--wave);
   --silence-background: color-mix(in srgb, var(--silence) 16%, transparent);
-  --clip-edge: color-mix(in srgb, var(--muted-foreground) 60%, var(--card));
-  --clip-fill: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --sound-edge: color-mix(in srgb, var(--muted-foreground) 60%, var(--card));
+  --sound-fill: color-mix(in srgb, var(--foreground) 4%, transparent);
   --playhead: var(--foreground);
-  --timecode-background: var(--foreground);
-  --timecode-foreground: var(--background);
 }
 
 @theme inline {
@@ -25,11 +23,9 @@
   --color-wave-silent: var(--wave-silent);
   --color-silence: var(--silence);
   --color-silence-background: var(--silence-background);
-  --color-clip-edge: var(--clip-edge);
-  --color-clip-fill: var(--clip-fill);
+  --color-sound-edge: var(--sound-edge);
+  --color-sound-fill: var(--sound-fill);
   --color-playhead: var(--playhead);
-  --color-timecode-background: var(--timecode-background);
-  --color-timecode-foreground: var(--timecode-foreground);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 }
