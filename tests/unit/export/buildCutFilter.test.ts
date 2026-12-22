@@ -8,9 +8,13 @@ const video = {
   rate: pal,
   isVariableFrameRate: false,
   sampleRate: 48_000,
-  audioOffset: 0,
+  repair: { offsetSamples: 0, hasInvalidSamples: false },
   hasVideo: true,
   fades: false,
+};
+
+const startingAt = (offsetSamples: number) => {
+  return { ...video, repair: { ...video.repair, offsetSamples } };
 };
 
 describe("buildCutFilter", () => {
@@ -44,17 +48,16 @@ describe("buildCutFilter", () => {
 
   it("lines the sound up with the first frame before cutting it", () => {
     const kept = [{ start: 10, end: 40 }];
-    const late = buildCutFilter(kept, { ...video, audioOffset: 24_000 });
+    const late = buildCutFilter(kept, startingAt(24_000));
     expect(late).toContain("[0:a:0]adelay=delays=24000S:all=1,"
       + "asetpts=N/SR/TB,asegment=samples=19200|76800");
-    const early = { ...video, audioOffset: -805 };
-    expect(buildCutFilter(kept, early))
+    expect(buildCutFilter(kept, startingAt(-805)))
       .toContain("[0:a:0]atrim=start_sample=805,asetpts=N/SR/TB,asegment");
   });
 
   it("lines it up with fades too", () => {
     const kept = [{ start: 10, end: 40 }, { start: 60, end: 90 }];
-    const late = { ...video, audioOffset: 24_000 };
+    const late = startingAt(24_000);
     const lined = "[0:a:0]adelay=delays=24000S:all=1,asetpts=N/SR/TB,";
     const faded = buildCutFilter(kept, { ...late, fades: true });
     expect(faded).toContain(`${lined}asplit=3`);

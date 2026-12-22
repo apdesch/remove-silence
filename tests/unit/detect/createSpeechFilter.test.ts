@@ -21,6 +21,15 @@ describe("createSpeechFilter", () => {
     expect(joined).toEqual(whole);
   });
 
+  it("hears an invalid sample as silence, and the rest as before", () => {
+    const silenced = samples.with(500, 0);
+    const expected = createSpeechFilter(16_000)(silenced);
+    for (const invalid of [Number.NaN, Infinity, -Infinity]) {
+      const broken = samples.with(500, invalid);
+      expect(createSpeechFilter(16_000)(broken)).toEqual(expected);
+    }
+  });
+
   it("passes audio through when the rate is too low to filter", () => {
     expect(createSpeechFilter(100)(samples)).toBe(samples);
   });

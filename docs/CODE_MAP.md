@@ -507,7 +507,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/media/probe/readDuration.ts` — A usable number of seconds from ffprobe's text.
 - `lib/media/probe/parseStartTimecode.ts` — A timecode tag to a start timecode, spotting drop-frame.
 - `lib/media/probe/buildMediaInfo.ts` — Puts the upload's details together; a video's length from its frames.
-- `lib/media/alignAudioFilter.ts` — The ffmpeg filter that lines the sound up with the first frame.
+- `lib/media/prepareAudioFilter.ts` — The ffmpeg filter every read of the audio starts with: corrupt samples silenced, the sound lined up with the first frame.
 - `lib/media/readWavDuration.ts` — A WAV's exact length from its header.
 - `lib/media/parseByteRange.ts` — Parses a `Range` header for seeking.
 - `lib/media/playback/toDecodingQuery.ts` — The content type naming the exact codec (avc1.640029, apch…) to ask the browser about.
@@ -526,7 +526,8 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/storeUpload.ts` — The upload coordinator: check, save, inspect (probe and decode), record.
 - `lib/server/saveStream.ts` — Writes an upload to disk, stopping at the size limit.
 - `lib/server/isDiskFull.ts` — Whether a failure means the disk is full: Node's ENOSPC, or ffmpeg's message for it, so the upload says so instead of calling the file unreadable.
-- `lib/server/probeMedia.ts` — Runs ffprobe for the details, the frames and where the sound starts.
+- `lib/server/probeMedia.ts` — Runs ffprobe for the details, the frames and where the sound starts, and checks float audio for corrupt samples.
+- `lib/server/findInvalidSamples.ts` — Whether the audio holds a NaN or infinite sample, counted by ffmpeg.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.

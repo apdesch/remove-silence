@@ -34,7 +34,7 @@ const decode = (
     sourcePath: pathTo(name),
     outputPath: output,
     durationSeconds: 1,
-    audioOffset,
+    audio: { offsetSamples: audioOffset, hasInvalidSamples: false },
     signal: signal ?? new AbortController().signal,
     onProgress: (fraction) => progress.push(fraction),
   });

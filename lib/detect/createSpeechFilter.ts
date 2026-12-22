@@ -27,7 +27,9 @@ const createSpeechFilter = (sampleRate: number) => {
   return (samples: Float32Array) => {
     const output = new Float32Array(samples.length);
     for (let index = 0; index < samples.length; index += 1) {
-      const x0 = samples[index] ?? 0;
+      const sample = samples[index] ?? 0;
+      // One invalid sample would silence every later one (#264).
+      const x0 = Number.isFinite(sample) ? sample : 0;
       const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
       output[index] = y0;
       [x2, x1, y2, y1] = [x1, x0, y1, y0];

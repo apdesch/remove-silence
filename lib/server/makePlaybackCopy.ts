@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { rename, rm } from "node:fs/promises";
 
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
 import encodePlaybackCopy from "./encodePlaybackCopy";
 import readShownFrames from "./readShownFrames";
 
 type CopyJob = Readonly<{
   sourcePath: string;
   outputPath: string;
-  audioOffset: number;
+  audio: AudioRepair;
   isBackground: boolean;
   signal: AbortSignal;
   onProgress: (fraction: number) => void;

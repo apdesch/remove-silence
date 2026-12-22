@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { SourceCodecs } from "@/lib/export/sourceEncoding";
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 
 type ExportSource = Readonly<{
@@ -8,7 +9,7 @@ type ExportSource = Readonly<{
   rate: FrameRate;
   isVariableFrameRate: boolean;
   sampleRate: number;
-  audioOffset: number;
+  repair: AudioRepair;
   startTimecode: string | null;
   durationSeconds: number;
 }>;
@@ -21,6 +22,7 @@ type StoredDetails = Readonly<{
       codec: string;
       sampleRate: number;
       offsetSamples: number;
+      hasInvalidSamples: boolean;
     }>;
     video: Readonly<{
       codec: string;
@@ -40,6 +42,7 @@ const storedDetailsSchema: z.ZodType<StoredDetails> = z.object({
       codec: z.string(),
       sampleRate: z.number().positive(),
       offsetSamples: z.number().int(),
+      hasInvalidSamples: z.boolean().catch(false),
     }),
     video: z
       .object({
@@ -79,7 +82,7 @@ const readExportSource = (record: unknown): ExportSource | null => {
     rate: info.video?.frameRate ?? hundredths,
     isVariableFrameRate: info.video?.isVariableFrameRate ?? false,
     sampleRate: info.audio.sampleRate,
-    audioOffset: info.audio.offsetSamples,
+    repair: info.audio,
     startTimecode: info.startTimecode?.text ?? null,
     durationSeconds: info.durationSeconds,
   };

@@ -18,6 +18,8 @@ const kept = [{ start: 10, end: 40 }, { start: 100, end: 163 }];
 const keptFrames = 93;
 const keptSamples = 148_949;
 
+const repair = { offsetSamples: 0, hasInvalidSamples: false };
+
 const source = {
   fileName: "take.mov",
   videoCodec: "prores",
@@ -29,7 +31,7 @@ const exportAs = async (format: MediaFormat, fades = false) => {
   const encoding = chooseEncoding(format, source);
   const filter = buildCutFilter(kept, {
     rate: ntsc,
-    audioOffset: 0,
+    repair,
     isVariableFrameRate: false,
     sampleRate: 48_000,
     hasVideo: encoding.video !== null,
@@ -57,7 +59,7 @@ const exportAt44k = async (format: MediaFormat) => {
   const timing = { rate: ntsc, sampleRate: 44_100 };
   const filter = buildCutFilter(kept, {
     ...timing,
-    audioOffset: 0,
+    repair,
     isVariableFrameRate: false,
     hasVideo: encoding.video !== null,
     fades: false,
@@ -87,7 +89,7 @@ const exportFloat = async (format: MediaFormat) => {
   const timing = { rate: ntsc, sampleRate: 48_000 };
   const filter = buildCutFilter(kept, {
     ...timing,
-    audioOffset: 0,
+    repair,
     isVariableFrameRate: false,
     hasVideo: false,
     fades: false,
@@ -117,7 +119,7 @@ const exportVaried = async (name: string) => {
     { start: 46, end: 68 },
   ], {
     ...timing,
-    audioOffset: 0,
+    repair,
     isVariableFrameRate: true,
     hasVideo: true,
     fades: false,

@@ -1,5 +1,7 @@
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
 import analysisSampleRate from "@/lib/analysis/analysisSampleRate";
-import alignAudioFilter from "@/lib/media/alignAudioFilter";
+import prepareAudioFilter from "@/lib/media/prepareAudioFilter";
 
 import streamTool from "./streamTool";
 
@@ -7,11 +9,11 @@ type PcmSource = Readonly<{
   sourcePath: string;
   signal: AbortSignal;
   channels: number;
-  audioOffset: number;
+  audio: AudioRepair;
 }>;
 
-const pcmArgs = ({ sourcePath, channels, audioOffset }: PcmSource) => {
-  const align = alignAudioFilter(audioOffset);
+const pcmArgs = ({ sourcePath, channels, audio }: PcmSource) => {
+  const filter = prepareAudioFilter(audio);
   return [
     "-v",
     "error",
@@ -20,7 +22,7 @@ const pcmArgs = ({ sourcePath, channels, audioOffset }: PcmSource) => {
     `file:${sourcePath}`,
     "-map",
     "0:a:0",
-    ...(align ? ["-af", align] : []),
+    ...(filter ? ["-af", filter] : []),
     "-ac",
     String(channels),
     "-ar",

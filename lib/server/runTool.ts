@@ -16,7 +16,7 @@ type ToolError =
   | "failed";
 
 type ToolResult =
-  | Readonly<{ ok: true; stdout: string }>
+  | Readonly<{ ok: true; stdout: string; stderr: string }>
   | Readonly<{ ok: false; error: ToolError; stderr: string }>;
 
 // job names a failure in the terminal; without it a failure is the
@@ -77,8 +77,8 @@ const runTool = async (
   const release = await processLimit.acquire();
   try {
     const execOptions = toExecOptions(options);
-    const { stdout } = await execFileAsync(command, [...args], execOptions);
-    return { ok: true, stdout };
+    const output = await execFileAsync(command, [...args], execOptions);
+    return { ok: true, stdout: output.stdout, stderr: output.stderr };
   } catch (error) {
     const failure = toFailure(error);
     if (options.job) logFailure(options.job, failure);

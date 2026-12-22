@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
 import getMediaPaths from "./getMediaPaths";
 
 type MediaRecord = Readonly<{
@@ -10,7 +12,7 @@ type MediaRecord = Readonly<{
   info: Readonly<{
     formatName: string;
     durationSeconds: number;
-    audio: Readonly<{ offsetSamples: number }>;
+    audio: AudioRepair;
     video: object | null;
   }>;
 }>;
@@ -22,7 +24,10 @@ const mediaRecordSchema: z.ZodType<MediaRecord> = z.object({
   info: z.looseObject({
     formatName: z.string(),
     durationSeconds: z.number(),
-    audio: z.looseObject({ offsetSamples: z.number().int() }),
+    audio: z.looseObject({
+      offsetSamples: z.number().int(),
+      hasInvalidSamples: z.boolean().catch(false),
+    }),
     video: z.looseObject({}).nullable(),
   }),
 });

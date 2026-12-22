@@ -38,7 +38,7 @@ describe("readMedia", () => {
       info: {
         formatName: "wav",
         durationSeconds: 1,
-        audio: { offsetSamples: 0 },
+        audio: { offsetSamples: 0, hasInvalidSamples: false },
         video: null,
       },
     };

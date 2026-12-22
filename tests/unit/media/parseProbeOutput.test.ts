@@ -69,6 +69,7 @@ describe("parseProbeOutput", () => {
         trackName: null,
         isDefaultTrack: true,
         offsetSamples: 0,
+        hasInvalidSamples: false,
       },
       video: {
         codec: "h264",

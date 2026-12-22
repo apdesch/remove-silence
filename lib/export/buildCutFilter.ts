@@ -1,8 +1,9 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
 import type { FrameRate } from "@/lib/timecode/isValidFrameRate";
 import type { Crossfades, SampleRange } from "./planCrossfades";
 
-import alignAudioFilter from "@/lib/media/alignAudioFilter";
+import prepareAudioFilter from "@/lib/media/prepareAudioFilter";
 
 import planCrossfades from "./planCrossfades";
 import sampleAtFrameStart from "./sampleAtFrameStart";
@@ -11,8 +12,7 @@ type CutSource = Readonly<{
   rate: FrameRate;
   isVariableFrameRate: boolean;
   sampleRate: number;
-  // Samples the audio starts after the first frame.
-  audioOffset: number;
+  repair: AudioRepair;
   hasVideo: boolean;
   // Fade audio at cuts (#4); off writes exactly the graph from before it.
   fades: boolean;
@@ -94,9 +94,9 @@ const toPicture = ({ rate, isVariableFrameRate }: CutSource): StreamKind => {
 
 // Samples count from the first frame, so a sound that starts before or
 // after it is lined up first.
-const toSound = ({ audioOffset }: CutSource): StreamKind => {
-  const align = alignAudioFilter(audioOffset);
-  return align ? { ...audio, input: `${audio.input}${align},` } : audio;
+const toSound = ({ repair }: CutSource): StreamKind => {
+  const filter = prepareAudioFilter(repair);
+  return filter ? { ...audio, input: `${audio.input}${filter},` } : audio;
 };
 
 // Picks these ranges (in order, apart) out of one copy of the audio, the

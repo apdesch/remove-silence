@@ -10,6 +10,8 @@ type AudioInfo = Readonly<{
   isDefaultTrack: boolean;
   // Samples the audio starts after the first frame (before, if negative).
   offsetSamples: number;
+  // Float audio with NaN or infinite samples in it.
+  hasInvalidSamples: boolean;
 }>;
 
 // What apps write when nobody named the track: SoundHandler, Core Media
@@ -52,6 +54,7 @@ const readAudio = (streams: readonly ProbeStream[]): AudioInfo | null => {
     trackName: readTrackName(first),
     isDefaultTrack: isFirstPlayed(audioStreams),
     offsetSamples: 0,
+    hasInvalidSamples: false,
   };
 };
 

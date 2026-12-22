@@ -127,7 +127,7 @@ const detectInFile = async () => {
     sourcePath: source,
     signal,
     channels: 1,
-    audioOffset: 0,
+    audio: { offsetSamples: 0, hasInvalidSamples: false },
   });
   const samples = new Float32Array(await response.arrayBuffer());
   const { state } = loadSamples(samples);

@@ -2,6 +2,7 @@ import { stat, writeFile } from "node:fs/promises";
 
 import type { ReadableStream } from "node:stream/web";
 import type { MediaInfo } from "@/lib/media/parseProbeOutput";
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
 import type { DecodeResult } from "./decodePlaybackAudio";
 
 import sanitizeFileName from "@/lib/media/sanitizeFileName";
@@ -76,10 +77,17 @@ const saveSource = async (
   return fail(saved);
 };
 
-const decodeAudio = async (saved: SavedSource): Promise<DecodeResult> => {
+const decodeAudio = async (
+  saved: SavedSource,
+  audio: AudioRepair,
+): Promise<DecodeResult> => {
   const paths = getMediaPaths(saved.id);
   if (!paths) return { ok: false, reason: "unreadable" };
-  return decodePlaybackAudio(saved.source, paths.playbackAudio);
+  return decodePlaybackAudio({
+    sourcePath: saved.source,
+    outputPath: paths.playbackAudio,
+    audio,
+  });
 };
 
 // Audio-only files get a WAV decoded by ffmpeg, and its exact length
@@ -89,7 +97,7 @@ const preparePlayback = async (
   info: MediaInfo,
 ): Promise<Prepared | UploadFailure> => {
   if (info.video !== null) return { ok: true, info };
-  const decoded = await decodeAudio(saved);
+  const decoded = await decodeAudio(saved, info.audio);
   if (!decoded.ok) return fail(decoded.reason);
   const durationSeconds = decoded.durationSeconds;
   return { ok: true, info: { ...info, durationSeconds } };

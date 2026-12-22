@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A float recording with a corrupt sample (NaN or infinity) no longer has everything after it marked as silence, and
+  it exports to every format ([#264](https://github.com/apdesch/remove-silence/issues/264)).
+
 ## [1.3.2] - 2026-12-15
 
 Two fixes to what gets cut and exported: a video's silent ending is removed, and the Other editors timeline
