@@ -150,5 +150,5 @@ const createJobQueue = (): JobQueue => {
   };
 };
 
-export type { JobControls, JobQueue, JobStatus };
+export type { JobControls, JobQueue, JobStatus, QueuedJob };
 export default createJobQueue;

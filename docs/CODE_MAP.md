@@ -530,6 +530,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/findInvalidSamples.ts` — Whether the audio holds a NaN or infinite sample, counted by ffmpeg.
 - `lib/server/decodePlaybackAudio.ts` — Decodes audio-only files to a WAV and reads its exact length.
 - `lib/server/readVideoIndex.ts` — Runs ffprobe for the video's codec setup and every packet's time, flag, position and size.
+- `lib/server/cacheFile.ts` — Keeps a small file beside the upload, written whole or not at all.
 - `lib/server/cacheVideoIndex.ts` — Builds the packet index and writes it next to the upload.
 - `lib/server/readKeyframeGap.ts` — Reads the video's longest keyframe gap once and keeps it next to the upload.
 - `lib/server/cachePoster.ts` — Saves a video's first frame as a JPEG next to the upload; nothing for audio.
@@ -538,6 +539,7 @@ For diagrams see `SYSTEM_DESIGN.md`; for the timeline in depth, `TIMELINE.md`.
 - `lib/server/createJobQueue.ts` — Runs ffmpeg jobs (copies, scrub audio and exports) one at a time, tracking each one's state, progress and cancel signal.
 - `lib/server/jobQueue.ts` — The main job queue: encodes someone is waiting for.
 - `lib/server/backgroundQueue.ts` — The background lane: playback copies that only make seeking quicker, at low CPU priority.
+- `lib/server/startInLane.ts` — Starts a job in one lane, or joins it in whichever lane already has it.
 - `lib/server/readSharedQueue.ts` — Keeps one job queue per lane on globalThis so every route shares it.
 - `lib/server/createProcessLimit.ts` — A cap on programs running at once: up to a maximum, the rest wait in order.
 - `lib/server/processLimit.ts` — The server's one process cap (half the cores, at least 2), shared by `runTool` and

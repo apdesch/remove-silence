@@ -13,6 +13,8 @@ notes.
   it exports to every format ([#264](https://github.com/apdesch/remove-silence/issues/264)).
 - Canceling an upload just as it finishes no longer leaves the file in the temp folder
   ([#265](https://github.com/apdesch/remove-silence/issues/265)).
+- Closing a file while something is still being written for it no longer leaves its folder behind
+  ([#267](https://github.com/apdesch/remove-silence/issues/267)).
 
 ### Changed
 
