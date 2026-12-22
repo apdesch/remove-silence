@@ -74,8 +74,7 @@ version. Each release ends with `/release`.
 
 ### Current sprint
 
-None is running. Work is paused after 1.3.2, apart from the audit fixes in 1.3.3, and the next sprint is planned with
-`/sprint`, starting from 1.4.0.
+None is running. Work is paused after 1.3.3, and the next sprint is planned with `/sprint`, starting from 1.4.0.
 
 **Last: Sprint 7** (Dec 7–13, done). All 16 issues closed, and 1.2.1, 1.2.2 and 1.3.0 shipped. **Goal:** fix what's
 broken: long files stay light, audio stays in sync, messages tell the truth, and verify gets faster.
@@ -112,7 +111,7 @@ broken: long files stay light, audio stays in sync, messages tell the truth, and
 | P0 | 1.3.0 · Edit the silences (done) | Split, add, draw and trim silences instead of clips; editor crossfades; MP4 audio offsets, long files |
 | P0 | 1.3.1 · Smooth skips (done) | Skips no longer freeze on videos whose keyframes are far apart |
 | P0 | 1.3.2 · Crossfade details (done) | Other editors timelines describe their crossfades in full, only tested editors are named, and a video's silent ending is removed |
-| P0 | 1.3.3 · Audit fixes | Corrupt audio samples, uploads canceled as they finish, and Next.js's usage reports turned off |
+| P0 | 1.3.3 · Audit fixes (done) | Corrupt audio samples, uploads canceled as they finish, and Next.js's usage reports turned off |
 | P1 | 1.4.0 · Quality of life | A centered fixed playhead, a sliding theme list, an export progress fill, smooth zoom, audio on hover, shortcuts in tooltips |
 | P1 | 1.5.0 · Keyboard and selection | Type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
 | P1 | 1.6.0 · Make it yours | An accent color, high contrast, workspaces and their files |
