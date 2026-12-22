@@ -13,11 +13,11 @@ const target = {
   sampleRate: 48_000,
 };
 
-const ripple = buildSequence(kept, 1000);
+const edited = buildSequence(kept, 1000);
 
 describe("toAudioFrames", () => {
   it("defaults to a 29.97 timeline from zero", () => {
-    expect(toAudioFrames(ripple, 1000, target)).toMatchObject({
+    expect(toAudioFrames(edited, 1000, target)).toMatchObject({
       rate: { numerator: 30000, denominator: 1001 },
       isDropFrame: false,
       startFrame: 0,
@@ -27,7 +27,7 @@ describe("toAudioFrames", () => {
   });
 
   it("rounds each clip outward to whole frames, back to back", () => {
-    const placed = toAudioFrames(ripple, 1000, target);
+    const placed = toAudioFrames(edited, 1000, target);
     // 1.5 s is 44.96 frames → 45; 3 s is 89.91 → 89; 5 s is 149.85 → 150.
     expect(placed.clips).toEqual([
       { sourceIn: 0, sourceOut: 45, recordIn: 0 },
@@ -46,7 +46,7 @@ describe("toAudioFrames", () => {
   it("uses the chosen rate", () => {
     const pal = editorFrameRates.options.find((option) => option.id === "25");
     if (!pal) throw new Error("25 fps is missing");
-    const placed = toAudioFrames(ripple, 1000, { ...target, editorRate: pal });
+    const placed = toAudioFrames(edited, 1000, { ...target, editorRate: pal });
     expect(placed).toMatchObject({ isDropFrame: false, sourceFrames: 250 });
     expect(placed.clips[1]).toEqual({
       sourceIn: 75,
@@ -59,7 +59,7 @@ describe("toAudioFrames", () => {
   it("starts at a Broadcast Wave time reference", () => {
     // 172,800,000 samples at 48 kHz is one hour: 107,892.1 frames at
     // 29.97, on the nearest frame.
-    const placed = toAudioFrames(ripple, 1000, {
+    const placed = toAudioFrames(edited, 1000, {
       ...target,
       timeReference: 172_800_000,
     });

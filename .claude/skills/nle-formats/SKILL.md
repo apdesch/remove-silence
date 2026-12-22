@@ -18,8 +18,9 @@ When a manual import confirms or contradicts a rule, update its tag here in the 
 ## Shared model (applies to every format)
 
 Inputs to every writer:
-- `toNleTimeline`'s description: the file name (never a path; the browser doesn't know it), exact frame rate as a fraction (`24000/1001`), start timecode and its
-  drop-frame flag, total frames, whether it has video, and its audio channels and sample rate
+- `toNleTimeline`'s description: the file name (never a path; the browser doesn't know it), exact frame rate as a
+  fraction (`24000/1001`), start timecode and its drop-frame flag, total frames, whether it has video, and its audio
+  channels and sample rate
 - the kept clips, in source frames, sorted and non-overlapping, each with its record position
 
 Rules:
@@ -121,7 +122,8 @@ Rules:
 ## OpenTimelineIO (`.otio`)
 
 - Plain JSON. Every object names its schema: `{"OTIO_SCHEMA": "Timeline.1", …}` holding a `Stack.1` of `Track.1`
-  (`"kind": "Video"` / `"Audio"`), whose children are `Clip.1` and `Gap.1`. **[spec]**
+  (`"kind": "Video"` / `"Audio"`), whose children are `Clip.1` and
+  `Transition.1`; clips sit back to back, so no `Gap.1`. **[spec]**
 - Times are `RationalTime.1` (`value`, `rate`) and ranges `TimeRange.1` (`start_time`, `duration`); keep values in
   whole frames at the file's rate so timecode never drifts. **[spec]**
 - Clips point at the original file with `ExternalReference.1` (`target_url`, `available_range`); `target_url` is
@@ -147,7 +149,8 @@ For every writer:
 2. **Totals:** the sum of clip durations equals the total of the kept ranges.
 3. **Continuity:** record timecodes are contiguous, with no gaps or overlaps.
 4. **Drop-frame:** the DF/NDF flag matches the source rate, at 23.976, 25, 29.97 DF and 59.94 DF.
-5. **Escaping:** names and paths with spaces, `&`, `<`, quotes and unicode survive (XML-escaped and URL-encoded).
+5. **Escaping:** names and paths with spaces, `&`, `<`, quotes and unicode survive (XML-escaped, and URL-encoded except
+   in OTIO).
 6. **Start timecode:** a source starting at `01:00:00;00` exports source timecodes offset by it.
 7. **Edge cases:** a single kept range, a range at frame 0, a range ending at the last frame, audio-only sources.
 8. **Manual import** (before marking a rule [verified]): Premiere File > Import; Final Cut File > Import > XML;

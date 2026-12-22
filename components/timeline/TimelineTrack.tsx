@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 
 import type { FC, MouseEvent, ReactNode, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
@@ -13,12 +13,10 @@ import type { PeakLevel } from "@/lib/waveform/buildPeakPyramid";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
 import frameMiddleSeconds from "@/lib/timecode/frameMiddleSeconds";
 import toFramesPerSecond from "@/lib/timecode/toFramesPerSecond";
-import buildSequence from "@/lib/timeline/buildSequence";
 import findSnapEdges from "@/lib/timeline/findSnapEdges";
 import findSounds from "@/lib/timeline/findSounds";
 import getOverlayWindow from "@/lib/timeline/getOverlayWindow";
 import listTrackItems from "@/lib/timeline/listTrackItems";
-import sequenceToSource from "@/lib/timeline/sequenceToSource";
 import widenView from "@/lib/timeline/widenView";
 
 import usePlaybackSettings from "@/components/settings/usePlaybackSettings";
@@ -106,11 +104,6 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
   const { rate } = timebase;
   const framesPerSecond = toFramesPerSecond(rate);
 
-  // The timeline shows the whole file: its sequence maps every frame to
-  // itself.
-  const sequence = useMemo(() => {
-    return buildSequence(null, totalFrames);
-  }, [totalFrames]);
   // Where the frame on screen starts, as a share of the file, for zooming
   // from the keys around the playhead.
   const readPlayheadFraction = () => {
@@ -118,12 +111,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     if (!media || totalFrames <= 0) return null;
     return frameAtSeconds(media.currentTime, rate) / totalFrames;
   };
-  const zoom = useTimelineZoom(
-    scrollRef,
-    sequence.totalFrames,
-    readPlayheadFraction,
-  );
-  const snapTo = useSnapping(scrollRef, sequence.totalFrames);
+  const zoom = useTimelineZoom(scrollRef, totalFrames, readPlayheadFraction);
+  const snapTo = useSnapping(scrollRef, totalFrames);
   const regionTrim = useRegionTrimDraft({
     regions,
     totalFrames,
@@ -180,10 +169,10 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     items,
     selection,
     scrollRef,
-    timelineFrames: sequence.totalFrames,
+    timelineFrames: totalFrames,
   });
   const rulerHandlers = useRulerScrub({
-    sequence,
+    totalFrames,
     snapEdges: findSnapEdges(shownRegions),
     snapTo,
     rate,
@@ -202,9 +191,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
     const fraction = (event.clientX - bounds.left) / bounds.width;
     const clamped = Math.min(Math.max(fraction, 0), 1);
     const edges = findSnapEdges(shownRegions);
-    const frame = snapTo(clamped * sequence.totalFrames, edges, event.shiftKey);
-    const source = sequenceToSource(sequence, Math.floor(frame));
-    onSeek(frameMiddleSeconds(source, rate));
+    const frame = snapTo(clamped * totalFrames, edges, event.shiftKey);
+    onSeek(frameMiddleSeconds(Math.floor(frame), rate));
   };
 
   const isZoomed = zoom.zoom > 1;
@@ -225,7 +213,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
               isPlaying={isPlaying}
               rate={rate}
               regions={shownRegions}
-              totalFrames={sequence.totalFrames}
+              totalFrames={totalFrames}
               onSplit={playheadEdits.split}
               onAdd={playheadEdits.add}
             />
@@ -247,7 +235,7 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
         >
           <RulerCanvas
             scrollRef={scrollRef}
-            totalFrames={sequence.totalFrames}
+            totalFrames={totalFrames}
             timebase={timebase}
           />
           <LaneLabels laneCount={lanes.length} />
@@ -268,8 +256,8 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 lanes={lanes}
                 silences={silences && shownRegions}
                 timebase={timebase}
-                sequence={sequence}
-                view={widenView(zoom.view, sequence.totalFrames)}
+                totalFrames={totalFrames}
+                view={widenView(zoom.view, totalFrames)}
               />
               <TrackOverlays
                 totalFrames={totalFrames}
@@ -291,14 +279,14 @@ const TimelineTrack: FC<TimelineTrackProps> = ({
                 {settings.hoverPlayhead && (
                   <HoverPlayhead
                     scrollRef={scrollRef}
-                    totalFrames={sequence.totalFrames}
+                    totalFrames={totalFrames}
                     timebase={timebase}
                   />
                 )}
                 <TimelinePlayhead
                   mediaRef={mediaRef}
                   isPlaying={isPlaying}
-                  sequence={sequence}
+                  totalFrames={totalFrames}
                   rate={rate}
                   scrollRef={scrollRef}
                   contentWidth={zoom.contentWidth}

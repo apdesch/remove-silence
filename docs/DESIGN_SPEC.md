@@ -14,22 +14,23 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 
 ## 2. Color
 
-- **No purple or indigo accents.** The Default theme uses green on gray. Ported themes (§3) use their own palettes, but their
-  accent is always taken from the palette's green, blue, teal or orange, never its purple.
+- **No purple or indigo accents.** The Default theme uses green on gray. Ported themes (§3) use their own palettes, but
+  their accent is always taken from the palette's green, blue, teal or orange, never its purple.
 - Neutrals: Tailwind **`slate`** in light mode and **`neutral`** (pure gray, no blue tint) in dark mode.
 - All colors are CSS variables (base tokens: `--background`, `--foreground`, `--muted`, `--muted-foreground`,
-  `--border`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens:
-  `--wave`, `--wave-silent`, `--silence-bg`, `--silence-border`, `--playhead`, `--tc-bg`, `--tc-fg`.
+  `--border`, `--card`, `--primary`, `--primary-foreground`, `--ring`), plus app tokens: `--wave`, `--wave-unplayed`,
+  `--wave-silent`, `--silence` and the meter's `--meter-low`, `--meter-mid`, `--meter-high` and `--meter-clip`.
+  `app/globals.css` derives the rest from these: `--silence-background`, `--playhead`, `--sound-edge`, `--sound-fill`.
 - Silence must differ from speech in **lightness and pattern**, not hue alone (color-blind safe):
-  the waveform is saturated or dark where someone speaks and pale inside a silence, and the silence region has a tinted fill plus solid edges.
-  A kept region has no fill and a **dashed** border. The selected region gets a 2px ring in `--ring` plus trim handles.
+  the waveform is saturated or dark where someone speaks and pale inside a silence, and the silence region has a
+  tinted fill plus solid edges. The selected region gets a 2 px ring in `--ring` plus trim handles.
 - Color-blind check: a unit test simulates protanopia, deuteranopia and tritanopia (Machado 2009, full severity) on
   every theme and requires these OKLab lightness gaps under normal vision and all three: speech and silent waveform
   ≥ 0.15; the silence edge and its fill ≥ 0.12; the selection ring and both the lane and the silence fill ≥ 0.15; the
   silence fill and the lane ≥ 0.02 (just visible, since the edges and the pale waveform carry the meaning). Every new
   color that carries meaning joins the test.
-- Contrast: body text ≥ 4.5:1, large text and UI glyphs ≥ 3:1, checked in both themes. White text only on accents that pass
-  (for example emerald-700, teal-700, blue-600).
+- Contrast: body text ≥ 4.5:1, large text and UI glyphs ≥ 3:1, checked in both themes. White text only on accents that
+  pass (for example emerald-700, teal-700, blue-600).
 
 | Token | Light | Dark |
 |---|---|---|
@@ -37,12 +38,10 @@ then build. What the app does is in [PLAN.md](PLAN.md).
 | `--border` / `--muted` | slate-200 / slate-100 | neutral-800 `#262626` / neutral-800 |
 | `--foreground` / `--muted-foreground` | slate-900 / slate-600 | neutral-100 `#f5f5f5` / neutral-400 `#a3a3a3` |
 | `--primary` (white text) | emerald-700 `#047857` | emerald-700 `#047857` |
-| `--accent-text` (links, icons) | emerald-800 `#065f46` | emerald-300 `#6ee7b7` |
 | `--ring` | emerald-700 | emerald-400 `#34d399` |
 | `--wave` / `--wave-silent` | slate-500 / slate-300 | neutral-400 / neutral-700 `#404040` |
-| `--silence-bg` / `--silence-border` | rose-500 @ 14% / rose-600 @ 60% | rose-500 @ 18% / rose-400 @ 75% |
-| `--playhead` | slate-900 | neutral-50 |
-| `--tc-bg` / `--tc-fg` | slate-900 / slate-50 | neutral-950 / neutral-100 |
+| `--silence` (edges; the fill is 16% of it) | rose-600 `#e11d48` | rose-400 `#fb7185` |
+| `--playhead` (the foreground) | slate-900 | neutral-100 |
 | `--meter-low` / `--meter-mid` / `--meter-high` | `#1b8c64` / `#c5a437` / `#c43837` (OKLab lightness 0.57 / 0.73 / 0.55) | `#50ad85` / `#ddbe5e` / `#e35652` (OKLab lightness 0.68 / 0.81 / 0.64) |
 | `--meter-clip` | red-600 `#dc2626` | red-500 `#ef4444` |
 
@@ -52,27 +51,34 @@ Independent settings, all in the **Settings menu** (gear button in the header) a
 
 1. **Appearance**: System (follows `prefers-color-scheme`) / Light / Dark. The moon/sun button in the header is a quick
    toggle between Light and Dark.
-2. **Theme**: one of 10 palette families, each with a light and a dark variant:
-   Default · Everforest · Gruvbox · Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) ·
-   Windows-like · macOS-like · Ubuntu-like. The OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets.
-   In the Settings menu it's one row, `Theme  Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹ Theme` to go back.
-3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on), Tape-style pitch (off; hint `Shuttling and scrubbing change pitch with speed, like tape.`), Volume meter (on).
+2. **Theme**: one of 10 palette families, each with a light and a dark variant: Default · Everforest · Gruvbox ·
+   Catppuccin (Latte/Mocha) · Nord · One Half · Rosé Pine (Dawn/Main) · Windows-like · macOS-like · Ubuntu-like. The
+   OS-like themes copy only the general palette feel, with no logos, fonts or trademarked assets. In the Settings menu
+   it's one row, `Theme Default ● ● ● ›`: the name, then its swatches, so the swatches and arrow stay put whichever
+   theme is chosen; it opens the list beside it. In the phone's Settings sheet the list opens in place instead, with `‹
+   Theme` to go back.
+3. **Playback**: Follow while playing (Scroll at ¾ / Fixed playhead / Off), Hover playhead (off), Scrub audio (on),
+   Tape-style pitch (off; hint `Shuttling and scrubbing change pitch with speed, like tape.`), Volume meter (on).
    Snapping and Skip silences are toggles in the timeline and transport, where they're used, not in this menu.
 
 Rules:
-- A theme is **only a token set**. It is applied as `data-theme="<id>"` plus a `.dark` class on `<html>`, and each theme is one CSS
-  file defining the §2 tokens for `[data-theme=id]` and `[data-theme=id].dark`. Components never know which theme is active.
-- Theme definitions live as typed, readonly data in `lib/theme/themes.ts` (id, label, light tokens, dark tokens). The CSS
-  is written from that data, so the menu swatches and the CSS can't drift apart.
-- No flash on load: a tiny inline script (CSP-hashed) in `<head>` sets `data-theme` and `.dark` before first paint.
+- A theme is **only a token set**. It is applied as `data-theme="<id>"` plus a `.dark` class on `<html>`, plus `.light`
+  for a forced light one. `buildThemeCss` writes each theme's §2 tokens for light, for dark, and for a system set to
+  dark. Components never know which theme is active.
+- Theme definitions live as typed, readonly data in `lib/theme/themes.ts` (id, label, light tokens, dark tokens). The
+  CSS is written from that data, so the menu swatches and the CSS can't drift apart.
+- No flash on load: a tiny inline script (CSP-hashed) in `<head>` sets `data-theme` and `.light` or `.dark` before first
+  paint.
 - Every token set must pass the §2 contrast rules. A unit test computes WCAG ratios for each theme × variant
-  (text/background, muted/background, accentOn/accent, silence edge/track), and the build fails if one doesn't pass. Where
-  a theme's native color fails, we use the nearest darker or lighter shade from the same palette.
-- Video stage stays black in every theme. An audio-only file uses the theme's muted surface instead, with its waveform in theme colors.
+  (text/background, muted/background, accentOn/accent, silence edge/track), and the build fails if one doesn't pass.
+  Where a theme's native color fails, we use the nearest darker or lighter shade from the same palette.
+- Video stage stays black in every theme. An audio-only file uses the theme's muted surface instead, with its waveform
+  in theme colors.
 
 ## 4. Typography
 
-- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 / 16 px. Weights 400, 500 and 600 only.
+- UI font: **Inter** (`next/font`, self-hosted, so it works offline). Sizes: 12 / 13 / 14 / 15 / 16 px. Weights 400, 500
+  and 600 only.
 - Timecode and numeric inputs: **JetBrains Mono**, tabular. Main TC is 20–24 px semibold (18 px on mobile).
 - **Page heading,** on the empty screen only (§8): 24 px semibold, centered, 32 px line height. The one size above
   16 px, because it titles the whole screen.
@@ -85,7 +91,8 @@ Rules:
 ## 5. Spacing and shape
 
 - 4 px grid. Panel padding 16–20 px (12 px on mobile). Gaps between controls 8 / 12 / 16 px.
-- Radius: 6 px for inputs and small buttons, 8–10 px for buttons and cards, 12 px for app frames, 16 px for top corners of mobile sheets.
+- Radius: 6 px for inputs and small buttons, 8–10 px for buttons and cards, 12 px for app frames, 16 px for top corners
+  of mobile sheets.
 - Borders are 1 px `--border`. Shadows only on floating layers (menus and sheets).
 - Nothing shifts unless the person expects it (opening a panel or a list): a value that changes length goes after
   fixed parts, never before them, and controls keep their place whatever they show.
@@ -130,7 +137,8 @@ Rules:
   width changes (each is one row from tablet up; phones have their own layout), text that changes length keeps a fixed
   width, and canvases redraw in the same frame as the layout, so nothing jitters.
 - No horizontal page scroll at 320 px. Only the timeline scrolls horizontally inside its own box.
-- **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit area.
+- **Touch targets ≥ 44×44 px** on touch devices (`@media (pointer: coarse)`). Slider thumbs are 22 px with a 44 px hit
+  area.
 - Timeline on touch: tap a region to select it. Drag its edge handles (8 px visible, 32 px hit area) to trim. Pinch or
   `ctrl+wheel` to zoom. On phones the zoom buttons are hidden so the toolbar stays one row; pinch zooms. Two-finger pan
   scrolls. Hold a finger still on a sound for 400 ms, then drag, to draw a silence; a plain drag still pans.
@@ -139,12 +147,12 @@ Rules:
   place, since the whole menu is too long for one screen. Choosing a format closes the sheet and starts it.
 - The header is 60 px tall at every size, its 1 px bottom edge included: touch screens keep 8 px around their 44 px
   buttons, and with a mouse the 32 px buttons sit centered in the same height, so it never changes with the device.
-- On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move to an
-  overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
-  screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc
-  or a tap on the dimmed page closes it, and so does dragging the grab bar down, as on iOS: past a third of the
-  sheet or with a quick flick it slides away, otherwise it springs back. Opening it puts focus on the sheet itself,
-  so no focus ring lights up on touch.
+- On mobile, the header keeps only the filename, Undo and Export (icon). Redo, the light/dark toggle and Settings move
+  to an overflow menu, and the Settings menu opens as a bottom sheet: full width with a rounded top, at most 85% of the
+  screen high and scrolling inside, `Settings` with ✕ at the top, then the menu's sections as 44 px rows. ✕, Esc or a
+  tap on the dimmed page closes it, and so does dragging the grab bar down, as on iOS: past a third of the sheet or with
+  a quick flick it slides away, otherwise it springs back. Opening it puts focus on the sheet itself, so no focus ring
+  lights up on touch.
 
 ## 8. Components
 
@@ -155,10 +163,11 @@ The interface's text isn't selectable, so a stray drag never paints it in the br
 the file name and error messages stay selectable, to copy.
 
 ### Slider + numeric input
-Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are clamped and validated.
-Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240 frames.
-Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every change
-once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are found).
+Label left, numeric input and unit right, track below. The input accepts typing, ↑/↓ steps, and ⇧ for ×10. Values are
+clamped and validated. Ranges: Threshold −80…0 dB (step 0.5), Pre head and Post tail 0…48 frames, Minimum to strip 1…240
+frames. Defaults: Threshold −40 dB, Pre head 3, Post tail 5, Minimum to strip 12 frames. Detection reruns on every
+change once the audio is loaded; the panel ends with the result (`3 silences found`, or the §13 messages when none are
+found).
 
 ### Fade audio at cuts
 After Minimum to strip, before the result: one checkbox, `Fade audio at cuts`, on by default, with the hint `Smooths
@@ -232,11 +241,12 @@ One scale for every toolbar, so controls line up and nothing touches:
   only past the first or last silence.
 
 ### Timecode
-Timecode never drifts: lengths and positions come from exact counts (decoded samples for audio, the video track's
-frames for video), never from a container's duration or the browser's estimate. The same file always shows the same
-timecode, and it matches what an NLE sees on import.
-Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. An audio-only file has no frames, so it shows a DAW-style clock
-instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC (planned, #28).
+Timecode never drifts: lengths and positions come from exact counts (decoded samples for audio, the video track's frames
+for video), never from a container's duration or the browser's estimate. The same file always shows the same timecode,
+and it matches what an NLE sees on import. Format `HH:MM:SS:FF`, or `HH:MM:SS;FF` for drop-frame. An audio-only file has
+no frames, so it shows a DAW-style clock instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or
+Logic's Time), everywhere a timecode appears. Clicking the main TC turns it into an input so you can jump to a typed TC
+(planned, #28).
 
 ### Timeline
 - Ruler on top, 32 px tall: 12 px major ticks with 11 px TC labels, 6 px minor ticks, in the label color at 60% so
@@ -258,7 +268,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   lands on, forward at normal speed, or 40 ms in an audio file. Audio never plays on hover.
 - Selection: clicking a silence or a sound selects it and moves the playhead to the click, snapped like the ruler (⇧
   for no snap), so Split or add acts where you clicked. Trim handles and keyboard selection leave the playhead where
-  it is. Clicking anywhere on the track that isn't a region, a sound, a handle or the selection bar clears the
+  it is. Clicking anywhere on the track that isn't a region, a sound, a handle or a toolbar control clears the
   selection. Clicking or dragging the ruler moves the playhead and keeps the selection. Selecting never moves the
   layout.
 - **Toolbar:** one row at every width. On the left, a `Timeline` heading styled like Detection's, then the channel
@@ -279,7 +289,7 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
 - **Snapping** (on by default; a magnet toggle beside zoom, filled with the primary color while on, like every
   pressed toggle button): dragging the playhead or a trim handle snaps to region edges within 8 px; holding ⇧
   ignores snapping for that drag.
-- Region states: `remove` (tint + solid edges), `selected` (ring + handles), `hover` (slightly stronger tint).
+- Region states: normal (tint + solid edges), selected (ring + handles), hover (slightly stronger tint).
 - Trim handles sit centered on the edges of the selected silence or sound. On the file's first or last frame, the
   fitted timeline lets the handle bleed over the track's border; zoomed in, the track scrolls, so the edge clips it. A
   handle never makes the track wider or moves the ruler. On a stretch narrower than two handles, each handle's grab
@@ -313,13 +323,13 @@ instead, `H:MM:SS.hh` (hundredths after a dot, like Pro Tools' Min:Secs or Logic
   - Phones: `Track 1/2`, in place of the channel badge.
   - Screen readers hear `Audio track 1 of 2` at every width.
 - **Resize:** drag the gap above the timeline (a short grip shows in it, `row-resize` cursor) to make the timeline
-  taller or shorter; the viewer takes the rest. The timeline never goes below its minimum (the lanes' 64 px), and
-  the picture (or an audio file's waveform) keeps at least 120 px with the transport below it whole, on every
-  screen. Where Detection sits beside the viewer (wide screens), the timeline stops where
-  the Detection panel would end just below the Threshold field's note ("Quieter than this counts as silence."), with
-  the panel's own padding, so the main detection control always stays in view. Double-click the grip, or press Home on it, to go back to the default height.
-  The grip is focusable (`Resize timeline`); ↑ and ↓ resize by 16 px. The height is remembered as a share of the workspace, so it carries between screens. On touch its hit
-  area is 24 px tall, on every width.
+  taller or shorter; the viewer takes the rest. The timeline never goes below its minimum (the lanes' 64 px), and the
+  picture (or an audio file's waveform) keeps at least 120 px with the transport below it whole, on every screen. Where
+  Detection sits beside the viewer (wide screens), the timeline stops where the Detection panel would end just below the
+  Threshold field's note ("Quieter than this counts as silence."), with the panel's own padding, so the main detection
+  control always stays in view. Double-click the grip, or press Home on it, to go back to the default height. The grip
+  is focusable (`Resize timeline`); ↑ and ↓ resize by 16 px. The height is remembered as a share of the workspace, so it
+  carries between screens. On touch its hit area is 24 px tall, on every width.
 - **Split or add** (one button, key B): it follows the playhead, during playback too, and B always acts on the frame
   under the playhead. The two icons share one rounded square, so a switch reads as the same button.
   - **On a silence:** `Split region` (lucide `Columns2`). It splits the silence in two at the start of the frame on
@@ -344,11 +354,11 @@ Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
   moves or hides with the window's width. The **Volume meter** checkbox in Settings › Playback (on by default) hides
   it, and the lanes take its width.
 - **Bars:** two, L and R, 12 px wide and 16 px apart; on phones 8 px wide and 10 px apart. A mono file, or a mix of
-  three or more channels, drives both bars, as it plays through both speakers (as in Resolve, Premiere and Final
-  Cut Pro, whose main meters show the output). Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6, `--meter-high` above −6. The unlit part
-  of each zone is its color at 13%, so the zone edges always show. The bar rises at once and falls from full scale
-  to the floor in 1.5 s (about 20 dB in 0.43 s), quick enough to drop between words; when playback stops, the peak
-  hold clears at once.
+  three or more channels, drives both bars, as it plays through both speakers (as in Resolve, Premiere and Final Cut
+  Pro, whose main meters show the output). Zones: `--meter-low` below −18 dB, `--meter-mid` from −18 to −6,
+  `--meter-high` above −6. The unlit part of each zone is its color at 13%, so the zone edges always show. The bar rises
+  at once and falls from full scale to the floor in 1.5 s (about 20 dB in 0.43 s), quick enough to drop between words;
+  when playback stops, the peak hold clears at once.
 - **Scale:** −60 to 0 dBFS on the IEC 60268-18 deflection (more room near the top). Labels in 9 px mono, label color:
   0, −6, −12, −18, −24, −30, −40, −50, −60 when the bars are 230 px or taller; 0, −6, −18, −40, −60 below that.
 - **Threshold:** a 1.5 px `--ring` line across the bars at the detection threshold, its label in `--ring`; it follows
@@ -387,13 +397,13 @@ Only a meter: no fader, no mixer. Why it behaves as it does: DECISIONS #127.
 
 ## 9. Accessibility
 
-Real buttons and labels, visible focus rings (`--ring`), `aria-live` for stats changes, reduced-motion respected,
-every control reachable by keyboard, and region overlays announced as "Silence 5, 01:05:30:12 to 01:05:44:20, will be removed".
-Sliders show the same `--ring` as every other control, drawn inside their edges so a panel's scroll area never clips
-it. A control's spoken name contains its visible text, so voice control can say what's on screen: a shortcut cell
-showing the key caps `Ctrl` `O` is named `Open file: Ctrl O`. The main screens (empty, a file open with a
-selection, the Export and Settings menus, the shortcut editor, light and dark, and the phone layout) pass an axe
-audit in the e2e suite (`accessibility.spec.ts`).
+Real buttons and labels, visible focus rings (`--ring`), `aria-live` for stats changes, reduced-motion respected, every
+control reachable by keyboard, and region overlays announced as "Silence 5, 01:05:30:12 to 01:05:44:20, will be
+removed". Sliders show the same `--ring` as every other control, drawn inside their edges so a panel's scroll area never
+clips it. A control's spoken name contains its visible text, so voice control can say what's on screen: a shortcut cell
+showing the key caps `Ctrl` `O` is named `Open file: Ctrl O`. The main screens (empty, a file open with a selection, the
+Export and Settings menus, the shortcut editor, light and dark, and the phone layout) pass an axe audit in the e2e suite
+(`accessibility.spec.ts`).
 
 ## 10. Copy
 
@@ -437,9 +447,9 @@ or pause. Once toasts exist (#175), a toast says when it's ready.
   (⌘E on a Mac) opens the menu.
 - **Nothing left, nothing to export.** When every part of the file is marked as silence (the Detection panel says
   `Removes everything: nothing would be left`), the Export button is disabled, both parts of the split button
-  included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`. The same happens before a
-  cut when there's no silence to remove (none found, or every marker deleted), since the export would be the file
-  unchanged; hovering it says `No silence to remove`.
+  included, and Ctrl+E does nothing; hovering it says `Nothing would be left to export`. The same happens
+  when there's no silence to remove (none found, or every marker deleted), since the export would be the file unchanged;
+  hovering it says `No silence to remove`.
 - Audio-only files show `Export audio` and `Export to editor` only; an audio file has no frame rate, so `Export to
   editor` starts with `Frame rate ›` (23.976, 24, 25, 29.97, 30, 50, 60; 29.97 by default, remembered), and each
   kept stretch is rounded outward to whole frames. A Broadcast Wave file's time reference sets the timeline's start;
@@ -455,14 +465,15 @@ it appears before any upload.
 
 ## 11. Keyboard shortcuts
 
-On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has focus
-(Esc leaves the input). **A bound key always wins over the focused control**, as in Resolve: Space plays and pauses
-even when a button has focus, and a user who binds Enter or Tab gets that action instead of a button press or focus
-moving. A key bound to nothing keeps its browser behavior, so with the defaults Enter presses buttons and Tab moves
-focus. Three places keep their own keys: text fields, sliders (their arrows, Home, End, Page Up/Down, since the
+On Linux and Windows the modifier is Ctrl; on macOS it is ⌘. Shortcuts are ignored while a text or number input has
+focus (Esc leaves the input). **A bound key always wins over the focused control**, as in Resolve: Space plays and
+pauses even when a button has focus, and a user who binds Enter or Tab gets that action instead of a button press or
+focus moving. A key bound to nothing keeps its browser behavior, so with the defaults Enter presses buttons and Tab
+moves focus. Three places keep their own keys: text fields, sliders (their arrows, Home, End, Page Up/Down, since the
 defaults bind the arrows) and open menus or dialogs. The audio-only waveform isn't one of them: it's the playhead, so
 the playback keys move it. The `?` key opens the **shortcut editor** (§12). These are the defaults; every one can be
-reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never drift apart.
+reassigned. Bindings live in one pure table (`lib/shortcuts/defaultKeymap.ts`) so the editor and the key handler never
+drift apart.
 
 | Area | Key | Action |
 |---|---|---|
@@ -503,36 +514,38 @@ Action / Shortcut / reset, grouped by area as in §11 · a footer with a one-lin
    "Press keys…". The keys show live as you press them.
 2. On key-up of a complete combo (at least one non-modifier key):
    - **Free**: saved immediately. The row shows "· changed" and a reset button.
-   - **Already used**: an inline alert under the row, "S is already used by “Skip silences”", with
-     **Replace** (assigns it here and leaves the other action unassigned) or **Cancel**. Nothing changes until you choose.
+   - **Already used**: an inline alert under the row, "S is already used by “Skip silences”", with **Replace** (assigns
+     it here and leaves the other action unassigned) or **Cancel**. Nothing changes until you choose.
    - **Reserved**: rejected inline with the reason (see below).
 3. **Esc** cancels recording. **Backspace** (with no modifiers) clears the binding, which shows "Not set".
    Clicking elsewhere cancels.
-- An action may have **up to 2 bindings** (for example Redo: Ctrl+Shift+Z and Ctrl+Y). Recording replaces the one you clicked;
-  a small "+" adds a second one.
-- While the editor is open, all global shortcuts are suspended, so pressing a key never triggers an action behind the dialog.
+- An action may have **up to 2 bindings** (for example Redo: Ctrl+Shift+Z and Ctrl+Y). Recording replaces the one you
+  clicked; a small "+" adds a second one.
+- While the editor is open, all global shortcuts are suspended, so pressing a key never triggers an action behind the
+  dialog.
 
 **Rules**
-- **Reserved, never assignable**: modifier-only presses, Esc, and combos the browser
-  doesn't let pages override (Ctrl+W, Ctrl+T, Ctrl+N, Ctrl+Shift+T/N/W, Ctrl+Tab, F11). Ctrl+R, Ctrl+L, Ctrl+P and F5 are allowed but warn first.
-- **Normalized format**: `Ctrl+Alt+Shift+Meta+Key`, in that fixed order. Letters and digits use the typed character (layout aware).
-  Punctuation and named keys use the physical `KeyboardEvent.code` (for example `BracketLeft`), so Shift+[ works on every
-  layout. Labels are shown with OS-appropriate names and arrow glyphs.
+- **Reserved, never assignable**: modifier-only presses, Esc, and combos the browser doesn't let pages override (Ctrl+W,
+  Ctrl+T, Ctrl+N, Ctrl+Shift+T/N/W, Ctrl+Tab, F11). Ctrl+R, Ctrl+L, Ctrl+P and F5 are allowed but warn first.
+- **Normalized format**: `Ctrl+Alt+Shift+Meta+Key`, in that fixed order. Letters and digits use the typed character
+  (layout aware). Punctuation and named keys use the physical `KeyboardEvent.code` (for example `BracketLeft`), so
+  Shift+[ works on every layout. Labels are shown with OS-appropriate names and arrow glyphs.
 - **Storage**: only the differences from the defaults are saved (localStorage, versioned key). On load they're validated
-  with zod: unknown actions, malformed combos or new conflicts are dropped, falling back to that action's default. A corrupt
-  store quietly falls back to the defaults (the app has no toasts).
-- **Reset**: per row (reset icon, only when changed) and "Reset all" (asks to confirm inline: "Reset every shortcut to its
-  default?").
-- Touch-only devices: the editor is still reachable (read-only list) with a note that a hardware keyboard is needed to record.
+  with zod: unknown actions, malformed combos or new conflicts are dropped, falling back to that action's default. A
+  corrupt store quietly falls back to the defaults (the app has no toasts).
+- **Reset**: per row (reset icon, only when changed) and "Reset all" (asks to confirm inline: "Reset every shortcut to
+  its default?").
+- Touch-only devices: the editor is still reachable (read-only list) with a note that a hardware keyboard is needed to
+  record.
 
 **Accessibility**: the recording cell announces "Recording shortcut for Zoom to fit. Press keys, Escape to cancel" via
 `aria-live`. Conflicts use `role="alert"`. The whole dialog works by keyboard.
 
 ## 13. Resilience and default states
 
-- **Never show broken values.** All numbers and times go through safe formatters (`formatTimecode`, `formatDuration`,
-  `formatDecibels`, `formatCount`). Invalid input (NaN, Infinity, negative, missing) renders a placeholder: `--:--:--:--`
-  for timecode and `—` for other values.
+- **Never show broken values.** All numbers and times go through safe formatters in `lib/format` (`formatTimecode`,
+  `formatDuration`, `formatAudioClock`). Invalid input (NaN, Infinity, negative, missing) renders a placeholder:
+  `--:--:--:--` for timecode and `—` for other values.
 - **Default states, never blank or broken panels:**
 
 | Situation | What the user sees |

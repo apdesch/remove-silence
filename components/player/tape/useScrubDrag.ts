@@ -52,8 +52,8 @@ const usePointerTravel = () => {
 };
 
 // A press seeks. Once the held pointer moves 3 px it's a drag, handed to
-// the scrub: with Scrub audio on the playhead follows what's heard, else
-// the pointer. Shared by the timeline ruler and the stage waveform.
+// the scrub, which plays the sound (with Scrub audio on) while the playhead
+// follows the pointer. Shared by the timeline ruler and the stage waveform.
 const useScrubDrag = (target: ScrubTarget) => {
   const [isHeld, setIsHeld] = useState(false);
   const isDragging = useRef(false);

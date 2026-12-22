@@ -24,9 +24,9 @@ place.
 
 ## What it doesn't do
 
-It does one job: it removes the parts where nobody is speaking, by cutting them out or leaving gaps (silenced, with
-the length kept). It never changes how the rest sounds. So there's no noise reduction, voice isolation, music
-removal, transcription or filler-word removal; your editor or a dedicated audio tool does those.
+It does one job: it removes the parts where nobody is speaking, by cutting them out. It never changes how the
+rest sounds. So there's no noise reduction, voice isolation, music removal, transcription or filler-word removal; your
+editor or a dedicated audio tool does those.
 
 ## Features
 
@@ -158,7 +158,7 @@ recordings of touch and playback bugs.
 | `pnpm sprint <issue>… [--next]` | Puts issues in the running weekly sprint on the board, or the next one with `--next` |
 
 `pnpm install` turns on git hooks: pre-commit runs typecheck, lint, knip and unit tests; pre-push runs the full
-verify. CI runs the same verify on every pull request. First e2e run: `pnpm exec playwright install chromium`.
+verify. CI runs the same verify on every pull request. First e2e run: `pnpm exec playwright install chromium webkit`.
 
 Docs: [PLAN](docs/PLAN.md) (what it does) · [DESIGN_SPEC](docs/DESIGN_SPEC.md) (how it looks) ·
 [SYSTEM_DESIGN](docs/SYSTEM_DESIGN.md) · [TIMELINE](docs/TIMELINE.md) ·

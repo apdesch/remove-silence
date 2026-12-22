@@ -6,7 +6,7 @@ How the timeline is built, how its clock and playhead work, and how to read its 
 ## 1. What it is
 
 One track for one file. It shows the waveform, a SMPTE ruler, the silences detection found (as regions you can
-select, trim, keep and delete), and a playhead that follows playback. You can zoom and scroll it.
+select, trim, split and delete), and a playhead that follows playback. You can zoom and scroll it.
 
 Version 1 deliberately stays with one track: cuts apply to the whole file, so every channel is cut together. How the
 track shows a file's channels (mono, stereo, more) is in §10.
@@ -21,8 +21,8 @@ Everything on the timeline is one of three units, and most bugs in timeline code
 | **Seconds** (floats) | The media element's clock (`currentTime`), seeking | Close, but never stored |
 | **Pixels** (floats) | Drawing and pointer input | Only meaningful at the current zoom |
 
-The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`; audio-only
-files show those hundredths as a DAW-style clock (`0:00:12.34`, `formatAudioClock`), never as frame timecode. Conversions:
+The frame rate is the file's own (video) or 100 per second (audio-only), from `getPlaybackTimebase`; audio-only files
+show those hundredths as a DAW-style clock (`0:00:12.34`, `formatAudioClock`), never as frame timecode. Conversions:
 
 $$
 \text{frame} = \left\lfloor \text{seconds} \times \tfrac{\text{numerator}}{\text{denominator}} + \varepsilon \right\rfloor
@@ -89,7 +89,7 @@ flowchart TD
   Workspace --> Timeline["Timeline<br/>loading and error states"]
   Timeline --> TrackC["TimelineTrack<br/>wires hooks and parts together"]
   TrackC --> Hooks["hooks: useTimelineSelection, useSelectionActions,<br/>useRegionTrimDraft, useRulerScrub,<br/>useSnapping, useTimelineZoom"]
-  TrackC --> ToolbarC["TimelineToolbar<br/>TrackSelectionBar · EditControls ·<br/>SnappingToggle · ZoomControls"]
+  TrackC --> ToolbarC["TimelineToolbar<br/>SelectionLabel · DeleteButton · EditControls ·<br/>SnappingToggle · ZoomControls"]
   TrackC --> CanvasC["TimelineCanvas<br/>paints the view"]
   TrackC --> OverlaysC["TrackOverlays<br/>RegionOverlay and SoundOverlay × n"]
   TrackC --> PlayheadC["TimelinePlayhead<br/>reads the clock (useCurrentTime)"]
@@ -113,7 +113,8 @@ track only mounts once the audio is ready and its scroll element exists.
 ## 5. The clock and the playhead
 
 **The media element is the master clock.** The browser plays audio and video in sync and advances
-`currentTime`; everything on screen follows it. The app never runs its own timer for playback.
+`currentTime`; everything on screen follows it. The app never runs its own timer for forward playback. Only J is
+different: the tape plays the sound backward, so while it runs its clock is the time (`REVERSE_PLAYBACK.md` §8).
 
 ```mermaid
 sequenceDiagram
@@ -126,7 +127,7 @@ sequenceDiagram
     Clock->>Head: setCurrentTime(seconds)
     Head->>Head: left = seconds ÷ duration × 100%
   end
-  Media->>Clock: pause, seeked, timeupdate
+  Media->>Clock: pause, seeking, seeked, timeupdate
   Clock->>Head: final position
 ```
 
@@ -170,13 +171,13 @@ Columns are placed by time (16,000 samples a second), never stretched to the fil
 under its silences when a video's sound is longer or shorter than its picture. The volume meter reads the same peaks
 the same way.
 
-Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames
-*n* / (`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a slice draws only the whole
-columns inside it. Scrolling or trimming moves the columns but never changes what one shows, so the waveform doesn't
-"boil". Each slice's offset is rounded to a device pixel once, so all its columns move together. Columns are gathered
-into one path per color and filled twice, and the canvas is
-resized only when its size changes. The canvas repaints in the same frame as the scroll (the scroll state is flushed at
-once and the canvas paints in a layout effect), so it never lags the overlays.
+Columns sit on a grid fixed to the source audio, not to the view's edge: column *n* covers source frames *n* /
+(`pixelsPerFrame` × `devicePixelRatio`) up to the next column (`getColumnSpan`), and a paint draws only the whole
+columns inside the view. Scrolling or trimming moves the columns but never changes what one shows, so the waveform
+doesn't "boil". The view's offset is rounded to a device pixel once, so all the columns move together. Columns are
+gathered into one path per color and filled twice, and the canvas is resized only when its size changes. The canvas
+repaints in the same frame as the scroll (the scroll state is flushed at once and the canvas paints in a layout effect),
+so it never lags the overlays.
 
 **Ruler.** `chooseRulerStep` picks a major step from whole frames (1, 2, 5, 10) or whole timecode seconds
 (1 s … 1 h, counted in timebase frames) so that labels are at least 96 px apart, and `getRulerTicks` adds a minor step
@@ -242,7 +243,7 @@ flowchart LR
   Mark["Mark as silent<br/>(a sound becomes a region)"] --> Reducer
   Blade["Split or add (B)<br/>at the playhead"] --> Reducer
   Slider["Slider change committed"] --> Detect["detection"] --> Reducer
-  Reducer["timelineReducer → edits/<br/>editRegion · markSilent · drawRegion ·<br/>bladeAtFrame · splitAtFrame · addRegion · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
+  Reducer["timelineReducer → edits/<br/>editRegion · trimSound · markSilent · drawRegion ·<br/>splitAtFrame · addRegion · replaceRegions"] --> Commit["commit → history<br/>(snapshots, 200 steps)"]
   Commit --> Undo["Undo / Redo<br/>move between snapshots"]
 ```
 
@@ -268,12 +269,12 @@ flowchart LR
   grows; the sound stays whole underneath and a cover over the track stops hover tints from flashing at the moving
   edge. Release commits `drawRegion` (the same join as Mark as silent, `joinSilence`) and selects the result; Esc
   drops the draft but keeps the press until release, so its click is still swallowed.
-- **Split or add (B).** `bladeAtFrame` acts on the frame under the playhead. On a silence, `splitAtFrame` splits it
+- **Split or add (B).** `usePlayheadEdits` acts on the frame under the playhead. On a silence, `splitAtFrame` splits it
   in two at the start of that frame: the left half keeps the id, the right half's id comes from the split frame, and
   the two touch. Where two halves meet (a region ending at the frame and one starting there), it joins them. On a
   silence's first frame there's nothing to split, and B does nothing. Over sound, `addRegion` adds half a second,
   floor(round(fps) ÷ 2) frames (12 at 23.976, 24 and 25; 15 at 29.97 and 30), stopped at the file's end and joined to
-  any region it reaches; the range goes into `added`. `usePlayheadEdits` then selects the half after a split, or the
+  any region it reaches; the range goes into `added`. It then selects the half after a split, or the
   whole after a join.
 - **Added ranges follow edits.** Trimming or deleting a region trims or drops the `added` ranges under it
   (`editRegion`), so a deleted marker never comes back on the next slider change. A sound that grows takes what it
@@ -284,12 +285,11 @@ flowchart LR
   when the settings differ from the detected ones (`useDetectionRuns`), so undo never re-detects and discards edits.
 - Settings changes less than 600 ms apart are one gesture: dragging a slider is one undo step.
 - **The toolbar** shows what's selected (its name and range) and the toolbar's Delete removes it: **Delete marker** for
-  a silence, which leaves that pause in, or **Mark as silent** for a sound. Delete and Backspace work while the timeline has
-  focus; Esc clears the selection, and so does a press anywhere outside the timeline's own controls
-  (`useClearOnOutsidePress`). The ruler, the sound and silence boxes (with their trim
-  handles), the toolbar's Delete, the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing
-  never drops what you selected; a press on the scroll layer itself is its scrollbar and keeps it too. Closing or
-  replacing a file with edits asks first.
+  a silence, which leaves that pause in, or **Mark as silent** for a sound. Delete and Backspace work while the timeline
+  has focus; Esc clears the selection, and so does a press anywhere outside the timeline's own controls
+  (`useClearOnOutsidePress`). The ruler, the sound and silence boxes (with their trim handles), the toolbar's Delete,
+  the zoom buttons and the stage's scrubber carry `data-keeps-selection`, so scrubbing never drops what you selected; a
+  press on the scroll layer itself is its scrollbar and keeps it too. Closing or replacing a file with edits asks first.
 
 ## 10. Channels (decided: lanes up to two)
 
@@ -357,14 +357,15 @@ leaves the timeline as usual.
 
 | Situation | What re-renders | What repaints |
 |---|---|---|
-| Playing | The playhead and timecode only | Nothing |
-| Scrolling | The track (new view) | The canvas, once per scroll event |
-| Zooming | The track | The canvas |
+| Playing | The playhead and timecode only | The volume meter; nothing else unless the view follows |
+| Scrolling | The track (new view) | The canvas and the ruler, once per scroll event |
+| Zooming | The track | The canvas and the ruler |
 | Dragging a slider | Workspace and regions | The canvas (new regions) |
-| Theme change | The canvas | The canvas |
+| Theme change | The canvas | The canvas and the ruler |
 | Resizing the window | Nothing until it stops, then the track | The ruler every frame; the waveform's canvas stretched by the browser, then repainted once |
 
-The canvas never exceeds the viewport, so a two-hour file costs the same to draw as a ten-second one.
+The canvas is never more than a quarter wider than the view, so a two-hour file costs the same to draw as a ten-second
+one.
 
 ## 14. Reading the code
 
@@ -374,16 +375,17 @@ In this order; each file is short.
 2. **`lib/timeline/createTimelineDocument.ts`** and **`timelineReducer.ts`**: the regions, and the switch that sends
    each action to its edit in `lib/timeline/edits/`.
 3. **`components/player/usePlayback.ts`** and **`useCurrentTime.ts`**: the clock. `useCurrentTime` is the whole of
-   §5 in about forty lines: event listeners for paused changes, an animation-frame loop while playing.
+   §5 in about eighty lines: event listeners for paused changes, an animation-frame loop while playing, and the tape's
+   clock while J plays.
 4. **`lib/timeline/getTimelineView.ts`**, **`getZoomedScroll.ts`**, **`getMaxZoom.ts`**: the arithmetic of §6 and §7,
    pure and unit-tested.
 5. **`components/timeline/useTimelineZoom.ts`**: zoom state and its inputs. Read `useZoomLevel` for the
    "zoom, then scroll in a layout effect" order.
 6. **`lib/waveform/getWaveformColumns.ts`** and **`lib/timeline/getRulerTicks.ts`**: what the canvas asks for.
 7. **`components/timeline/TimelineCanvas.tsx`**: the effect that resizes and repaints; then `painting/`:
-   `createPainter`, `paintRuler`, `paintWaveform` and `paintSlice` (one slice of the waveform).
+   `createPainter`, `paintRuler`, `paintWaveform` and `paintLane` (one lane of the waveform).
 8. **`components/timeline/TimelineTrack.tsx`**: wires the hooks above to the layer stack of §3; then read its parts
-   (`TimelineToolbar`, `TrackOverlays`, `TrackSelectionBar`) and hooks (`useTimelineSelection`, `useRulerScrub`).
+   (`TimelineToolbar`, `TrackOverlays`, `EditControls`) and hooks (`useTimelineSelection`, `useRulerScrub`).
 9. **`components/timeline/RegionOverlay.tsx`**, **`TrimHandle.tsx`** and **`TimelinePlayhead.tsx`**: one region with
    its handles (dragging previews through `trimRegion`, committing on release), and the only per-frame render.
 10. **`lib/timeline/findSounds.ts`**, **`SoundOverlay.tsx`**, **`SoundHandles.tsx`** and **`EditControls.tsx`**:
@@ -400,10 +402,10 @@ reducer); e2e specs check regions, selection, scrubbing and zoom (`timeline.spec
 ## 15. Following, hover playhead, snapping and scrub
 
 The settings these features use live in one place, `usePlaybackSettings`, saved to localStorage under
-`playbackSettings`. The stored text is read through `useSyncExternalStore`, so the settings menu and the timeline
-share it without a context. `parsePlaybackSettings` turns whatever is stored into valid settings, field by field,
-so anything unknown or broken falls back to the defaults. A setting appears in the menu in the same commit as the feature it controls,
-never as a control that does nothing yet.
+`playbackSettings`. The stored text is read through `useSyncExternalStore`, so the settings menu and the timeline share
+it without a context. `parsePlaybackSettings` turns whatever is stored into valid settings, field by field, so anything
+unknown or broken falls back to the defaults. A setting appears in the menu in the same commit as the feature it
+controls, never as a control that does nothing yet.
 
 | Setting | Where | Default |
 |---|---|---|
@@ -411,7 +413,7 @@ never as a control that does nothing yet.
 | Hover playhead | Settings menu, Playback | Off |
 | Scrub audio | Settings menu, Playback | On |
 | Snapping | Magnet toggle beside the zoom buttons | On |
-| Skip silences | Toggle beside the transport | Off |
+| Skip silences | Toggle in the transport | On |
 
 **Following.** All in content pixels: `x` is the playhead (`fraction × contentWidth`), `s` the scroll position, `W`
 the visible width. One pure function, `getFollowScroll`, returns the new `s` or `null` for no change, clamped to

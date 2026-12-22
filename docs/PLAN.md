@@ -10,8 +10,8 @@ A local, single-user browser app, like DaVinci Resolve's *Remove Silence* as a s
 video file with speech; it marks every silence on a one-track timeline; adjust, then export media or an editor
 timeline.
 
-**Scope: silence only.** The app removes the parts where nobody is speaking, by cutting them or leaving gaps, and
-never changes how the kept audio sounds: no noise reduction, voice isolation, music removal or transcription
+**Scope: silence only.** The app removes the parts where nobody is speaking, by cutting them out, and never
+changes how the kept audio sounds: no noise reduction, voice isolation, music removal or transcription
 (DECISIONS #104, #115). Anything that reaches the app another way (a future CLI or chatbot tools) says the same.
 
 ## 2. Decisions
@@ -27,7 +27,7 @@ never changes how the kept audio sounds: no noise reduction, voice isolation, mu
 | UI | Tailwind v4, Radix primitives, lucide icons; green on gray by default (no purple) |
 | Themes | Appearance (System/Light/Dark) plus 10 themes (DESIGN_SPEC §3) |
 | Responsive | **Mobile-first**, every feature from 320 px up, touch editing on the timeline (DESIGN_SPEC §7) |
-| State | `useReducer`, pure reducers, immutable state, snapshot undo; no state library |
+| State | React state changed by pure reducers, immutable, snapshot undo; no state library |
 | Tests | Vitest (unit), Playwright (e2e) on generated fixture media |
 | Package manager | pnpm |
 
@@ -45,7 +45,7 @@ ffmpeg for probing, PCM, playback copies, scrub audio and media exports. Routes,
 
 ### Detection (pure, unit-tested)
 1. Split the PCM into 10 ms windows; compute RMS and convert to dBFS.
-2. A window is silent below **Threshold** (with AI on, also where VAD says non-speech).
+2. A window is silent below **Threshold** (Phase 2, with AI on: also where VAD says non-speech).
 3. Join silent windows into runs; drop runs shorter than **Minimum to strip**. Where a video runs on after its audio
    ends, the rest counts as silent.
 4. Shrink each run by **Pre head** (its end) and **Post tail** (its start).
@@ -59,10 +59,12 @@ with WebCodecs (or frame stepping) for reverse video. The full design is in
 
 ### Undo and redo (pure, unit-tested)
 - `History<T> = { past, present, future }` with pure `commit`, `undo` and `redo`; `past` holds at most 200 entries.
-- `T` is the edit document `{ settings, regions, added }` (`added`: the regions you added or marked silent),
-  snapshotted with structural sharing, so each entry costs only what changed.
+- `T` is the edit document (the regions, and `added`: the ranges you added or marked silent), the detection settings,
+  and the settings its regions were found with, snapshotted with structural sharing, so each entry costs only what
+  changed.
 - View state (playhead, selection, zoom, scroll, play state) stays out of history.
-- One gesture is one entry: drags and typed values render as a draft and commit once on release, Enter or blur.
+- One gesture is one entry: drags on the timeline and typed values render as a draft and commit once on release, Enter
+  or blur; slider changes less than 600 ms apart are one entry.
 - Slider changes are undoable, so re-detection never loses manual edits, and regions you added or marked silent
   stay through it.
 - History is per session and cleared when a new file opens.
@@ -158,18 +160,16 @@ processing (#12).
 - A file deleted while streaming, and requests the browser abandons, end cleanly.
 - Closing the tab mid-export stops ffmpeg; temp files are swept at startup.
 - Thousands of silences: only items near the view are drawn, with one tab stop for the track.
+- A long file's maximum zoom stops short of the width where browsers give up scrolling.
+- A full disk, while saving or decoding an upload, gets its own message instead of "unreadable".
 - Background tabs with Skip silences; blocked storage; settings changed in another tab.
 - Phones: the server is on the computer, so phones connect through opt-in `pnpm dev:lan` (HTTPS with the user's
   mkcert, a per-run token), since the default stays local-only.
 
-**Open** (likely, each needs a test first)
-- Maximum zoom on long files can exceed browsers' scroll-width limits; cap the zoom by total width.
-- A full disk during decode reads as "unreadable"; give it its own message.
-
 ## 7. Security
 
 - The server binds to `127.0.0.1`; every route rejects non-local `Host`/`Origin` (DNS-rebinding guard).
-- ffmpeg runs with `spawn(cmd, argsArray)`, never a shell string; no user string becomes a flag.
+- ffmpeg gets its arguments as an array, never a shell string; no user string becomes a flag.
 - Copies and exports encode one at a time; every other ffmpeg and ffprobe run (reading uploads, sample streams)
   shares a cap of half the computer's cores (at least 2), and the rest wait their turn.
 - Media IDs are UUIDv4, checked before any path join. Uploads live in a private per-user folder (DECISIONS #24).

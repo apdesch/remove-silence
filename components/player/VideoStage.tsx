@@ -5,7 +5,6 @@ import {  useContext, useState } from "react";
 import type { FC, RefObject } from "react";
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { UploadedMedia } from "@/lib/media/uploadMedia";
-import type { Sequence } from "@/lib/timeline/buildSequence";
 import type { Analysis } from "@/components/analysis/useAnalysis";
 import type { Players } from "./standby/useTwoPlayers";
 import type { MediaPlayback } from "./useMediaPlayback";
@@ -29,7 +28,7 @@ type VideoStageProps = {
   analysis: Analysis;
   players: Players;
   playback: Playback;
-  sequence: Sequence;
+  totalFrames: number;
   silences: readonly FrameRange[];
   reverseCanvasRef: RefObject<HTMLCanvasElement | null>;
 };
@@ -62,7 +61,7 @@ const VideoStage: FC<VideoStageProps> = ({
   analysis,
   players,
   playback,
-  sequence,
+  totalFrames,
   silences,
   reverseCanvasRef,
 }) => {
@@ -164,7 +163,7 @@ const VideoStage: FC<VideoStageProps> = ({
       <Transport
         mediaRef={mediaRef}
         timebase={timebase}
-        sequence={sequence}
+        totalFrames={totalFrames}
         silences={silences}
         onSeek={seekTo}
         isPlaying={isPlaying}

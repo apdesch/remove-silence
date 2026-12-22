@@ -1,7 +1,6 @@
 import type { FrameRange } from "@/lib/detect/toFrameRegions";
 import type { TimelineDocument } from "./createTimelineDocument";
 import type { AddRegionAction } from "./edits/addRegion";
-import type { BladeAction } from "./edits/bladeAtFrame";
 import type { DrawRegionAction } from "./edits/drawRegion";
 import type { RegionAction } from "./edits/editRegion";
 import type { MarkSilentAction } from "./edits/markSilent";
@@ -9,7 +8,6 @@ import type { SplitAction } from "./edits/splitAtFrame";
 import type { TrimSoundAction } from "./edits/trimSound";
 
 import addRegion from "./edits/addRegion";
-import bladeAtFrame from "./edits/bladeAtFrame";
 import drawRegion from "./edits/drawRegion";
 import editRegion from "./edits/editRegion";
 import markSilent from "./edits/markSilent";
@@ -20,7 +18,6 @@ import trimSound from "./edits/trimSound";
 type TimelineAction =
   | RegionAction
   | AddRegionAction
-  | BladeAction
   | DrawRegionAction
   | MarkSilentAction
   | SplitAction
@@ -43,8 +40,6 @@ const timelineReducer = (
       return addRegion(document, action);
     case "drawRegion":
       return drawRegion(document, action);
-    case "blade":
-      return bladeAtFrame(document, action);
     case "split":
       return splitAtFrame(document, action);
     case "trimSound":

@@ -33,7 +33,7 @@ import ConfirmDiscardDialog from "./ConfirmDiscardDialog";
 import useDetectionRuns from "./useDetectionRuns";
 import useDiscardGuard from "./useDiscardGuard";
 import useEditorHistory from "./useEditorHistory";
-import useSequencePlayback from "./useSequencePlayback";
+import useSilenceSkips from "./useSilenceSkips";
 import useWorkspacePlayback from "./useWorkspacePlayback";
 import useWorkspaceShortcuts from "./useWorkspaceShortcuts";
 
@@ -76,7 +76,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
   });
 
   const { regions } = editor.document;
-  const { sequence, jumps } = useSequencePlayback({
+  const jumps = useSilenceSkips({
     players,
     isPlaying: playback.isPlaying,
     regions,
@@ -184,7 +184,7 @@ const MediaWorkspace: FC<MediaWorkspaceProps> = ({
                 analysis={analysis}
                 players={players}
                 playback={steeredPlayback}
-                sequence={sequence}
+                totalFrames={totalFrames}
                 silences={silences ?? []}
                 reverseCanvasRef={reversePlayback.canvasRef}
               />

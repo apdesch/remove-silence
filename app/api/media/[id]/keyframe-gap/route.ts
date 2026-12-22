@@ -17,6 +17,8 @@ const GET = withLocalGuard<Context>(async (_request, context) => {
   const gap = record.info.video
     ? await readKeyframeGap(paths.source, paths.keyframeGap)
     : { seconds: null };
+  if (!gap) return errorResponse("not-found", 404);
+
   return Response.json(gap);
 });
 

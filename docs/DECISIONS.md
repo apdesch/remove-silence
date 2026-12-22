@@ -51,7 +51,7 @@ seconds. **Why:** floats drift over long timelines, and NLE exports need frame-e
 12-1's frame pairs at 50/60 fps. **Why:** Premiere, Resolve and Avid all show 00–59.
 
 ## 11. One immutable document with snapshot undo
-**Chose:** `useReducer` with pure reducers and a capped snapshot stack; view state stays out of history.
+**Chose:** React state changed by pure reducers, with a capped snapshot stack; view state stays out of history.
 **Considered:** Zustand or Redux; command objects with inverses. **Why:** no library, no inverse logic to get wrong,
 and structural sharing keeps snapshots cheap.
 
@@ -174,6 +174,7 @@ JSDoc; `.d.ts` files; documented barrel files. **Why:** comment blocks are noise
 read and can't go stale.
 
 ## 36. Playhead, selection and playback settings from use
+**Partly superseded:** Skip silences is on by default since 1.2.1, and frame steps are heard too (#133).
 **Chose:** a triangle playhead; empty clicks clear the selection; follow-scroll at ¾ by default; scrub audio only
 while dragging; Snapping on; Skip silences off; Detection as a collapsible column or drawer. **Considered:** a knob;
 hover audio; phone tabs. **Why:** each came from hands-on testing.
@@ -184,6 +185,7 @@ hover audio; phone tabs. **Why:** each came from hands-on testing.
 control in view.
 
 ## 38. After a cut, the timeline runs on sequence time
+**Superseded by #145 and #146** (nothing is cut on the timeline).
 **Chose:** a cut keeps the regions and adds `cuts`; one mapping (`buildSequence`) turns them into sequence time.
 Ripple seeks over removed parts; gaps mutes them. **Considered:** rewriting regions on cut; a timer for gaps.
 **Why:** one mapping means one place for off-by-one bugs.
@@ -209,6 +211,7 @@ if playback stutters (issue #11).
 "fixing" code that's right.
 
 ## 43. Waveform bars on a source grid; playhead on whole pixels
+**Partly superseded by #119** (a continuous shape instead of bars; the grid stays).
 **Chose:** bars numbered from the file's start, offsets rounded once, painted in the scroll's frame; the playhead
 on the follow scroll's pixel. **Considered:** binning from the view's edge. **Why:** that binning made the waveform
 boil on every scroll.
@@ -219,6 +222,7 @@ fallback. **Considered:** stepping only; mp4box.js. **Why:** stepping long-GOP v
 MKV and WebM.
 
 ## 45. Scrub audio as raw 48 kHz stereo, decoded on first use
+**Partly superseded by #138** (decoded while the file loads).
 **Chose:** headerless 16-bit 48 kHz stereo `scrub.pcm`, decoded on the first scrub request and cached.
 **Considered:** a WAV; decoding at upload; `-ss` per chunk. **Why:** sample *n* sits at byte *n* × 4, and uploads
 don't pay for an unused feature.
@@ -292,6 +296,7 @@ Linux Resolve hint; PCM in MP4. **Why:** ProRes/PCM already works everywhere wit
 and 148,949 samples in every format.
 
 ## 61. Copies and exports share one job queue
+**Partly superseded by #151** (a second, background lane).
 **Chose:** `createJobQueue`, keyed `<media>:copy` and `<media>:export:<id>`. **Considered:** a queue per kind.
 **Why:** both are full encodes; running them together only slows both.
 
@@ -305,6 +310,7 @@ the most common and best understood license, right for a portfolio piece.
 others out.
 
 ## 64. Taller lanes instead of a resizable timeline
+**Partly superseded by #106 and #116** (the timeline is resizable too; the 64 px minimum stays).
 **Chose:** every waveform lane is at least 64 px; the viewer takes the rest. **Considered:** a draggable timeline
 edge. **Why:** iPhone lanes were a squiggle, and a minimum fixes it with no new control.
 
@@ -367,10 +373,12 @@ header. **Considered:** an `M` button; red or amber mute. **Why:** agreed from a
 The volume slider and the mute later moved into one popover (#122).
 
 ## 78. Exports remove the silences even without Cut
+**Superseded by #146** (there's no Cut: every export cuts every region out).
 **Chose:** before Cut, an export applies the regions marked remove; after, the cut sequence. **Considered:**
 exporting as shown; a prompt. **Why:** an unchanged file looks like the app failed.
 
 ## 79. Deleting a clip joins it to the silences beside it
+**Superseded by #146** (there are no clips; marking a sound silent joins it the same way).
 **Chose:** silence, deleted clip and silence become one removal; a kept neighbor stays separate. **Considered:**
 three touching regions. **Why:** one long silence is what the person meant.
 
@@ -438,6 +446,7 @@ libx264 refused to overwrite, so machines without an NVIDIA GPU got no copy. Fou
 **Considered:** unnamed formats; names for Resolve too. **Why:** Final Cut rejected a 640×360 sequence.
 
 ## 95. CI on GitHub Actions; backlog in issues; `main` unprotected
+**Partly superseded:** `main` is protected since the repo went public, and CI runs as parallel jobs (#160).
 **Chose:** one `verify` job mirrors the pre-push hook; the backlog is issues on a Kanban board. **Considered:** split
 CI jobs; Pro for protection. **Why:** one job matches the hook, and protection needs Pro on a private repo.
 
@@ -523,6 +532,7 @@ at least 2; the rest wait in order. **Considered:** a fixed number; putting ever
 and keeps it usable, while uploads still read in parallel; the queue would make each upload wait for exports.
 
 ## 112. The board follows milestones, not sprints
+**Partly superseded by #121** (a Sprint field is back).
 **Chose:** columns Backlog (no scheduled milestone), Ready (triaged into a milestone), Up next (the current
 milestone), In progress (its branch exists), In review (pull request open) and Done; no Sprint field and no days in
 any description. Branches and pull requests move cards (`pnpm card`), GitHub moves merged or closed issues to Done,
@@ -554,6 +564,7 @@ stored as a secret; running before every task catches a move before anything is 
 a PM's drag, so the order wins and the labels follow it.
 
 ## 115. Scope: no audio cleanup or voice isolation
+**Partly superseded by #145** (no gaps, only cuts).
 **Chose:** the app only cuts or leaves gaps where nobody is speaking, and never changes how the kept audio sounds: no
 noise reduction ("clean up audio"), voice isolation or music removal. The README says so near the top, and any
 chatbot tools tell the chatbot it can't isolate voices, so a request for one gets an honest answer and the closest
@@ -573,6 +584,7 @@ grip on phones. **Why:** real waveforms and the blade tool (1.1.0) are about pla
 size depends on the file and the screen; on a phone in landscape a taller timeline helps most.
 
 ## 117. Splits as frames in the document, not as regions
+**Superseded by #146** (a split makes two regions that touch).
 **Chose:** the blade (B) stores a split as a source frame in the document's `splits` before a cut, and as two
 touching kept ranges after one; B on a split joins the pieces; the reducer drops splits an edit made pointless.
 **Considered:** a zero-length region of a new kind (every region reader, the silence stepper, labels and exports,
@@ -581,6 +593,7 @@ would have to skip it); a blade mode that splits where you click (a mode to leav
 the keyboard, the toolbar and a phone.
 
 ## 118. Cuts show as touching clips with rounded corners
+**Superseded by #146** (there are no clips to show).
 **Chose:** every clip has 6 px corners and its own 1 px edge, and clips touch, so a cut (a removed silence or a blade
 split) is two edges side by side with a notch where the corners meet. The playhead stays 2 px in the text color,
 which the gray clip edges never match.
@@ -591,14 +604,13 @@ per theme; Reason's cut-off corners, close but a clip path instead of one class.
 **Why:** one look for every cut, the least code, and nothing about the playhead, spacing or edge widths changes.
 
 ## 119. Waveforms as a continuous shape
-**Chose:** one column per device pixel, edge to edge, each from the lowest to the highest sample under it, so the
-waveform reads as one filled shape as in editors and DAWs; peaks every 80 samples of the 16 kHz analysis audio (5 ms);
-zoomed in past them, columns blend the two nearest peaks.
-**Considered:** the 2 px bars with 1 px gaps, which hid where a word starts; turning into the sample line at deep
-zoom, which needs zoom past one frame and samples loaded on demand; finer peaks with no blending.
-**Why:** cuts sit on whole frames, so samples inside a frame can't place a cut more exactly; at the deepest zoom an
-audio file's frame (10 ms) is 24 px wide, and blending keeps the shape smooth there at about 2.9 MB an hour of mono
-audio.
+**Partly superseded by #130** (no blending past the peaks). **Chose:** one column per device pixel, edge to edge, each
+from the lowest to the highest sample under it, so the waveform reads as one filled shape as in editors and DAWs; peaks
+every 80 samples of the 16 kHz analysis audio (5 ms); zoomed in past them, columns blend the two nearest peaks.
+**Considered:** the 2 px bars with 1 px gaps, which hid where a word starts; turning into the sample line at deep zoom,
+which needs zoom past one frame and samples loaded on demand; finer peaks with no blending. **Why:** cuts sit on whole
+frames, so samples inside a frame can't place a cut more exactly; at the deepest zoom an audio file's frame (10 ms) is
+24 px wide, and blending keeps the shape smooth there at about 2.9 MB an hour of mono audio.
 
 ## 120. Markdown wraps at 120 characters
 **Chose:** prose in every markdown file wraps at 120 characters; tables, headings, links and badges, HTML and code
@@ -617,17 +629,18 @@ running sprint's work into Up next and reports what's left from earlier ones. Mi
 startup team works.
 
 ## 122. Toolbars that never wrap, and no Keep
-**Partly superseded by #145** (no Leave gaps button). **Partly supersedes #77** (mute on the track header). **Chose:**
-the transport and the timeline toolbar are one row from tablet up, and the timeline's on phones too, so resizing the
-window never moves a row. Skip silences is an icon toggle, the stepper reads `‹ 2/3 ›` at every width, and volume is a
-speaker button opening a vertical slider with the mute under it. The timeline's left side is a `Timeline` heading and
-the channel badge (the badge alone on phones), with the selection's name after a divider; the track name and its mute
-are gone. Keep is gone too: a kept silence played and exported exactly like a deleted marker. Delete is the first tool,
-always there and disabled with nothing selected, then Split clip, Ripple delete, Leave gaps, Snapping and zoom, from one
-spot to the whole timeline to the view. Phones drop the zoom buttons; pinch zooms. **Considered:** a ⋯ menu for the
-rarer tools, which hides Snapping's and Leave gaps' state; swapping the tools for the selection's actions, which changes
-the row under the finger; the track name on the waveform, which covers it. **Why:** rows that wrapped and labels that
-changed length made the app wobble while resizing (#122), and two buttons with one result confused people (#124).
+**Partly superseded by #145 and #146** (no Leave gaps, Ripple delete or Split clip buttons). **Partly supersedes #77**
+(mute on the track header). **Chose:** the transport and the timeline toolbar are one row from tablet up, and the
+timeline's on phones too, so resizing the window never moves a row. Skip silences is an icon toggle, the stepper reads
+`‹ 2/3 ›` at every width, and volume is a speaker button opening a vertical slider with the mute under it. The
+timeline's left side is a `Timeline` heading and the channel badge (the badge alone on phones), with the selection's
+name after a divider; the track name and its mute are gone. Keep is gone too: a kept silence played and exported exactly
+like a deleted marker. Delete is the first tool, always there and disabled with nothing selected, then Split clip,
+Ripple delete, Leave gaps, Snapping and zoom, from one spot to the whole timeline to the view. Phones drop the zoom
+buttons; pinch zooms. **Considered:** a ⋯ menu for the rarer tools, which hides Snapping's and Leave gaps' state;
+swapping the tools for the selection's actions, which changes the row under the finger; the track name on the waveform,
+which covers it. **Why:** rows that wrapped and labels that changed length made the app wobble while resizing (#122),
+and two buttons with one result confused people (#124).
 
 ## 123. Canvas sized by its cost, HTML for anything you touch
 **Chose:** the timeline paints what's dense and takes no input on canvases, sized by their cost: the waveform's
@@ -804,6 +817,7 @@ nothing under 4); 4 frames for Final Cut alone. **Why:** Final Cut's limit sets 
 an edit sounds the same wherever it's opened.
 
 ## 144. Three editor exports: Premiere, Final Cut and Other editors
+**Partly superseded by #152** (Avid isn't listed).
 **Chose:** one entry per format: Premiere's FCP7 XML, Final Cut's FCPXML, and one OpenTimelineIO for every other
 editor, Resolve and Avid included, with Resolve's drop-frame start correction. The CMX3600 EDL is removed.
 **Considered:** keeping the EDL for Avid (it can't carry crossfades: Resolve drops its dissolves and Premiere skips

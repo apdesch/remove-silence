@@ -1,10 +1,8 @@
 import type { FC, RefObject } from "react";
 import type { PlaybackTimebase } from "@/lib/timecode/getPlaybackTimebase";
-import type { Sequence } from "@/lib/timeline/buildSequence";
 
 import formatTimelineFrame from "@/lib/format/formatTimelineFrame";
 import frameAtSeconds from "@/lib/timecode/frameAtSeconds";
-import sourceToSequence from "@/lib/timeline/sourceToSequence";
 
 import useCurrentTime from "./useCurrentTime";
 
@@ -12,7 +10,7 @@ type TimecodeDisplayProps = {
   mediaRef: RefObject<HTMLMediaElement | null>;
   isPlaying: boolean;
   timebase: PlaybackTimebase;
-  sequence: Sequence;
+  totalFrames: number;
 };
 
 const timecodeClassName = "flex shrink-0 items-baseline gap-2 font-mono whitespace-nowrap tabular-nums";
@@ -25,11 +23,11 @@ const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
   mediaRef,
   isPlaying,
   timebase,
-  sequence,
+  totalFrames,
 }) => {
   const currentTime = useCurrentTime(mediaRef, isPlaying);
-  const sourceFrame = frameAtSeconds(currentTime, timebase.rate);
-  const frame = sourceToSequence(sequence, sourceFrame);
+  const onScreen = frameAtSeconds(currentTime, timebase.rate);
+  const frame = Math.min(onScreen, totalFrames);
   return (
     <div className={timecodeClassName}>
       <output
@@ -39,7 +37,7 @@ const TimecodeDisplay: FC<TimecodeDisplayProps> = ({
         {formatTimelineFrame(frame, timebase)}
       </output>
       <span className={totalClassName}>
-        / {formatTimelineFrame(sequence.totalFrames, timebase)}
+        / {formatTimelineFrame(totalFrames, timebase)}
       </span>
     </div>
   );

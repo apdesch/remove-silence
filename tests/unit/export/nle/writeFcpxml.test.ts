@@ -54,7 +54,7 @@ describe("writeFcpxml", () => {
     expect(xml).toContain("audioRate=\"48k\"");
   });
 
-  it("places ripple clips back to back from the start timecode", () => {
+  it("places clips back to back from the start timecode", () => {
     expect(clipLines(writeFcpxml(timeline))).toEqual([
       "<asset-clip name=\"interview\" offset=\"90000/25s\" "
         + "start=\"90000/25s\" duration=\"50/25s\" ref=\"r2\"/>",

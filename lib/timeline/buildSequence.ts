@@ -36,5 +36,5 @@ const buildSequence = (
   return placeClips(cuts);
 };
 
-export type { Sequence, SequenceClip };
+export type { Sequence };
 export default buildSequence;

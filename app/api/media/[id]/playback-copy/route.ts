@@ -8,6 +8,7 @@ import rangeNotSatisfiable from "@/lib/server/rangeNotSatisfiable";
 import readFileSize from "@/lib/server/readFileSize";
 import readJobStatus from "@/lib/server/readJobStatus";
 import readMedia from "@/lib/server/readMedia";
+import startInLane from "@/lib/server/startInLane";
 import streamFile from "@/lib/server/streamFile";
 import withLocalGuard from "@/lib/server/withLocalGuard";
 
@@ -33,7 +34,7 @@ const GET = withLocalGuard<Context>(async (request, context) => {
   return streamCopy(request, media.paths.playbackCopy, sizeBytes);
 });
 
-// Starts the copy, or joins the one already queued or running.
+// Starts the copy, or joins the one queued or running in either lane.
 // ?lane=background is for a copy that only makes seeking quicker: it runs
 // in its own lane at low priority, so it never holds up an export.
 const POST = withLocalGuard<Context>(async (request, context) => {
@@ -49,7 +50,7 @@ const POST = withLocalGuard<Context>(async (request, context) => {
   const lane = new URL(request.url).searchParams.get("lane");
   const isBackground = lane === "background";
   const queue = isBackground ? backgroundQueue : jobQueue;
-  const started = queue.start({
+  const started = startInLane(queue, {
     id: copyJobId(id),
     run: (controls) => makePlaybackCopy({
       ...controls,

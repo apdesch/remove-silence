@@ -27,7 +27,7 @@ const timescaleArgs = (command: ExportCommand) => {
 };
 
 // The picture's maps and settings: every frame kept as cut (passthrough),
-// and the original's start timecode, since a ripple export starts there.
+// and the original's start timecode, since the export starts there.
 const videoArgs = (command: ExportCommand) => {
   const { encoding, startTimecode } = command;
   if (!encoding.video) return [];

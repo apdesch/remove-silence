@@ -32,7 +32,7 @@ describe("readKeyframeGap", () => {
   it("reads the longest gap and keeps it beside the file", async () => {
     const saved = pathTo("gop-gap.json");
     const gap = await readKeyframeGap(pathTo("gop.mp4"), saved);
-    expect(gap.seconds).toBeCloseTo(2, 2);
+    expect(gap?.seconds).toBeCloseTo(2, 2);
     expect(JSON.parse(await readFile(saved, "utf8"))).toEqual(gap);
   });
 
@@ -40,7 +40,7 @@ describe("readKeyframeGap", () => {
     const saved = pathTo("saved-gap.json");
     await writeFile(saved, JSON.stringify({ seconds: 7.5 }));
     const gap = await readKeyframeGap(pathTo("missing.mp4"), saved);
-    expect(gap.seconds).toBe(7.5);
+    expect(gap?.seconds).toBe(7.5);
   });
 
   it("is null for a file it can't index", async () => {
@@ -49,6 +49,11 @@ describe("readKeyframeGap", () => {
       pathTo("not-video.mp4"),
       pathTo("not-video-gap.json"),
     );
-    expect(gap.seconds).toBeNull();
+    expect(gap).toEqual({ seconds: null });
+  });
+
+  it("is null when the upload was deleted meanwhile", async () => {
+    const deleted = pathTo("deleted/gap.json");
+    expect(await readKeyframeGap(pathTo("gop.mp4"), deleted)).toBeNull();
   });
 });

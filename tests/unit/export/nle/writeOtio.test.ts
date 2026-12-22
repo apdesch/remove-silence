@@ -74,7 +74,7 @@ describe("writeOtio", () => {
   });
 
   describe("with crossfades", () => {
-    const ripple: NleTimeline = {
+    const edited: NleTimeline = {
       ...timeline,
       recordFrames: 125,
       clips: [
@@ -112,7 +112,7 @@ describe("writeOtio", () => {
 
     // As Resolve writes its own crossfade (#135).
     it("puts a crossfade between the audio clips", () => {
-      const [, audio] = parse(writeOtio(ripple)).tracks.children;
+      const [, audio] = parse(writeOtio(edited)).tracks.children;
       const items: Item[] = audio.children;
       expect(items.map((item) => item.OTIO_SCHEMA))
         .toEqual(["Clip.1", "Transition.1", "Clip.1"]);
@@ -127,7 +127,7 @@ describe("writeOtio", () => {
     });
 
     it("keeps the clips' ranges and the picture's cuts", () => {
-      const [video, audio] = parse(writeOtio(ripple)).tracks.children;
+      const [video, audio] = parse(writeOtio(edited)).tracks.children;
       const ranges = (items: Item[]) => {
         return items
           .filter((item) => item.OTIO_SCHEMA === "Clip.1")

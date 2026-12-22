@@ -128,7 +128,7 @@ const mixBlend = (picked: number, join: number, length: number) => {
   ];
 };
 
-// Ripple with fades: the bodies, the outgoing ends and the incoming starts
+// Cut with fades: the bodies, the outgoing ends and the incoming starts
 // each come from their own copy of the audio, since a blend reads frames
 // on both sides of a cut. acrossfade isn't used: in ffmpeg 6.1 it drops
 // the pieces after the first when they come from asegment or the graph
@@ -155,7 +155,7 @@ const crossfadeStream = (sound: StreamKind, plan: Crossfades) => {
   ];
 };
 
-const rippleAudio = (
+const cutAudio = (
   samples: readonly number[],
   kept: readonly FrameRange[],
   source: CutSource,
@@ -176,7 +176,7 @@ const buildCutFilter = (kept: readonly FrameRange[], source: CutSource) => {
   const samples = edges.map((edge) => {
     return sampleAtFrameStart(edge, source.rate, source.sampleRate);
   });
-  const audioPart = rippleAudio(samples, kept, source);
+  const audioPart = cutAudio(samples, kept, source);
   if (!source.hasVideo) return audioPart.join(";");
   const videoPart = cutStream(toPicture(source), edges, kept);
   return [...videoPart, ...audioPart].join(";");
