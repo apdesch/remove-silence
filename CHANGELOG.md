@@ -7,6 +7,10 @@ notes.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-22
+
+Fixes from a full audit: damaged recordings are handled properly, and closed or canceled files don't stay on disk.
+
 ### Fixed
 
 - A float recording with a corrupt sample (NaN or infinity) no longer has everything after it marked as silence, and
@@ -20,6 +24,17 @@ notes.
 
 - Next.js's anonymous usage reports are turned off, so nothing leaves your computer
   ([#266](https://github.com/apdesch/remove-silence/issues/266)).
+
+### Known issues
+
+- **Safari and iPhone** are tested with WebKit on Linux, which can't check volume, ProRes playback or a seek to the
+  very end; those are checked in Chromium only.
+- **High frame rates** above 60 fps aren't tested yet; at 100 fps and up the timecode's frame field changes width
+  (not planned, [#27](https://github.com/apdesch/remove-silence/issues/27)).
+- **Camera raw** (Blackmagic RAW, RED R3D, ARRIRAW, Sony X-OCN, Canon Cinema RAW Light, ProRes RAW) can't be opened;
+  export a ProRes or H.264 copy first. Optional BRAW and R3D support is planned for 4.0.0 ([#9](https://github.com/apdesch/remove-silence/issues/9)).
+- **Variable frame rate** video (common on phones) uses its average frame rate for timecode.
+- **Several audio tracks:** only the first is analyzed, with its channels mixed together.
 
 ## [1.3.2] - 2026-12-15
 
@@ -434,7 +449,8 @@ leaving your computer.
   shown.
 - **Maximum zoom** on a very long file can hit the browser's limit on scroll width.
 
-[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/apdesch/remove-silence/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/apdesch/remove-silence/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/apdesch/remove-silence/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/apdesch/remove-silence/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/apdesch/remove-silence/compare/v1.2.2...v1.3.0
