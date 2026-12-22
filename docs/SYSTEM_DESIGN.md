@@ -1,6 +1,6 @@
 # Remove Silence — System Design
 
-How the app is put together and how its core algorithms work, checked against the code for v1.0.0. What it does is
+How the app is put together and how its core algorithms work, checked against the code for v1.3.3. What it does is
 in [PLAN.md](PLAN.md); the timeline in depth is in [TIMELINE.md](TIMELINE.md); reverse playback in
 [REVERSE_PLAYBACK.md](REVERSE_PLAYBACK.md).
 
@@ -26,14 +26,14 @@ render in the built-in Markdown preview; diagrams need the "Markdown Preview Mer
 ## Architecture
 
 Everything runs on your computer. The browser UI talks only to a Next.js server bound to `127.0.0.1`. The server stores
-uploads in a private per-user temp folder and does all media work with the installed `ffmpeg` and `ffprobe`. Detection runs in
-the browser on audio data the server streams down.
+uploads in a private per-user temp folder and does all media work with the installed `ffmpeg` and `ffprobe`. Detection
+runs in the browser on audio data the server streams down.
 
 ```mermaid
 flowchart TB
   subgraph Browser["Browser (your machine)"]
     direction TB
-    UI["Editor UI<br/>React, design A"]
+    UI["Editor UI<br/>React"]
     Player["Player<br/>video stage, transport, waveform scrubber"]
     Theme["useTheme<br/>reads html data attributes"]
     History["Edit document + undo history<br/>lib/timeline, lib/history"]
@@ -52,6 +52,7 @@ flowchart TB
     direction TB
     Guard["withLocalGuard<br/>Host, Origin, Sec-Fetch-Site"]
     Health["GET /api/health"]
+    Lan["GET /api/lan<br/>phone sign-in, LAN mode only"]
     Upload["POST /api/media"]
     Stream["GET /api/media/:id<br/>range streaming"]
     Pcm["GET /api/media/:id/pcm<br/>16 kHz f32, mono or ?channels=2"]
@@ -66,13 +67,13 @@ flowchart TB
     Delete["DELETE /api/media/:id"]
     Export["POST /api/media/:id/exports<br/>GET …/exports/:exportId/progress (stream)<br/>GET, DELETE …/exports/:exportId"]
     Startup["Startup tasks<br/>sweep + ffmpeg check"]
-    Guard --> Health & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & KeyframeGap & Poster & Copy & CopyStatus & Delete & Export
+    Guard --> Health & Lan & Upload & Stream & Pcm & Audio & Scrub & ScrubStatus & VideoIndex & KeyframeGap & Poster & Copy & CopyStatus & Delete & Export
   end
 
   subgraph System["Operating system"]
     direction TB
     Ffmpeg[["ffmpeg / ffprobe"]]
-    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (made while loading),<br/>video-index.bin (after first reverse),<br/>poster.jpg (video, on first open),<br/>playback.mp4 (browser can't play it)")]
+    Temp[("tmp/remove-silence-{uid}/{uuid}/<br/>source, metadata.json,<br/>playback.wav (audio-only),<br/>scrub.pcm (made while loading),<br/>video-index.bin (after first reverse),<br/>poster.jpg (video, on first open),<br/>keyframe-gap.json (video, on first open),<br/>playback.mp4 (browser can't play or seek it well),<br/>exports/ (media exports)")]
   end
 
   UI -- "fetch" --> Guard
@@ -184,7 +185,7 @@ flowchart LR
   Levels --> Fill["fillToEnd<br/>silent where the video<br/>outlasts its audio"]
   Fill --> Runs["findSilentRuns<br/>level below threshold,<br/>length ≥ minimum to strip"]
   Runs --> Snap["toFrameRegions<br/>seconds → frames, snap inward,<br/>apply post tail / pre head"]
-  Snap --> Doc["replaceRegions<br/>regions marked 'remove'"]
+  Snap --> Doc["replaceRegions<br/>one region per silence,<br/>added ones kept"]
   Pcm --> Peaks["createPeakBuilder<br/>min/max per 80 samples, halved per level"]
   Peaks --> Columns["getWaveformColumns<br/>one min/max per pixel column"]
   Columns --> Wave["WaveformCanvas<br/>theme colors, redraws on resize or theme change"]
@@ -287,9 +288,10 @@ The encoder order is VideoToolbox on macOS or NVENC elsewhere, then libx264. ffm
 over. Detection and exports never read the copy. Copies and exports run ffmpeg through `runFfmpegJob`, which passes
 its `-progress` output on and kills it when the job's signal fires.
 
-`POST /api/media/:id/playback-copy` queues the copy (or joins the one under way) on the server's one job queue,
-which runs copies, scrub audio and exports one at a time, in order. Every other ffmpeg and ffprobe run (`runTool`, `streamTool`)
-waits for a slot in the server's process cap, half the cores and at least 2 (`processLimit`).
+`POST /api/media/:id/playback-copy` queues the copy, or joins the one under way in either lane (`startInLane`). The main
+lane (`jobQueue`) runs copies the browser needs, scrub audio and exports, one at a time in order; the background lane
+runs copies that only make seeking quicker, one at a time beside it. Every other ffmpeg and ffprobe run (`runTool`,
+`streamTool`) waits for a slot in the server's process cap, half the cores and at least 2 (`processLimit`).
 The page polls `…/playback-copy/status` for `{ state, progress }` (`none`, `queued`, `running`, `done`, `failed`,
 `canceled`), and `DELETE` cancels. A `playback.mp4` on disk always reads as `done`. The copy lives in the upload's
 folder, so deleting the upload and the stale-file sweep remove it too; deleting the upload cancels its copy first.
@@ -320,7 +322,7 @@ flowchart LR
   Tape -- "stopped at sample" --> Settle["seek element to that<br/>frame's middle"]
   Tape -- "play, position reports" --> Clock["tape clock<br/>extrapolated each frame"]
   Clock --> Displays["timecode, playheads,<br/>silence stepper"]
-  Clock -- "while J plays" --> Jumps["useReverseJumps<br/>jump back over removed<br/>material, or mute in gaps"]
+  Clock -- "while J plays" --> Jumps["useReverseJumps<br/>jump back over silences,<br/>with Skip silences"]
   Jumps --> Tape
   Clock --> Chooser{"useReverseVideo<br/>WebCodecs can decode<br/>this file?"}
   Chooser -- "yes" --> Decoded["useDecodedVideo<br/>runs decoded forward,<br/>drawn backward on ReverseCanvas"]
@@ -337,14 +339,15 @@ Only the timecode and the scrubber re-render each frame. Seeks aim at the middle
 
 ## Timeline rendering
 
-A canvas a little wider than the screen draws only the frames in view, inside the zoomed scroll layer under the regions,
-ruler and playhead. The walkthrough (units, layers, clock, zoom math, editing, reading order) is in `TIMELINE.md`.
+The waveform's canvas, a little wider than the screen, draws only the frames in view, inside the zoomed scroll layer
+under the regions and playhead. The ruler has its own canvas. The walkthrough (units, layers, clock, zoom math, editing,
+reading order) is in `TIMELINE.md`.
 
 ```mermaid
 flowchart LR
   Peaks["Peak pyramid<br/>from the worker"] --> Columns["getColumnSpan + getWaveformColumns<br/>visible pixel columns on a source grid"]
-  Columns --> Canvas["TimelineCanvas<br/>ruler + waveform shape, paler in silences"]
-  Ticks["getRulerTicks<br/>whole frames or TC seconds,<br/>labels ≥ 96 px apart"] --> Canvas
+  Columns --> Canvas["TimelineCanvas<br/>waveform shape, paler in silences"]
+  Ticks["getRulerTicks<br/>whole frames or TC seconds,<br/>labels ≥ 96 px apart"] --> RulerCanvas["RulerCanvas<br/>ticks and labels"]
   Scroll["Scroll layer<br/>zoom × viewport wide"] -- "scrollLeft, width" --> View["getTimelineView<br/>first and last frame in view"]
   View --> Columns
   View --> Ticks
@@ -638,7 +641,7 @@ minute not divisible by 10) are rejected as invalid.
 
 ### Variable frame rate
 
-`lib/media/parseProbeOutput.ts` · `readFrameRates`, `measureFrames`
+`lib/media/probe/readFrameRates.ts` · `readFrameRates`; `lib/media/probe/measureFrames.ts` · `measureFrames`
 
 With $t_n$ the time frame $n$ of $N$ is shown:
 
@@ -685,17 +688,17 @@ region, then whatever is left after the last one. New length $= \sum (\mathit{en
 
 ### Trimming an edge
 
-`lib/timeline/trimRegion.ts` · `moveEdge`, `absorbOverlaps`
+`lib/timeline/trimRegion.ts` · `findLimits`, `moveEdge`; `lib/timeline/edits/editRegion.ts` · `joinAtMovedEdge`
 
 $$
-\mathit{start}' = \mathrm{clamp}\left(\mathrm{round}(x),\ 0,\ \mathit{end} - 1\right)
+\mathit{start}' = \mathrm{clamp}\left(\mathrm{round}(x),\ p,\ \mathit{end} - 1\right)
 \qquad
-\mathit{end}' = \mathrm{clamp}\left(\mathrm{round}(x),\ \mathit{start} + 1,\ F\right)
+\mathit{end}' = \mathrm{clamp}\left(\mathrm{round}(x),\ \mathit{start} + 1,\ q\right)
 $$
 
-A region always keeps at least one frame and stays inside the file. Any neighbor it now overlaps or touches
-($a_{\text{start}} \le b_{\text{end}}$ and $a_{\text{end}} \ge b_{\text{start}}$) is absorbed, and the dragged region
-keeps its id and keep/remove state.
+$p$ is where the region before ends (0 without one) and $q$ is where the next one starts (the file's end, $F$, without
+one), so a region keeps at least one frame, stays inside the file and never overlaps a neighbor. When the moved edge
+ends up touching a neighbor, the two join, and the dragged region keeps its id.
 
 ### Exact lengths
 
@@ -741,7 +744,7 @@ frames in memory until later clips are reached.
 
 ### Media export jobs
 
-`POST /api/media/:id/exports` with `{ format, mode, kept, fades }` (checked by a schema, ranges tidied) queues an
+`POST /api/media/:id/exports` with `{ format, kept, fades }` (checked by a schema, ranges tidied) queues an
 export on the job queue and answers its id. The page then reads `…/exports/:exportId/progress`, a stream of
 `{ state, progress }` lines every quarter second, which the page reads by whole lines (a network read can end
 mid-line); if that connection drops
@@ -819,7 +822,7 @@ $S$ is the file size. A start past the end, an empty range or several ranges ans
 | Shortcuts per action | 2 | e.g. Redo: Ctrl+Shift+Z and Ctrl+Y |
 | Audio-only timecode | 100 per second | Same step audio edges snap to |
 | Playback WAV size | ≈ 10.6 MB per minute | Stereo 16-bit 44.1 kHz: 176,400 bytes per second |
-| Probe timeout | 2 minutes | Counting packets reads the whole file |
+| Probe timeouts | 2 minutes for the details, 5 for the packet index, 10 for counts and decodes | Counting packets reads the whole file |
 | Waveform peak base | 80 samples | 5 ms at 16 kHz; each coarser level halves it |
-| Maximum timeline zoom | 24 px per frame | Zooming further shows no more detail |
+| Maximum timeline zoom | 24 px per frame, 16 million px in all | Zooming further shows no more detail; Firefox stops scrolling past about 17.9 million |
 | Ruler label spacing | ≥ 96 px | Room for one `HH:MM:SS:FF` label |

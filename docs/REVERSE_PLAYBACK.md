@@ -19,15 +19,14 @@ scrubbing) is rendered by our own code in the Web Audio API, from decoded sample
 ```mermaid
 flowchart LR
   Chunks["PCM chunks<br/>(fetched around the playhead)"] -->|port.postMessage, transferred| Tape
-  Tape["AudioWorkletNode: tape<br/>reads samples at any rate, either direction"] --> TapeGain[GainNode<br/>fade in/out]
-  Element["video element<br/>createMediaElementSource"] --> ElementGain[GainNode<br/>fade in/out]
-  TapeGain --> Out[(destination)]
-  ElementGain --> Out
+  Tape["AudioWorkletNode: tape<br/>reads samples at any rate, either direction,<br/>and fades in and out"] --> TapeGain["GainNode<br/>volume and mute"]
+  TapeGain --> Out[(speakers)]
+  Element["video element<br/>its own volume and mute"] --> Out
 ```
 
-- **One `AudioContext`**, created on the first user gesture (browsers require it) and resumed on every play.
-- **The element's sound goes through the context too** (`createMediaElementSource`), so both sources can be faded.
-  A 5 ms gain ramp on each side of a handover removes the click of switching mid-waveform.
+- **One `AudioContext`**, unlocked by the first tap, click or key (browsers require one) and resumed on every play.
+- **The element plays on its own,** outside the context. It's always paused before the tape starts, and the tape's 5 ms
+  fades in and out remove the click of starting or stopping mid-waveform.
 - **The tape** is an `AudioWorkletProcessor`: it runs on the audio thread, 128 samples at a time, so a busy page can't
   make it stutter.
 
@@ -43,8 +42,8 @@ $$\text{out} = s_i + (s_{i+1} - s_i)\,f \qquad p \leftarrow p + \text{rate} \tim
   frequencies; a 4-point Hermite curve is the upgrade if anyone hears it. Speech sounds clean with linear.
 - **Reverse is just a negative rate.** The same loop walks backward, so reversed audio is the real samples in
   reverse order, not a trick.
-- **A missing chunk plays silence** and the tape reports "starved", so the loader fetches faster; it never blocks the
-  audio thread.
+- **A missing chunk plays silence** until it arrives; the loader plans again with each position the tape reports, and
+  the audio thread never waits.
 
 ## 4. Feeding the tape: chunks around the playhead
 
@@ -129,33 +128,32 @@ flowchart LR
   position and size (`-show_entries packet=pts,flags,pos,size`), plus the codec string and its configuration bytes
   (`avcC` for H.264). The browser then fetches packets straight from the original file by byte range. This works for
   MP4, MOV, MKV and WebM alike, and needs no new dependency.
-- **The index is binary and cached**: four typed arrays (time, flags, position, size) next to the upload, about 2.6 MB
-  for two hours at 30 fps, sent once per file.
+- **The index is binary and cached**: four typed arrays (time, flags, position, size) next to the upload, 21 bytes a
+  packet: about 4.5 MB for two hours at 30 fps, sent once per file.
 - **A run** is the packets from the keyframe at or before the current frame up to the current frame. They usually sit
   close together in the file, so one range request fetches them (audio packets in between are skipped when slicing).
 - **Decode forward, show backward.** `VideoDecoder` decodes the run in order. Each `VideoFrame` is drawn at stage
   size into an `ImageBitmap` and closed at once, because a full-size frame holds several MB of decoder memory. The
   bitmaps are shown newest first, at the frame the playback clock gives.
 - **Ahead of time.** While one run plays, the previous run (the GOP before it) is fetched and decoded, so playback
-  crosses a keyframe without a gap. At most two runs are held. Very long GOPs (screen recordings can be 10 s) keep
-  every *n*th frame to stay within 240 bitmaps, about 300 MB at 720p; the clock's frame then shows the nearest one
-  held.
+  crosses a keyframe without a gap. At most two runs are held. Very long GOPs (screen recordings can be 10 s) keep every
+  *n*th frame to stay within 240 bitmaps, about 220 MB for a picture shown at 640 × 360; the clock's frame then shows
+  the nearest one held.
 - **Never blocks.** If the frame the clock wants isn't decoded yet, the last one stays up; the sound never waits.
-- **Handover.** The canvas covers the video while the tape plays. Back at forward 1×, the element seeks to the
-  frame-middle time of the frame on screen, and the canvas hides once that frame is shown
-  (`requestVideoFrameCallback`), so the picture never jumps.
+- **Handover.** The canvas covers the video while the tape plays. When it stops, the element seeks to the
+  frame-middle time of the frame on screen, and the canvas hides once that seek has landed (`seeked`), so the picture
+  never jumps.
 
 ### 7b. The fallback: stepping the media element
 
 Used when any of these is true: `VideoDecoder` doesn't exist (older Safari, some embedded browsers),
 `VideoDecoder.isConfigSupported` says no for this file's codec, the index can't be built (a stream without byte
-positions), or the decoder reports an error mid-run (the app switches over for the rest of the session and says so
-once, quietly, in the status line).
+positions), or the decoder fails or takes longer than 5 s (the app switches over until the file is closed, with
+nothing shown). It also shows the picture until WebCodecs has drawn its first.
 
-- Every frame-duration ÷ |rate|, the element seeks to the frame-middle time of the tape's frame.
-  `requestVideoFrameCallback` reports when a frame is actually shown; if seeking falls behind, frames are skipped
-  rather than queued, so the picture stays in step with the sound. It can look choppy on long-GOP video; the sound is
-  smooth either way.
+- Each time the tape's clock reaches a new frame, the element seeks to that frame's middle. While a seek is still under
+  way, frames are skipped rather than queued, so the picture stays in step with the sound. It can look choppy on
+  long-GOP video; the sound is smooth either way.
 
 ### 7c. Audio-only files
 
@@ -168,12 +166,12 @@ for the whole app: the element's time when it plays, the tape's reported positio
 the worklet about 30 times a second, and extrapolated by `currentTime + rate × elapsed` between messages). The
 timecode, the playheads, the silence stepper and Skip silences all read the clock, so they never disagree.
 
-## 9. Skip silences and cut sequences in reverse
+## 9. Skip silences in reverse
 
-The tape respects what playback plays (§11a of `TIMELINE.md`), checked each time the tape clock moves
-(`findReverseAction`, `useReverseJumps`): playing backward into removed material jumps to the last frame of the
-previous kept range (the worklet fades out and back in), mirroring the forward rule; reaching the start stops (or,
-with Loop, jumps to the last range's end).
+The tape respects what playback plays (§11 of `TIMELINE.md`), checked each time the tape clock moves
+(`findReverseAction`, `useReverseJumps`): with Skip silences on, playing backward into a silence jumps to the last frame
+of the previous kept range (the worklet fades out and back in), mirroring the forward rule; reaching the start stops
+(or, with Loop, jumps to the last range's end).
 
 Seeking or stepping while the tape plays stops it first (`withTapeStops`), and a zoomed timeline follows the
 playhead back, keeping it a quarter of the way in from the left.
@@ -188,7 +186,7 @@ keyframes on the server).
 - **An offline render test** runs the real worklet in an `OfflineAudioContext` over a ramp at rate −1 and checks the
   output is the ramp reversed, sample for sample.
 - **Browser tests** check what you can see: J counts the timecode down, L returns forward, K stops; a drag leaves the
-  position on a whole frame; reverse into a removed silence jumps over it; reverse video draws on the canvas with
+  position on a whole frame; reverse into a silence jumps over it; reverse video draws on the canvas with
   WebCodecs, and the same test passes on the stepping fallback with `VideoDecoder` removed.
 
 ## 11. How it maps onto this app

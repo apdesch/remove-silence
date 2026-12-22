@@ -1,8 +1,8 @@
 # Remove Silence — Roadmap
 
-Six one-week sprints. Each day is a branch (`sprint<N>/<day>-<topic>`) of small commits, each shown and approved;
-working rules live in [CLAUDE.md](../CLAUDE.md). Sprints 1–6 are done and summarized by day; the commits and pull
-requests hold the detail. Planned work uses one bullet per commit (Conventional Commits).
+Sprints 1–6 built v1.0.0, one week each, on a branch a day; they're summarized here by day, and the commits and pull
+requests hold the detail. The releases since then, and what's planned, are under Phase 2. Working rules live in
+[CLAUDE.md](../CLAUDE.md).
 
 ## Sprint 1 — Foundations and pure core (done)
 Goal: a repo anyone could pick up, with all core logic as pure, tested functions.
@@ -74,9 +74,11 @@ version. Each release ends with `/release`.
 
 ### Current sprint
 
-**Sprint 7** (Dec 7–13). **Goal:** fix what's broken: long files stay light, audio stays in sync, messages tell the
-truth, and verify gets faster. 1.2.1 ships when its fixes are done; if only #29 is left at the end of the week, it
-moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.4.0.
+None is running. Work is paused after 1.3.2, apart from the audit fixes in 1.3.3, and the next sprint is planned with
+`/sprint`, starting from 1.4.0.
+
+**Last: Sprint 7** (Dec 7–13, done). All 16 issues closed, and 1.2.1, 1.2.2 and 1.3.0 shipped. **Goal:** fix what's
+broken: long files stay light, audio stays in sync, messages tell the truth, and verify gets faster.
 
 1. #158 Mock UI first and try its feel live before finishing it
 2. #160 Faster verify and CI, and a verify-devices skill
@@ -110,6 +112,7 @@ moves to 1.2.2 so the rest ships. Other unfinished work carries over ahead of 1.
 | P0 | 1.3.0 · Edit the silences (done) | Split, add, draw and trim silences instead of clips; editor crossfades; MP4 audio offsets, long files |
 | P0 | 1.3.1 · Smooth skips (done) | Skips no longer freeze on videos whose keyframes are far apart |
 | P0 | 1.3.2 · Crossfade details (done) | Other editors timelines describe their crossfades in full, only tested editors are named, and a video's silent ending is removed |
+| P0 | 1.3.3 · Audit fixes | Corrupt audio samples, uploads canceled as they finish, and Next.js's usage reports turned off |
 | P1 | 1.4.0 · Quality of life | A centered fixed playhead, a sliding theme list, an export progress fill, smooth zoom, audio on hover, shortcuts in tooltips |
 | P1 | 1.5.0 · Keyboard and selection | Type a timecode, shortcut presets, I/O marks, the whole app by keyboard, multi-select |
 | P1 | 1.6.0 · Make it yours | An accent color, high contrast, workspaces and their files |
