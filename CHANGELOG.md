@@ -7,6 +7,11 @@ notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Next.js is updated to 16.5.3 for its December security fixes
+  ([#273](https://github.com/apdesch/remove-silence/issues/273)).
+
 ## [1.3.3] - 2026-12-22
 
 Fixes from a full audit: damaged recordings are handled properly, and closed or canceled files don't stay on disk.
