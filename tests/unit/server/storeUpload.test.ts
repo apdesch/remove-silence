@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -31,11 +31,12 @@ const makeRecording = (name: string, sample: string) => {
   ]);
 };
 
-const requestFor = async (name: string) => {
+const requestFor = async (name: string, signal?: AbortSignal) => {
   return new Request("http://127.0.0.1/api/media", {
     method: "POST",
     headers: { "x-file-name": name },
     body: await readFile(pathTo(name)),
+    signal,
   });
 };
 
@@ -97,5 +98,14 @@ describe("storeUpload", () => {
     }, { signal: new AbortController().signal, onProgress: () => undefined });
     await removeMedia(record.id);
     expect(isMade).toBe(true);
+  });
+
+  it("keeps nothing when it's canceled after the last byte", async () => {
+    const controller = new AbortController();
+    const request = await requestFor("clean.wav", controller.signal);
+    const storing = storeUpload(request);
+    controller.abort();
+    expect(await storing).toEqual({ ok: false, error: "canceled" });
+    expect(await readdir(mediaRoot)).toEqual([]);
   });
 });

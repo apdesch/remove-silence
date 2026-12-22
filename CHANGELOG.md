@@ -11,6 +11,8 @@ notes.
 
 - A float recording with a corrupt sample (NaN or infinity) no longer has everything after it marked as silence, and
   it exports to every format ([#264](https://github.com/apdesch/remove-silence/issues/264)).
+- Canceling an upload just as it finishes no longer leaves the file in the temp folder
+  ([#265](https://github.com/apdesch/remove-silence/issues/265)).
 
 ## [1.3.2] - 2026-12-15
 

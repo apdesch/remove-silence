@@ -29,7 +29,8 @@ type UploadError =
   | "unreadable"
   | "no-audio"
   | "invalid-duration"
-  | "storage-unsafe";
+  | "storage-unsafe"
+  | "canceled";
 
 type SavedSource = Readonly<{ id: string; source: string }>;
 type UploadFailure = { ok: false; error: UploadError };
@@ -146,7 +147,14 @@ const storeUpload = async (request: Request) => {
   const inspected = await inspectSource(saved);
   if (!inspected.ok) return fail(inspected.error);
 
-  return recordMedia(request, saved, inspected.info);
+  const stored = await recordMedia(request, saved, inspected.info);
+
+  // A cancel after the last byte doesn't stop the upload, and the page
+  // never learns this id to delete it (#265).
+  const isCanceled = request.signal.aborted;
+  if (isCanceled) return discardSaved(saved.id, fail("canceled"));
+
+  return stored;
 };
 
 export type { UploadError };

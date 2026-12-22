@@ -9,6 +9,7 @@ type ErrorCode =
   | "invalid-duration"
   | "not-found"
   | "storage-unsafe"
+  | "canceled"
   | "offline"
   | "invalid-export"
   | "unexpected";
@@ -26,6 +27,7 @@ const errorMessages: Record<ErrorCode, string> = {
   "invalid-duration": "That file's length couldn't be read.",
   "not-found": "That media file is no longer available.",
   "storage-unsafe": "The media folder isn't safe to use. See the server log.",
+  "canceled": "The upload was canceled.",
   "invalid-export": "That export couldn't be started.",
   "offline": "The app's server didn't answer. Check that it's still running.",
   "unexpected": "Something went wrong. Please try again.",

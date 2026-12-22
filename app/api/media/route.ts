@@ -13,6 +13,7 @@ const statusByError: Readonly<Record<UploadError, number>> = {
   "no-audio": 422,
   "invalid-duration": 422,
   "storage-unsafe": 500,
+  "canceled": 499,
 };
 
 const POST = withLocalGuard(async (request) => {

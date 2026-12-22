@@ -160,6 +160,8 @@ sequenceDiagram
     Store->>Disk: remove folder
     Store-->>Route: { ok: false, error }
     Route-->>Browser: 415 / 422 + short message
+  else canceled after the last byte
+    Store->>Disk: remove folder
   else usable
     Store->>Disk: recordMedia: metadata.json
     Store-->>Route: { ok: true, media }
