@@ -150,6 +150,7 @@ sequenceDiagram
   Store->>Disk: saveSource: new UUID folder (0700), stream in (wx, 0600)
   Note over Store,Disk: byte counter stops at the limit and the folder is removed
   Store->>Probe: inspectSource: ffprobe, the frames shown and where the sound starts
+  Note over Store,Probe: float audio is also checked for corrupt samples
   Probe-->>Store: JSON, validated with zod (video length = counted frames)
   opt audio-only
     Store->>Probe: preparePlayback: ffmpeg decodes to playback.wav
@@ -159,6 +160,8 @@ sequenceDiagram
     Store->>Disk: remove folder
     Store-->>Route: { ok: false, error }
     Route-->>Browser: 415 / 422 + short message
+  else canceled after the last byte
+    Store->>Disk: remove folder
   else usable
     Store->>Disk: recordMedia: metadata.json
     Store-->>Route: { ok: true, media }
@@ -195,6 +198,11 @@ results match the whole buffer's exactly.
 The sliders drive this chain live: `MediaWorkspace` builds the settings (`buildDetectionSettings`, frames to seconds
 at the file's rate) and posts them to the worker with a request number; replies to an older request are dropped, so
 a fast drag always ends on the latest settings.
+
+A float file can hold a sample that isn't a number (NaN) or is infinite. One would make every later sample NaN inside
+the high-pass filter, and NaN counts as silent; it also stops the AAC and MP3 encoders. So the upload's probe looks for
+them (`findInvalidSamples`), and every read of such a file, for detection, playback or an export, silences them first
+(`prepareAudioFilter`, DECISIONS #153).
 
 Snapping is always inward (start rounds up, end rounds down), so a cut can come out a fraction of a frame short but
 never eats into speech. Padding is skipped at the file's very start and end, where there's no speech to protect.
@@ -697,7 +705,7 @@ mono 16-bit samples at 44.1 kHz is exactly 9.000 s. Video (from counted frames):
 Frames a trim hides (flagged D, discard) aren't counted.
 
 The first frame is time zero. Sound that starts $d$ seconds after it is shifted by $\mathrm{round}(d \times \text{sample
-rate})$ samples: silence is added in front, or with $d < 0$ that many samples are dropped (`alignAudioFilter`).
+rate})$ samples: silence is added in front, or with $d < 0$ that many samples are dropped (`prepareAudioFilter`).
 
 > The MP3 behind this rule claims 9.038 s in its container; the extra 38 ms is encoder padding, not audio.
 

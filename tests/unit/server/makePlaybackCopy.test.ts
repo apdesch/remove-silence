@@ -19,7 +19,7 @@ const copyOf = (
   const done = makePlaybackCopy({
     sourcePath: pathTo(sourceName),
     outputPath: pathTo(`${sourceName}.mp4`),
-    audioOffset,
+    audio: { offsetSamples: audioOffset, hasInvalidSamples: false },
     isBackground: false,
     signal,
     onProgress: (fraction) => progress.push(fraction),

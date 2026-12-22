@@ -149,6 +149,9 @@ processing (#12).
 - A video whose keyframes are more than about a second apart (some web downloads and screen recordings) plays from a
   playback copy made in the background, since seeking it is slow enough to stall skips. The workspace opens without
   waiting, and playback moves to the copy at the next skip or pause.
+- A float recording with corrupt samples (NaN or infinite): each one is read as silence everywhere, so detection,
+  playback and exports carry on past it.
+- An upload canceled after its last byte: the server removes the folder, since the page never learns its id.
 - Drop-frame and non-drop, 23.976 and 24, and a non-zero start timecode.
 - Exports are frame-accurate, so cuts re-encode (stream copy only cuts on keyframes).
 - File names with spaces, unicode, `&` or `<` are escaped in XML and percent-encoded in file links.

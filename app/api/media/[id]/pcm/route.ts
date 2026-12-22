@@ -17,7 +17,7 @@ const GET = withLocalGuard<Context>(async (request, context) => {
     sourcePath: media.paths.source,
     signal: request.signal,
     channels,
-    audioOffset: media.record.info.audio.offsetSamples,
+    audio: media.record.info.audio,
   });
 });
 

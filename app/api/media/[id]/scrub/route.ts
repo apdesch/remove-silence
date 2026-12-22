@@ -1,5 +1,7 @@
 import { setTimeout } from "node:timers/promises";
 
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
 import errorResponse from "@/lib/errors/errorResponse";
 import parseByteRange from "@/lib/media/parseByteRange";
 import decodeScrubAudio from "@/lib/server/decodeScrubAudio";
@@ -19,7 +21,7 @@ type ScrubSource = Readonly<{
   sourcePath: string;
   outputPath: string;
   durationSeconds: number;
-  audioOffset: number;
+  audio: AudioRepair;
 }>;
 
 const pollMilliseconds = 100;
@@ -33,7 +35,7 @@ const findSource = async (id: string): Promise<ScrubSource | null> => {
     sourcePath: media.paths.source,
     outputPath: media.paths.scrubAudio,
     durationSeconds: info.durationSeconds,
-    audioOffset: info.audio.offsetSamples,
+    audio: info.audio,
   };
 };
 

@@ -1,5 +1,7 @@
 import { rm } from "node:fs/promises";
 
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
 import buildCopyArgs from "@/lib/media/playback/buildCopyArgs";
 import readProgressFrame from "@/lib/media/playback/readProgressFrame";
 
@@ -9,7 +11,7 @@ type Encode = Readonly<{
   sourcePath: string;
   outputPath: string;
   encoder: string;
-  audioOffset: number;
+  audio: AudioRepair;
   isBackground: boolean;
   signal: AbortSignal;
   onFrame: (frame: number) => void;

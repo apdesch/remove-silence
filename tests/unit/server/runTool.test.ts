@@ -15,13 +15,13 @@ afterEach(() => {
 describe("runTool", () => {
   it("returns stdout on success", async () => {
     const result = await runScript("process.stdout.write('hello')");
-    expect(result).toEqual({ ok: true, stdout: "hello" });
+    expect(result).toEqual({ ok: true, stdout: "hello", stderr: "" });
   });
 
   it("passes arguments without a shell", async () => {
     const script = "process.stdout.write(process.argv[1])";
     const result = await runTool(node, ["-e", script, "a; rm -rf /"]);
-    expect(result).toEqual({ ok: true, stdout: "a; rm -rf /" });
+    expect(result).toMatchObject({ ok: true, stdout: "a; rm -rf /" });
   });
 
   it("reports a non-zero exit with stderr", async () => {

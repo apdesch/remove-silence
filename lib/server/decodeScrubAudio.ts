@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { rename, rm } from "node:fs/promises";
 
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
 import readProgressSeconds from "@/lib/export/readProgressSeconds";
-import alignAudioFilter from "@/lib/media/alignAudioFilter";
+import prepareAudioFilter from "@/lib/media/prepareAudioFilter";
 
 import runFfmpegJob from "./runFfmpegJob";
 
@@ -10,7 +12,7 @@ type ScrubJob = Readonly<{
   sourcePath: string;
   outputPath: string;
   durationSeconds: number;
-  audioOffset: number;
+  audio: AudioRepair;
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 }>;
@@ -19,7 +21,7 @@ type ScrubJob = Readonly<{
 // and the tape fetches exact samples by byte range. Always stereo (mono is
 // doubled, surround folded down), so the browser needs no channel count.
 const decodeArgs = (job: ScrubJob, outputPath: string) => {
-  const align = alignAudioFilter(job.audioOffset);
+  const filter = prepareAudioFilter(job.audio);
   return [
     "-v",
     "error",
@@ -33,7 +35,7 @@ const decodeArgs = (job: ScrubJob, outputPath: string) => {
     `file:${job.sourcePath}`,
     "-map",
     "0:a:0",
-    ...(align ? ["-af", align] : []),
+    ...(filter ? ["-af", filter] : []),
     "-ac",
     "2",
     "-ar",

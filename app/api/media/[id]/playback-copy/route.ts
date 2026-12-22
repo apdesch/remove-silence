@@ -55,7 +55,7 @@ const POST = withLocalGuard<Context>(async (request, context) => {
       ...controls,
       sourcePath: paths.source,
       outputPath: paths.playbackCopy,
-      audioOffset: record.info.audio.offsetSamples,
+      audio: record.info.audio,
       isBackground,
     }),
   });

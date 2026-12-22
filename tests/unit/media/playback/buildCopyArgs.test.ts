@@ -5,7 +5,7 @@ import buildCopyArgs from "@/lib/media/playback/buildCopyArgs";
 const paths = {
   sourcePath: "/m/source",
   outputPath: "/m/copy.mp4",
-  audioOffset: 0,
+  audio: { offsetSamples: 0, hasInvalidSamples: false },
 };
 
 describe("buildCopyArgs", () => {
@@ -22,7 +22,7 @@ describe("buildCopyArgs", () => {
     const args = buildCopyArgs({
       ...paths,
       encoder: "libx264",
-      audioOffset: 24_000,
+      audio: { offsetSamples: 24_000, hasInvalidSamples: false },
     });
     expect(args[args.indexOf("-vf") + 1]).toMatch(/,setpts=PTS-STARTPTS$/);
     expect(args[args.indexOf("-af") + 1])

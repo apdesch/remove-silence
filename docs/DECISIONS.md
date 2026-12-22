@@ -877,3 +877,10 @@ importer requires, as a standard mono audio dissolve; the menu and README name o
 back the EDL (#144), which carries no crossfades and links by hand; listing Avid as untested. **Why:** Avid rejected the
 file without them, and Resolve imports it the same with them. Media Composer First can't open the timeline, so it was
 never seen in Avid, and a menu entry is a promise. Avid is listed again once someone confirms the import.
+
+## 153. Corrupt float samples are found once and silenced everywhere
+**Chose:** the probe counts NaN and infinite samples in float audio (ffmpeg's `astats`), and only a file that has some
+gets a filter that turns them into silence, on every read: detection, playback, scrubbing and exports. **Considered:**
+cleaning only detection (AAC and MP3 exports still fail, and playback clicks); running the filter on every file (about
+6 seconds per half hour of audio, against 1 for the check). **Why:** one such sample made the rest of the recording
+count as silence, so an export could cut out speech.

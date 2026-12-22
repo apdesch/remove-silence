@@ -1,10 +1,12 @@
-import alignAudioFilter from "@/lib/media/alignAudioFilter";
+import type { AudioRepair } from "@/lib/media/prepareAudioFilter";
+
+import prepareAudioFilter from "@/lib/media/prepareAudioFilter";
 
 type CopyArgs = Readonly<{
   sourcePath: string;
   outputPath: string;
   encoder: string;
-  audioOffset: number;
+  audio: AudioRepair;
 }>;
 
 const encoderSettings: Readonly<Record<string, readonly string[]>> = {
@@ -36,7 +38,7 @@ const startAtZero = "asetpts=PTS-STARTPTS";
 const buildCopyArgs = (copy: CopyArgs) => {
   const { sourcePath, outputPath, encoder } = copy;
   const picture = `${scaleFilter},format=yuv420p,setpts=PTS-STARTPTS`;
-  const sound = alignAudioFilter(copy.audioOffset) ?? startAtZero;
+  const sound = prepareAudioFilter(copy.audio) ?? startAtZero;
   return [
     ...["-v", "error", "-nostdin", "-nostats", "-progress", "pipe:1"],
     ...["-i", `file:${sourcePath}`, "-map", "0:v:0", "-map", "0:a:0?"],
