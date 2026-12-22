@@ -14,6 +14,11 @@ notes.
 - Canceling an upload just as it finishes no longer leaves the file in the temp folder
   ([#265](https://github.com/apdesch/remove-silence/issues/265)).
 
+### Changed
+
+- Next.js's anonymous usage reports are turned off, so nothing leaves your computer
+  ([#266](https://github.com/apdesch/remove-silence/issues/266)).
+
 ## [1.3.2] - 2026-12-15
 
 Two fixes to what gets cut and exported: a video's silent ending is removed, and the Other editors timeline
