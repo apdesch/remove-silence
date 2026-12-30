@@ -9,7 +9,9 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | Git hooks (`.githooks/`) | pre-commit: `pnpm verify:quick` (typecheck, lint, knip and unit tests at once). pre-push: full `pnpm verify`, failing on any build warning; skipped for pushes that only delete branches or send tags, and when the pushed tree already passed a full verify here (recorded in `.git/verified-tree`). Enabled by `pnpm install`. |
 | CI (`.github/workflows/verify.yml`) | The pre-push checks on GitHub for every pull request and push to `main`, as parallel jobs on Ubuntu with ffmpeg: the quick checks, and one e2e job per device with its browser. System packages are cached (ffmpeg's per runner image, each browser's per image and Playwright version), set up by `.github/actions/`. A last job named `verify`, the one branch protection requires, passes only when all of them do. Uploads each device's Playwright report on failure. |
 | [Kanban board](https://github.com/users/apdesch/projects/1) | Every issue as a card: Backlog (no scheduled milestone) → Ready (triaged into a milestone) → Up next (the current milestone) → In progress (its branch exists) → In review (pull request open) → Done, with Size; priority is a P0–P3 label. Anyone can move cards on any day; `pnpm board` (run before every task) puts back cards the work doesn't support, makes Up next's order its priority and sorts Ready; `pnpm card` moves one card. A Sprint field holds weekly sprints (Monday to Sunday); `pnpm sprint` puts issues in one. |
-| Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, how it was tested and screenshots. |
+| Docs tests (`tests/unit/docsReferences.test.ts`, `tests/unit/docsFacts.test.ts`) | Fail when a doc names a file, command, link, section or decision that doesn't exist, or lists a shortcut, color or version the code disagrees with. |
+| US English test (`tests/unit/usEnglish.test.ts`) | Fails on common British spellings in any file, including inside code names. |
+| Issue forms and PR template (`.github/`) | Feature and bug forms with required sections; the PR template asks for the issue it closes, what changed, which docs changed, how it was tested and screenshots. |
 | `/day` (`.claude/commands/day.md`) | End-of-day review: commit sizes, merge check, diff; then pushes the branch (the hook verifies, or skips a tree that already passed), opens its pull request and waits for CI. |
 | `/verify-devices` skill | `pnpm verify:devices`: every e2e test on desktop, the Pixel and the iPhone, beyond the device tests `pnpm verify` runs on phones. `/qa` runs it for layout, touch and playback changes, and `/release` before tagging. |
 | `/commit` skill | One commit the house way: one concern, the diff approved first, the noreply email and attribution, hooks never skipped. |
@@ -33,7 +35,8 @@ The tools, skills and helpers used to build Remove Silence. Update this file whe
 | `pnpm dev:lan` (`scripts/startLan.ts`) | HTTPS on the network address for phone testing, with a per-run sign-in link; `--touch-debug` draws touches for screen recordings. |
 | `.claude/launch.json` | Opens the app in Claude Code's preview pane. |
 
-No custom agents. The rules live in [CLAUDE.md](../CLAUDE.md), loaded every session, and in `docs/`.
+No custom agents. The rules live in [CLAUDE.md](../CLAUDE.md), loaded every session, in `.claude/rules/`, loaded with the
+files they cover, and in `docs/`.
 
 ## Used while building
 
