@@ -20,5 +20,5 @@ whole suite on all three, so a device-only break in any test shows up before it 
 - The exit code, and the passed, failed, flaky and skipped counts per device.
 - Each failure or flaky test, with its device and the step that failed. A test that fails only on a phone and isn't
   in that phone's list in `playwright.config.ts` is a sign the list is missing it: say so, and propose adding it.
-- Flaky WebKit tests follow CLAUDE.md's rule: fix the cause first; when retries turn into guessing, propose a
+- Flaky WebKit tests: fix the cause first; when retries turn into guessing, propose a
   workaround.

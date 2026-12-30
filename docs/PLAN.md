@@ -33,7 +33,8 @@ changes how the kept audio sounds: no noise reduction, voice isolation, music re
 
 ## 3. Code rules
 
-The code rules live in [CLAUDE.md](../CLAUDE.md) (Code style and Product rules), enforced by ESLint where possible.
+The product rules live in [CLAUDE.md](../CLAUDE.md), and the code rules in `.claude/rules/`, enforced by ESLint where
+possible. Tests check the docs too: what they name must exist, and the facts they share with the code must match.
 The strictest: **timecode never drifts**: every length and position comes from exact counts (decoded samples, the
 video's own packets), held as integer frames, with tests pinning exact values.
 
