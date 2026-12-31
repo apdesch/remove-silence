@@ -2,37 +2,20 @@
 
 # Remove Silence: working rules
 
-## Docs
-- `docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth. Change the doc first (with approval), then the
-  code. What else a commit updates (CODE_MAP, SYSTEM_DESIGN, TIMELINE, DECISIONS, CHANGELOG, README) is in `/commit`.
-- **The README stays current.** A change that alters what the README says or shows updates it in the same branch:
-  the text, and only the screenshots whose content no longer matches the app, retaken the way they were made (same
-  footage, crop, size and caption style). Screenshots that still match stay as they are. Closing an issue the README
-  mentions (a known limit, a "not yet") means checking the README in the same branch. The README must be accurate
-  even when other docs lag.
-- **Markdown wraps at 120 characters** (DECISIONS #120). Lines that can't break are exempt: tables, headings, links
-  and badges, HTML and code blocks.
+Rules for code and for the interface are in `.claude/rules/`, and load when a matching file is opened with Read, Edit or
+Write. Use those tools for code, not the shell, so the rules load.
 
-## Code style
-The goal: code that reads as if the user wrote it.
-- **ESLint enforces:** arrow functions, no classes, `FC` components, one default export declared first and exported
-  last, plain types (no `as`, `as const`, `satisfies`, `!`, `keyof`, `T["a"]`, `typeof` in types), 80 columns, at
-  most three parameters, no nested ternaries, no mutated arguments, trailing commas, 2-space indents, a blank line
-  around each multi-line top-level declaration (one-line constants and types may stay grouped; function bodies are
-  left alone), function size and complexity, and imports in five groups (packages, `import type` lines, `@/lib`,
-  `@/components`, `./`), sorted by path.
-- A file has exactly its default export's name (`findSilentRuns.ts`); folders are lowercase. Tests mirror their file,
-  one per source file; only repo-wide checks (`codeMap.test.ts`) are named for what they check.
-- A constant lives in the module that uses it; its own module only when two or more modules need real data or
-  configuration. Shared markup becomes a tiny component (`PlayheadMarker.tsx`), never a class-string module.
-- Write a named type and annotate; zod schemas are `z.ZodType<Named>`. `readonly` types for domain data in `lib/`.
-- Simple `if` on one line; few ternaries (early returns, `&&` in JSX). Clear, written-out names. No module-level
-  `let`. Comments only state a *why* the code can't show, never a *what*; no JSDoc.
-- Files and functions do one job: state and handlers in `use*.ts` hooks, UI sections in small components, pure logic
-  in `lib/`. Coordinators read like `storeUpload`: named steps, each with its one-line early return. A helper used
-  by one module stays private in it; it gets its own file when two or more modules use it, or when it's a tested
-  domain unit (timing, security, parsing at a boundary).
-- Long Tailwind class lists go in a named single-string constant (`triggerClassName`).
+## Docs
+- **`docs/PLAN.md` and `docs/DESIGN_SPEC.md` are the source of truth.** Change the doc first (with approval), then the
+  code. What else a commit updates is in `/commit`.
+- **Docs never drift.** Code and the docs it changes go in one commit. When they disagree, stop and ask the user which
+  is right. When a doc states a fact the code also holds (a shortcut, color, limit or preset), add it to
+  `tests/unit/docsFacts.test.ts`. A docs audit (`/audit docs`) comes before every release.
+- **The README is always accurate,** even when other docs lag. Closing an issue it mentions means checking it in the
+  same branch.
+- **US English everywhere:** interface text, docs, comments, names, tests, commits, issues and pull requests.
+- **Markdown wraps at 120 characters** (DECISIONS #120), except lines that can't break: tables, headings, links and
+  badges, HTML and code blocks.
 
 ## Product rules
 - **Scope first.** Every proposal (`/design`, `/backlog`, or an idea in conversation) starts with one question: does it
@@ -44,13 +27,8 @@ The goal: code that reads as if the user wrote it.
   playback streams ffmpeg's decoded WAV. Any timing change ships with a test pinning exact values.
 - **Exports stay consistent.** A change to timing, fades or how a file is pointed at goes to every export, media files
   and every editor timeline, in the same branch. A format that can't follow is named, with the reason.
-- Fail gracefully (DESIGN_SPEC §13): never show `NaN`, `undefined`, `Infinity` or raw errors; every view has a
-  default state.
-- Performance: no needless re-renders, memoize derived data, keep hot paths lean.
 - The server binds to 127.0.0.1 only (except opt-in `pnpm dev:lan`, PLAN §6, which needs the user's go-ahead). Never
   pass user input to a shell; spawn ffmpeg with an args array.
-- No unused code or dependencies (`pnpm knip`). Add a dependency in the commit that first uses it, at an exact
-  version.
 
 ## Workflow
 - **Never commit without showing the user the diff and getting approval** (`/commit`). Never `--no-verify`.

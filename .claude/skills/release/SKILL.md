@@ -13,6 +13,7 @@ Each step that changes GitHub or git waits for the user's approval. Never merge 
 
 - On `main`, up to date (`git pull --ff-only`), clean tree.
 - `/verify-devices` passes on `main`: CI runs only the device tests on the phones, so this is the full device run.
+- **The docs are true:** run `/audit docs`, and fix what it finds before the release commit.
 - The milestone's issues: `gh issue list --milestone "<title>" --state all --json number,title,state`. Every one
   closed, or the user agrees to move what's left to another milestone.
 - **The number**, by size (DECISIONS #100): **patch** for copy and bug fixes, **minor** for small features, **major**

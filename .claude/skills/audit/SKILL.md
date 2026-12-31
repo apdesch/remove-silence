@@ -16,7 +16,7 @@ Unless the user named one, offer these (several can be picked):
 | Audit | What it checks |
 |---|---|
 | **Security** | Runs the built-in `/security-review`: routes behind `withLocalGuard`, input to ffmpeg as an args array, upload limits, the localhost binding |
-| **Code review** | Runs the built-in `/code-review` on a branch or folder: bugs and broken CLAUDE.md rules |
+| **Code review** | Runs the built-in `/code-review` on a branch or folder: bugs and broken rules (CLAUDE.md, `.claude/rules/`) |
 | **Performance** | Re-renders, memoized derived data, hot paths (timeline painting, analysis), memory on a long file, bundle size |
 | **Patterns** | Anti-patterns judged by real harm, not by difference from convention, like the v1.0.0 postmortem |
 | **Docs** | Claims checked against the code, repetition, stale sections, CODE_MAP gaps |

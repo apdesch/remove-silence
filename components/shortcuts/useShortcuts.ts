@@ -46,7 +46,7 @@ const useShortcuts = (onAction: ActionHandler) => {
       if (found && onAction(found)) event.preventDefault();
     };
     // Focus keys are caught before the control sees them: a menu trigger
-    // opens on keydown, and cancelling keydown stops a click or a Tab.
+    // opens on keydown, and canceling keydown stops a click or a Tab.
     const handleEarly = (event: KeyboardEvent) => {
       if (isFocusKey(event)) handleKey(event);
     };

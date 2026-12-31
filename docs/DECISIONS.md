@@ -446,7 +446,7 @@ libx264 refused to overwrite, so machines without an NVIDIA GPU got no copy. Fou
 **Considered:** unnamed formats; names for Resolve too. **Why:** Final Cut rejected a 640×360 sequence.
 
 ## 95. CI on GitHub Actions; backlog in issues; `main` unprotected
-**Partly superseded:** `main` is protected since the repo went public, and CI runs as parallel jobs (#160).
+**Partly superseded:** `main` is protected since the repo went public, and CI runs as parallel jobs (issue #160).
 **Chose:** one `verify` job mirrors the pre-push hook; the backlog is issues on a Kanban board. **Considered:** split
 CI jobs; Pro for protection. **Why:** one job matches the hook, and protection needs Pro on a private repo.
 
@@ -763,8 +763,8 @@ matters more than a repeated frame nobody sees.
 **Chose:** an editor timeline of a variable frame rate video uses the standard rate its file claims (a phone's 30), or
 the one closest to its average when the claim isn't standard, with each cut on the nearest frame. **Considered:** the
 average, as before (Resolve played a 27.01 fps timeline at 24, 11% slow); a warning on import or in the Export menu
-(#156; nothing is left to warn about); asking for the rate, as audio files do (the file already says). **Why:** editors
-place such a file by time, so only the timeline's own rate was wrong, and half a frame is the most a cut moves.
+(issue #156; nothing is left to warn about); asking for the rate, as audio files do (the file already says). **Why:**
+editors place such a file by time, so only the timeline's own rate was wrong, and half a frame is the most a cut moves.
 
 ## 137. DaVinci Resolve gets OpenTimelineIO
 **Chose:** Resolve's timeline is an `.otio`, the only format where it finds a video saved beside the timeline; now
@@ -828,8 +828,8 @@ the same crossfades, the menu names three formats instead of five entries, and M
 ## 145. No Leave gaps: every cut closes up
 **Supersedes #66.** **Chose:** one way to remove silence: cuts close up, in the timeline, in playback and in every
 export. The Leave gaps toggle, gap exports (media files and editor timelines) and their fades are removed.
-**Considered:** keeping it; the Mute instead of cut checkbox planned for #172. Both keep the silence in, its gaps are
-hard edges in editor timelines, and fading them needs another round of tests in every editor. **Why:** the app
+**Considered:** keeping it; the Mute instead of cut checkbox planned for issue #172. Both keep the silence in, its gaps
+are hard edges in editor timelines, and fading them needs another round of tests in every editor. **Why:** the app
 removes silence, other silence removers don't offer it, and it halves the export paths.
 
 ## 146. Only silent regions are edited; nothing is cut on the timeline
@@ -841,7 +841,7 @@ regions and pressing Delete marks it silent, joined to the regions beside it. Re
 yours: they stay when a slider changes, while detected silences are found again and merge with them where they overlap.
 Clips, Ripple delete, Shift+Delete and the condensed view are gone; every export cuts every region out (#145).
 **Considered:** keeping Ripple delete as a step (after one, a slider change put the regions back, and the condensed view
-hid the skip and stepper); editing clips (a full editor's job, out of scope, #104, #115); two buttons, each greyed where
+hid the skip and stepper); editing clips (a full editor's job, out of scope, #104, #115); two buttons, each grayed where
 it can't act (two keys to learn, and B did nothing over sound); keeping trims and deleted markers through a slider
 change too (hand edits mixed with fresh detection get confusing fast). **Why:** the app removes silence; it doesn't
 edit. The timeline shows what will be removed, and the export does the cutting.
@@ -898,3 +898,10 @@ gets a filter that turns them into silence, on every read: detection, playback, 
 cleaning only detection (AAC and MP3 exports still fail, and playback clicks); running the filter on every file (about
 6 seconds per half hour of audio, against 1 for the check). **Why:** one such sample made the rest of the recording
 count as silence, so an export could cut out speech.
+
+## 154. Tests keep the docs true
+**Chose:** tests that fail when a doc names a file, command, link, section or decision that doesn't exist, when the
+shortcut table, the Default theme's colors or the Node.js version differ from the code, and when a file uses a British
+spelling. Every release starts with a docs audit. The code and interface rules moved out of CLAUDE.md into files that
+load when they're needed. **Considered:** the rule alone, checked by hand. **Why:** the audit after 1.3.2 found docs
+describing a removed feature. Tests can't read a description of how something behaves, so the audit covers those.
